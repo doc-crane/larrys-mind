@@ -18,10 +18,15 @@ def make_mall(layer,sign,obj,doors,octagon):
     def pool(x,y,r,z=0,c=272):
         k=r+64 if z==0 else r+56
         wet_ring(layer,obj,octagon,x,y,k,z,c,'LMWETT',[(k-14,-30),(-k+14,30)])
-        for size,h,f,w in [(r,10,'WFGOLD','WFPOT'),(r-8,13,'WFMINT','WFGOLD'),(r-15,8,'FWATER1','WFMINT'),
-                           (r//2,33,'FWATER1','WFFALL'),(r//2-6,36,'FWATER1','WFGOLD'),(r//4,58,'FWATER1','WFFALL')]:
+        # Woodfield court: stepped Roman brick, brass coping, a broad pool
+        # and separate illuminated sprays instead of one tall solid cone.
+        for size,h,f,w in [(r+18,5,'WFTILE','WFBRICK'),(r+8,10,'WFBRICK','WFBRICK'),
+                           (r,20,'WFBRICK','WFBRICK'),(r-7,22,'WFGOLD','WFGOLD'),
+                           (r-10,14,'FWATER1','WFBRICK'),(r//4,23,'WFMINT','WFFALL')]:
             layer(octagon(x,y,size),z+h,c,239,f,'WFGLASS',w)
         obj(x,y,12030)
+        if z==0:
+            for dx,dy in ((0,85),(0,-85),(85,0),(-85,0)):obj(x+dx,y+dy,12036)
     def gate(x,y,tag,tex,key):
         # A low lintel controls the open height. Blocking jambs leave no bypass.
         space(x-32,y-104,x+64,y+104,128,256,'WFMINT','WFBRASS',216)
@@ -103,6 +108,9 @@ def make_mall(layer,sign,obj,doors,octagon):
     space(292,816,950,1360,0,142,'WFTOYFL','WFSHELF',212)
     sign(292,816,292,1360,'WSKB')
     sign(292,1360,950,1360,'WSKBEND')
+    for y in (816,1328):
+        space(300,y,332,y+32,0,0)
+        space(332,y,510,y+32,52,142,'WFWOOD','WFSHELF',229)
     for y in (930,1088,1246):
         cover(694,y,228,52,69,0,142,'WFSHELF')
     cover(354,1088,124,162,63,0,142,'WFSHELF')
@@ -119,6 +127,9 @@ def make_mall(layer,sign,obj,doors,octagon):
     space(-869,-1490,-292,-862,0,142,'WFEBFL','WFBOX',188)
     sign(-292,-1490,-292,-862,'WSEB')
     sign(-869,-1490,-292,-1490,'WSEBEND')
+    for y in (-1490,-894):
+        space(-332,y,-300,y+32,0,0)
+        space(-510,y,-332,y+32,52,142,'WFWOOD','WFCRT',220)
     for y in (-1350,-995):
         cover(-568,y,146,74,78,0,142,'WFCRT')
     cover(-398,-1174,62,172,40,0,142,'WFBOX')
@@ -138,7 +149,7 @@ def make_mall(layer,sign,obj,doors,octagon):
     obj(-1108,-1020,2046)
     # Lateral service shutters in the opposite wall of each shopping wing.
     # The kiosk shields the player from the returning sentry at the storefront.
-    for x,y,tag,typ,ang in [(-164,1026,63,4,0),(164,-1230,64,3,180)]:
+    for x,y,tag,typ,ang in [(-164,1026,63,4,0),(164,-1610,64,3,180)]:
         way=-1 if x<0 else 1
         a,b=sorted((x,x+way*190))
         space(a,y-72,b,y+72,0,136,'WFEBFL','WFBRASS',158)
@@ -171,10 +182,26 @@ def make_mall(layer,sign,obj,doors,octagon):
     sign(1216,-208,1360,-208,'WFCD')
     sign(1860,208,2120,208,'WSRADIO')
     sign(336,512,512,512,'WFCD')
-    sign(-512,512,-164,512,'WSBOOK2')
-    # Leave the record shop exit clear of the Center Court storefronts.
-    sign(292,512,292,816,'WSBOOK')
-    sign(-292,-862,-292,-512,'WFCD')
+    # Shops under the balcony. End the ceiling flush with the underside
+    # of the mezzanine and keep the 2nd-floor sign above the slab.
+    for side,header,stock,mat in [(1,'WFRAD2','WFCRT','WFEBFL'),(-1,'WFBKS','WFBOOK','WFCARP')]:
+        # RadioShack faces EB farther south. Its previous bay is now the
+        # record store's second window. Waldenbooks keeps the original bay.
+        def place(x,y):
+            return (y-348,-968-x) if side==1 else (-x,y)
+        def shop(a,b,u,v,h=0,wall=stock,light=200):
+            space(*place(a,b),*place(u,v),h,112,mat if not h else 'WFWOOD',wall,light)
+        shop(164,512,512,822)
+        sign(*place(164,512),*place(512,512),header)
+        for a in (172,464):
+            shop(a,521,a+40,570,112,'WFBRASS')
+            shop(a,582,a+40,796,68)
+        shop(275,625,395,663,42,stock,225)
+        shop(229,776,444,822,52)
+        sign(*place(229,822),*place(444,822),'WFRADIN' if side==1 else 'WFBKSIN')
+        obj(*place(330,725),2008 if side==1 else 2011)
+    sign(292,512,292,816,'WFBKS2')
+    sign(-292,-862,-292,-512,'WFCD2')
     # Pinch point, then the diagonal split to the two 1995 anchors.
     space(2120,-208,2250,208,0,0)
     space(2112,-104,2260,104,128,256,'WFMINT','WFBRASS')

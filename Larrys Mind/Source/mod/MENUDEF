@@ -11,8 +11,9 @@ DEFAULTLISTMENU
 LISTMENU "MainMenu"
 {
 	Class "LMListMenu"
-	Position 160, 72
+	Position 160, 61
 	CenterText
+	TextItem "New Game", "n", "PlayerclassMenu"
 	TextItem "Level Select", "l", "PlayerclassMenu"
 	TextItem "Options", "o", "OptionsMenu"
 	TextItem "Load Game", "a", "LoadGameMenu"
@@ -24,9 +25,9 @@ ListMenu "EpisodeMenu"
 {
 	Class "LMListMenu"
 	NetgameMessage "$NEWGAME"
-	Position 160, 64
+	Position 160, 42
 	CenterText
-	LineSpacing 20
+	LineSpacing 15
 }
 
 ListMenu "SkillMenu"

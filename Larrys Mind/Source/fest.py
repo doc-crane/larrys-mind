@@ -38,6 +38,10 @@ def make_fest(layer,sign,obj,doors):
         inside(x-11,y-3,x+11,y+3,0,0,tex,id=tag)
         doors[tag]=(tex,key)
 
+    for j,(x,y) in enumerate([(180,220),(195,305),(201,391),(300,436),(372,510),
+                               (390,604),(435,685),(455,742),(556,766),(673,771),
+                               (754,705),(780,585),(824,500),(788,340),(826,230)]):
+        put(x,y,12021+j%2)
     # Continuous grass shoulders keep the left fence and right outfield in view.
     area(431,239,746,413)
     area(555,205,614,296)
@@ -111,7 +115,8 @@ def make_fest(layer,sign,obj,doors):
     put(714,316,2019);put(722,327,2049)
     # The school is a background landmark across the outfield.
     area(606,29,774,251,226,'WFRAIL','RFSCHOOL',213)
-    area(634,244,722,254,213,'WFRAIL','RFENTRY',222)
+    area(634,244,722,254,213,'WFRAIL','RFSCHOOL',222)
+    label(634,254,722,254,'RFENTRY')
     for x in [608,738,752]:put(x,265,12021)
     # Tennis courts are on the left when going up from the beer tent.
     area(237,262,504,371,0,'RFCOURT')
@@ -138,36 +143,50 @@ def make_fest(layer,sign,obj,doors):
            (552,268),(500,266),(424,258),(340,244),(216,244)],0,road,'RFEDGE',175)
     for x in range(232,550,30):
         area(x,173,x+1,211,0,'ILWHITE')
-    for x,y in [(344,223),(526,220),(533,68)]:put(x,y,12045)
+    for x,y in [(344,148),(526,150),(533,68)]:put(x,y,12045)
     put(480,237,12044)
     area(511,80,564,128,43,'WFSTEP','RFSTRP',209);put(538,107,12041)
     area(375,167,418,207,37,'WFSTEP','RFSTRP',211);put(397,187,12042)
-    area(502,171,544,187,117,'RFCAN','RFTIX',227)
+    area(502,171,544,187,117,'RFCAN','RFSTRP',227)
+    for y in (171,187):label(502,y,544,y,'RFTIX')
+    area(502,187,544,190,6,'WFSTEP','WFBRASS',235)
     area(326,199,368,216,117,'RFCAN','RFWIN',215)
     put(441,208,12001,315);put(545,201,12004,213)
     put(355,166,12003,325);put(542,151,12005,220)
     put(470,190,12004,280);put(430,150,12001,300)
     put(500,143,2049);put(388,223,12040);put(462,149,2012)
     put(535,232,2004);put(549,232,17)
-    # Ghost Train. A lit marquee over two ways around the central scenery.
+    # House of Mirrors. Reflections face across the two routes to the pass.
     area(331,31,502,138,184,'RFROOF','RFSTRP',220,184)
+    # Solid backing for the one-sided glass, inside the striped shell.
+    inside(334,34,499,135,0,0)
     inside(335,35,498,134,0,146)
     inside(398,132,472,138,0,104)
     area(398,138,472,148,0,'WFSTEP','RFSTRP',242,188)
     label(398,138,472,138,'RFGHOST')
     inside(379,68,458,105,0,0)
-    for x in [352,474]:inside(x,46,x+9,121,1,146,'RFHAUNT','RFRAIL',210)
-    for y in [47,115]:inside(352,y,482,y+8,1,146,'RFHAUNT','RFTRACK',216)
+    # Separate the mirrors with bulb-lined mullions. Stagger reflected
+    # surfaces so pairs never face each other directly across the path.
+    for x,y,X,Y in [(335,50,335,75),(335,92,335,118),(498,61,498,84),
+                    (498,98,498,124),(357,35,383,35),(432,35,460,35),
+                    (382,105,405,105),(430,105,455,105),(392,68,420,68),
+                    (379,76,379,90),(458,85,458,98)]:
+        label(x,y,X,Y,'RFMIRROR',182)
+    for x,y in [(350,74),(364,114),(471,74),(484,114),(393,48),(447,117)]:
+        inside(x-2,y-3,x+2,y+3,0,0)
+        label(x-2,y-3,x-2,y+3,'WFBRASS')
+        label(x+2,y-3,x+2,y+3,'WFBRASS')
+    for y in (44,120):inside(352,y,482,y+3,1,146,'WFBRASS','WFGOLD',234)
     inside(401,40,433,61,12,146,'RFHAUNT','WFMINT',239)
     put(417,51,5);put(370,103,12004,342);put(488,55,12005,229)
-    put(385,46,12003,359);put(451,54,12001,180)
-    put(400,112,12004,90,True);put(482,100,12005,200,True)
-    put(407,60,2011);put(484,108,2008)
-    inside(397,72,438,100,0,126,'RFSKUL','WFEBFL',217,special=1024)
-    inside(407,100,428,105,0,0,'RFSKUL',id=52)
-    doors[52]=('RFSKUL',0)
+    put(378,50,12003,359);put(451,54,12001,180)
+    put(400,112,12004,90,True);put(470,95,12005,200,True)
+    put(350,62,2011);put(484,108,2008)
+    inside(397,72,438,100,0,126,'RFHAUNT','WFEBFL',217,special=1024)
+    inside(407,100,428,105,0,0,'RFMIRROR',id=52)
+    doors[52]=('RFMIRROR',0)
     put(416,81,2013);put(431,91,2046)
-    # The ghost train now needs the yellow pass from the Lions Park pool.
+    # The House of Mirrors now needs the yellow pass from the Lions Park pool.
     inside(398,133,472,137,0,0,'LMYPASS',id=55)
     doors[55]=('LMYPASS',131)
     # Bumper-car arena in the western end of the lot. Only one entrance.
@@ -257,13 +276,8 @@ def make_fest(layer,sign,obj,doors):
     obj(-2080,1792,2008);obj(-1460,2230,2011)
     mob(-1680,2170,12001,200)
 
-    # Ghost Train. Stagger the mirror flats so there is always room to pass
-    # on the west side. The blue pass opens the east aisle and the racer box.
-    def mirror(r):
-        box_(r,96,146,155,'RFHAUNT','LMMIRROR','RFROOF')
-    for r in [(-1650,3234,-1472,3266),(-1492,3352,-1386,3380),
-              (-1650,3472,-1486,3500),(-810,3360,-672,3390),
-              (-912,3282,-822,3308)]:mirror(r)
+    # Keep the east aisle and ambush shutter. The mirror-lined walls now
+    # supply the reflections, with no opaque panels across their fronts.
     def partition(r):
         box_(r,0,0,164,'RFHAUNT','LMMIRROR','RFROOF')
     for r in [(-1650,3500,-1500,3520),(-1650,3656,-1500,3690),

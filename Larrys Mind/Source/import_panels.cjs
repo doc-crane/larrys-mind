@@ -66,6 +66,23 @@ async function main() {
   await panel('FSROSE','ROSE',224,128,112);
   await panel('FSTV','TV',144,72);
   for(const name of ['GAME','TOY','CD','SHELF'])await panel('FS'+name,name,120,117,61);
+  // Keep the full-size lettering and detail at close range. The texture
+  // underneath each override defines the physical size of the panel.
+  const hires=path.resolve(output,'../hires');
+  require('node:fs').mkdirSync(hires,{recursive:true});
+  async function hd(name,file,box){
+    await sharp(file).extract(box).removeAlpha().png().toFile(path.join(hires,name+'.png'));
+  }
+  for(const [name,tile,w,h,artH=h,band=0] of stores) {
+    if(h!==artH)continue;
+    const [file,box]=crops[tile];
+    await hd(name,file,band ? {...box,height:band} : box);
+  }
+  // Unlettered stock inside the walk-in shops and along shelf fronts.
+  for(const [name,left,top,width,height] of [
+    ['WFBOOK',130,891,161,125],['WFCRT',1021,708,212,104],
+    ['WFSHELF',1304,494,183,111],['WFBOX',474,711,154,96]
+  ])await hd(name,wood,{left,top,width,height});
   console.log('Imported 10 Woodfield storefronts and 12 Rotary Fest panels.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

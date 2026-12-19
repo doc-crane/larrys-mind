@@ -890,7 +890,7 @@ def fest():
     net('RFNET', 53)
     rails('RFRAIL', False, 54)
     rails('RFTRACK', True, 55)
-    band_sign('RFGHOST', 444, 84, 'GHOST  TRAIN', '#9aff7c', 56)
+    # Preserve the hand-finished House of Mirrors marquee (RFGHOST).
     band_sign('RFBEER', 96, 44, 'COLD BEER', '#ffd888', 22)
     detailed_sign('RFBLUE',198,128,[
         ('BUMPER CARS','#44f6fc',34,36,174),
