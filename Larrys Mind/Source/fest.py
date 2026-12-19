@@ -2,7 +2,8 @@
 Y decreases on the walk up the page. Only xy() converts into map space.
 """
 from math import sin,cos,pi
-from shapely.geometry import LineString,Point,Polygon
+from shapely.geometry import LineString,Point,Polygon,box
+from secret import gold_room,hidden_door
 
 def xy(x,y): return round(6*(x-610)),round(6*(650-y))
 
@@ -165,6 +166,9 @@ def make_fest(layer,sign,obj,doors):
     inside(407,100,428,105,0,0,'RFSKUL',id=52)
     doors[52]=('RFSKUL',0)
     put(416,81,2013);put(431,91,2046)
+    # The ghost train now needs the yellow pass from the Lions Park pool.
+    inside(398,133,472,137,0,0,'LMYPASS',id=55)
+    doors[55]=('LMYPASS',131)
     # Bumper-car arena in the western end of the lot. Only one entrance.
     area(213,28,331,237,232,'RFROOF','RFSTRP',210,232)
     inside(213,237,326,244,0,0)
@@ -192,4 +196,42 @@ def make_fest(layer,sign,obj,doors):
     gate(270,54,54,129,'WFRED')
     inside(265,28,275,34,0,0)
     label(265,34,275,34,'RMEXIT',243)
+
+    # Lions Park pool, west of the beer tent lawn. The yellow pass is in the
+    # bath house; a pump shed on the south deck hides the gold room.
+    def box_(r,z,c,l,f,w,t=sky,**kw):layer(box(*r),z,c,l,f,t,w,**kw)
+    box_((-1330,700,-1060,920),0,768,196,'ILCURB','RFEDGE')
+    box_((-2520,-220,-1320,1320),0,768,200,'LMCONC','WFBRASS')
+    for r in [(-2520,-220,-2512,1320),(-2520,-220,-1320,-212),(-2520,1312,-1320,1320),
+              (-1328,-220,-1320,700),(-1328,920,-1320,1320)]:
+        box_(r,14,768,200,'WFGREEN','RFMESH')
+    box_((-2240,160,-1600,880),-48,768,214,'FWATER1','WFTILE')
+    box_((-1660,200,-1600,840),-24,768,214,'WFTILE','WFTILE')
+    for x in (-2080,-1920,-1760):box_((x-3,170,x+3,870),-47,768,220,'ILWHITE','WFTILE')
+    box_((-2330,500,-2180,540),20,768,206,'WFWOOD','WFWOOD')
+    box_((-1910,950,-1870,990),64,768,190,'WFWOOD','WFWOOD')
+    for x,y in [(-2400,40),(-1460,60),(-2420,1180),(-1440,1220),(-1500,-140)]:obj(x,y,12021)
+    # Bath house shell and interior.
+    box_((-2500,980,-1680,1320),160,160,180,'RFROOF','ILBRICK')
+    box_((-2480,1000,-1700,1300),0,128,166,'WFEBFL','ILBRICK','RFROOF')
+    box_((-2194,980,-1986,1000),0,112,176,'WFEBFL','ILBRICK','RFROOF')
+    box_((-2194,960,-1986,980),0,160,200,'LMCONC','ILBRICK')
+    sign(-2194,980,-1986,980,'LMPOOL')
+    for x in range(-2440,-2240,48):box_((x,1250,x+40,1300),72,128,150,'WFSTEP','WFCASE','RFROOF')
+    for x in range(-1940,-1740,48):box_((x,1250,x+40,1300),72,128,150,'WFSTEP','WFCASE','RFROOF')
+    box_((-2140,1160,-2040,1220),40,128,190,'WFOAK','WFBOOTH','RFROOF')
+    obj(-2090,1130,6)
+    # Pump shed with the gold seams.
+    box_((-2000,-200,-1800,-60),128,128,190,'RFROOF','RFSTRP')
+    hidden_door(layer,doors,(-1932,-76,-1868,-56),0,56,'LMHNT4','RFSTRP')
+    box_((-1932,-384,-1868,-76),0,112,150,'LMCONC','LMCONC','LMCONC')
+    gold_room(layer,obj,-1900,-560,0,facing=90)
+    def mob(x,y,n,a=0,hard=False):obj(x,y,n,a,hard,True)
+    mob(-1500,780,12001,180);mob(-1500,880,12001,200)
+    mob(-1620,940,12003,240);mob(-2400,900,12005,320);mob(-2400,300,12004,30)
+    mob(-1460,300,12001,150);mob(-1460,-60,12003,120);mob(-2000,40,12004,90)
+    mob(-2380,-120,12001,45);mob(-1700,60,12005,100)
+    mob(-2300,1080,12001,330);mob(-1800,1100,12004,220);mob(-2400,1200,12003,0);mob(-1780,1200,12005,240)
+    mob(-1560,1240,12004,200,True);mob(-2440,600,12003,0,True);mob(-1900,1150,12001,270,True)
+    for x,y,n in [(-1400,1260,2046),(-2460,-160,2012),(-1400,-160,2049),(-2460,1060,2012),(-1720,1060,17),(-2200,-150,2019),(-1680,120,2011)]:obj(x,y,n)
 

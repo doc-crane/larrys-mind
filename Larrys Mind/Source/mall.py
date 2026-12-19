@@ -1,5 +1,6 @@
 """Woodfield, 1998. Axes follow the published directory, not compass bearings."""
 from shapely.geometry import box
+from secret import gold_room,hidden_door
 
 def make_mall(layer,sign,obj,doors,octagon):
     def space(a,b,x,y,h=0,c=272,f='WFTILE',w='WFPLAZA',l=201,t='WFCEIL',**kw):
@@ -208,7 +209,36 @@ def make_mall(layer,sign,obj,doors,octagon):
     obj(2430,1392,2049)
     space(3552,920,3984,1128,128,256,'WFMINT','WFBRASS',208)
     gate(3656,1024,43,'WFRED',129)
-    space(3932,992,3984,1056,0,0)
-    sign(3932,992,3932,1056,'RMEXIT',243)
+    # Parking deck. Clear the top level, take the ramp down and leave from the
+    # far end of the lower level.
+    def deck(a,b,x,y,z,c,l=168,f='ILROAD',**kw):space(a,b,x,y,z,c,f,'LMCONC',l,'LMCONC',**kw)
+    deck(3984,560,4880,1500,128,240)
+    for x in range(4096,4880,96):
+        for y in (600,1380):deck(x,y-40,x+6,y+40,128,240,170,'ILWHITE')
+    for x in (4240,4496,4752):
+        for y in (744,1336):space(x-20,y-20,x+20,y+20,0,0)
+    deck(4200,560,4224,1500,128,192,176)
+    sign(4200,920,4200,1160,'LMDECK')
+    for i in range(16):
+        deck(4880+32*i,560,4912+32*i,800,120-8*i,240,168-3*i)
+    deck(5392,200,6200,1500,0,128,150)
+    for x in range(5480,6200,96):
+        for y in (260,1440):deck(x,y-40,x+6,y+40,0,128,152,'ILWHITE')
+    for x in (5600,5856,6112):
+        for y in (600,1100):space(x-20,y-20,x+20,y+20,0,0)
+    deck(6100,800,6200,864,0,128,200)
+    space(6200,800,6232,864,0,0)
+    sign(6200,800,6200,864,'RMEXIT',243)
+    sign(5392,1500,5632,1500,'LMDECK')
+    enemy(4400,1000,1,180);enemy(4600,800,3,160);enemy(4600,1300,5,200);enemy(4750,1050,4,180)
+    enemy(4350,700,1,150);enemy(4700,640,1,180,True)
+    enemy(5200,680,1,180)
+    enemy(5600,880,4,180);enemy(5750,420,3,135);enemy(5900,1250,5,200);enemy(6000,900,1,180)
+    enemy(5800,1050,1,170);enemy(6050,600,4,160,True);enemy(5500,1300,3,220,True)
+    obj(4100,1450,2046);obj(4100,620,2012);obj(4820,1440,2049);obj(5450,260,2011);obj(5450,1440,2012);obj(6120,1440,2046);obj(5980,260,2019)
+    # Maintenance panel with gold seams on the lower level's south wall.
+    hidden_door(layer,doors,(5700,176,5764,200),0,46,'LMHNT3','LMCONC')
+    space(5700,-40,5764,176,0,112,'ILROAD','LMCONC',140,'LMCONC')
+    gold_room(layer,obj,5732,-220,0,facing=270)
     sign(3728,1128,3936,1128,'WFPARK')
 

@@ -1,5 +1,6 @@
 """MAP02 - a compressed Elk Grove Village, Illinois. North is up."""
 from shapely.geometry import box
+from secret import gold_room,hidden_door
 def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     grass,road,brick,sky='ILGRASS','ILROAD','ILBRICK','F_SKY1'
     curb,wood,metal='ILCURB','ILPLANK','RMDECK'
@@ -113,11 +114,44 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     for x,y in [(1630,333),(1902,593),(2074,53)]:obj(x,y,2035)
     wine(1707,424,180);foe(1520,568,210);runner(1857,142,135);smoker(2038,414,183)
     wine(2232,842,225);obj(2176,180,12004,150,True,True);foe(1936,812,240,True)
+    # Rail yard north of the warehouses. The depot gate stays down until the
+    # signal house switch is thrown, so the yard is part of the main route.
+    out(2040,959,2232,1088,0,road,brick,186)
+    out(2040,959,2232,979,0,road,brick,212,176)
+    sign(2040,959,2232,959,'LMRAIL')
+    out(1400,1088,3000,1900,0,'LMGRAVL',brick,190)
+    out(1400,1088,1488,1900,24,metal,'ILCURB',196)
+    for y in (1216,1408,1600):out(1488,y-30,3000,y+30,1,'LMRAILS','LMRAILS',190)
+    for a,b,y,h in [(1560,1840,1216,112),(2280,2620,1216,112),(1880,2200,1408,112),(2680,2960,1408,112),(1600,1960,1600,112),(2380,2560,1600,112)]:
+        block(a,y-36,b,y+36,h)
+    for x,y in [(1700,1330),(2500,1520),(2250,1740)]:
+        deco(x,y,7);out(x-40,y-19,x+46,y+16,30,road,'ILCARGO')
+    # Signal house in the north east corner.
+    out(2700,1580,3000,1900,c=0)
+    layer(box(2724,1604,2976,1876),0,144,162,'ILPLANK','RMDECK','ILBRICK')
+    layer(box(2810,1576,2890,1604),0,112,172,'ILPLANK','RMDECK','ILBRICK')
+    layer(box(2820,1876,2884,1896),0,144,190,'ILPLANK','RMDECK','ILBRICK')
+    out(2820,1896,2884,1912,c=0)
+    sign(2820,1896,2884,1896,'LMSW1',(11,66,16))
+    foe(2100,1040,270);foe(2180,1060,250)
+    smoker(1760,1310,300);foe(1820,1300,290)
+    wine(2420,1500,230);runner(2300,1510,210)
+    foe(2000,1700,250);foe(2780,1300,200);foe(1560,1760,330)
+    smoker(2850,1740,270);foe(2780,1650,300);foe(2920,1820,250)
+    obj(2160,1500,12004,200,True,True);obj(1700,1500,12004,330,True,True);foe(2600,1760,240,True)
+    obj(1440,1160,2049);obj(1440,1820,2012);obj(2700,1150,2008);obj(2950,1640,2011);obj(2940,1840,2018);obj(2060,1160,2008)
+    # One cargo box against the north fence hides the gold room.
+    block(2380,1824,2520,1900,112)
+    hidden_door(layer,doors,(2420,1812,2480,1832),0,13,'LMHNT2',"ILCARGO")
+    layer(box(2420,1832,2480,2004),0,112,140,'ILPLANK','RMDECK','ILCARGO')
+    gold_room(layer,obj,2450,2180,0,facing=270)
     # Final cargo depot. The Superintendent carries the red key.
     slab(2310,295,2550,519,0,128,151)
     overhead(2310,295,224,'ILPORT')
     slab(2370,295,2412,519,0,123,218)
     slab(2490,295,2522,519,0,123,218)
+    slab(2440,303,2468,511,0,0,170,id=66)
+    doors[66]=('LMSHUT',0)
     out(2550,10,3480,834,0,road,brick,192)
     for x in (2690,3220):
         for y in (130,548):block(x,y,x+92,y+160,110)
