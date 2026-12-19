@@ -8,7 +8,10 @@ every graphic here is twice the 480x270 virtual screen resolution.
 """
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance
-import math, os, random
+import math, os, random, sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nightscenes  # noqa: E402  (the Woodfield and Rotary Fest paintings)
 
 os.chdir(Path(__file__).resolve().parent)
 rng = random.Random(19890521)
@@ -179,74 +182,9 @@ def scene(j):
         put(im, s['G'], 760, 356, 1.38)                  # Higgins Rd / Arlington Hts Rd
         put(im, s['B'], 1000, 354, 1.05, flip=True)
     elif j == 3:  # Woodfield Mall, Schaumburg, 1998
-        band(im, 0, 330, '#07081c', '#41204a')
-        for _ in range(140):
-            x, y = rng.randrange(W), rng.randrange(60, 200)
-            d.point((x, y), rng.choice(['#8d86b0', '#f6e6c9', '#5c4c7e']))
-        # The mall: a long low box with the department store anchors.
-        d.rectangle((0, 170, W, 322), '#c9a77f')
-        for y in range(172, 322, 6):
-            d.line((0, y, W, y), '#b8956d')
-        d.rectangle((0, 160, W, 172), '#6c3d2c')
-        d.rectangle((0, 170, W, 173), '#ffbb3e')
-        jcp = load('textures', 'WFJCP').crop((0, 130, 456, 190))
-        sears = load('textures', 'WFSEARS').crop((0, 130, 456, 190))
-        for img, x in [(jcp, 18), (sears, 778)]:
-            im.alpha_composite(img.resize((228, 30), Image.Resampling.LANCZOS), (x, 180))
-            d.rectangle((x - 4, 210, x + 232, 322), '#a2795a')
-            for k in range(4):
-                d.rectangle((x + 8 + k * 56, 236, x + 50 + k * 56, 314), '#1f2538')
-                d.rectangle((x + 10 + k * 56, 238, x + 48 + k * 56, 270), '#ffd99a')
-        # Centre entrance with the Woodfield arch and glass doors.
-        d.rectangle((300, 160, 724, 322), '#a2795a')
-        d.polygon([(286, 164), (512, 138), (738, 164)], '#6c3d2c')
-        d.polygon([(304, 162), (512, 146), (720, 162)], '#d9b68a')
-        im.alpha_composite(load('textures', 'WFARCH').resize((416, 50), Image.Resampling.NEAREST), (304, 168))
-        glass = load('textures', 'WFGLASS')
-        tile(im, glass, 340, 226, 684, 316)
-        lit = Image.new('RGBA', (344, 90), (255, 214, 140, 110))
-        im.alpha_composite(lit, (340, 226))
-        for x in range(340, 684, 64):
-            d.rectangle((x, 226, x + 2, 316), '#2a2330')
-        # Parking lot under sodium lights.
-        d.rectangle((0, 322, W, CURB), '#2b2732')
-        for x in range(10, W, 46):
-            d.line((x, 324, x - 14, CURB - 2), '#e8e1d0')
-        for x in (150, 260, 790, 900):
-            d.rectangle((x, 150, x + 5, CURB), '#3b3540')
-            d.rectangle((x - 20, 142, x + 26, 150), '#3b3540')
-            d.rectangle((x - 16, 150, x + 22, 154), '#ffd56b')
-            glow = Image.new('RGBA', (120, 190))
-            ImageDraw.Draw(glow).polygon([(42, 0), (78, 0), (120, 190), (0, 190)], (255, 205, 110, 36))
-            im.alpha_composite(glow, (x - 57, 154))
-        park = load('textures', 'WFPARK').resize((104, 64), Image.Resampling.NEAREST)
-        d.rectangle((962, 250, 967, CURB), '#3b3540')
-        im.alpha_composite(park, (914, 196))
+        im.alpha_composite(nightscenes.woodfield(), (0, 0))
     else:        # Rotary Fest, Lions Park, June 2002
-        sky(im, 'RFSKY', '#120c22')
-        tile(im, load('textures', 'RFGRASS'), 0, 300, W, CURB)
-        wheel = load('sprites', 'RFWLA0')
-        put(im, wheel, 858, 326, 1.0)
-        put(im, load('sprites', 'RFTLA0'), 190, 300, .8, dim=.85)
-        put(im, load('sprites', 'RFSPA0'), 660, 312, .9)
-        put(im, load('sprites', 'RFSTA0'), 520, 300, 1.0)
-        # Striped game tents along the midway.
-        for x in (316, 438, 590):
-            d.rectangle((x - 46, 252, x + 46, 320), '#c22237')
-            d.polygon([(x - 50, 254), (x, 212), (x + 50, 254)], '#ffefc2')
-            for a in range(5):
-                d.polygon([(x, 212), (x - 50 + a * 22, 254), (x - 40 + a * 22, 254)], '#c22237')
-            d.rectangle((x - 34, 266, x + 34, 312), '#1a1324')
-        put(im, load('sprites', 'RFBNA0'), 470, 344, .82)   # ROTARY FEST gate
-        put(im, load('sprites', 'RFBRA0'), 986, 352, .78)   # BEER TENT
-        tix = load('textures', 'RFTIX').resize((168, 78), Image.Resampling.NEAREST)
-        im.alpha_composite(tix, (70, 262))
-        d.rectangle((70, 340, 238, CURB), '#3b2531')
-        lights = ['#ff4379', '#ffefc2', '#ffbb3e', '#44f6fc']
-        for x in range(0, W, 14):
-            y = 300 + int(10 * math.sin(x / 70))
-            d.ellipse((x - 3, y - 3, x + 3, y + 3), '#161226')
-            d.ellipse((x - 2, y - 2, x + 2, y + 2), lights[(x // 14) % 4])
+        im.alpha_composite(nightscenes.rotaryfest(), (0, 0))
     roadway(im)
     save(im, 'LMROAD%d' % j)
     return im
