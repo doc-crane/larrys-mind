@@ -30,6 +30,8 @@ qa="""
   if(e.Name=="god") {players[0].cheats|=CF_GODMODE;}
   if(e.Name=="give") {p.GiveInventory("GoldCannon",1);p.GiveInventory("Cell",300);}
   if(e.Name=="secrets") Console.printf("SECRETS %d/%d ITEMS %d/%d KILLS %d/%d",level.found_secrets,level.total_secrets,level.found_items,level.total_items,level.killed_monsters,level.total_monsters);
+  if(e.Name=="tempo") {let st=TempoSeat(p.FindInventory("TempoSeat")); Console.printf("TEMPO %s hp %d speed %.1f at %.0f %.0f",st ? "driving" : "parked",st && st.car ? st.car.carHealth : -1,st ? st.speed : 0,p.pos.x,p.pos.y);}
+  if(e.Name=="wreck") {let st=TempoSeat(p.FindInventory("TempoSeat")); if(st) st.Hurt(999);}
   if(e.Name=="where") Console.printf("XYZ %.1f %.1f %.1f",p.pos.x,p.pos.y,p.pos.z);
   if(e.Name=="keys") Console.printf("KEYS Y%d B%d R%d",(p.FindInventory("YellowCard")!=null ? 1 : 0),(p.FindInventory("BlueCard")!=null ? 1 : 0),(p.FindInventory("RedCard")!=null ? 1 : 0));
   if(e.Name=="t1") {p.setorigin((-1024,1005,64),false);p.angle=90;}
