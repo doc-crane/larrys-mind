@@ -519,3 +519,70 @@ class DirectoryKiosk : Actor {
  Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 0.78; }
  States { Spawn: WFDI A -1 Bright; Stop; }
 }
+// ---------------------------------------------------------------- menus
+// Blood-inspired look: a black title plate in a steel frame, a dark plate behind
+// the choices, and a red drop on each side of the selected line.
+class LMPlate ui {
+ static void Draw(int x0, int y0, int x1, int y1) {
+  int s=max(1,CleanXfac_1);
+  Screen.Clear(x0,y0,x1,y1,Color(255,158,154,148));
+  Screen.Clear(x0+s,y0+s,x1,y1,Color(255,26,24,23));
+  Screen.Clear(x0+s,y0+s,x1-s,y1-s,Color(255,98,94,90));
+  Screen.Clear(x0+3*s,y0+3*s,x1-3*s,y1-3*s,Color(255,18,16,16));
+  Screen.Clear(x0+4*s,y0+4*s,x1-3*s,y1-3*s,Color(255,0,0,0));
+ }
+ static void Title(String title, Font fnt, int cy, int color) {
+  int w=fnt.StringWidth(title)*CleanXfac_1, h=fnt.GetHeight()*CleanYfac_1;
+  int padx=16*CleanXfac_1, pady=6*CleanYfac_1;
+  int x=(Screen.GetWidth()-w)/2;
+  Draw(x-padx,cy-pady,x+w+padx,cy+h+pady-CleanYfac_1);
+  Screen.DrawText(fnt,color,x,cy,title,DTA_CleanNoMove_1,true);
+ }
+}
+class LMMenuDelegate : DoomMenuDelegate {
+ override int DrawCaption(String title, Font fnt, int y, bool drawit) {
+  if (drawit) LMPlate.Title(title,fnt,10*CleanYfac_1,OptionMenuSettings.mTitleColor);
+  return (y+fnt.GetHeight()+12)*CleanYfac_1;
+ }
+ override bool DrawSelector(ListMenuDescriptor desc) {
+  if (!desc.mCenterText || desc.mSelectedItem<0) return false;
+  let item=ListMenuItemTextItem(desc.mItems[desc.mSelectedItem]);
+  if (!item) return false;
+  TextureID drop=TexMan.CheckForTexture("LMDROP",TexMan.Type_Any);
+  double half=PickFont(item.mFont).StringWidth(StringTable.Localize(item.mText))/2.0;
+  double cx=Screen.GetWidth()/2.0+(item.GetX()-160)*CleanXfac, cy=Screen.GetHeight()/2.0+(item.GetY()+3-100)*CleanYfac;
+  Screen.DrawTexture(drop,false,cx-(half+13)*CleanXfac,cy,DTA_CleanNoMove,true);
+  Screen.DrawTexture(drop,false,cx+(half+7)*CleanXfac,cy,DTA_CleanNoMove,true);
+  return true;
+ }
+}
+class LMListMenu : ListMenu {
+ override void Drawer() {
+  // The engine nudges long level names left to fit; centered text does not need that.
+  if (mDesc.mCenterText) for (int i=0;i<mDesc.mItems.Size();i++) { let it=ListMenuItemTextItem(mDesc.mItems[i]); if (it && it.GetX()!=160) it.SetX(160); }
+  // Dark plate behind the choices so they read over the title art or the level.
+  double top=1000, bottom=-1000, half=0;
+  for (int i=0;i<mDesc.mItems.Size();i++) {
+   let it=mDesc.mItems[i];
+   if (!it.Selectable() || !it.mEnabled) continue;
+   top=min(top,it.GetY()); bottom=max(bottom,it.GetY()+mDesc.mLinespacing);
+   half=max(half,it.GetWidth()/2.0);
+  }
+  if (bottom>top) {
+   double cx=Screen.GetWidth()/2.0, cy=Screen.GetHeight()/2.0;
+   int x0=int(cx+(-half-30)*CleanXfac), x1=int(cx+(half+30)*CleanXfac);
+   int y0=int(cy+(top-108)*CleanYfac), y1=int(cy+(bottom-96)*CleanYfac);
+   Screen.Dim(Color(0,0,0),0.72,x0,y0,x1-x0,y1-y0);
+   Screen.Clear(x0,y0,x1,y0+CleanYfac,Color(255,120,116,110));
+   Screen.Clear(x0,y1-CleanYfac,x1,y1,Color(255,40,38,36));
+  }
+  String title;
+  if (mDesc.mMenuName=='EpisodeMenu') title="LEVEL SELECT";
+  else if (mDesc.mMenuName=='SkillMenu') title="DIFFICULTY";
+  if (title!="") {
+   double cy=Screen.GetHeight()/2.0;
+   LMPlate.Title(title,BigFont,int(cy+(top-128-BigFont.GetHeight())*CleanYfac),Font.FindFontColor('LMWhite'));
+  }
+  Super.Drawer();
+ }
+}

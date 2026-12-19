@@ -25,6 +25,7 @@ def sprite(data,stem):
     off=b"grAb"+struct.pack(">ii",w//2,anchor)
     return data[:33]+struct.pack(">I",8)+off+struct.pack(">I",zlib.crc32(off))+data[33:]
 runpy.run_path("score.py")
+runpy.run_path("uiart.py")
 if Path("level.py").exists(): runpy.run_path("level.py")
 with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED) as pk:
     files=[f for f in P.rglob("*") if f.is_file() and f.suffix!='.png']
@@ -43,8 +44,9 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED) as pk:
             data+=bytes([10])+bytes([10]).join(f'mesa/ranger{i} sounds/ranger{i}.ogg'.encode() for i in range(len(quips)))+bytes([10])
         if file.parent.name=="sprites":data=sprite(data,file.stem)
         key=file.relative_to(P).as_posix()
-        if not (key in ('MAPINFO','ZSCRIPT','GAMEINFO','SNDINFO') or (key.startswith('maps/') and key.endswith('.wad')) or
-                (key.startswith('music/') and key.endswith('.mid')) or (key.startswith('sounds/') and key.endswith('.ogg')) or (key.startswith(('textures/','graphics/','sprites/')) and key.endswith('.png'))):
+        if not (key in ('MAPINFO','ZSCRIPT','GAMEINFO','SNDINFO','MENUDEF','TEXTCOLO') or
+                (key.startswith('fonts/') and (key.endswith('.png') or key.endswith('/font.inf'))) or (key.startswith('maps/') and key.endswith('.wad')) or
+                (key.startswith('music/') and key.endswith('.mid')) or (key.startswith('sounds/') and key.endswith('.ogg')) or (key.startswith(('textures/','graphics/','sprites/','flats/')) and key.endswith('.png'))):
             raise ValueError('Unexpected game asset '+key)
         pk.writestr(zipfile.ZipInfo(key),data,compress_type=zipfile.ZIP_DEFLATED)
 Path("../LarrysMind.building").replace("../LarrysMind.pk3")
