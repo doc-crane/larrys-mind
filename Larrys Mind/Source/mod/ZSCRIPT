@@ -31,10 +31,7 @@ class BigWheel : Actor {
  Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 2.0; }
  States { Spawn: RFWL ABCDEFGH 5 Bright; Loop; }
 }
-class TiltRide : BigWheel {
- Default { Scale 1.4; }
- States { Spawn: RFTL ABCD 6 Bright; Loop; }
-}
+// TiltRide (the swing ride) is a hazard now; see the Hazards section at the end.
 class LightStrand : BigWheel {
  Default { Scale 1.0; }
  States { Spawn: RFST AB 7 Bright; Loop; }
@@ -119,12 +116,7 @@ class ShiftRadio : EventHandler {
    startTic=level.time;
    S_ChangeMusic(String.Format("LMRUN%d",level.levelnum));
   }
-  // Opposing belts on the paired Center Court escalators.
-  if(level.levelnum==3 && abs(hero.pos.y)>8 && abs(hero.pos.y)<136 &&
-     hero.pos.x>=391 && hero.pos.x<790 && hero.pos.z<=hero.floorz+1) {
-   double belt=hero.pos.y>0 ? 1.0 : -1.0;
-   if(belt*hero.vel.x<2.4) hero.vel.x+=belt*0.65;
-  }
+  // The Center Court escalators are Boom conveyors in the map (hazards.py).
   if (pendingQuip && level.time>=subtitleEnd+3) {
    pendingQuip=false;
    isRanger=true;
@@ -325,20 +317,24 @@ class Superintendent : ShiftLead {
   Goto See;
  }
 }
-class Saguaro : Actor {
- Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION Scale 0.78; }
+class Saguaro : Prickly {
+ Default { Scale 0.78; }
+ override void BeginPlay() {Super.BeginPlay();spine=12;}
  States { Spawn: RMPL A -1; Stop; }
 }
-class Blossom : Actor {
- Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION Scale 0.92; }
+class Blossom : Prickly {
+ Default { Scale 0.92; }
+ override void BeginPlay() {Super.BeginPlay();spine=14;}
  States { Spawn: RMPL B -1; Stop; }
 }
-class Pear : Actor {
- Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION Scale 0.46; }
+class Pear : Prickly {
+ Default { Scale 0.46; }
+ override void BeginPlay() {Super.BeginPlay();spine=18;}
  States { Spawn: RMPL C -1; Stop; }
 }
-class Yucca : Actor {
- Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION Scale 0.32; }
+class Yucca : Prickly {
+ Default { Scale 0.32; }
+ override void BeginPlay() {Super.BeginPlay();spine=12;}
  States { Spawn: RMPL D -1; Stop; }
 }
 
@@ -999,4 +995,149 @@ class GoldCannon : BFG9000 {
   +FLOATBOB
  }
  States { Spawn: BFUG A -1 Bright; Stop; }
+}
+
+// ------------------------------------------------------------------ Hazards
+// Built by hazards.py. Like Doom's nukage and crushers they hurt anything that
+// walks into them, enemies included, and each one warns before it bites.
+class Hazard : Actor {
+ // Hurt without a source, so an enemy never blames the player (or the ride).
+ static void Hit(Actor from, Actor victim, int damage, Name kind, double push, double lift=0) {
+  if(!victim || victim.health<=0 || !victim.bSHOOTABLE || victim==from) return;
+  if(!victim.player && !victim.bISMONSTER) return;
+  if(victim.player && (victim.player.cheats & (CF_GODMODE|CF_GODMODE2))) damage=0;
+  if(damage>0) victim.DamageMobj(from,null,damage,kind,DMG_THRUSTLESS);
+  if(push>0) {
+   double a=from.AngleTo(victim);
+   victim.vel.xy+=(cos(a),sin(a))*push*(victim.player ? 1.0 : 80.0/max(80,victim.mass));
+   victim.vel.z+=lift;
+  }
+ }
+}
+// Arizona cacti. Spines prick whoever brushes the trunk or pads.
+class Prickly : Hazard {
+ int spine;
+ Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION }
+ override void Tick() {
+  Super.Tick();
+  if((level.maptime+spine)%12) return;
+  BlockThingsIterator near=BlockThingsIterator.Create(self,spine+40);
+  while(near.Next()) {
+   Actor t=near.thing;
+   if(!t || t.health<=0) continue;
+   if(Distance2D(t)>spine+t.radius || t.pos.z>pos.z+64) continue;
+   if(t.player || t.bISMONSTER) {Hit(self,t,3,'Cactus',2.5);if(t.player) t.A_StartSound("*pain50",CHAN_VOICE);}
+  }
+ }
+}
+class EscalatorLight : Actor {
+ Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION Scale 1.0; }
+ States { Spawn: LMES A -1 Bright; Stop; }
+}
+class EscalatorStop : EscalatorLight {
+ States { Spawn: LMES B -1 Bright; Stop; }
+}
+class WetFloorSign : Actor {
+ Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION Scale 0.62; }
+ States { Spawn: LMWF A -1; Stop; }
+}
+// Molten slag at the refinery. The sector does the burning; this hisses.
+class SlagHiss : Actor {
+ Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION }
+ States { Spawn: TNT1 A 70; TNT1 A 0 A_StartSound("lm/sizzle",CHAN_BODY,0,0.6,ATTN_STATIC); TNT1 A 0 A_Jump(128,1); Loop; TNT1 A 41; Loop; }
+}
+// A downed service drop arcing into a puddle. The puddle sector shocks.
+class DownedLine : Actor {
+ Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION Scale 1.0; }
+ States {
+ Spawn:
+  LMPW A 4 Bright;
+  LMPW B 3 Bright A_SpawnItemEx("ArcSpark",frandom(40,90),frandom(-50,10),2,frandom(-2,2),frandom(-2,2),frandom(2,5),0,SXF_NOCHECKPOSITION);
+  LMPW C 3 Bright A_StartSound("lm/arc",CHAN_BODY,0,0.8,ATTN_STATIC);
+  LMPW A 6 Bright A_Jump(160,"Spawn");
+  LMPW A 30;
+  Loop;
+ }
+}
+class ArcSpark : Actor {
+ Default { +NOBLOCKMAP +NOINTERACTION RenderStyle "Add"; Scale 0.8; }
+ States { Spawn: LMZP ABC 3 Bright; Stop; }
+ override void Tick() {Super.Tick();vel.z-=0.4;}
+}
+// The baler at the Elk Grove dock: a ceiling crusher on arg0's tag.
+class BalerMotor : Actor {
+ Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION }
+ override void PostBeginPlay() {
+  Super.PostBeginPlay();
+  // Ceiling_CrushAndRaise(tag, speed, damage, Doom-style crush)
+  level.ExecuteSpecial(42,null,null,false,args[0],args[1],args[2],1);
+ }
+ States { Spawn: TNT1 A -1; Stop; }
+}
+// Rotary Fest bumper cars. They run loose round the arena on the ceiling grid,
+// bounce off walls and the parked cars, and ram anyone on the floor.
+class LooseBumperCar : Hazard {
+ Vector2 home;
+ int bumpWait;
+ Default {
+  Radius 22; Height 30; Speed 5; MaxStepHeight 4; Mass 1000; Scale 0.78;
+  +SOLID +DONTSPLASH +NOTAUTOAIMED
+ }
+ override void PostBeginPlay() {Super.PostBeginPlay();home=pos.xy;angle=frandom(0,360);}
+ override void Tick() {
+  Super.Tick();
+  if(IsFrozen()) return;
+  if(bumpWait>0) bumpWait--;
+  // Stay on the arena floor: steer home if the car wanders too far.
+  if((pos.xy-home).Length()>300) angle=VectorAngle(home.x-pos.x,home.y-pos.y)+frandom(-20,20);
+  Vector2 step=(cos(angle),sin(angle))*speed;
+  BlockThingsIterator near=BlockThingsIterator.Create(self,radius+60);
+  while(near.Next()) {
+   Actor t=near.thing;
+   if(!t || t==self || t.health<=0 || !(t.player || t.bISMONSTER)) continue;
+   if(Distance2D(t)>radius+t.radius+6 || t.pos.z>pos.z+height) continue;
+   if(bumpWait<=0) {
+    Hit(self,t,12,'BumperCar',9,3);
+    A_StartSound("lm/bump",CHAN_BODY);
+    bumpWait=18;
+   }
+  }
+  if(!TryMove(pos.xy+step,0)) {
+   A_StartSound("lm/bump",CHAN_BODY,0,0.6);
+   angle+=180+frandom(-60,60);
+  }
+  else if(random(0,99)<2) angle+=frandom(-35,35);
+ }
+ States { Spawn: RFBC A -1; Stop; }
+}
+// The swing ride. Rests for a few seconds, rings its bell, then spins for ten
+// with the chairs flung out over the fence: anyone under them gets knocked
+// flying. Standing right by the centre pole or well outside the ring is safe.
+class TiltRide : Hazard {
+ const Rest=210; const Warn=45; const Spin=350;
+ int phase;
+ Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION Scale 1.4; }
+ override void Tick() {
+  Super.Tick();
+  if(IsFrozen()) return;
+  int t=(level.maptime+phase)%(Rest+Warn+Spin);
+  bool spinning=t>=Rest+Warn;
+  if(t==Rest || t==Rest+20) A_StartSound("lm/bell",CHAN_AUTO,0,1.0,0.6);
+  if(t==Rest+Warn) SetStateLabel("Spin");
+  if(t==0) SetStateLabel("Spawn");
+  if(!spinning || t%6) return;
+  BlockThingsIterator near=BlockThingsIterator.Create(self,260);
+  while(near.Next()) {
+   Actor a=near.thing;
+   if(!a || a.health<=0) continue;
+   double d=Distance2D(a);
+   if(d<90 || d>235+a.radius || a.pos.z>pos.z+120) continue;
+   Hit(self,a,10,'SwingRide',7,4);
+   a.A_StartSound("lm/bump",CHAN_AUTO);
+  }
+ }
+ States {
+ Spawn: RFTL ABCD 6 Bright; Loop;
+ Spin: RFTL EFGH 2 Bright; Loop;
+ }
 }

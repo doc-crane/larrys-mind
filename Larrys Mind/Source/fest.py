@@ -4,6 +4,7 @@ Y decreases on the walk up the page. Only xy() converts into map space.
 from math import sin,cos,pi
 from shapely.geometry import LineString,Point,Polygon,box
 from secret import gold_room,hidden_door,closet,lift
+import hazards
 
 def xy(x,y): return round(6*(x-610)),round(6*(650-y))
 
@@ -239,4 +240,4 @@ def make_fest(layer,sign,obj,doors):
     mob(-2300,1080,12001,330);mob(-1800,1100,12004,220);mob(-2400,1200,12003,0);mob(-1780,1200,12005,240)
     mob(-1560,1240,12004,200,True);mob(-2440,600,12003,0,True);mob(-1900,1150,12001,270,True)
     for x,y,n in [(-1400,1260,2046),(-2460,-160,2012),(-1400,-160,2049),(-2420,1060,2012),(-1720,1060,17),(-2200,-150,2019),(-1680,120,2011)]:obj(x,y,n)
-
+    hazards.fest(obj,xy)

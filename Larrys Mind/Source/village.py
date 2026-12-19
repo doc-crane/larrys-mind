@@ -1,6 +1,7 @@
 """MAP02 - a compressed Elk Grove Village, Illinois. North is up."""
 from shapely.geometry import box
 from secret import gold_room,hidden_door,closet,lift
+import hazards
 def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     grass,road,brick,sky='ILGRASS','ILROAD','ILBRICK','F_SKY1'
     curb,wood,metal='ILCURB','ILPLANK','RMDECK'
@@ -225,3 +226,4 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     obj(776,-455,2013);obj(837,-455,2049)
     wine(666,-220,55)
     obj(1079,-179,12004,180,True,True)
+    hazards.village(layer,obj,sign)
