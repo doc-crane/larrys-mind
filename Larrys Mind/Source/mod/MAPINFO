@@ -105,7 +105,10 @@ DoomEdNums {
  12012 = Pear
  12013 = Yucca
 }
-// Same five Doom skills, but with text names so they use the game's menu font.
+// Five skills in Doom's shape and the game's voice. The taglines under the menu
+// live in LMListMenu (mod/ZSCRIPT). Enemy counts per skill come from the map
+// scripts (skill_pass in level.py): easy flags drop about 40% of each map's
+// threat, normal is the tuned curve, hard flags add about half again.
 clearskills
 skill baby
 {
@@ -114,28 +117,29 @@ skill baby
  DamageFactor = 0.5
  EasyBossBrain
  SpawnFilter = Baby
- Name = "$SKILL_BABY"
- Key = "p"
+ Name = "Mom's Driving"
+ Key = "m"
 }
 skill easy
 {
+ AmmoFactor = 1.5
  EasyBossBrain
  SpawnFilter = Easy
- Name = "$SKILL_EASY"
- Key = "w"
+ Name = "Funnel Cake Break"
+ Key = "f"
 }
 skill normal
 {
  SpawnFilter = Normal
- Name = "$SKILL_NORMAL"
- Key = "b"
+ Name = "Clocking In"
+ Key = "c"
  DefaultSkill
 }
 skill hard
 {
  SpawnFilter = Hard
- Name = "$SKILL_HARD"
- Key = "e"
+ Name = "Double Shift"
+ Key = "d"
 }
 skill nightmare
 {
@@ -145,7 +149,7 @@ skill nightmare
  DisableCheats
  RespawnTime = 12
  SpawnFilter = Nightmare
- Name = "$SKILL_NIGHTMARE"
- MustConfirm
- Key = "m"
+ Name = "Yo What The Fuck"
+ MustConfirm = "Yo, what the fuck are you doin? They're fast, they get back up, and there's no cheating. Clock in anyway?"
+ Key = "y"
 }

@@ -938,6 +938,30 @@ class LMListMenu : ListMenu {
    double cy=Screen.GetHeight()/2.0;
    LMPlate.Title(title,BigFont,int(cy+(top-128-BigFont.GetHeight())*CleanYfac),Font.FindFontColor('LMWhite'));
   }
+  // Each difficulty says what it does, in plain terms, under the list.
+  if (mDesc.mMenuName=='SkillMenu' && bottom>top) {
+   static const String tags[] = {
+    "Double ammo, half the hurt. Mom's got snacks.",
+    "Fewer of these assholes. Half again the ammo.",
+    "Larry's shift as tuned. Worse at every stop.",
+    "A lot more of them. Same ammo. Count shells.",
+    "Fast, mean, they get back up. Double ammo."
+   };
+   int sel=-1, n=0;
+   for (int i=0;i<mDesc.mItems.Size();i++) {
+    if (!mDesc.mItems[i].Selectable()) continue;
+    if (i==mDesc.mSelectedItem) sel=n;
+    n++;
+   }
+   if (sel>=0 && sel<tags.Size()) {
+    String tag=tags[sel];
+    double cy=Screen.GetHeight()/2.0;
+    int w=SmallFont.StringWidth(tag)*CleanXfac, h=SmallFont.GetHeight()*CleanYfac;
+    int x=(Screen.GetWidth()-w)/2, y=int(cy+(bottom-89)*CleanYfac);
+    Screen.Dim(Color(0,0,0),0.72,x-6*CleanXfac,y-3*CleanYfac,w+12*CleanXfac,h+5*CleanYfac);
+    Screen.DrawText(SmallFont,Font.FindFontColor('LMWhite'),x,y,tag,DTA_CleanNoMove,true);
+   }
+  }
   Super.Drawer();
  }
 }
