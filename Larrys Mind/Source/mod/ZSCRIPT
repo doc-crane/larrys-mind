@@ -282,6 +282,12 @@ class ShiftLead : DoomImp {
  }
 }
 class Superintendent : ShiftLead {
+ override void PostBeginPlay() {
+  Super.PostBeginPlay();
+  // He gets tougher each level, in step with the guns you have: 550, 700, 850, 1000.
+  int hp=400+150*clamp(level.levelnum,1,4);
+  health=hp; StartHealth=hp;
+ }
  Default {
   Health 800; Speed 10; Scale 0.85; Height 112; Radius 34;
   Tag "Superintendent"; PainChance 50; Mass 700;

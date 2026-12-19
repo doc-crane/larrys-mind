@@ -21,7 +21,7 @@ build.py takes the indexed art, ZScript, audio and map scripts and builds Larrys
 - Every map is a Python script running through the same sector compiler. **level.py** has the compiler and Arizona. **village.py** is Elk Grove, **mall.py** is Woodfield and **fest.py** is Rotary Fest.
 - **mod/MAPINFO** sets the chapter order, Level Select and actor numbers. Enemy IDs are 12001 Shift Lead, 12002 Superintendent, 12003 Smoke Dude, 12004 Foot Racer and 12005 Wine Lady.
 - **mod/ZSCRIPT** covers movement, attacks, captions, cooldowns, hints, escalators and the car radio intro (ShiftRadio). **mod/SNDINFO** maps the sound names.
-- Weapons arrive one tier per map: shotgun and chaingun in Arizona, super shotgun in Elk Grove, rockets at Woodfield, plasma at Rotary Fest. Later maps still place the earlier weapons for Level Select starts. Shift Lead plays Doom's imp, Foot Racer the pinky, and the Superintendent sits between a Hell Knight and a Baron.
+- Weapons arrive one tier per map: shotgun and chaingun in Arizona, super shotgun in Elk Grove, rockets at Woodfield, plasma at Rotary Fest. Later maps still place the earlier weapons for Level Select starts. Shift Lead plays Doom's imp, Foot Racer the pinky, and the Superintendent gets tougher each level (550, 700, 850, 1000 HP). Encounters ramp up the same way: Arizona is mostly Shift Leads and meets each other enemy alone first, Elk Grove brings pairs and small squads, Woodfield full mixed squads, and Rotary Fest the biggest crowds. When moving enemies, keep each map's total threat (enemy health times damage, summed per fight) above the map before it.
 - Smoke Dude shoots a three-cloud spread. Foot Racer has no ranged attack. Wine Lady keeps hold of her glass, and only the wine flies.
 
 ## Voices
