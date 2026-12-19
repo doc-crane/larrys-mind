@@ -1,0 +1,130 @@
+"""MAP02 - a compressed Elk Grove Village, Illinois. North is up."""
+from shapely.geometry import box
+def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
+    grass,road,brick,sky='ILGRASS','ILROAD','ILBRICK','F_SKY1'
+    curb,wood,metal='ILCURB','ILPLANK','RMDECK'
+    def out(a,b,x,y,h=0,f=grass,w=brick,light=196,c=640,**kw):
+        layer(box(a,b,x,y),h,c,light,f,sky,w,**kw)
+    def deco(x,y,i):obj(x,y,12020+i)
+    def tree(x,y,kind=1):
+        deco(x,y,kind)
+        out(x-13,y-13,x+13,y+13,32,grass,wood,153)
+    def block(a,b,x,y,h=94,w="ILCARGO"):
+        out(a,b,x,y,h,metal,w,175)
+    def overhead(x,y,width,name):
+        out(x-20,y,x,y+width,0,road,brick,212,176)
+        sign(x,y,x,y+width,name)
+    def locked(x,y,tag,tex,key):
+        slab(x-48,y,x+80,y+224,0,128,182)
+        slab(x-18,y,x+50,y+48,0,0)
+        slab(x-18,y+176,x+50,y+224,0,0)
+        slab(x,y+48,x+32,y+176,0,0,195,id=tag)
+        doors[tag]=(tex,key)
+    # Higgins Road & Arlington Heights Road. Pasture west of the road.
+    out(-685,-245,490,1000,4)
+    out(-109,-245,109,1000,0,road)
+    out(-5,-245,5,292,0,'ILYELLOW')
+    out(-5,522,5,984,0,'ILYELLOW')
+    for x in [-105,101]:out(x,-245,x+4,1000,0,'ILWHITE')
+    out(-685,292,890,522,0,road)
+    for a,b in [(-685,-113),(113,878)]:out(a,402,b,412,0,'ILYELLOW')
+    for x in range(-100,100,25):
+        for y in [252,530]:out(x,y,x+14,y+34,0,'ILWHITE')
+    out(490,243,878,292,5,curb)
+    out(490,522,878,571,5,curb)
+    out(-505,545,-155,919,9)
+    # Timber rails with posts enclose the noncombatant elk.
+    for a,b,x,y in [(-518,549,-147,555),(-518,914,-147,920),(-518,550,-512,920),(-153,550,-147,920)]:
+        out(a,b,x,y,35,wood,wood,178)
+    for y in [552,917]:
+        for x in [-515,-392,-270,-150]:out(x-5,y-5,x+5,y+5,48,wood,wood)
+    for y in (673,795):out(-155,y-5,-145,y+5,48,wood,wood)
+    for x,y in [(-260,635),(-418,814),(-325,853)]:deco(x,y,0)
+    # Water tower, street blades and the welcome sign.
+    deco(169,797,3);block(137,765,201,830,40,brick)
+    deco(-134,251,6);deco(161,249,5);out(130,259,200,284,32,grass,brick)
+    for x,y,k in [(-310,133,2),(-420,-156,1),(360,150,1),(322,23,2),
+                  (-615,610,1),(-564,921,2),(-336,936,1),(405,599,2),(389,857,1),
+                  (-182,-133,1),(196,-152,1),(-608,174,1),(-633,32,2)]:tree(x,y,k)
+    # A Busse Woods shelter and concealed supply stop.
+    slab(-685,88,-456,275,4,108,142)
+    out(-645,275,-485,290,4,grass,brick,208,156)
+    out(-456,88,-446,275,4,grass,brick,187,156)
+    out(-685,78,-456,88,4,grass,brick,187,156)
+    sign(-645,275,-485,275,'ILWOOD')
+    for x in (-683,-481):slab(x,244,x+24,275,0,0)
+    out(-665,108,-498,203,4,wood,wood,165,108,special=1024)
+    obj(-570,144,2013);obj(-537,161,2049)
+    obj(0,0,1,90);obj(-48,-52,2012);obj(88,153,2049);obj(-83,162,2018)
+    wine(-68,430,270);foe(102,625,260);runner(-431,383,330);smoker(398,453,200)
+    obj(-211,465,2035);obj(-255,482,2035);obj(227,328,2008);obj(365,394,2012)
+    # Pirates' Cove. A boardwalk crosses a shallow boating pond.
+    out(-421,965,452,1920,4)
+    out(-355,1120,369,1850,-13,"FWATER1",brick,184)
+    out(-96,945,96,1120,4,wood,wood,212,167)
+    slab(-96,1015,96,1081,4,119,176)
+    sign(-96,1015,96,1015,'ILCOVE')
+    for x in [-117,96]:block(x,1014,x+21,1082,165,wood)
+    out(-68,1110,68,1420,4,wood,wood)
+    out(-242,1380,242,1560,8,wood,wood)
+    out(-109,1474,109,1680,18,wood,wood)
+    out(-83,1524,83,1610,27,wood,wood,242)
+    out(-125,1660,125,1778,40,wood,wood)
+    deco(0,1719,4)
+    for x in [-74,74]:
+        for y in [1135,1240,1340]:out(x-6,y-6,x+6,y+6,42,wood,wood)
+    for x,y,k in [(-330,1010,2),(213,1052,1),(-389,1241,1),(411,1416,2),(-337,1797,2),(346,1806,1),(-190,1866,1),(198,1860,2)]:tree(x,y,k)
+    obj(0,1562,5);obj(0,1189,82);obj(-186,1428,2049);obj(201,1462,2012)
+    smoker(-167,1495,275);runner(180,1431,225);wine(-276,1226,300);foe(308,1645,235)
+    # Blue gate spans the full road. Dock truss and covered freight hall.
+    slab(878,292,1380,522,0,128,150)
+    overhead(878,295,224,'ILPARK')
+    locked(960,295,11,'ILBLUE',130)
+    for x in (1072,1162,1260,1343):slab(x,292,x+24,522,0,122,219)
+    for x in (1086,1218):
+        slab(x,292,x+43,342,0,0);slab(x,480,x+43,522,0,0)
+    runner(1138,367,180);obj(1178,461,2012);obj(1286,373,2002);obj(1315,378,2048)
+    # Warehouse district. Loop round two loading buildings to the freight yard.
+    out(1380,-146,2310,959,0,road,brick,185)
+    out(1380,294,1400,518,0,road,brick,199,176)
+    sign(1380,294,1380,518,'ILPORT')
+    for y in (48,722):
+        out(1404,y,2280,y+7,0,'ILYELLOW')
+        for x in range(1430,2270,113):out(x,y-65,x+4,y,0,'ILWHITE')
+    for x,y in [(1535,102),(1972,615),(1840,-53)]:
+        deco(x,y,7);out(x-40,y-19,x+46,y+16,30,road,'ILCARGO')
+    for a,b,x,y in [(1550,227,1810,315),(1640,487,1880,572),(1932,113,2034,357),(2093,480,2187,717)]:
+        block(a,b,x,y,112)
+    block(1660,230,1800,310,197)
+    block(1486,635,1562,725,66,brick)
+    block(1804,726,1878,835,77,brick)
+    out(1575,829,1735,845,0,road,brick,200,170)
+    slab(1575,845,1735,959,0,128,154)
+    slab(1575,924,1735,959,0,0);sign(1575,924,1735,924,'ILDOCK')
+    obj(1650,886,2003);obj(1614,904,2046)
+    obj(1582,410,2004);obj(1634,403,17);obj(2109,98,17);obj(1752,748,2012)
+    obj(2263,603,2018);obj(2234,537,2012);obj(2045,444,2049)
+    for x,y in [(1630,333),(1902,593),(2074,53)]:obj(x,y,2035)
+    wine(1654,414,180);foe(1520,568,210);runner(1884,142,150);smoker(1998,454,183)
+    wine(2232,842,225);runner(2176,180,150);foe(1874,824,240,True)
+    # Final cargo depot. The Superintendent carries the red key.
+    slab(2310,295,2550,519,0,128,151)
+    overhead(2310,295,224,'ILPORT')
+    slab(2370,295,2412,519,0,123,218)
+    slab(2490,295,2522,519,0,123,218)
+    out(2550,10,3480,834,0,road,brick,192)
+    for x in (2690,3220):
+        for y in (130,548):block(x,y,x+92,y+160,110)
+    for y in (322,489):out(2550,y,3460,y+6,0,'ILYELLOW')
+    out(2850,305,3134,519,10,metal,'ILCARGO')
+    out(2882,337,3102,487,22,metal,'ILCARGO',224)
+    obj(3020,410,12002,180,False,True)
+    wine(3080,672,205);smoker(3074,119,132)
+    foe(3353,439,180,True)
+    obj(2621,531,2012);obj(2660,433,17);obj(2864,762,2049);obj(2883,58,2012)
+    slab(3480,295,3820,519,0,128,188)
+    overhead(3480,295,224,'ILHOME')
+    locked(3540,295,12,'RMLIFT',129)
+    slab(3770,375,3820,439,0,0);sign(3770,375,3770,439,'RMEXIT',243)
+    slab(3715,375,3770,439,0,110,240)
+

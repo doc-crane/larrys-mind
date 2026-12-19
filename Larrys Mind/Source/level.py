@@ -1,0 +1,228 @@
+"""Larry's Mind / Visiting Arizona. UDMF layer compiler and map. Positive Y is north."""
+from shapely.geometry import box, Polygon,Point
+from shapely.ops import unary_union, polygonize
+from shapely import get_parts
+from pathlib import Path
+from struct import pack
+from math import pi,cos,sin
+import random
+rng=random.Random(49)
+layers=[]; things=[]; signs=[]; doors={}
+SAND,ROCK,STEEL,PIPE,SKY='RMSAND','RMROCK','RMDECK','RMPIPE','F_SKY1'
+def layer(poly,h=0,c=512,light=202,f=SAND,t=SKY,wall=ROCK,**extras):
+ if isinstance(poly,list): poly=Polygon(poly)
+ assert poly.is_valid,poly
+ layers.append((poly,dict(heightfloor=h,heightceiling=c,lightlevel=light,texturefloor=f,textureceiling=t,**extras),wall))
+def slab(a,b,x,y,h=0,c=128,l=160,**kw):
+ layer(box(a,b,x,y),h,c,l,STEEL,STEEL,PIPE,**kw)
+def rock(x,y,rx,ry,h=116,light=184,n=8):
+ pts=[]
+ for i in range(n):
+  t=2*pi*(i+.2)/n
+  pts.append((round(x+rx*rng.uniform(.8,1.15)*cos(t)),round(y+ry*rng.uniform(.8,1.15)*sin(t))))
+ layer(pts,h,512,light,ROCK)
+def obj(x,y,typ,angle=270,hard=False,ambush=False):
+ things.append(dict(x=float(x),y=float(y),type=typ,angle=angle,skill1=not hard,skill2=not hard,skill3=not hard,skill4=True,skill5=True,single=True,coop=True,dm=True,ambush=ambush))
+def foe(x,y,ang=270,hard=False,sentry=True):obj(x,y,12001,ang,hard,sentry)
+def plant(x,y,n=0):obj(x,y,12010+n)
+def sign(x,y,X,Y,texture,special=0):
+ signs.append((box(min(x,X)-0.1,min(y,Y)-0.1,max(x,X)+.1,max(y,Y)+.1),texture,special))
+# Initial overlook. The thin sky sectors at the rim open a view into Monument Valley.
+layer([(-216,-136),(-116,-224),(114,-220),(204,-127),(190,53),(332,98),(420,192),(516,192),(516,448),(382,448),(260,616),(111,674),(-156,674),(-365,572),(-475,436),(-588,426),(-588,148),(-363,102),(-174,40)])
+layer([(-156,674),(111,674),(260,616),(272,649),(112,712),(-165,712),(-383,602),(-365,572)],8,8,200,ROCK)
+layer([(-365,572),(-156,674),(-165,712),(-383,602)],8,8,200,ROCK)
+rock(-236,110,102,76,137);rock(-220,98,65,58,226)
+rock(241,76,95,85,88);rock(261,69,66,65,156)
+rock(198,465,63,61,82);rock(215,482,44,39,149)
+rock(-300,438,76,76,52); rock(-324,484,59,65,125)
+rock(36,-191,86,51,72)
+obj(0,0,1,90)
+for x,y,n in [(-116,155,0),(156,212,1),(-84,130,2),(-94,98,3),(89,111,3),(-150,480,1),(40,589,0),(163,406,2),(212,336,3),(-264,384,3),(-114,-97,2),(-176,194,3),(-420,185,1),(346,155,2),(333,428,0)]:plant(x,y,n)
+def smoker(x,y,ang):obj(x,y,12003,ang,False,True)
+def runner(x,y,ang):obj(x,y,12004,ang,False,True)
+def wine(x,y,ang):obj(x,y,12005,ang,False,True)
+wine(42,218,253);foe(-36,245,270,False,False);smoker(-160,300,290);runner(161,331,248)
+foe(-383,280,0);foe(365,306,185,True)
+obj(0,-15,2018);obj(-68,-79,2012);obj(-92,-62,2049);obj(270,210,2012);obj(294,231,2011)
+obj(-259,242,2035);obj(-279,276,2035);obj(88,532,2008)
+# West adit, a dogleg under a low roof with alternating light bands.
+slab(-908,180,-514,404,0,128,132)
+slab(-595,122,-514,180,0,0,199)
+slab(-595,404,-514,462,0,0,199)
+sign(-514,122,-514,180,'RMLAMP');sign(-514,404,-514,462,'RMLAMP')
+slab(-756,180,-628,204,0,0,180)
+sign(-756,204,-628,204,'RMMINE')
+for x in [-858,-756,-632,-548]:
+ slab(x,180,x+24,404,0,116,202)
+for x in [-820,-608]:
+ slab(x,180,x+42,221,0,0)
+ slab(x,363,x+42,404,0,0)
+smoker(-719,329,0);obj(-690,247,2008)
+# Mine is carved out to the north. Ascend steps to an open quarry.
+slab(-1088,214,-864,652,0,136,144)
+slab(-864,406,-832,534,0,0,135)
+sign(-864,406,-864,534,'RMAZ')
+for i in range(5): slab(-1088,462+i*38,-864,500+i*38,8*(i+1),152,142+i*14)
+runner(-978,428,270);obj(-1048,272,2012);obj(-1010,274,2049)
+layer([(-1088,652),(-1360,661),(-1514,816),(-1512,1150),(-1356,1296),(-774,1296),(-568,1130),(-565,826),(-721,686),(-864,652)],40,512,200)
+layer([(-1356,1296),(-774,1296),(-568,1130),(-555,1158),(-765,1326),(-1378,1326)],57,57,184,ROCK)
+rock(-1308,922,96,103,134);rock(-1316,906,70,68,215)
+rock(-798,868,78,72,95);rock(-809,850,54,53,175)
+rock(-1450,1142,80,60,125)
+# Key dais with two steps
+layer(box(-1152,976,-896,1200),52,512,198,STEEL,SKY,PIPE)
+layer(box(-1128,1000,-920,1176),64,512,227,STEEL,SKY,PIPE)
+layer(box(-1104,1024,-944,1152),76,512,240,STEEL,SKY,PIPE)
+obj(-1024,1090,6);obj(-1024,949,82);obj(-997,933,2049)
+runner(-1240,776,315);smoker(-718,1092,214);smoker(-979,1195,270)
+for x,y in [(-1386,1038)]:foe(x,y,300 if x<-1000 else 226)
+wine(-678,819,198);foe(-1096,1145,270,True)
+for x,y,n in [(-1145,744,1),(-1190,768,3),(-1412,853,0),(-1390,832,2),(-878,1130,1),(-900,1100,2),(-715,962,3),(-632,928,1),(-1164,1219,2),(-764,758,3)]:plant(x,y,n)
+obj(-1230,1084,2035);obj(-1210,1040,2035);obj(-663,1011,2012);obj(-1272,1187,2002);obj(-1250,1223,2048)
+# Hidden supply room behind a panel marked B-07.
+slab(-1280,270,-1088,382,0,128,215,special=1024)
+slab(-1112,294,-1088,358,0,0,140,id=8)
+slab(-1112,270,-1088,294,0,0)
+slab(-1112,358,-1088,382,0,0)
+doors[8]=('RMCACHE',0)
+obj(-1204,324,2013);obj(-1252,324,2003);obj(-1246,364,2046)
+# East security gate and refinery
+def gate(x,y,tag,tex,key):
+ slab(x-48,y-44,x+84,y+172,0,128,196)
+ slab(x-48,y-44,x+84,y,0,0)
+ slab(x-48,y+128,x+84,y+172,0,0)
+ slab(x,y,x+32,y+128,0,0,180,id=tag)
+ doors[tag]=(tex,key)
+slab(464,192,864,448,0,128,175)
+gate(546,256,1,"RMGATE",131)
+slab(630,192,758,216,0,0)
+sign(630,216,758,216,'RMYARD')
+slab(664,216,696,448,0,124,232)
+obj(723,258,2012);obj(778,258,2049);wine(773,381,190)
+slab(864,128,1320,512,0,160,144)
+for x in [940,1172]:
+ for y in [184,392]:slab(x,y,x+64,y+64,0,0)
+slab(864,298,1320,342,0,144,208)
+runner(908,152,160);smoker(1236,285,185);foe(1284,460,185)
+obj(1082,195,2004);obj(1114,204,17);obj(1096,479,2012);obj(1060,468,2018)
+obj(1153,364,2035);obj(1123,375,2035)
+slab(1192,512,1320,528,0,0)
+sign(1192,512,1320,512,'RMWARN')
+slab(1320,244,1544,396,0,144,178)
+for x in (1336,1424,1512):slab(x,244,x+22,396,0,128,236)
+# Final yard. Broken rock cover and sunken central fighting ring.
+layer([(1544,244),(1516,44),(1690,-137),(1902,-194),(2230,-134),(2490,40),(2558,222),(2558,438),(2420,639),(2168,753),(1783,708),(1580,601),(1544,396)],0,512,203)
+layer([(1580,601),(1783,708),(2168,753),(2420,639),(2440,665),(2172,789),(1775,736),(1556,632)],13,13,200,ROCK)
+rock(1764,132,90,92,123);rock(1743,161,57,63,187)
+rock(1810,517,90,86,72);rock(1808,556,76,51,136)
+rock(2260,78,92,68,119);rock(2291,71,68,54,205)
+rock(2310,496,65,83,108);rock(2334,516,55,56,158)
+def octagon(x,y,r):
+ return [(round(x+r*cos((i+.5)*pi/4)),round(y+r*sin((i+.5)*pi/4))) for i in range(8)]
+for r,h in [(213,-12),(179,-24),(136,-36)]:layer(octagon(2056,302,r),h,512,193,STEEL,SKY,PIPE)
+obj(2122,323,12002,180,False,True)
+smoker(1970,580,210);runner(2033,-35,150);wine(2440,352,181)
+for x,y,n in [(1600,205,1),(1658,471,0),(1698,435,3),(1894,172,2),(2088,657,0),(2121,645,3),(2356,144,2),(2360,395,3),(2200,-74,1),(1894,-114,0),(1870,-105,2)]:plant(x,y,n)
+for x,y,t in [(1610,380,2049),(1598,351,17),(2072,559,2012),(2100,549,17),(2012,10,2012),(2170,5,2049),(2404,209,2011),(2360,237,2011)]:obj(x,y,t)
+slab(2496,194,2848,450,0,128,180)
+gate(2576,256,2,'RMLIFT',129)
+slab(2792,290,2848,354,0,0)
+sign(2792,290,2792,354,'RMEXIT',243)
+slab(2744,290,2792,354,0,112,248)
+sign(2688,450,2816,450,'RMBOSS')
+
+# Sky parapets and wayfinding above the four approaches
+def header(rect,face,label,ceiling,base=0):
+ layer(box(*rect),base,ceiling+48,200,SAND,SKY,ROCK)
+ sign(*face,label)
+header((-514,180,-494,404),(-514,180,-514,404),'RMHEAD',128)
+header((436,192,464,448),(464,192,464,448),'RMEAST',128)
+header((2476,194,2496,450),(2496,194,2496,450),'RMOUT',128)
+header((-1088,652,-864,676),(-1088,652,-864,652),'RMRETN',152,40)
+header((1544,244,1564,396),(1544,244,1544,396),'RMSEC',144)
+def compile_map(number):
+ mapname='MAP%02d'%number
+ # Cut all polygon boundaries into a planar graph. Assign each face its topmost material.
+ from shapely.geometry.polygon import orient
+ import json
+ sections=[]; sides=[]; lines=[]; points={}; edges={}; attrs=[]; faces=[]
+ def emit(tag,attrs):
+  def lit(v):return json.dumps(v,separators=(',',':'))
+  return tag+'{'+''.join(str(k)+'='+lit(v)+';' for k,v in attrs.items())+'}\n'
+ def vertex(xy):
+  if xy not in points:points[xy]=len(points)
+  return points[xy]
+ def addface(geom,idx):
+  face=orient(geom,sign=-1)
+  for ring in [face.exterior,*face.interiors]:
+   for a,b in zip(ring.coords,list(ring.coords)[1:]):
+    if a==b: continue
+    assert (a,b) not in edges
+    edges[(a,b)]=idx
+  faces.append((geom,idx))
+ if number==1:layer(box(-2100,-600,3330,1800),110,110,202,ROCK)
+ else:layer(box(-2600,-1600,4500,3300),30,30,180,"ILBRICK",SKY,"ILBRICK")
+ layers.insert(0,layers.pop())
+ for shape in polygonize(unary_union([p.boundary for p,_,_ in layers])):
+  pt=shape.representative_point()
+  item=next(((att,w) for p,att,w in reversed(layers) if p.contains(pt)),None)
+  if item and not (item[0]["heightceiling"]==0 and "id" not in item[0]):
+   if item not in attrs:attrs.append(item)
+   addface(shape,attrs.index(item))
+ def attach(idx,other,a,b):
+  att,w=attrs[idx]
+  kw={'sector':idx}
+  if other is None:
+   kw["texturemiddle"]=("ILBRICK" if number==2 else PIPE) if att["textureceiling"]!=SKY else w
+  else:
+   oa,ow=attrs[other]
+   kw.update(texturebottom=ow,texturetop=ow)
+   if oa.get('id') in doors:kw['texturetop']=doors[oa['id']][0]
+   if att['textureceiling']==SKY and oa['textureceiling']!=SKY:kw['texturetop']=PIPE
+  for shape,name,special in signs:
+   if shape.covers(Point(a)) and shape.covers(Point(b)):
+    kw['texturemiddle' if other is None else 'texturetop']=name
+    if special:action.update(special=special,playeruse=True)
+  sides.append(emit('sidedef',kw))
+  return len(sides)-1
+ for (a,b),front in edges.items():
+  back=edges.get((b,a))
+  if back==front:continue
+  if back!=None:
+   isDoor=attrs[front][0].get('id') in doors
+   if isDoor or (attrs[back][0].get('id') not in doors and back<front):continue
+  action={}
+  m=dict(v1=vertex(a),v2=vertex(b),sidefront=attach(front,back,a,b))
+  if back is not None:
+   m.update(sideback=attach(back,front,b,a),twosided=True)
+   tag=attrs[back][0].get('id')
+   if tag in doors and attrs[front][0]['heightceiling']>0:
+    tex,key=doors[tag]
+    action.update(special=13 if key else 11,arg0=tag,arg1=24,playeruse=True,repeatspecial=True)
+    if key:action['arg3']=key
+  else:m['blocking']=True
+  lines.append(emit('linedef',dict(m,**action)))
+ sections=[emit('sector',att) for att,w in attrs]
+ verts=[emit('vertex',{'x':round(x,5),'y':round(y,5)}) for x,y in points]
+ for t in things:
+  xy=Point(t['x'],t['y'])
+  a=next((attrs[i][0] for g,i in faces if g.covers(xy)),None)
+  if not a or a['heightceiling']-a['heightfloor']<56:print('Outside',t)
+ text='namespace="ZDoom";\n'+''.join(verts+sections+sides+lines+[emit('thing',t) for t in things])
+ assert 'special=243;' in text
+ lumps=[(mapname.encode(),b''),(b'TEXTMAP',text.encode()),(b'ENDMAP',b'')]
+ body=b'';directory=b''
+ for name,data in lumps:
+  directory+=pack('<II8s',len(body)+12,len(data),name)
+  body+=data
+ Path('mod/maps/'+mapname+'.wad').write_bytes(pack('<4sII',b'PWAD',len(lumps),len(body)+12)+body+directory)
+ print(mapname,len(lines),'lines,',len(sections),'sectors,',len(things),'things')
+
+compile_map(1)
+layers.clear()
+things.clear()
+signs.clear()
+doors.clear()
+from village import make_village
+make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors)
+compile_map(2)

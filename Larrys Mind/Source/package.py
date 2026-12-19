@@ -1,0 +1,147 @@
+from pathlib import Path
+from zipfile import ZipFile,ZIP_DEFLATED
+import os,subprocess,sys
+root=Path(__file__).resolve().parents[1]
+os.chdir(root)
+def compiler():
+ csc=Path(os.environ["WINDIR"])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+ subprocess.run([str(csc),'/nologo','/target:winexe','/optimize+','/r:System.Web.Extensions.dll','/r:System.IO.Compression.dll','/out:../Updates.building.exe','Updater.cs'],cwd='Source',check=True)
+ Path('Updates.building.exe').replace('Check for updates.exe')
+compiler()
+def save(file,txt):
+ Path(file).write_bytes(txt.strip().replace("\n","\r\n").encode("ascii")+b"\r\n")
+save('PLAY LARRYS MIND.cmd',r"""
+@echo off
+setlocal
+pushd "%~dp0Engine" || exit /b 1
+if not exist "LarrysMind.ini" copy /y "Defaults.ini" "LarrysMind.ini" >nul
+if not exist "Saves" mkdir "Saves"
+uzdoom.exe -config LarrysMind.ini -savedir Saves -iwad freedoom2.wad -file "..\LarrysMind.pk3" -noautoload -skill 3 -warp 01 %*
+if errorlevel 1 pause
+popd
+""")
+save('Engine/Defaults.ini',"""
+[LastRun]
+Version=234
+[GlobalSettings]
+vid_fullscreen=true
+vid_scale_linear=false
+vid_scalemode=0
+vid_scalefactor=0.5
+vid_maxfps=120
+gl_texture_filter=0
+gl_texture_hqresizemode=0
+m_pitch=0
+freelook=false
+lookspring=false
+queryiwad=false
+showendoom=0
+updater_auto_updates=false
+updater_check_updates=false
+updater_check_updates_initialized=true
+snd_mastervolume=0.48
+snd_musicvolume=0.40
+snd_sfxvolume=0.95
+
+[Doom.ConsoleVariables]
+screenblocks=10
+st_scale=-1
+crosshair=0
+""")
+save("READ ME.txt","""
+LARRY'S MIND   /   WINDOWS x64
+01   Visiting Arizona
+02   Elk Grove Village, IL
+
+Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
+Keep the entire folder together. Everything needed to play is included.
+
+UPDATES
+Close the game and double-click Check for updates.exe. Choose Yes to install.
+This updates the game data and version, leaving saves and settings alone.
+Your previous version is in Backups. Older saves may need a fresh level.
+For a new engine, launcher, or editable source, download the latest full ZIP.
+https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip
+Extract full ZIPs to a new folder so you can keep the previous one.
+
+WASD    Move and strafe              Mouse     Turn
+LMB     Fire                         E         Doors and switches
+1-6     Change weapon                Tab       Automap
+F2/F3   Save and load                Esc       Menu and quit
+Alt+Enter    Toggle fullscreen
+
+The shotgun is ready. Aim left and right. Classic vertical auto-aim is on.
+01   VISITING ARIZONA
+Head left into West Mine and take the yellow passcard from the raised deck.
+Return through the mine. Use the yellow door at East Gate. Defeat the
+Superintendent, take his red passcard and use the red door under CLOCK OUT.
+Press E at the green EXIT panel. The exit takes you straight to level 2.
+
+02   ELK GROVE VILLAGE, IL
+Go straight past the elk pasture. Cross the Pirates' Cove boardwalk and
+take the blue key from the platform in front of the ship. Head back to
+the intersection and turn left toward Busse Road. Open the blue door
+and cross the business park to the depot. Defeat the Superintendent,
+pick up the red card and exit through Dock 06. Each map has a secret.
+Choose Esc, New Game, then 02 / Elk Grove Village to start there directly.
+The two maps are stylized layouts. The Illinois landmarks are compressed
+into one route. See Source/BUILD.md for references.
+
+To change difficulty use Esc and New Game. If you need to reset the video
+settings, close the game and copy Engine/Defaults.ini over Engine/LarrysMind.ini.
+
+The custom maps, sprites, signs, scenery and taunts are in LarrysMind.pk3.
+Smoke Dude raises a green bong and blows three drifting clouds. Strafe away.
+Foot Racer wears a white cap and red track pants. Back away when he raises
+the katana. The Shift Lead fires plasma. The Superintendent drops the key.
+Wine Lady scowls before flinging white wine. Dodge when the glass goes up.
+She has cream captions. Smoke Dude has green, Foot Racer orange, the Shift
+Lead gold and the player blue.
+All voices are synthetic. The original photos are excluded.
+See Sprite Sheet.png for the animation frames and Source/BUILD.md for edits.
+
+ENGINE AND GAME DATA
+UZDoom 5.0.4, unmodified Windows x86_64 build, GPL and bundled licenses.
+See Engine/licenses.zip. Corresponding engine source and build information
+https://github.com/UZDoom/UZDoom/tree/5.0.4
+https://github.com/UZDoom/UZDoom/releases/tag/5.0.4
+
+Freedoom Phase 2 v0.13.0 provides the base game, weapons, HUD, music and sounds.
+See Engine/Freedoom for copyright, license and contributor credits.
+https://github.com/freedoom/freedoom/releases/tag/v0.13.0
+
+These are independent levels. No commercial game data is included.
+""")
+files=[Path(name) for name in ('PLAY LARRYS MIND.cmd','READ ME.txt','LarrysMind.pk3','Engine/Defaults.ini','Engine/freedoom2.wad')]
+with ZipFile("Engine/licenses.zip") as licenses: assert licenses.testzip() is None
+for p in Path("Engine").rglob("*"):
+ if p.is_file() and (p.parent.name in ('Freedoom','fm_banks','soundfonts') or p.name in ('licenses.zip','uzdoom.exe','updater.exe','libcurl-x64.dll','sndfile.dll','soft_oal.dll','brightmaps.pk3','game_support.pk3','game_widescreen_gfx.pk3','lights.pk3','uzdoom.pk3')):files.append(p)
+files.extend([Path("Sprite Sheet.png"),Path("VERSION.txt"),Path("Check for updates.exe")])
+src=Path("Source")
+source_names=set("""Art.ps1 BUILD.md build.py Cast.ps1 Compact.ps1 encode.ps1 level.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 Updater.cs village.py voice.ps1 WineVoice.ps1
+blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png
+cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav""".split())
+for p in src.rglob("*"):
+ if not p.is_file() or "__pycache__" in p.parts or p.name in ("wine.png","splash.png"): continue
+ if p.suffix==".png" and "mod" in p.parts: continue
+ if p.parent==src and p.name in source_names: files.append(p)
+ elif p.parent==src/'mod' and p.name in ('GAMEINFO','ZSCRIPT','MAPINFO','SNDINFO'): files.append(p)
+ elif p.parent==src/'mod'/'maps' and p.suffix=='.wad': files.append(p)
+ elif p.parent==src/'mod'/'sounds' and p.suffix=='.ogg': files.append(p)
+ elif p.parent.parent==src/'indexed' and p.suffix=='.png': files.append(p)
+target=Path('../Larrys Mind.zip')
+staged=target.with_suffix('.building')
+with ZipFile(staged,'w',ZIP_DEFLATED,compresslevel=8) as pkg:
+ for p in sorted(files):
+  # Keep editable masters at their full dimensions with 256 colors per sheet.
+  if p.parent==src and p.suffix=='.png':
+   import subprocess
+   buf=subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(p),'-filter_complex','[0:v]split[v1][v2];[v1]palettegen=reserve_transparent=1:stats_mode=single[p];[v2][p]paletteuse=dither=none:alpha_threshold=118','-frames:v','1','-compression_level','9','-vcodec','png','-f','image2pipe','-'])
+   pkg.writestr('Larrys Mind/'+p.as_posix(),buf)
+  else:
+   pkg.write(p,'Larrys Mind/'+p.as_posix())
+with ZipFile(staged) as z:
+ assert z.testzip() is None
+ print('Shared ZIP',staged.stat().st_size,'extracted',sum(i.file_size for i in z.infolist()),'files',len(files))
+
+staged.replace(target)

@@ -1,0 +1,47 @@
+gameinfo {
+ titlepage = "LMTITLE"
+ creditpage = "LMTITLE"
+ PlayerClasses = "MesaRanger"
+ AddEventHandlers = "ShiftRadio"
+}
+clearepisodes
+episode MAP01 { name = "01 / Visiting Arizona" key = "v" }
+episode MAP02 { name = "02 / Elk Grove Village" key = "e" }
+map MAP01 "Visiting Arizona" {
+ levelnum = 1
+ sky1 = "RMSKY", 0
+ music = "D_STALKS"
+ next = "MAP02"
+ nointermission
+ par = 180
+ nojump
+ nocrouch
+}
+map MAP02 "Elk Grove Village, IL" {
+ levelnum = 2
+ sky1 = "ILSKY", 0
+ music = "D_COUNTD"
+ next = EndPic, "RMDONE"
+ par = 180
+ nojump
+ nocrouch
+}
+DoomEdNums {
+ 12001 = ShiftLead
+ 12002 = Superintendent
+ 12003 = SmokeDude
+ 12004 = FootRacer
+ 12005 = WineLady
+ 12020 = GroveElk
+ 12021 = OakTree
+ 12022 = RedMaple
+ 12023 = VillageTower
+ 12024 = PirateShip
+ 12025 = GroveSign
+ 12026 = HigginsSign
+ 12027 = SemiTruck
+ 12010 = Saguaro
+ 12011 = Blossom
+ 12012 = Pear
+ 12013 = Yucca
+}

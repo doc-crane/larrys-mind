@@ -1,0 +1,62 @@
+LARRY'S MIND   /   WINDOWS x64
+01   Visiting Arizona
+02   Elk Grove Village, IL
+
+Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
+Keep the entire folder together. Everything needed to play is included.
+
+UPDATES
+Close the game and double-click Check for updates.exe. Choose Yes to install.
+This updates the game data and version, leaving saves and settings alone.
+Your previous version is in Backups. Older saves may need a fresh level.
+For a new engine, launcher, or editable source, download the latest full ZIP.
+https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip
+Extract full ZIPs to a new folder so you can keep the previous one.
+
+WASD    Move and strafe              Mouse     Turn
+LMB     Fire                         E         Doors and switches
+1-6     Change weapon                Tab       Automap
+F2/F3   Save and load                Esc       Menu and quit
+Alt+Enter    Toggle fullscreen
+
+The shotgun is ready. Aim left and right. Classic vertical auto-aim is on.
+01   VISITING ARIZONA
+Head left into West Mine and take the yellow passcard from the raised deck.
+Return through the mine. Use the yellow door at East Gate. Defeat the
+Superintendent, take his red passcard and use the red door under CLOCK OUT.
+Press E at the green EXIT panel. The exit takes you straight to level 2.
+
+02   ELK GROVE VILLAGE, IL
+Go straight past the elk pasture. Cross the Pirates' Cove boardwalk and
+take the blue key from the platform in front of the ship. Head back to
+the intersection and turn left toward Busse Road. Open the blue door
+and cross the business park to the depot. Defeat the Superintendent,
+pick up the red card and exit through Dock 06. Each map has a secret.
+Choose Esc, New Game, then 02 / Elk Grove Village to start there directly.
+The two maps are stylized layouts. The Illinois landmarks are compressed
+into one route. See Source/BUILD.md for references.
+
+To change difficulty use Esc and New Game. If you need to reset the video
+settings, close the game and copy Engine/Defaults.ini over Engine/LarrysMind.ini.
+
+The custom maps, sprites, signs, scenery and taunts are in LarrysMind.pk3.
+Smoke Dude raises a green bong and blows three drifting clouds. Strafe away.
+Foot Racer wears a white cap and red track pants. Back away when he raises
+the katana. The Shift Lead fires plasma. The Superintendent drops the key.
+Wine Lady scowls before flinging white wine. Dodge when the glass goes up.
+She has cream captions. Smoke Dude has green, Foot Racer orange, the Shift
+Lead gold and the player blue.
+All voices are synthetic. The original photos are excluded.
+See Sprite Sheet.png for the animation frames and Source/BUILD.md for edits.
+
+ENGINE AND GAME DATA
+UZDoom 5.0.4, unmodified Windows x86_64 build, GPL and bundled licenses.
+See Engine/licenses.zip. Corresponding engine source and build information
+https://github.com/UZDoom/UZDoom/tree/5.0.4
+https://github.com/UZDoom/UZDoom/releases/tag/5.0.4
+
+Freedoom Phase 2 v0.13.0 provides the base game, weapons, HUD, music and sounds.
+See Engine/Freedoom for copyright, license and contributor credits.
+https://github.com/freedoom/freedoom/releases/tag/v0.13.0
+
+These are independent levels. No commercial game data is included.

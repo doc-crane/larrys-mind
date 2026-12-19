@@ -1,0 +1,24 @@
+# Only stage project files deliberately. Local builds and player data stay here.
+.build/
+*.zip
+*.building
+*.exe
+*.dll
+*.pk3
+__pycache__/
+*.pyc
+*.log
+*.zds
+*.ini
+!Defaults.ini
+*.jpg
+*.jpeg
+.env*
+/Larrys Mind/Backups/
+/Larrys Mind/Engine/*
+!/Larrys Mind/Engine/Defaults.ini
+!/Larrys Mind/Engine/Freedoom/
+/Larrys Mind/Source/mod/*/*.png
+/Larrys Mind/Source/wine.png
+/Larrys Mind/Source/splash.png
+

@@ -1,0 +1,167 @@
+"""Build and publish Larry's Mind. Double-click PUBLISH UPDATE.cmd on Windows."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parent
+os.chdir(ROOT)
+GAME = Path('Larrys Mind')
+SRC = GAME / 'Source'
+PK3 = GAME / 'LarrysMind.pk3'
+STAMP = GAME / 'VERSION.txt'
+ZIP = Path('.build/LarrysMind-Windows.zip')
+REPO = 'doc-crane/larrys-mind'
+HOME = 'https://github.com/' + REPO
+LINK = HOME + '/releases/latest/download/' + ZIP.name
+PUBLIC = ['README.md', 'PUBLISHING.md', 'PUBLISH UPDATE.cmd', 'publish.py',
+          '.gitignore', 'Elk Grove Village.png', 'Visiting Arizona.png']
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def output(*args):
+    return subprocess.check_output(args, encoding='utf-8').strip()
+
+
+def api(path, *args):
+    return json.loads(output('gh', 'api', 'repos/' + REPO + '/releases' + path, *args))
+
+
+def run(*args):
+    subprocess.run(args, check=True)
+
+
+def digest(path):
+    with path.open('rb') as stream:
+        return 'sha256:' + hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def version(tag):
+    require(re.fullmatch(r'v\d+\.\d+\.\d+', tag), 'Unexpected release tag ' + tag)
+    return tuple(map(int, tag[1:].split('.')))
+
+
+def verify(path):
+    with ZipFile(path) as z:
+        require(z.testzip() is None, 'ZIP validation failed.')
+        for p in (PK3, STAMP, GAME/'Check for updates.exe', GAME/'PLAY LARRYS MIND.cmd',
+                  GAME/'Engine/uzdoom.exe', GAME/'Engine/freedoom2.wad'):
+            require(z.read(p.as_posix()) == p.read_bytes(), 'ZIP mismatch for ' + str(p))
+        return PUBLIC + [f for f in z.namelist()
+                         if f.startswith(('Larrys Mind/Source/', 'Larrys Mind/Engine/Freedoom/'))
+                         or f in ('Larrys Mind/Sprite Sheet.png', 'Larrys Mind/Engine/Defaults.ini',
+                                  'Larrys Mind/PLAY LARRYS MIND.cmd', 'Larrys Mind/READ ME.txt',
+                                  'Larrys Mind/VERSION.txt')]
+
+
+def push(files, tag):
+    # Only use the files selected by the game packager and the public project docs.
+    run('git', 'add', '--', *files)
+    staged = set(output('git', 'diff', '--cached', '--name-only').splitlines())
+    require(staged <= set(files), 'Unexpected staged files. Review git status before publishing.')
+    if staged:
+        run('git', 'commit', '-q', '-m', "Release Larry's Mind " + tag)
+    head = output('git', 'rev-parse', 'HEAD')
+    run('git', '-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential',
+        'push', '-u', 'origin', 'main')
+    return head
+
+
+def upload(tag, head, note, draft):
+    if not draft:
+        notes = (note + '\n\n[**Download for Windows x64**](' + HOME + '/releases/download/' +
+                 tag + '/' + ZIP.name + ')\n\nExtract the entire ZIP and double-click '
+                 '**PLAY LARRYS MIND.cmd**. No installation required.\n\n'
+                 'Already playing? Close the game and run **Check for updates.exe**. '
+                 'If your copy has no updater, get the Windows ZIP once. '
+                 'The PK3 below is game data for the updater.')
+        run('gh', 'release', 'create', tag, '--draft', '--repo', REPO,
+            '--target', head, '--title', "Larry's Mind " + tag, '--notes', notes)
+        draft = next(r for r in api('') if r['tag_name'] == tag and r['draft'])
+    require(draft['target_commitish'] == head, 'Existing draft has a different commit. Review it on GitHub.')
+    path = '/' + str(draft['id'])
+    expected = {p.name: (p.stat().st_size, digest(p)) for p in (ZIP, PK3)}
+
+    def assets(release):
+        return {a['name']: (a['size'], a.get('digest')) for a in release['assets']}
+
+    existing = assets(draft)
+    require(existing.items() <= expected.items(), 'Conflicting draft assets. Review the draft on GitHub.')
+    for p in (ZIP, PK3):
+        if p.name not in existing:
+            print('Uploading', p.name, flush=True)
+            run('gh', 'release', 'upload', tag, str(p), '--repo', REPO)
+    for attempt in range(6):
+        if assets(api(path)) == expected:
+            break
+        time.sleep(2)
+    else:
+        raise ValueError('Upload verification failed. The release remains a draft.')
+    print('Both GitHub file sizes and SHA-256 checksums match. Publishing...', flush=True)
+    published = api(path, '--method', 'PATCH', '-F', 'draft=false', '-f', 'make_latest=true')
+    require(not published['draft'] and assets(published) == expected, 'Check release status on GitHub.')
+    print('Published', published['html_url'], '\nShare this link:', LINK)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--prepare', action='store_true', help='Only build and verify locally')
+    mode.add_argument('--publish', action='store_true', help='Publish with default notes without prompting')
+    args = parser.parse_args()
+    print("Building Larry's Mind...", flush=True)
+    run(sys.executable, '-I', str(SRC/'build.py'))
+    ZIP.parent.mkdir(exist_ok=True)
+    draft = None
+    if not args.prepare:
+        require(output('git', 'remote', 'get-url', '--push', 'origin') == HOME+'.git'
+                and output('git', 'branch', '--show-current') == 'main', 'Check the project remote and branch.')
+        require(output('gh', 'api', 'user', '--jq', '.login') == 'doc-crane', 'Sign in to GitHub CLI as doc-crane.')
+        releases = api('?per_page=100')
+        stable = [r for r in releases if not r['draft'] and not r['prerelease']]
+        tag = 'v1.0.0'
+        note = "Visit Arizona and Elk Grove Village, Illinois. Two levels and four enemies."
+        if stable:
+            latest = max(stable, key=lambda r: version(r['tag_name']))
+            if any(a['name'] == PK3.name and a.get('digest') == digest(PK3) for a in latest['assets']):
+                print('Game data is already live at', latest['tag_name'], '\n', LINK)
+                return
+            major, minor, patch = version(latest['tag_name'])
+            tag = f'v{major}.{minor}.{patch+1}'
+            note = "Game update for Larry's Mind."
+        draft = next((r for r in releases if r['draft'] and r['tag_name'] == tag), None)
+        print('Proposed release:', tag, 'on', HOME)
+        if not args.publish:
+            if not draft:
+                note = input('Short note for players (Enter for default): ').strip() or note
+            if input('Publish this public update? [y/N] ').strip().lower() not in ('y', 'yes'):
+                print('Cancelled. Nothing was published.')
+                return
+        STAMP.write_bytes((tag[1:]+'\r\n').encode('ascii'))
+    if not draft or not ZIP.exists():
+        run(sys.executable, '-I', str(SRC/'package.py'))
+        shutil.copyfile('Larrys Mind.zip', ZIP)
+    files = verify(ZIP)
+    print('Verified', ZIP, flush=True)
+    if not args.prepare:
+        head = push(files, tag)
+        upload(tag, head, note, draft)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError, StopIteration) as error:
+        sys.exit('Stopped. ' + str(error) + '\nCheck GitHub and your connection, then retry.')
+
