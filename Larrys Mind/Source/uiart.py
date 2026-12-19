@@ -199,21 +199,41 @@ def label(im, text, cx, y):
         im.alpha_composite(g, (x, y)) if im.mode == 'RGBA' else im.paste(g, (x, y), g)
         x += g.width
 
+# Compact hot-metal instrument surrounds. Keep native offsets for live HUD data.
+def instrument(im, box):
+    x, y, right, bottom = box
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle(box, 2, fill=(8,5,6), outline=(52,30,23))
+    d.line((x+2,y,right-2,y),fill=(207,165,113))
+    d.line((x,y+2,x,bottom-2),fill=(127,111,95))
+    d.line((x+2,bottom,right-2,bottom),fill=(101,72,58))
+    d.line((x+2,y+1,right-2,y+1),fill=(119,31,16))
+    for i in (x+1,right-1):
+        d.point((i,y+1),fill=(254,196,92))
+        d.point((i,bottom-1),fill=(149,99,43))
+
 bar = steel_bg(320, 32)
 d = ImageDraw.Draw(bar)
-well(d, 2, 3, 47, 23)      # ammo, digits right-aligned at x=44
-well(d, 49, 3, 104, 23)    # health with % at 90
+instrument(bar, (2, 2, 47, 23))      # ammo, digits right-aligned at x=44
+instrument(bar, (49, 2, 104, 23))    # health with % at 90
 well(d, 106, 3, 141, 30)   # arms panel sits on top
-well(d, 143, 1, 177, 31)   # face
-well(d, 179, 3, 235, 23)   # armor with % at 221
+instrument(bar, (143, 0, 177, 31))   # face
+instrument(bar, (179, 2, 235, 23))   # armor with % at 221
 for ky in (2, 12, 22):
     well(d, 237, ky, 248, ky + 8)  # key slots
-well(d, 250, 3, 317, 29)   # ammo table
+instrument(bar, (250, 2, 317, 30))   # ammo table
 label(bar, 'AMMO', 25, 25); label(bar, 'HEALTH', 77, 25); label(bar, 'ARMOR', 207, 25)
 # Four rows of current / max ammo: bullets, shells, rockets, cells. Little rivets mark each row.
 for yy in (5, 11, 17, 23):
     label(bar, '/', 295, yy)
     d.point((256, yy + 2), fill=(150, 30, 24)); d.point((257, yy + 2), fill=(90, 12, 10))
+# Contrast on the key column and short red enamel inlays beside the labels.
+for y in (3,13,23):
+    d.line((238,y,238,y+5), fill=(201,147,77))
+for left,right in ((4,46),(51,103),(181,233)):
+    for x in (left, right-5):
+        d.line((x,27,x+5,27),fill=(248,65,28))
+        d.line((x,28,x+5,28),fill=(127,16,10))
 save(bar.convert('RGB'), OUT / 'graphics' / 'STBAR.png')
 # Widescreen filler on either side of the bar and around a shrunken view.
 save(steel_bg(64, 64, seed=3, rim=False), OUT / 'flats' / 'LMBORDR.png')
@@ -227,7 +247,7 @@ for name, lip in [('BRDR_T', 'b'), ('BRDR_B', 't'), ('BRDR_L', 'r'), ('BRDR_R', 
 
 arms = Image.new('RGBA', (38, 32), (0, 0, 0, 0))
 d = ImageDraw.Draw(arms)
-well(d, 0, 0, 37, 29)
+instrument(arms, (0, 0, 37, 29))
 label(arms, 'ARMS', 19, 23)
 save(arms, OUT / 'graphics' / 'STARMS.png')
 

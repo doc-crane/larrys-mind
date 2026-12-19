@@ -197,7 +197,7 @@ def make_fest(layer,sign,obj,doors):
     # Exit kiosk by the north fence, sealed to the sides of the red gate.
     inside(214,28,326,61,0,0)
     inside(252,30,288,63,0,130,'RFSTRP','WFRAIL')
-    gate(270,54,54,129,'WFRED')
+    gate(270,54,54,129,'RFEXIT')
     # The red gate opens the lane north to the Giant Wheel lot (finale.py).
 
     # Lions Park pool, west of the beer tent lawn. The yellow pass is in the
