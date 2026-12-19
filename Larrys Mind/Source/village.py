@@ -1,6 +1,6 @@
 """MAP02 - a compressed Elk Grove Village, Illinois. North is up."""
 from shapely.geometry import box
-from secret import gold_room,hidden_door
+from secret import gold_room,hidden_door,closet,lift
 def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     grass,road,brick,sky='ILGRASS','ILROAD','ILBRICK','F_SKY1'
     curb,wood,metal='ILCURB','ILPLANK','RMDECK'
@@ -99,7 +99,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
         out(1404,y,2280,y+7,0,'ILYELLOW')
         for x in range(1430,2270,113):out(x,y-65,x+4,y,0,'ILWHITE')
     for x,y in [(1535,102),(1972,615),(1840,-53)]:
-        deco(x,y,7);out(x-40,y-19,x+46,y+16,30,road,'ILCARGO')
+        deco(x,y,7);out(x-52,y-22,x+56,y+20,0,road,'-')
     for a,b,x,y in [(1550,227,1810,315),(1640,487,1880,572),(1932,113,2034,357),(2093,480,2187,717)]:
         block(a,b,x,y,112)
     block(1660,230,1800,310,197)
@@ -116,21 +116,27 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     wine(2232,842,225);obj(2176,180,12004,150,True,True);foe(1936,812,240,True)
     # Rail yard north of the warehouses. The depot gate stays down until the
     # signal house switch is thrown, so the yard is part of the main route.
-    out(2040,959,2232,1088,0,road,brick,186)
-    out(2040,959,2232,979,0,road,brick,212,176)
-    sign(2040,959,2232,959,'LMRAIL')
+    # Brick gatehouse with a lit, covered passage so the way north reads clearly.
+    out(2008,959,2040,1043,176,road,brick,200,176)
+    out(2232,959,2264,1043,176,road,brick,200,176)
+    out(2040,959,2232,979,0,road,brick,230,176)
+    layer(box(2040,979,2232,1043),0,128,232,road,'RMDECK',brick)
+    sign(2040,979,2232,979,'LMRAIL')
+    out(2040,1043,2232,1088,0,road,brick,200)
     out(1400,1088,3000,1900,0,'LMGRAVL',brick,190)
     out(1400,1088,1488,1900,24,metal,'ILCURB',196)
     for y in (1216,1408,1600):out(1488,y-30,3000,y+30,1,'LMRAILS','LMRAILS',190)
     for a,b,y,h in [(1560,1840,1216,112),(2280,2620,1216,112),(1880,2200,1408,112),(2680,2960,1408,112),(1600,1960,1600,112),(2380,2560,1600,112)]:
         block(a,y-36,b,y+36,h)
     for x,y in [(1700,1330),(2500,1520),(2250,1740)]:
-        deco(x,y,7);out(x-40,y-19,x+46,y+16,30,road,'ILCARGO')
+        deco(x,y,7);out(x-52,y-22,x+56,y+20,0,road,'-')
     # Signal house in the north east corner.
-    out(2700,1580,3000,1900,c=0)
-    layer(box(2724,1604,2976,1876),0,144,162,'ILPLANK','RMDECK','ILBRICK')
-    layer(box(2810,1576,2890,1604),0,112,172,'ILPLANK','RMDECK','ILBRICK')
-    layer(box(2820,1876,2884,1896),0,144,190,'ILPLANK','RMDECK','ILBRICK')
+    out(2700,1580,3000,1900,170,'RMDECK',brick,170,170)
+    layer(box(2764,1604,2976,1876),0,144,176,'ILPLANK','RMDECK','ILBRICK')
+    layer(box(2766,1576,2934,1604),0,112,214,'ILPLANK','RMDECK','ILBRICK')
+    out(2766,1556,2934,1576,0,'LMGRAVL',brick,226,160)
+    sign(2766,1576,2934,1576,'LMSIGNL')
+    layer(box(2820,1876,2884,1896),0,144,240,'ILPLANK','RMDECK','ILBRICK')
     out(2820,1896,2884,1912,c=0)
     sign(2820,1896,2884,1896,'LMSW1',(11,66,16))
     foe(2100,1040,270);foe(2180,1060,250)
@@ -144,7 +150,14 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     block(2380,1824,2520,1900,112)
     hidden_door(layer,doors,(2420,1812,2480,1832),0,13,'LMHNT2',"ILCARGO")
     layer(box(2420,1832,2480,2004),0,112,140,'ILPLANK','RMDECK','ILCARGO')
-    gold_room(layer,obj,2450,2180,0,facing=270)
+    gold_room(layer,obj,2450,2180,0,facing=270,inner='mega',side='N',doors=doors,tag=14)
+    # Signal house: a brick panel a shade off on the west wall.
+    closet(layer,obj,doors,(2756,1716,2764,1764),(2708,1690,2756,1790),0,17,'LMHS2','ILBRICK',
+           [(2732,1710,2019),(2732,1740,2049),(2732,1770,2012)],'ILPLANK','RMDECK',112,190)
+    # A freight lift at the end of one boxcar; a soulsphere waits on the roof.
+    out(1880,1372,2200,1444,112,metal,'ILCARGO',190,special=1024)
+    lift(layer,sign,(2200,1380,2256,1436),(2256,1380,2256,1436),112,640,67,metal,sky)
+    obj(2100,1408,2013)
     # Final cargo depot. The Superintendent carries the red key.
     slab(2310,295,2550,519,0,128,151)
     overhead(2310,295,224,'ILPORT')

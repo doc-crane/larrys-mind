@@ -6,7 +6,7 @@ from pathlib import Path
 from struct import pack
 from math import pi,cos,sin
 import random
-from secret import HIDDEN,OWN_WALLS,gold_room,hidden_door
+from secret import HIDDEN,OWN_WALLS,gold_room,hidden_door,closet,lift
 rng=random.Random(49)
 layers=[]; things=[]; signs=[]; doors={}
 SAND,ROCK,STEEL,PIPE,SKY='RMSAND','RMROCK','RMDECK','RMPIPE','F_SKY1'
@@ -22,8 +22,8 @@ def rock(x,y,rx,ry,h=116,light=184,n=8):
   t=2*pi*(i+.2)/n
   pts.append((round(x+rx*rng.uniform(.8,1.15)*cos(t)),round(y+ry*rng.uniform(.8,1.15)*sin(t))))
  layer(pts,h,512,light,ROCK)
-def obj(x,y,typ,angle=270,hard=False,ambush=False):
- things.append(dict(x=float(x),y=float(y),type=typ,angle=angle,skill1=not hard,skill2=not hard,skill3=not hard,skill4=True,skill5=True,single=True,coop=True,dm=True,ambush=ambush))
+def obj(x,y,typ,angle=270,hard=False,ambush=False,**extra):
+ things.append(dict(x=float(x),y=float(y),type=typ,angle=angle,skill1=not hard,skill2=not hard,skill3=not hard,skill4=True,skill5=True,single=True,coop=True,dm=True,ambush=ambush,**extra))
 def foe(x,y,ang=270,hard=False,sentry=True):obj(x,y,12001,ang,hard,sentry)
 def plant(x,y,n=0):obj(x,y,12010+n)
 def sign(x,y,X,Y,texture,special=0):
@@ -114,6 +114,8 @@ slab(864,298,1320,342,0,144,208)
 foe(1004,158,128);smoker(1266,326,185);foe(1284,460,185)
 obj(1082,195,2049);obj(1096,479,2012)
 obj(1153,364,2035);obj(1123,375,2035)
+# One refinery pillar is hollow. Its south panel is a shade off.
+closet(layer,obj,doors,(1188,392,1220,400),(1180,400,1228,448),0,15,'LMHS1',PIPE,[(1204,424,2023)],c=96,light=220)
 slab(1192,512,1320,528,0,0)
 sign(1192,512,1320,512,'RMWARN')
 slab(1320,244,1544,396,0,144,178)
@@ -146,9 +148,9 @@ canyon=LineString([(1096,-96),(1096,-300),(1000,-480),(1060,-700),(1300,-800),(1
 layer(canyon.buffer(150,join_style=2),240,512,176,ROCK)
 layer(canyon.buffer(108,join_style=2),0,512,188)
 for x,y,rx,ry,h in [(1046,-360,44,38,58),(1110,-560,52,44,82),(1210,-780,50,36,44),(984,-640,40,48,96)]:rock(x,y,rx,ry,h)
-slab(1008,-96,1184,128,0,0)
-slab(1032,-96,1160,128,0,128,150)
-slab(1032,96,1160,104,0,104,214)
+slab(948,-96,1244,128,0,0)
+slab(972,-96,1220,128,0,128,150)
+slab(972,96,1220,104,0,104,214)
 for x,y,n in [(1000,-410,1),(1150,-640,3),(1340,-860,0),(1060,-180,2),(1240,-720,2)]:plant(x,y,n)
 foe(1060,-250,90);runner(1000,-560,60);foe(1150,-720,140);foe(1300,-840,160,True)
 obj(1120,-430,2008);obj(1012,-700,2011);obj(1180,-200,2015);obj(1080,-150,2015)
@@ -180,7 +182,9 @@ obj(1600,-1050,2035);obj(2210,-580,2035)
 # Gold seams in the canyon's west wall hide the way to the gold room.
 hidden_door(layer,doors,(870,-520,930,-440),0,9,'LMHNT1',ROCK)
 layer(box(690,-520,870,-440),0,112,150,SAND,ROCK,ROCK)
-gold_room(layer,obj,470,-480,0,facing=0)
+gold_room(layer,obj,470,-480,0,facing=0,inner='mega',side='W',doors=doors,tag=10)
+# Supply closet behind the station's south wall.
+closet(layer,obj,doors,(1840,-1104,1904,-1080),(1808,-1232,1936,-1104),0,16,'LMHS1',PIPE,[(1872,-1170,2019),(1830,-1210,8),(1914,-1210,2048)],c=112,light=190)
 
 # Sky parapets and wayfinding above the four approaches
 def header(rect,face,label,ceiling,base=0):
@@ -191,7 +195,7 @@ header((436,192,464,448),(464,192,464,448),'RMEAST',128)
 header((2476,194,2496,450),(2496,194,2496,450),'RMOUT',128)
 header((-1088,652,-864,676),(-1088,652,-864,652),'RMRETN',152,40)
 header((1544,244,1564,396),(1544,244,1544,396),'RMSEC',144)
-header((1032,128,1160,148),(1032,128,1160,128),'LMPUMP',128)
+header((972,128,1220,148),(972,128,1220,128),'LMPUMP',128)
 def compile_map(number):
  mapname='MAP%02d'%number
  # Cut all polygon boundaries into a planar graph. Assign each face its topmost material.
@@ -221,7 +225,7 @@ def compile_map(number):
   faces.append((geom,idx))
  marks=set()
  for shape,name,_ in signs:
-  if number>=3 or name.startswith("RG"):
+  if number>=3 or (name or "").startswith("RG"):
    x,y,X,Y=map(round,shape.bounds)
    marks.update([(x,y),(X,Y)])
  if number==1:layer(box(-2100,-1500,3330,1800),110,110,202,ROCK)
@@ -250,18 +254,19 @@ def compile_map(number):
    kw.update(texturebottom=ow,texturetop=ow)
    if oa.get('id') in doors:kw['texturetop']=doors[oa['id']][0]
    if att['textureceiling']==SKY and oa['textureceiling']!=SKY:kw['texturetop']=ow if number==4 else PIPE
-   if oa.get('id') in HIDDEN:kw['texturetop']=doors[oa['id']][0]
   if w in OWN_WALLS:
    kw.update(texturemiddle=w) if other is None else kw.update(texturetop=w,texturebottom=w)
+  if other is not None and attrs[other][0].get('id') in HIDDEN:kw['texturetop']=doors[attrs[other][0]['id']][0]
   for shape,name,special in signs:
    if shape.covers(Point(a)) and shape.covers(Point(b)):
-    kw['texturemiddle' if other is None else 'texturetop']=name
-    if number>=3 or name.startswith('RG'):
+    if name:kw['texturemiddle' if other is None else 'texturetop']=name
+    if number>=3 or (name or "").startswith("RG"):
      lo,bot,hi,top=shape.bounds
      if a[0]==b[0]:kw["offsetx"]=round(a[1]-bot if b[1]>a[1] else top-a[1])
      else:kw["offsetx"]=round(a[0]-lo if b[0]>a[0] else hi-a[0])
     if isinstance(special,tuple):
      action.update(special=special[0],playeruse=True,**{'arg%d'%i:v for i,v in enumerate(special[1:])})
+     if special[0]==62:action['repeatspecial']=True
     elif special:action.update(special=special,playeruse=True)
   sides.append(emit('sidedef',kw))
   return len(sides)-1
@@ -293,6 +298,8 @@ def compile_map(number):
    if number==2 and 27 in heights and min(a[1],b[1])>=1524:trap=62
    if number==3 and heights=={0,12}:trap=63 if a[0]>0 else 64
    if trap:action.update(special=11,arg0=trap,arg1=16,playercross=True)
+  # Parked vehicles: a floor-level footprint with impassable edges.
+  if back!=None and '-' in (attrs[front][1],attrs[back][1]):m['blocking']=True
   if number==4 and back!=None and 'RFMESH' in (attrs[front][1],attrs[back][1]):
    m.update(dontpegbottom=True,blocking=True)
   lines.append(emit('linedef',dict(m,**action)))
