@@ -431,7 +431,7 @@ class LMStatusScreen : DoomStatusScreen
   if(!beat) {
    Backdrop(nextNo,0.55);
    Glass(90,104,390,160);
-   Print(SmallFont,red,240,114,"NOW ENTERING",1);
+   Print(SmallFont,red,240,114,nextNo==5 ? "CHAPTER 2     REGIONAL" : "NOW ENTERING",1);
    Print(BigFont,white,240,128,dest,1);
    return;
   }

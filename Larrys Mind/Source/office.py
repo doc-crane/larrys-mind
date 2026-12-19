@@ -179,7 +179,10 @@ def build(kit):
     g.units(54.5 * 128 - 12, -43.5 * 128 + 28, 57.5 * 128 + 12, -40.8 * 128 + 12, 128, 128, 224, 'RFROOF', SKY, 'LMCONC')
     g.room(54.5, 40.8, 57.5, 43.2, 0, 128, 220, 'LMCONC', 'RFROOF', 'LMCONC', walls=False)
     g.shutter('h', 55.25, 40.8, 1.5, ROOF_KIOSK, floor='LMCONC', ceil='RFROOF')
-    g.wall_sign(55.5, 43.2, 56.5, 43.2, 'RMEXIT', 243, inset=-12)
+    # A solid back wall faces the player inside the kiosk. A two-sided
+    # line against the sky shell can only be used from the wrong side.
+    g.units(6990, -5530, 7346, -5518, 0, 0, 220, 'LMCONC', 'RFROOF', 'LMCONC')
+    g.wall_sign(55.75, 43.2, 56.25, 43.2, 'RMEXIT', 243, inset=-12)
     # An open-air step in front of the shutter keeps the sky over the kiosk roof.
     g.units(55.25 * 128, -40.8 * 128 + 12, 56.75 * 128, -40.8 * 128 + 28, 0, 128, 224, 'LMCONC', SKY, 'LMCONC')
 

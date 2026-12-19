@@ -253,9 +253,11 @@ def build(kit):
     p.layer(p._gap('h', 36, 31, 2, 26, 12), 24, 96, 170, A.BELT, A.CONC, A.CONC)
     p.door('h', 30, 31, 3, LOW, None, 176, key='red')
     # Service lane exit: the valet stand by the moved Tempo.
-    p.area(33.25, 37.6, 33.75, 38 - E, LOW, 128, 200, A.CONC, A.CONC, A.CONC)
+    # Lit recess with a solid back for the full-height exit switch.
+    p.area(33, 37, 34, 37.6, LOW, 128, 232, A.CONC, A.CONC, A.CONC)
+    p.void(33, 37.6, 34, 38 - E)
     p.face(33.25, 37.6, 33.75, 37.6, 'RMEXIT', 243)
-    obj(*P(33.5, 36.6), 12077, 0)
+    obj(*P(32, 36.6), 12077, 0)
     obj(*P(11.5, 36.3), 12077, 0)
     obj(*P(10.5, 34.35), 1, 90)
 
