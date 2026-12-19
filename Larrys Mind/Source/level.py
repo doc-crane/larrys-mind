@@ -41,8 +41,10 @@ for x,y,n in [(-116,155,0),(156,212,1),(-84,130,2),(-94,98,3),(89,111,3),(-150,4
 def smoker(x,y,ang):obj(x,y,12003,ang,False,True)
 def runner(x,y,ang):obj(x,y,12004,ang,False,True)
 def wine(x,y,ang):obj(x,y,12005,ang,False,True)
-wine(42,218,253);foe(-36,245,270,False,False);smoker(-160,300,290);runner(161,331,248)
-foe(-383,280,0);foe(365,306,185,True)
+# Open with a readable single shot. The west bend hides the smoker and the east
+# boulder screens the runner until the player commits to a route.
+wine(105,373,248);foe(-38,291,270,False,False);smoker(-328,176,22);runner(293,197,138)
+foe(-441,351,330,True);foe(365,306,185,True)
 obj(0,-15,2018);obj(-68,-79,2012);obj(-92,-62,2049);obj(270,210,2012);obj(294,231,2011)
 obj(-259,242,2035);obj(-279,276,2035);obj(88,532,2008)
 # West adit, a dogleg under a low roof with alternating light bands.
@@ -74,9 +76,14 @@ layer(box(-1152,976,-896,1200),52,512,198,STEEL,SKY,PIPE)
 layer(box(-1128,1000,-920,1176),64,512,227,STEEL,SKY,PIPE)
 layer(box(-1104,1024,-944,1152),76,512,240,STEEL,SKY,PIPE)
 obj(-1024,1090,6);obj(-1024,949,82);obj(-997,933,2049)
-runner(-1240,776,315);smoker(-718,1092,214);smoker(-979,1195,270)
+runner(-1221,797,317);smoker(-705,1110,214);foe(-991,1214,270,True)
+# The lift shutters at the bend open as the yellow platform is approached.
+slab(-864,542,-674,642,40,152,157)
+slab(-864,542,-840,642,40,40,163,id=61)
+doors[61]=(PIPE,0)
+obj(-774,589,12004,180,False,True);foe(-703,609,180,True)
 for x,y in [(-1386,1038)]:foe(x,y,300 if x<-1000 else 226)
-wine(-678,819,198);foe(-1096,1145,270,True)
+wine(-663,849,168);foe(-1096,1145,270,True)
 for x,y,n in [(-1145,744,1),(-1190,768,3),(-1412,853,0),(-1390,832,2),(-878,1130,1),(-900,1100,2),(-715,962,3),(-632,928,1),(-1164,1219,2),(-764,758,3)]:plant(x,y,n)
 obj(-1230,1084,2035);obj(-1210,1040,2035);obj(-663,1011,2012);obj(-1272,1187,2002);obj(-1250,1223,2048)
 # Hidden supply room behind a panel marked B-07.
@@ -103,7 +110,7 @@ slab(864,128,1320,512,0,160,144)
 for x in [940,1172]:
  for y in [184,392]:slab(x,y,x+64,y+64,0,0)
 slab(864,298,1320,342,0,144,208)
-runner(908,152,160);smoker(1236,285,185);foe(1284,460,185)
+runner(1004,158,128);smoker(1266,326,185);foe(1284,460,185,True)
 obj(1082,195,2004);obj(1114,204,17);obj(1096,479,2012);obj(1060,468,2018)
 obj(1153,364,2035);obj(1123,375,2035)
 slab(1192,512,1320,528,0,0)
@@ -121,7 +128,7 @@ def octagon(x,y,r):
  return [(round(x+r*cos((i+.5)*pi/4)),round(y+r*sin((i+.5)*pi/4))) for i in range(8)]
 for r,h in [(213,-12),(179,-24),(136,-36)]:layer(octagon(2056,302,r),h,512,193,STEEL,SKY,PIPE)
 obj(2122,323,12002,180,False,True)
-smoker(1970,580,210);runner(2033,-35,150);wine(2440,352,181)
+smoker(1950,625,219);runner(1886,-54,135);obj(2430,315,12005,180,True,True)
 for x,y,n in [(1600,205,1),(1658,471,0),(1698,435,3),(1894,172,2),(2088,657,0),(2121,645,3),(2356,144,2),(2360,395,3),(2200,-74,1),(1894,-114,0),(1870,-105,2)]:plant(x,y,n)
 for x,y,t in [(1610,380,2049),(1598,351,17),(2072,559,2012),(2100,549,17),(2012,10,2012),(2170,5,2049),(2404,209,2011),(2360,237,2011)]:obj(x,y,t)
 slab(2496,194,2848,450,0,128,180)
@@ -157,12 +164,24 @@ def compile_map(number):
   for ring in [face.exterior,*face.interiors]:
    for a,b in zip(ring.coords,list(ring.coords)[1:]):
     if a==b: continue
-    assert (a,b) not in edges
-    edges[(a,b)]=idx
+    # A long wall can hold several storefronts. Split both sides identically.
+    cuts={a,b}
+    for x,y in marks:
+     if (x==a[0]==b[0] and min(a[1],b[1])<y<max(a[1],b[1])) or (y==a[1]==b[1] and min(a[0],b[0])<x<max(a[0],b[0])):
+      cuts.add((x,y))
+    chain=sorted(cuts,reverse=a>b)
+    for edge in zip(chain,chain[1:]):
+     assert edge not in edges
+     edges[edge]=idx
   faces.append((geom,idx))
+ marks=set()
+ for shape,name,_ in signs:
+  if number==3 or name.startswith("RG"):
+   x,y,X,Y=map(round,shape.bounds)
+   marks.update([(x,y),(X,Y)])
  if number==1:layer(box(-2100,-600,3330,1800),110,110,202,ROCK)
- else:layer(box(-2600,-1600,4500,3300),30,30,180,"ILBRICK",SKY,"ILBRICK")
- layers.insert(0,layers.pop())
+ elif number==2:layer(box(-2600,-1600,4500,3300),30,30,180,"ILBRICK",SKY,"ILBRICK")
+ if number!=3:layers.insert(0,layers.pop())
  for shape in polygonize(unary_union([p.boundary for p,_,_ in layers])):
   pt=shape.representative_point()
   item=next(((att,w) for p,att,w in reversed(layers) if p.contains(pt)),None)
@@ -173,7 +192,7 @@ def compile_map(number):
   att,w=attrs[idx]
   kw={'sector':idx}
   if other is None:
-   kw["texturemiddle"]=("ILBRICK" if number==2 else PIPE) if att["textureceiling"]!=SKY else w
+   kw["texturemiddle"]=w if number==3 else ("ILBRICK" if number==2 else PIPE) if att["textureceiling"]!=SKY else w
   else:
    oa,ow=attrs[other]
    kw.update(texturebottom=ow,texturetop=ow)
@@ -182,6 +201,10 @@ def compile_map(number):
   for shape,name,special in signs:
    if shape.covers(Point(a)) and shape.covers(Point(b)):
     kw['texturemiddle' if other is None else 'texturetop']=name
+    if number==3 or name.startswith('RG'):
+     lo,bot,hi,top=shape.bounds
+     if a[0]==b[0]:kw["offsetx"]=round(a[1]-bot if b[1]>a[1] else top-a[1])
+     else:kw["offsetx"]=round(a[0]-lo if b[0]>a[0] else hi-a[0])
     if special:action.update(special=special,playeruse=True)
   sides.append(emit('sidedef',kw))
   return len(sides)-1
@@ -196,15 +219,29 @@ def compile_map(number):
   if back is not None:
    m.update(sideback=attach(back,front,b,a),twosided=True)
    tag=attrs[back][0].get('id')
-   if tag in doors and attrs[front][0]['heightceiling']>0:
+   if tag in doors and tag<60 and attrs[front][0]['heightceiling']>0:
     tex,key=doors[tag]
     action.update(special=13 if key else 11,arg0=tag,arg1=24,playeruse=True,repeatspecial=True)
     if key:action['arg3']=key
   else:m['blocking']=True
+  if number==3 and a==(-3000,0) and b==(-3000,64):
+   action.update(special=160,arg0=88,arg1=1,arg3=255)
+  # Walk-over releases are spatial traps. They open real rooms, never spawn
+  # an attacker on top of the player. The shutters remain open for the return.
+  if back is not None and not action:
+   heights={attrs[i][0]['heightfloor'] for i in (front,back)}
+   trap=None
+   if number==1 and heights=={64,76}:trap=61
+   if number==2 and 27 in heights and min(a[1],b[1])>=1524:trap=62
+   if number==3 and heights=={0,12}:trap=63 if a[0]>0 else 64
+   if trap:action.update(special=11,arg0=trap,arg1=16,playercross=True)
   lines.append(emit('linedef',dict(m,**action)))
  sections=[emit('sector',att) for att,w in attrs]
  verts=[emit('vertex',{'x':round(x,5),'y':round(y,5)}) for x,y in points]
+ # Keep routes, bosses and keys identical. Thin out supporting enemies on easy.
+ support={1:{(-663,849),(1886,-54),(773,381),(-774,589)},2:{(180,1431),(1520,568),(2176,180),(3074,119)},3:{(-105,-206),(520,1256),(-664,-909),(1696,-229),(3422,792)}}[number]
  for t in things:
+  if (t["x"],t["y"]) in support and 12001<=t["type"]<=12005:t.update(skill1=False,skill2=False)
   xy=Point(t['x'],t['y'])
   a=next((attrs[i][0] for g,i in faces if g.covers(xy)),None)
   if not a or a['heightceiling']-a['heightfloor']<56:print('Outside',t)
@@ -226,3 +263,10 @@ doors.clear()
 from village import make_village
 make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors)
 compile_map(2)
+layers.clear()
+things.clear()
+signs.clear()
+doors.clear()
+from mall import make_mall
+make_mall(layer,sign,obj,doors,octagon)
+compile_map(3)

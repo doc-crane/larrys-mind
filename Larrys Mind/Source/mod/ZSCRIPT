@@ -8,6 +8,18 @@ class MesaRanger : DoomPlayer {
   Player.StartItem "Shell",24;
  }
 }
+class DinerLight : Actor {
+ Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION +SPAWNCEILING Height 66; Scale 0.46; }
+ States { Spawn: RGLT A -1 Bright; Stop; }
+}
+class DinerMenu : Actor {
+ Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 0.64; }
+ States { Spawn: RGST A -1; Stop; }
+}
+class RoseBed : Actor {
+ Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 0.64; }
+ States { Spawn: RGRS A -1; Stop; }
+}
 class ShiftRadio : EventHandler {
  int nextQuip, quipNo;
  bool pendingQuip, isRanger;
@@ -20,6 +32,12 @@ class ShiftRadio : EventHandler {
  override void WorldTick() {
   Actor hero = players[0].mo;
   if (!hero || hero.health<=0) return;
+  // Opposing belts on the paired Center Court escalators.
+  if(level.levelnum==3 && abs(hero.pos.y)>8 && abs(hero.pos.y)<136 &&
+     hero.pos.x>=391 && hero.pos.x<790 && hero.pos.z<=hero.floorz+1) {
+   double belt=hero.pos.y>0 ? 1.0 : -1.0;
+   if(belt*hero.vel.x<2.4) hero.vel.x+=belt*0.65;
+  }
   if (pendingQuip && level.time>=subtitleEnd+3) {
    pendingQuip=false;
    isRanger=true;
@@ -94,14 +112,27 @@ class ShiftRadio : EventHandler {
   if (label!="") Screen.DrawText(f,isRanger ? Font.CR_LIGHTBLUE : (speaker==0 ? Font.CR_CREAM : (speaker==1 ? Font.CR_GREEN : (speaker==2 ? Font.CR_ORANGE : Font.CR_GOLD))),240-f.StringWidth(label)/2,193,label,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
   if (!players[0].mo) return;
   String hint="";
-  if(level.levelnum==2) {
+  if(level.levelnum==3) {
+   bool toy=players[0].mo.FindInventory("YellowCard")!=null;
+   bool games=players[0].mo.FindInventory("BlueCard")!=null;
+   if(level.time<105) hint="CHAPTER 1   /   03   WOODFIELD MALL   /   1998";
+   else if(bossDown) hint=players[0].mo.FindInventory("RedCard") ? "RED GATE   /   PARKING DECK" : "PICK UP THE RED KEY";
+   else if(!toy && !games) hint="KB TOYS  /  SEARS WING      +      EB  /  JCPENNEY WING";
+   else if(!toy) hint="YELLOW KEY   /   KB TOYS   /   SEARS WING";
+   else if(!games) hint="BLUE KEY   /   ELECTRONICS BOUTIQUE   /   JCPENNEY WING";
+   else if(players[0].mo.pos.z<120) hint="RIDE UP FROM CENTER COURT";
+   else if(players[0].mo.pos.x<2400) hint="OPEN BOTH GATES   /   LORD & TAYLOR";
+   else hint="TAKE DOWN THE SUPERINTENDENT";
+  } else if(level.levelnum==2) {
    if(level.time<104) hint="LARRY'S MIND  /  02  ELK GROVE VILLAGE, IL";
    else if(bossDown) hint=players[0].mo.FindInventory("RedCard") ? "USE THE RED DOOR AT DOCK 06" : "PICK UP THE RED KEY";
+   else if(players[0].mo.Pos.X>428 && players[0].mo.Pos.X<1132 && players[0].mo.Pos.Y<148) hint="ROSE GARDEN CAFE   /   CHECK BEHIND THE COUNTER";
    else if(players[0].mo.Pos.X>1000) hint="CLEAR THE LOADING DOCKS";
+   else if(players[0].mo.Pos.X>422 && players[0].mo.Pos.Y<525) hint="ROSE GARDEN CAFE TO THE SOUTH   /   BUSSE RD AHEAD";
    else if(players[0].mo.FindInventory("BlueCard")) hint="RETURN TO HIGGINS AND HEAD EAST TO BUSSE RD";
    else hint="FIND THE BLUE KEY BY THE PIRATE SHIP";
   }
-  else if(level.time<91) hint="LARRY'S MIND  /  01  VISITING ARIZONA";
+  else if(level.time<91) hint="01  VISITING ARIZONA    /    ESC FOR LEVEL SELECT";
   else if (bossDown) {
    hint=players[0].mo.FindInventory("RedCard") ? "USE THE RED DOOR AND EXIT SWITCH" : "PICK UP THE RED KEY";
   } else if(players[0].mo.Pos.X>820) hint="TAKE DOWN THE SUPERINTENDENT";
@@ -378,4 +409,16 @@ class HigginsSign : Actor {
 class SemiTruck : Actor {
  Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 0.99; }
  States { Spawn: LMIL H -1; Stop; }
+}
+class CourtJet : Actor {
+ Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 0.72; }
+ States { Spawn: WFJT ABCD 3 Bright; Loop; }
+}
+class CourtPalm : Actor {
+ Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 0.84; }
+ States { Spawn: WFPM A -1; Stop; }
+}
+class DirectoryKiosk : Actor {
+ Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 0.78; }
+ States { Spawn: WFDI A -1 Bright; Stop; }
 }

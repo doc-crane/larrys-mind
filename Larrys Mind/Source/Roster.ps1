@@ -22,7 +22,7 @@ $g.PixelOffsetMode='Half'
 $g.Clear([Drawing.ColorTranslator]::FromHtml('#111316'))
 $cream='#fff1cf';$muted='#c0bdb6';$orange='#ff8542'
 Print-Label "LARRY'S MIND" 34 9 71 $cream
-Print-Label 'ARIZONA   /   ELK GROVE VILLAGE' 1496 29 34 $orange 'Impact' 'Far'
+Print-Label 'CHAPTER 1   /   THREE MAPS' 1496 29 34 $orange 'Impact' 'Far'
 Print-Label 'ENEMY SPRITES     /     24 POSES  +  8 EFFECT FRAMES' 1494 77 17 $muted 'Consolas' 'Far'
 foreach($row in 0,1,2) {
  $top=123+315*$row

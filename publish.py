@@ -22,7 +22,8 @@ REPO = 'doc-crane/larrys-mind'
 HOME = 'https://github.com/' + REPO
 LINK = HOME + '/releases/latest/download/' + ZIP.name
 PUBLIC = ['README.md', 'PUBLISHING.md', 'PUBLISH UPDATE.cmd', 'publish.py',
-          '.gitignore', 'Elk Grove Village.png', 'Visiting Arizona.png']
+          '.gitignore', 'Elk Grove Village.png', 'Visiting Arizona.png',
+          'Woodfield Mall.png', 'Rose Garden Cafe.png']
 
 
 def require(condition, message):
@@ -83,8 +84,8 @@ def upload(tag, head, note, draft):
         notes = (note + '\n\n[**Download for Windows x64**](' + HOME + '/releases/download/' +
                  tag + '/' + ZIP.name + ')\n\nExtract the entire ZIP and double-click '
                  '**PLAY LARRYS MIND.cmd**. No installation required.\n\n'
-                 'Already playing? Close the game and run **Check for updates.exe**. '
-                 'If your copy has no updater, get the Windows ZIP once. '
+                 'With the automatic launcher, just start the game to update. '
+                 'Players with the original v1.0.0 launcher need this Windows ZIP once. '
                  'The PK3 below is game data for the updater.')
         draft = api('', '--method', 'POST', '-f', 'tag_name=' + tag,
                     '-f', 'target_commitish=' + head, '-F', 'draft=true',
@@ -127,6 +128,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--prepare', action='store_true', help='Only build and verify locally')
     mode.add_argument('--publish', action='store_true', help='Publish with default notes without prompting')
+    parser.add_argument('--full-release', action='store_true', help='Allow a launcher or engine release even when game data is unchanged')
+    parser.add_argument('--notes', help='Release summary for players')
     args = parser.parse_args()
     print("Building Larry's Mind...", flush=True)
     run(sys.executable, '-I', str(SRC/'build.py'))
@@ -142,7 +145,7 @@ def main():
         note = "Visit Arizona and Elk Grove Village, Illinois. Two levels and four enemies."
         if stable:
             latest = max(stable, key=lambda r: version(r['tag_name']))
-            if any(a['name'] == PK3.name and a.get('digest') == digest(PK3) for a in latest['assets']):
+            if not args.full_release and any(a['name'] == PK3.name and a.get('digest') == digest(PK3) for a in latest['assets']):
                 print('Game data is already live at', latest['tag_name'], '\n', LINK)
                 return
             major, minor, patch = version(latest['tag_name'])
@@ -150,8 +153,9 @@ def main():
             note = "Game update for Larry's Mind."
         draft = next((r for r in releases if r['draft'] and r['tag_name'] == tag), None)
         print('Proposed release:', tag, 'on', HOME)
+        note = args.notes or note
         if not args.publish:
-            if not draft:
+            if not draft and not args.notes:
                 note = input('Short note for players (Enter for default): ').strip() or note
             if input('Publish this public update? [y/N] ').strip().lower() not in ('y', 'yes'):
                 print('Cancelled. Nothing was published.')

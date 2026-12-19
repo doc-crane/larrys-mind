@@ -14,6 +14,12 @@ save('PLAY LARRYS MIND.cmd',r"""
 @echo off
 setlocal
 pushd "%~dp0Engine" || exit /b 1
+if exist "..\..\publish.py" if exist "..\..\.git" goto play
+if "%LARRYS_MIND_OFFLINE%"=="1" goto play
+if not exist "..\Check for updates.exe" goto play
+echo Checking GitHub for Larry's Mind updates...
+"..\Check for updates.exe" --auto
+:play
 if not exist "LarrysMind.ini" copy /y "Defaults.ini" "LarrysMind.ini" >nul
 if not exist "Saves" mkdir "Saves"
 uzdoom.exe -config LarrysMind.ini -savedir Saves -iwad freedoom2.wad -file "..\LarrysMind.pk3" -noautoload -skill 3 -warp 01 %*
@@ -50,15 +56,19 @@ crosshair=0
 """)
 save("READ ME.txt","""
 LARRY'S MIND   /   WINDOWS x64
+CHAPTER 1    Press Esc, then LEVEL SELECT to start on any map.
 01   Visiting Arizona
 02   Elk Grove Village, IL
+03   Woodfield Mall, 1998
 
 Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
 Keep the entire folder together. Everything needed to play is included.
 
 UPDATES
-Close the game and double-click Check for updates.exe. Choose Yes to install.
-This updates the game data and version, leaving saves and settings alone.
+Just launch the game. It checks GitHub for new releases and installs verified
+game data automatically before play. Offline? The installed version starts.
+For a manual check, close the game and double-click Check for updates.exe.
+Updates replace game data and version only. Saves and settings stay in place.
 Your previous version is in Backups. Older saves may need a fresh level.
 For a new engine, launcher, or editable source, download the latest full ZIP.
 https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip
@@ -82,12 +92,20 @@ Go straight past the elk pasture. Cross the Pirates' Cove boardwalk and
 take the blue key from the platform in front of the ship. Head back to
 the intersection and turn left toward Busse Road. Open the blue door
 and cross the business park to the depot. Defeat the Superintendent,
-pick up the red card and exit through Dock 06. Each map has a secret.
-Choose Esc, New Game, then 02 / Elk Grove Village to start there directly.
-The two maps are stylized layouts. The Illinois landmarks are compressed
-into one route. See Source/BUILD.md for references.
+pick up the red card and exit through Dock 06 to reach Woodfield.
+On Higgins, visit the Rose Garden Cafe before the blue gate. Check behind
+the counter for supplies. Each map has a secret.
 
-To change difficulty use Esc and New Game. If you need to reset the video
+03   WOODFIELD MALL, 1998
+Collect the yellow card from KB Toys in the Sears wing and the blue card
+from Electronics Boutique in the JCPenney wing. Either order works.
+Return to the fountain. Face the escalators and ride the left lane up.
+Open the yellow shutter, then take the blue gate to Lord & Taylor.
+The diagonal Nordstrom branch has a weapon. Take the Superintendent's
+red key and head to the parking deck. The exit ends Chapter 1.
+The maps are stylized layouts. See Source/BUILD.md for references.
+
+To change difficulty use Esc and Level Select. To reset the video
 settings, close the game and copy Engine/Defaults.ini over Engine/LarrysMind.ini.
 
 The custom maps, sprites, signs, scenery and taunts are in LarrysMind.pk3.
@@ -118,9 +136,10 @@ for p in Path("Engine").rglob("*"):
  if p.is_file() and (p.parent.name in ('Freedoom','fm_banks','soundfonts') or p.name in ('licenses.zip','uzdoom.exe','updater.exe','libcurl-x64.dll','sndfile.dll','soft_oal.dll','brightmaps.pk3','game_support.pk3','game_widescreen_gfx.pk3','lights.pk3','uzdoom.pk3')):files.append(p)
 files.extend([Path("Sprite Sheet.png"),Path("VERSION.txt"),Path("Check for updates.exe")])
 src=Path("Source")
-source_names=set("""Art.ps1 BUILD.md build.py Cast.ps1 Compact.ps1 encode.ps1 level.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 Updater.cs village.py voice.ps1 WineVoice.ps1
+source_names=set("""Art.ps1 BUILD.md build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 Updater.cs village.py voice.ps1 WineVoice.ps1
 blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png
 cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav""".split())
+source_names.update('ranger%d.wav'%i for i in range(sum(bool(s.strip()) for s in (src/'PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines())))
 for p in src.rglob("*"):
  if not p.is_file() or "__pycache__" in p.parts or p.name in ("wine.png","splash.png"): continue
  if p.suffix==".png" and "mod" in p.parts: continue

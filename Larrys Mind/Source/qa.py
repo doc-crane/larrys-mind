@@ -5,6 +5,41 @@ os.chdir(Path(__file__).parent)
 qa="""
  override void NetworkProcess(ConsoleEvent e) {
   Actor p=players[0].mo;
+  if(e.Name=="quiet") {
+   ThinkerIterator team=ThinkerIterator.Create("ShiftLead");
+   Actor mob;
+   while((mob=Actor(team.Next())))mob.Destroy();
+  }
+  if(e.Name=="where") Console.printf("XYZ %.1f %.1f %.1f",p.pos.x,p.pos.y,p.pos.z);
+  if(e.Name=="keys") Console.printf("KEYS Y%d B%d R%d",(p.FindInventory("YellowCard")!=null ? 1 : 0),(p.FindInventory("BlueCard")!=null ? 1 : 0),(p.FindInventory("RedCard")!=null ? 1 : 0));
+  if(e.Name=="t1") {p.setorigin((-1024,1005,64),false);p.angle=90;}
+  if(e.Name=="t2") {p.setorigin((0,1497,18),false);p.angle=90;}
+  if(e.Name=="t3") {p.setorigin((793,1088,0),false);p.angle=0;}
+  if(e.Name=="t4") {p.setorigin((-703,-1176,0),false);p.angle=180;}
+  if(e.Name=="check") {
+   Vector2 pt=level.levelnum==1 ? (-854,588) : (level.levelnum==2 ? (630,530) : (-176,1020));
+   Console.printf("TRAP ceiling %.1f",level.PointInSector(pt).ceilingplane.zatpoint(pt));
+   if(level.levelnum==3) {
+    Console.printf("TRAP EB %.1f",level.PointInSector((174,-1215)).ceilingplane.zatpoint((174,-1215)));
+    Console.printf("GATES %.1f %.1f %.1f",level.PointInSector((2166,3)).ceilingplane.zatpoint((2166,3)),level.PointInSector((2560,393)).ceilingplane.zatpoint((2560,393)),level.PointInSector((3662,3+1024)).ceilingplane.zatpoint((3662,3+1024)));
+   }
+  }
+  if(e.Name=="cafe") {p.setorigin((780,482,0),false);p.angle=270;}
+  if(e.Name=="dining") {p.setorigin((780,78,4),false);p.angle=270;}
+  if(e.Name=="court") {p.setorigin((-407,0,0),false);p.angle=0;}
+  if(e.Name=="up") {p.setorigin((396,74,8),false);p.angle=0;}
+  if(e.Name=="down") {p.setorigin((784,-74,128),false);p.angle=180;}
+  if(e.Name=="loft") {p.setorigin((446,197,128),false);p.angle=200;}
+  if(e.Name=="kb") {p.setorigin((-58,1056,0),false);p.angle=0;}
+  if(e.Name=="toy") {p.setorigin((894,1088,12),false);p.angle=180;}
+  if(e.Name=="eb") {p.setorigin((109,-1189,0),false);p.angle=180;}
+  if(e.Name=="pc") {p.setorigin((-812,-1176,12),false);p.angle=0;}
+  if(e.Name=="upper") {p.setorigin((1018,0,128),false);p.angle=0;}
+  if(e.Name=="yellow") {p.setorigin((2129,0,128),false);p.angle=0;}
+  if(e.Name=="ld") {p.setorigin((2576,344,128),false);p.angle=90;}
+  if(e.Name=="perfume") {p.setorigin((2576,626,128),false);p.angle=46;}
+  if(e.Name=="garage") {p.setorigin((3626,1024,128),false);p.angle=0;}
+  if(e.Name=="end") {p.setorigin((3890,1024,128),false);p.angle=0;}
   if(e.Name=="smoke" || e.Name=="sword" || e.Name=="wine") {
    ThinkerIterator all=ThinkerIterator.Create("ShiftLead");
    Actor ent;

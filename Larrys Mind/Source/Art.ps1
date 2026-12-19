@@ -81,7 +81,7 @@ foreach($n in 0..3) {
 $page=Get-AtlasRegion $sky 0 0 $sky.Width $sky.Height 640 400
 $g=[Drawing.Graphics]::FromImage($page)
 $g.TextRenderingHint='SingleBitPerPixelGridFit'
-foreach($txt in @(@("LARRY'S MIND   /   ELK GROVE VILLAGE",20,35),@('SHIFT OVER',83,65),@('QUOTA EXCEEDED',34,285),@('ESC   /   MENU',17,353))) {
+foreach($txt in @(@("LARRY'S MIND   /   CHAPTER 1 COMPLETE",20,35),@('SHIFT OVER',83,65),@('QUOTA EXCEEDED',34,285),@('ESC   /   MENU',17,353))) {
  $font=[Drawing.Font]::new('Impact',$txt[1],[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
  $fmt=[Drawing.StringFormat]::new()
  $fmt.Alignment='Center'

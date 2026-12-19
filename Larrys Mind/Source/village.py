@@ -56,7 +56,13 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     out(-665,108,-498,203,4,wood,wood,165,108,special=1024)
     obj(-570,144,2013);obj(-537,161,2049)
     obj(0,0,1,90);obj(-48,-52,2012);obj(88,153,2049);obj(-83,162,2018)
-    wine(-68,430,270);foe(102,625,260);runner(-431,383,330);smoker(398,453,200)
+    wine(-62,472,268);foe(110,709,273,True);runner(-449,407,330);smoker(520,445,180)
+    # Return from the boardwalk to an opened maintenance bay on Higgins.
+    slab(563,522,730,690,0,130,168)
+    slab(563,522,730,550,0,0,195,id=62)
+    doors[62]=('ILCARGO',0)
+    obj(619,626,12004,230,False,True);foe(705,586,214,True)
+    obj(677,651,2049)
     obj(-211,465,2035);obj(-255,482,2035);obj(227,328,2008);obj(365,394,2012)
     # Pirates' Cove. A boardwalk crosses a shallow boating pond.
     out(-421,965,452,1920,4)
@@ -75,7 +81,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
         for y in [1135,1240,1340]:out(x-6,y-6,x+6,y+6,42,wood,wood)
     for x,y,k in [(-330,1010,2),(213,1052,1),(-389,1241,1),(411,1416,2),(-337,1797,2),(346,1806,1),(-190,1866,1),(198,1860,2)]:tree(x,y,k)
     obj(0,1562,5);obj(0,1189,82);obj(-186,1428,2049);obj(201,1462,2012)
-    smoker(-167,1495,275);runner(180,1431,225);wine(-276,1226,300);foe(308,1645,235)
+    smoker(-226,1612,300);runner(180,1431,225);wine(-299,1259,335);foe(308,1645,235,True)
     # Blue gate spans the full road. Dock truss and covered freight hall.
     slab(878,292,1380,522,0,128,150)
     overhead(878,295,224,'ILPARK')
@@ -83,7 +89,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     for x in (1072,1162,1260,1343):slab(x,292,x+24,522,0,122,219)
     for x in (1086,1218):
         slab(x,292,x+43,342,0,0);slab(x,480,x+43,522,0,0)
-    runner(1138,367,180);obj(1178,461,2012);obj(1286,373,2002);obj(1315,378,2048)
+    foe(1213,390,180);obj(1178,461,2012);obj(1286,373,2002);obj(1315,378,2048)
     # Warehouse district. Loop round two loading buildings to the freight yard.
     out(1380,-146,2310,959,0,road,brick,185)
     out(1380,294,1400,518,0,road,brick,199,176)
@@ -105,8 +111,8 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     obj(1582,410,2004);obj(1634,403,17);obj(2109,98,17);obj(1752,748,2012)
     obj(2263,603,2018);obj(2234,537,2012);obj(2045,444,2049)
     for x,y in [(1630,333),(1902,593),(2074,53)]:obj(x,y,2035)
-    wine(1654,414,180);foe(1520,568,210);runner(1884,142,150);smoker(1998,454,183)
-    wine(2232,842,225);runner(2176,180,150);foe(1874,824,240,True)
+    wine(1707,424,180);foe(1520,568,210);runner(1857,142,135);smoker(2038,414,183)
+    wine(2232,842,225);runner(2176,180,150);foe(1936,812,240,True)
     # Final cargo depot. The Superintendent carries the red key.
     slab(2310,295,2550,519,0,128,151)
     overhead(2310,295,224,'ILPORT')
@@ -119,7 +125,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     out(2850,305,3134,519,10,metal,'ILCARGO')
     out(2882,337,3102,487,22,metal,'ILCARGO',224)
     obj(3020,410,12002,180,False,True)
-    wine(3080,672,205);smoker(3074,119,132)
+    wine(3150,703,205);smoker(3074,119,132)
     foe(3353,439,180,True)
     obj(2621,531,2012);obj(2660,433,17);obj(2864,762,2049);obj(2883,58,2012)
     slab(3480,295,3820,519,0,128,188)
@@ -128,3 +134,47 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     slab(3770,375,3820,439,0,0);sign(3770,375,3770,439,'RMEXIT',243)
     slab(3715,375,3770,439,0,110,240)
 
+    # Walk-in Rose Garden Cafe south of Higgins. Recessed entry and garden terrace.
+    out(432,138,1128,292,4,'WFCAFE')
+    # Return the patio planter into the blue gate facade, closing the sidewalk bypass.
+    out(936,266,1128,292,64,'WFGREEN',brick)
+    for x in (964,1020,1080):obj(x,278,12035)
+    out(620,138,940,156,4,'WFCAFE',brick,232,188)
+    def cafe(a,b,x,y,h=4,c=146,f='WFCAFE',w='WFOAK',l=215,**kw):
+        layer(box(a,b,x,y),h,c,l,f,'WFCEIL',w,**kw)
+    cafe(428,-490,1132,108)
+    # Solid exterior walls isolate the dining room from the open sky.
+    for rec in [(408,-508,428,138),(1132,-508,1152,138),(428,-508,1132,-490),
+                (428,108,700,138),(860,108,1132,138)]:
+        slab(*rec,0,0)
+    cafe(700,88,860,138,4,96,'WFMINT')
+    for x in [428,940]:
+        out(x,138,x+192,156,4,'WFCAFE',brick,218,188)
+        sign(x,138,x+192,138,'RGWINDOW')
+    # Side panels over the lintel share one continuous sign.
+    for x in (620,860):cafe(x,108,x+80,138,4,96,'WFMINT')
+    for x in (620,860):slab(x,106,x+80,110,0,0)
+    sign(620,138,940,138,'RGNAME')
+    sign(428,-490,428,108,'RGMENU')
+    sign(1132,-490,1132,108,'RGMENU')
+    sign(428,-490,812,-490,'RGNEON')
+    sign(812,-490,1132,-490,'RGMENU')
+    for x in [552,1008]:
+        for y in [-68,-307]:
+            for sy in [y-68,y+68]:
+                cafe(x-69,sy-12,x+69,sy+12,54,146,'WFBOOTH','WFBOOTH')
+                cy=sy+(24 if sy<y else -24)
+                cafe(x-69,cy-12,x+69,cy+12,22,146,'WFBOOTH','WFBOOTH')
+            cafe(x-61,y-25,x+61,y+25,36,146,'WFOAK')
+            obj(x,y,12034);obj(x,y,12033)
+    cafe(650,-419,895,-362,47,146,'WFOAK','WFBOOTH')
+    for x in [684,868]:obj(x,-390,12034)
+    for x in (565,992):
+        out(x-40,194,x+40,234,36,'WFOAK','WFOAK')
+        obj(x,215,12034)
+    for x in [454,672,889,1102]:
+        out(x-22,164,x+22,212,27,'WFGREEN',brick)
+        obj(x,187,12035)
+    obj(776,-455,2013);obj(837,-455,2049)
+    wine(666,-220,55)
+    obj(1079,-179,12004,180,True,True)

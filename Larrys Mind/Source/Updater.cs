@@ -23,7 +23,15 @@ internal static class Updater
             throw new InvalidDataException("Unrecognized game version.");
         return Version.Parse(s.TrimStart('v'));
     }
-    static byte[] Fetch(string url, long limit)
+    // Bound just the network work. Never interrupt a local file swap.
+    static byte[] Fetch(string url, long limit, int deadline)
+    {
+        if(deadline==0) return Download(url,limit);
+        var task=System.Threading.Tasks.Task.Factory.StartNew(()=>Download(url,limit));
+        if(!task.Wait(deadline)) throw new TimeoutException();
+        return task.Result;
+    }
+    static byte[] Download(string url, long limit)
     {
         var req=(HttpWebRequest)WebRequest.Create(url);
         req.UserAgent="LarrysMind-Windows/1.0";
@@ -51,7 +59,8 @@ internal static class Updater
     {
         if(Hash(payload)!=digest) throw new InvalidDataException("The download failed its SHA-256 check.");
         using(var z=new ZipArchive(new MemoryStream(payload),ZipArchiveMode.Read)) {
-            if(z.GetEntry("MAPINFO")==null || z.GetEntry("maps/MAP01.wad")==null || z.GetEntry("ZSCRIPT")==null)
+            if(z.GetEntry("MAPINFO")==null || z.GetEntry("maps/MAP01.wad")==null || z.GetEntry("ZSCRIPT")==null ||
+                z.GetEntry("maps/MAP02.wad")==null || z.GetEntry("maps/MAP03.wad")==null)
                 throw new InvalidDataException("The downloaded game data is incomplete.");
         }
         string dir=Path.Combine("Backups", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,6));
@@ -66,12 +75,12 @@ internal static class Updater
             catch {File.Replace(old,Pack,null); throw;}
         } finally {File.Delete(staged); File.Delete(stamp);}
     }
-    static string Check(bool unattended,bool statusOnly)
+    static string Check(bool unattended,bool statusOnly,bool startup)
     {
         if(!File.Exists(Pack) || !File.Exists(VersionFile))
             throw new IOException("Extract the full Windows ZIP and run this from the game folder.");
         var local=Parse(File.ReadAllText(VersionFile).Trim());
-        var json=System.Text.Encoding.UTF8.GetString(Fetch("https://api.github.com/repos/"+Repo+"/releases/latest",1024*1024));
+        var json=System.Text.Encoding.UTF8.GetString(Fetch("https://api.github.com/repos/"+Repo+"/releases/latest",1024*1024,startup?4000:0));
         Release release=new JavaScriptSerializer().Deserialize<Release>(json);
         var remote=Parse(release.tag_name);
         if(remote<=local) return "You're up to date. Installed version "+local+".";
@@ -83,9 +92,11 @@ internal static class Updater
         if(!unattended && MessageBox.Show(message+"\n\nInstall the game update now ("+(item.size/1000000.0).ToString("0.0")+" MB)?\n\nClose the game first. Your settings and save files stay in place. A changed level may need a fresh start.",
             Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question)!=DialogResult.Yes) return null;
         using(var guard=File.Open(Pack,FileMode.Open,FileAccess.Read,FileShare.None)) {}
-        var bytes=Fetch("https://github.com/"+Repo+"/releases/download/"+release.tag_name+"/"+Pack,item.size);
+        if(startup) Console.WriteLine("Downloading game update "+remote+"...");
+        var bytes=Fetch("https://github.com/"+Repo+"/releases/download/"+release.tag_name+"/"+Pack,item.size,startup?25000:0);
         if(bytes.LongLength!=item.size) throw new IOException("Incomplete download.");
         Install(bytes,item.digest,remote);
+        if(startup) return "Updated to "+remote+". Starting game...";
         return "Updated to "+remote+". Your previous version is in Backups.\n\nDouble-click PLAY LARRYS MIND to play.";
     }
     [STAThread]
@@ -93,7 +104,8 @@ internal static class Updater
     {
         bool apply=args.Length==1 && args[0]=="--apply";
         bool status=args.Length==1 && args[0]=="--status";
-        bool headless=apply||status;
+        bool startup=args.Length==1 && args[0]=="--auto";
+        bool headless=apply||status||startup;
         string result;
         int code=0;
         Form progress=null;
@@ -111,11 +123,12 @@ internal static class Updater
             }
             using(var gate=new System.Threading.Mutex(false,"Local\\LarrysMindUpdate")) {
                 if(!gate.WaitOne(0)) throw new IOException("Another update is already running.");
-                try {result=Check(headless,status);} finally {gate.ReleaseMutex();}
+                try {result=Check(headless,status,startup);} finally {gate.ReleaseMutex();}
             }
         } catch(Exception e) {
             code=1;
-            result="Update unavailable. Close the game, check your connection and try again.\n\n"+e.Message+
+            result=startup ? "Update unavailable. Starting the installed version." :
+                "Update unavailable. Close the game, check your connection and try again.\n\n"+e.Message+
                 "\n\nYou can also get the full ZIP at github.com/"+Repo+"/releases/latest";
         } finally {if(progress!=null) progress.Dispose();}
         if(headless) Console.WriteLine(result);

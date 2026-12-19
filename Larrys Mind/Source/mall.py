@@ -1,0 +1,206 @@
+"""Woodfield, 1998. Axes follow the published directory, not compass bearings."""
+from shapely.geometry import box
+
+def make_mall(layer,sign,obj,doors,octagon):
+    def space(a,b,x,y,h=0,c=272,f='WFTILE',w='WFPLAZA',l=201,t='WFCEIL',**kw):
+        layer(box(a,b,x,y),h,c,l,f,t,w,**kw)
+    def cover(x,y,w,d,h=54,z=0,c=272,face='WFCASE',top='WFWOOD'):
+        space(x-w//2,y-d//2,x+w//2,y+d//2,z+h,c,top,face,188)
+    def planter(x,y,z=0,c=272):
+        cover(x,y,72,72,29,z,c,'WFPOT','WFGREEN')
+        obj(x,y,12031)
+    def skylight(a,b,x,y,z=0,c=272):
+        space(a,b,x,y,z,c+16,'WFROSE','WFGOLD',239,'WFGLASS')
+    def enemy(x,y,n,angle=180,hard=False):
+        obj(x,y,12000+n,angle,hard,True)
+    def pool(x,y,r,z=0,c=272):
+        for size,h,f,w in [(r,10,'WFGOLD','WFPOT'),(r-8,13,'WFMINT','WFGOLD'),(r-15,8,'FWATER1','WFMINT'),
+                           (r//2,33,'FWATER1','WFFALL'),(r//2-6,36,'FWATER1','WFGOLD'),(r//4,58,'FWATER1','WFFALL')]:
+            layer(octagon(x,y,size),z+h,c,239,f,'WFGLASS',w)
+        obj(x,y,12030)
+    def gate(x,y,tag,tex,key):
+        # A low lintel controls the open height. Blocking jambs leave no bypass.
+        space(x-32,y-104,x+64,y+104,128,256,'WFMINT','WFBRASS',216)
+        for a in [y-104,y+64]:space(x-8,a,x+40,a+40,0,0)
+        space(x,y-64,x+32,y+64,128,128,'WFMINT',tex,218,id=tag)
+        doors[tag]=(tex,key)
+
+    # Center Court. An actual walkable mezzanine wraps the open well.
+    space(-512,-512,512,512)
+    space(-3000,0,-2936,64,112,128,'WFCEIL','WFBRASS',206,'WFTILE')
+    for a,b,x,y in [(-512,-512,512,-336),(-512,336,512,512),(-512,-336,-336,336),
+                    (336,156,512,336),(336,-336,512,-156)]:
+        space(a,b,x,y,id=88)
+    skylight(-332,-332,332,332)
+    pool(0,0,143,c=288)
+    for x in [-295,295]:
+        for y in [-292,292]:
+            planter(x,y,0,288)
+    # Short, stepped intermediate entrance to Marshall Field's.
+    space(-930,-256,-512,256,48,264,'WFMINT','WFPLAZA',199)
+    for i in range(6):
+        space(-536-24*i,-256,-512-24*i,256,8*(i+1),264,'WFTILE','WFGOLD',193+i*5)
+    sign(-930,-256,-930,256,'WFFIELD')
+    obj(-402,0,1,0)
+    obj(-404,44,2018)
+    obj(-452,-46,2049)
+    obj(-820,0,2012)
+    obj(-840,104,2002)
+    obj(-816,129,2048)
+    obj(-134,255,12032)
+    obj(114,-289,12032)
+    enemy(-105,-206,5,160)
+    enemy(174,267,1,215)
+    enemy(326,-198,3,145)
+    enemy(-78,359,4,230,True)
+    # Parallel horizontal treads. The opposing belts are driven by ShiftRadio.
+    space(336,-156,1216,156,128,272,'WFMINT','WFPLAZA')
+    space(336,-156,400,156)
+    for i in range(16):
+        x=400+i*24
+        space(x,-136,x+24,136,8*(i+1),272,'WFSTEP','WFRISE',208)
+        for a,b in [(-156,-136),(-8,8),(136,156)]:
+            space(x,a,x+24,b,8*(i+1)+34,272,'WFRAIL','WFBRASS',180)
+    for a,b in [(-336,-156),(156,336)]:
+        space(512,a,784,b,128,272,'WFTILE','WFBRASS')
+    space(784,-336,1216,336,128,272,'WFTILE','WFPLAZA')
+    space(1088,-208,1240,208,128,264,'WFROSE','WFGOLD')
+
+    # Hanging sign at the top of the escalators.
+    space(870,-336,918,336,128,222,'WFMINT','WFBRASS',218)
+    sign(870,-208,870,208,'WFARCH')
+    for a,b in [(-336,-208),(208,336)]:
+        space(870,a,918,b,128,272,'WFTILE','WFPLAZA')
+    # Offset wings. Borrowed light, contrasting floors and an address on each lintel.
+    space(-164,512,292,1520)
+    space(-292,-1776,164,-512)
+    for x,y,way,anchor,header in [(64,512,1,'WFSEARS','WFTOYS'),(-64,-512,-1,'WFJCP','WFGAME')]:
+        end=1520 if way>0 else -1776
+        sign(x-228,end,x+228,end,anchor)
+        a,b=sorted((y,y+way*48))
+        space(x-228,a,x+228,b,0,212,'WFMINT','WFBRASS',223)
+        sign(x-228,y,x+228,y,header)
+        skylight(x-88,min(y,end)+190,x+88,max(y,end)-174)
+        planter(x+way*138,y+way*175)
+        cover(x-26*way,y+way*398,112,160,55,0,288)
+        obj(x+62*way,y+way*359,2008)
+        obj(x-145*way,end-way*88,2012)
+        obj(x+155*way,end-way*78,2049)
+        enemy(x-112*way,y+way*236,4,270 if way>0 else 90)
+        enemy(x-101*way,end-way*150,3 if way>0 else 5,270 if way>0 else 90)
+        enemy(x+72*way,end-way*188,1,270 if way>0 else 90,True)
+    # KB Toys. Two entrances and parallel shelving for a flanking route.
+    space(292,816,950,1360,0,142,'WFTOYFL','WFSHELF',212)
+    sign(292,816,292,1360,'WFKB')
+    for y in (930,1088,1246):
+        cover(694,y,228,52,69,0,142,'WFSHELF')
+    cover(354,1088,124,162,63,0,142,'WFSHELF')
+    space(848,1024,950,1152,12,154,'WFGOLD','WFSHELF',247,'WFGLASS')
+    obj(892,1088,6)
+    obj(491,1014,82)
+    obj(508,1048,2049)
+    enemy(872,903,5,180)
+    enemy(520,1256,1,230)
+    enemy(863,1203,4,185,True)
+    # EB. Game wall, console displays and a concealed aquarium passage.
+    space(-869,-1490,-292,-862,0,142,'WFEBFL','WFBOX',188)
+    sign(-292,-1490,-292,-862,'WFEB')
+    for y in (-1350,-995):
+        cover(-568,y,146,74,78,0,142,'WFCRT')
+    cover(-398,-1174,62,172,40,0,142,'WFBOX')
+    space(-869,-1240,-770,-1112,12,154,'WFMINT','WFBOX',245,'WFGLASS')
+    obj(-816,-1176,5)
+    obj(-697,-1172,2002)
+    obj(-693,-1132,2048)
+    enemy(-664,-909,1,345)
+    enemy(-712,-1414,4,40)
+    space(-1010,-1440,-869,-1312,0,115,'WFEBFL','WFPORT',133)
+    space(-1234,-1440,-987,-700,0,115,'WFEBFL','WFPORT',151,special=1024)
+    space(-903,-1440,-869,-1312,0,0,'WFEBFL','WFPORT',184,id=45)
+    doors[45]=('WFPORT',0)
+    obj(-1108,-816,2013)
+    obj(-1108,-952,2003)
+    obj(-1108,-1020,2046)
+    # Lateral service shutters in the opposite wall of each shopping wing.
+    # The kiosk shields the player from the returning sentry at the storefront.
+    for x,y,tag,typ,ang in [(-164,1026,63,4,0),(164,-1230,64,3,180)]:
+        way=-1 if x<0 else 1
+        a,b=sorted((x,x+way*190))
+        space(a,y-72,b,y+72,0,136,'WFEBFL','WFBRASS',158)
+        a,b=sorted((x,x+way*24))
+        space(a,y-72,b,y+72,0,0,'WFEBFL','WFBRASS',167,id=tag)
+        doors[tag]=('WFPORT',0)
+        enemy(x+way*112,y,typ,ang)
+        obj(x+way*151,y+42,2008)
+    # Long upper concourse, crossing at the side entrance with a second fountain.
+    space(1216,-208,2392,208,128,272,'WFTILE','WFPLAZA',198)
+    space(1360,-332,1860,332,128,272,'WFTILE','WFPLAZA')
+    skylight(1408,-216,1812,216,128)
+    pool(1610,0,92,128,288)
+    space(1506,-624,1714,-332,128,256,'WFROSE','WFBRASS')
+    sign(1506,-624,1714,-624,'WFENT')
+    obj(1608,-536,2019)
+    planter(1324,130,128)
+    planter(1950,-137,128)
+    obj(1030,0,2049)
+    obj(1200,146,2012)
+    enemy(1493,158,3)
+    enemy(1696,-229,4)
+    enemy(1873,74,1)
+    enemy(1990,20,5,180,True)
+    # The wing has distinct storefronts to keep the fork easy to recognize.
+    sign(1360,332,1860,332,'WFJUNGLE')
+    sign(1216,-208,1360,-208,'WFCD')
+    sign(1860,208,2120,208,'WFRADIO')
+    sign(336,512,512,512,'WFCD')
+    sign(-512,512,-164,512,'WFBKS')
+    sign(164,-512,512,-512,'WFRADIO')
+    sign(292,512,292,816,'WFBKS')
+    sign(-292,-862,-292,-512,'WFCD')
+    # Pinch point, then the diagonal split to the two 1995 anchors.
+    space(2120,-208,2250,208,0,0)
+    space(2112,-104,2260,104,128,256,'WFMINT','WFBRASS')
+    gate(2160,0,41,'WFYELL',131)
+    space(2320,-330,2700,330,128,272,'WFROSE','WFPLAZA',221)
+    layer([(2496,-144),(2696,56),(3240,-488),(3040,-688)],128,272,207,'WFTILE','WFCEIL','WFPLAZA')
+    space(2896,-960,3616,-460,128,272,'WFROSE','WFPLAZA',208)
+    sign(2992,-960,3520,-960,'WFNORD')
+    # A plasma rifle rewards the optional diagonal branch.
+    obj(3410,-752,2004)
+    obj(3362,-726,17)
+    obj(3310,-780,17)
+    obj(3024,-824,2012)
+    cover(3212,-688,128,92,52,128,272,'WFCASE')
+    enemy(3430,-638,3,145)
+    enemy(3078,-852,4,90)
+    # Upper branch. Framed opening into the department store and perfume islands.
+    space(2472,210,2680,560,128,256,'WFMINT','WFBRASS')
+    # Vertical version of the same keyed shutter.
+    for a in (2472,2640):space(a,376,a+40,424,0,0)
+    space(2512,384,2640,416,128,128,'WFMINT','WFBLUE',210,id=42)
+    doors[42]=('WFBLUE',130)
+    space(2336,560,3552,1496,128,304,'WFCARP','WFDRESS',201)
+    sign(2472,560,2680,560,'WFLORD')
+    sign(2632,1496,3256,1496,'WFLORD2')
+    skylight(2696,782,3192,1324,128,304)
+    for x in [2560,3328]:
+        for y in [892,1236]:
+            cover(x,y,128,126,67,128,304,'WFCASE')
+            cover(x,y,44,44,176,128,304,'WFBRASS')
+    cover(2944,1052,204,142,14,128,320,'WFGOLD','WFROSE')
+    obj(2944,1052,12002,215,False,True)
+    enemy(2760,1380,5,250)
+    enemy(3422,792,3,160)
+    enemy(3130,1368,4,225,True)
+    obj(2401,660,2012)
+    obj(2442,691,2049)
+    obj(2904,679,2003)
+    obj(2956,701,2046)
+    obj(3442,1376,2012)
+    obj(2430,1392,2049)
+    space(3552,920,3984,1128,128,256,'WFMINT','WFBRASS',208)
+    gate(3656,1024,43,'WFRED',129)
+    space(3932,992,3984,1056,0,0)
+    sign(3932,992,3932,1056,'RMEXIT',243)
+    sign(3728,1128,3936,1128,'WFPARK')
+

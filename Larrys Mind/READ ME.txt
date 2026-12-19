@@ -1,13 +1,17 @@
 LARRY'S MIND   /   WINDOWS x64
+CHAPTER 1    Press Esc, then LEVEL SELECT to start on any map.
 01   Visiting Arizona
 02   Elk Grove Village, IL
+03   Woodfield Mall, 1998
 
 Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
 Keep the entire folder together. Everything needed to play is included.
 
 UPDATES
-Close the game and double-click Check for updates.exe. Choose Yes to install.
-This updates the game data and version, leaving saves and settings alone.
+Just launch the game. It checks GitHub for new releases and installs verified
+game data automatically before play. Offline? The installed version starts.
+For a manual check, close the game and double-click Check for updates.exe.
+Updates replace game data and version only. Saves and settings stay in place.
 Your previous version is in Backups. Older saves may need a fresh level.
 For a new engine, launcher, or editable source, download the latest full ZIP.
 https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip
@@ -31,12 +35,20 @@ Go straight past the elk pasture. Cross the Pirates' Cove boardwalk and
 take the blue key from the platform in front of the ship. Head back to
 the intersection and turn left toward Busse Road. Open the blue door
 and cross the business park to the depot. Defeat the Superintendent,
-pick up the red card and exit through Dock 06. Each map has a secret.
-Choose Esc, New Game, then 02 / Elk Grove Village to start there directly.
-The two maps are stylized layouts. The Illinois landmarks are compressed
-into one route. See Source/BUILD.md for references.
+pick up the red card and exit through Dock 06 to reach Woodfield.
+On Higgins, visit the Rose Garden Cafe before the blue gate. Check behind
+the counter for supplies. Each map has a secret.
 
-To change difficulty use Esc and New Game. If you need to reset the video
+03   WOODFIELD MALL, 1998
+Collect the yellow card from KB Toys in the Sears wing and the blue card
+from Electronics Boutique in the JCPenney wing. Either order works.
+Return to the fountain. Face the escalators and ride the left lane up.
+Open the yellow shutter, then take the blue gate to Lord & Taylor.
+The diagonal Nordstrom branch has a weapon. Take the Superintendent's
+red key and head to the parking deck. The exit ends Chapter 1.
+The maps are stylized layouts. See Source/BUILD.md for references.
+
+To change difficulty use Esc and Level Select. To reset the video
 settings, close the game and copy Engine/Defaults.ini over Engine/LarrysMind.ini.
 
 The custom maps, sprites, signs, scenery and taunts are in LarrysMind.pk3.

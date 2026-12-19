@@ -2,13 +2,13 @@
 
 [**Download for Windows x64**](https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip) · [Release notes](https://github.com/doc-crane/larrys-mind/releases/latest)
 
-Grab a shotgun in the Arizona desert. Dodge a katana, a cloud of smoke and a flying glassful of white wine on your way to the loading docks in Elk Grove Village, Illinois.
+Grab a shotgun in Arizona. Dodge a katana, clouds of smoke and a flying glassful of white wine on the way to Woodfield Mall in 1998.
 
-![Visiting Arizona, with all four enemies in the canyon](Visiting%20Arizona.png)
+![Woodfield Mall and its Center Court fountain](Woodfield%20Mall.png)
 
 ## Play
 
-1. Download **LarrysMind-Windows.zip** above. The game, engine and both maps are included.
+1. Download **LarrysMind-Windows.zip** above. The engine and all three maps are included.
 2. Right-click the ZIP and choose **Extract All**.
 3. Open the **Larrys Mind** folder and double-click **PLAY LARRYS MIND.cmd**.
 
@@ -18,17 +18,25 @@ No installation, GitHub account or commercial game is required. Play offline. Wi
 
 ## Get updates
 
-Close the game. In the game folder, double-click **Check for updates.exe** and choose **Yes** if a new version is available. It contacts GitHub only when you run the checker, verifies the download and keeps a backup of the previous game data. Saves and settings stay in place. Major map changes may require restarting the level.
+**Just start the game.** The launcher checks GitHub for a newer release, verifies the game data and installs it before play. If the check fails, the installed version starts. The previous game data stays in Backups. Saves and settings stay in place. Map changes can require starting the level again.
 
-If your old copy has no updater, extract the latest Windows ZIP into a new folder once. Keep your old folder for its saves. The small PK3 release asset is for the updater. New engine, launcher and editable source files come with the full ZIP.
+**Original v1.0.0 players** should extract the latest Windows ZIP into a fresh folder once to get the automatic launcher. Keep your old folder for its saves. The small PK3 release asset is game data. New engine, launcher and editable source files come with the full ZIP. For a manual check close the game and double-click **Check for updates.exe**.
 
-## Two levels
+## Chapter 1
+
+Play straight through or press **Esc → Level Select** to choose any map and difficulty.
 
 **01 · Visiting Arizona** — Find the yellow key in the mine and take the red card from the Superintendent. The exit leads straight to Illinois.
 
-**02 · Elk Grove Village** — Cross the boardwalk at Pirates' Cove and head back to the business park. Select **Esc → New Game → 02 / Elk Grove Village** to jump in here.
+![Visiting Arizona](Visiting%20Arizona.png)
+
+**02 · Elk Grove Village** — Cross the boardwalk at Pirates' Cove. Stop inside Rose Garden Café on Higgins Road, then take on the business park and Dock 06.
 
 ![Higgins Road, the elk pasture and the water tower](Elk%20Grove%20Village.png)
+
+![Inside Rose Garden Café on Higgins](Rose%20Garden%20Cafe.png)
+
+**03 · Woodfield Mall, 1998** — Hunt for keys in KB Toys and Electronics Boutique in either order. Ride the escalator up from Center Court. Decide if the Nordstrom detour is worth it before you enter Lord & Taylor. This is a fictionalized mall with compressed distances and an imagined shop directory.
 
 Single player. Contains cartoon violence, strong language, alcohol and drug references. Characters are fictionalized sprites with synthesized voices.
 
