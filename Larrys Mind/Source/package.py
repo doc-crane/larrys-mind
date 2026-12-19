@@ -122,8 +122,11 @@ Smoke Dude raises a green bong and blows three drifting clouds. Strafe away.
 Foot Racer wears a white cap and red track pants. Back away when he raises
 the katana. The Shift Lead fires plasma. The Superintendent drops the key.
 Wine Lady scowls before flinging white wine. Dodge when the glass goes up.
-She has cream captions. Smoke Dude has green, Foot Racer orange, the Shift
-Lead gold and the player blue.
+Vibe Girl rolls with Smoke Dude. She sways in slow, grabs on and squeezes,
+so keep your distance. If she gets his bong for a hit, both of them glow
+green and hit harder. Shoot her while she smokes to stop it.
+Wine Lady has cream captions. Smoke Dude has green, Foot Racer orange, Vibe
+Girl cyan, the Shift Lead gold and the player blue.
 All voices are synthetic. The original photos are excluded.
 See Sprite Sheet.png for the animation frames and Source/BUILD.md for edits.
 
@@ -145,9 +148,9 @@ for p in Path("Engine").rglob("*"):
  if p.is_file() and (p.parent.name in ('Freedoom','fm_banks','soundfonts') or p.name in ('licenses.zip','uzdoom.exe','updater.exe','libcurl-x64.dll','sndfile.dll','soft_oal.dll','brightmaps.pk3','game_support.pk3','game_widescreen_gfx.pk3','lights.pk3','uzdoom.pk3')):files.append(p)
 files.extend([Path("Sprite Sheet.png"),Path("VERSION.txt"),Path("Check for updates.exe")])
 src=Path("Source")
-source_names=set("""arrivalart.py Art.ps1 BUILD.md build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py surfaceart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 uiart.py Updater.cs village.py voice.ps1 WineVoice.ps1
-PlayerFaces.ps1 tempo.png band.png blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png
-cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav""".split())
+source_names=set("""arrivalart.py Art.ps1 BUILD.md build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py surfaceart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 uiart.py Updater.cs village.py voice.ps1 WineVoice.ps1 vibeart.py vibevoice.py
+PlayerFaces.ps1 tempo.png band.png blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png vibe1.png vibe2.png vibe3.png
+cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav vibe0.wav vibe1.wav vibe2.wav""".split())
 source_names.update('ranger%d.wav'%i for i in range(sum(bool(s.strip()) for s in (src/'PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines())))
 for p in src.rglob("*"):
  if not p.is_file() or "__pycache__" in p.parts or p.name in ("wine.png","splash.png"): continue

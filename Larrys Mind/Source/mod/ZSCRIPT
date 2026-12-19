@@ -81,7 +81,7 @@ class ShiftRadio : EventHandler {
  void PlayerKill() {
   if(level.time>=nextQuip) pendingQuip=true;
  }
- int nextTime, lineNo, subtitleEnd, smokeLine, raceLine, speaker, rotation, wineLine;
+ int nextTime, lineNo, subtitleEnd, smokeLine, raceLine, speaker, rotation, wineLine, vibeLine;
  String caption;
  bool bossDown;
  bool arrived;
@@ -139,15 +139,15 @@ class ShiftRadio : EventHandler {
   // Rotate between active speakers. Do not let a crowd talk over itself.
   ThinkerIterator iter=ThinkerIterator.Create("ShiftLead");
   ShiftLead who;
-  int chosen=-1, best=4;
+  int chosen=-1, best=5;
   while ((who=ShiftLead(iter.Next()))) {
    if (who.health<=0 || !who.target || who.Distance2D(hero)>850 || !who.CheckSight(hero)) continue;
-   int kind=(who is "WineLady") ? 0 : ((who is "SmokeDude") ? 1 : ((who is "FootRacer") ? 2 : 3));
-   int rank=(kind+4-rotation)%4;
+   int kind=(who is "VibeGirl") ? 4 : ((who is "WineLady") ? 0 : ((who is "SmokeDude") ? 1 : ((who is "FootRacer") ? 2 : 3)));
+   int rank=(kind+5-rotation)%5;
    if(rank<best) {chosen=kind;best=rank;}
   }
   if(chosen<0) return;
-  isRanger=false; speaker=chosen; rotation=(chosen+1)%4;
+  isRanger=false; speaker=chosen; rotation=(chosen+1)%5;
   String clip;
   int duration=77;
   if(chosen==0) {
@@ -174,6 +174,14 @@ class ShiftRadio : EventHandler {
    }
    clip=String.Format("mesa/cast%d",raceLine+3);
    raceLine=(raceLine+1)%3;
+  } else if(chosen==4) {
+   switch(vibeLine) {
+    case 0: caption="WHAT'S UP THOUGH"; duration=63; break;
+    case 1: caption="PECHUGAS!"; duration=63; break;
+    default: caption="YO WHAT THE FUCK ARE YOU DOIN?"; duration=81; break;
+   }
+   clip=String.Format("mesa/vibe%d",vibeLine);
+   vibeLine=(vibeLine+1)%3;
   } else {
    switch (lineNo) {
     case 0: caption="THAT ISN'T EFFICIENT!"; break;
@@ -197,7 +205,7 @@ class ShiftRadio : EventHandler {
   Font f=SmallFont;
   String label="";
   if (level.time<subtitleEnd) label=caption;
-  if (label!="") Screen.DrawText(f,isRanger ? Font.CR_LIGHTBLUE : (speaker==0 ? Font.CR_CREAM : (speaker==1 ? Font.CR_GREEN : (speaker==2 ? Font.CR_ORANGE : Font.CR_GOLD))),240-f.StringWidth(label)/2,193,label,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
+  if (label!="") Screen.DrawText(f,isRanger ? Font.CR_LIGHTBLUE : (speaker==0 ? Font.CR_CREAM : (speaker==1 ? Font.CR_GREEN : (speaker==2 ? Font.CR_ORANGE : (speaker==4 ? Font.CR_CYAN : Font.CR_GOLD)))),240-f.StringWidth(label)/2,193,label,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
   if (!players[0].mo) return;
   String hint="";
   int age=level.time-startTic;
@@ -356,7 +364,57 @@ class BongCloud : Actor {
   Stop;
  }
 }
+// Green versions of the smoke for the bong power-up.
+class GreenWisp : SmokeWisp {
+ Default { Translation "0:255=%[0.0,0.0,0.0]:[0.55,1.6,0.6]"; Alpha 0.4; Scale 0.4; }
+}
+class GreenCloud : BongCloud {
+ Default { Damage 3; Speed 10; Translation "0:255=%[0.0,0.0,0.0]:[0.55,1.6,0.6]"; }
+ States {
+ Drift:
+  LMPF B 4 Bright A_SpawnItemEx("GreenWisp",0,0,0,0,0,0.45);
+  LMPF B 4 Bright A_SpawnItemEx("GreenWisp",0,0,3,0,0,0.6);
+  Goto Drift;
+ }
+}
 class SmokeDude : ShiftLead {
+ bool boosted;
+ Actor partner;
+ // He never shows up without her. Each Smoke Dude brings Vibe Girl along at his side.
+ override void PostBeginPlay() {
+  Super.PostBeginPlay();
+  if(bFRIENDLY) return;
+  static const double sides[]={90,-90,150,-150,180};
+  for(int i=0;i<5;i++) {
+   Vector3 spot=Vec3Angle(radius+40,angle+sides[i]);
+   let her=VibeGirl(Spawn("VibeGirl",spot,ALLOW_REPLACE));
+   if(!her) return;
+   if(her.TestMobjLocation() && her.CheckSight(self,SF_IGNOREVISIBILITY)) {
+    her.angle=angle; her.buddy=self; her.bAMBUSH=bAMBUSH; partner=her;
+    return;
+   }
+   her.ClearCounters(); her.Destroy();
+  }
+ }
+ // Vibe Girl took the bong. He waits for it back, then both of them power up.
+ void Lend(Actor her) {
+  if(health<=0 || boosted) return;
+  if(her) A_Face(her);
+  SetStateLabel("Lend");
+ }
+ void Boost() {
+  if(health<=0 || boosted) return;
+  boosted=true; Speed=7; PainChance=95;
+  health+=35;
+  A_StartSound("mesa/exhale",CHAN_WEAPON);
+ }
+ void Glow() {
+  if(boosted && random(0,4)==0) A_SpawnItemEx("GreenWisp",frandom(-10,10),frandom(-10,10),frandom(30,58),0,0,frandom(0.4,0.9));
+ }
+ state Puff() {
+  if(boosted) return ResolveState('BoostedMissile');
+  return null;
+ }
  Default {
   Health 89; Speed 5; Radius 21; Height 66; Scale 0.52;
   PainChance 135; Tag "Smoke Dude";
@@ -367,16 +425,37 @@ class SmokeDude : ShiftLead {
   LMSM A 5 ArrivalLook;
   Loop;
  See:
-  LMSM BBAACCAA 3 A_Chase;
+  LMSM B 3 A_Chase;
+  LMSM B 3 { A_Chase(); Glow(); }
+  LMSM A 3 A_Chase;
+  LMSM A 3 { A_Chase(); Glow(); }
+  LMSM C 3 A_Chase;
+  LMSM C 3 { A_Chase(); Glow(); }
+  LMSM A 3 A_Chase;
+  LMSM A 3 { A_Chase(); Glow(); }
   Loop;
  Melee:
  Missile:
+  LMSM D 0 Puff;
   LMSM D 15 A_FaceTarget;
   LMSM E 0 A_StartSound("mesa/exhale",CHAN_WEAPON);
   LMSM E 4 A_SpawnProjectile("BongCloud",54);
   LMSM E 4 A_SpawnProjectile("BongCloud",51,0,-9);
   LMSM E 6 A_SpawnProjectile("BongCloud",52,0,9);
   LMSM A 9;
+  Goto See;
+ BoostedMissile:
+  LMSM D 11 A_FaceTarget;
+  LMSM E 0 A_StartSound("mesa/exhale",CHAN_WEAPON);
+  LMSM E 3 Bright A_SpawnProjectile("GreenCloud",54);
+  LMSM E 3 Bright A_SpawnProjectile("GreenCloud",51,0,-8);
+  LMSM E 3 Bright A_SpawnProjectile("GreenCloud",52,0,8);
+  LMSM E 3 Bright A_SpawnProjectile("GreenCloud",50,0,-16);
+  LMSM E 5 Bright A_SpawnProjectile("GreenCloud",50,0,16);
+  LMSM A 8 Glow;
+  Goto See;
+ Lend:
+  LMSM A 62;
   Goto See;
  Pain:
   LMSM F 5 A_Pain;
@@ -481,6 +560,196 @@ class WineLady : ShiftLead {
   Stop;
  Raise:
   LMWN G 5;
+  Goto See;
+ }
+}
+class VibeHold : PowerSpeed {
+ Default { Powerup.Duration 8; Speed 0.3; +POWERSPEED.NOTRAIL }
+}
+class VibeBlast : Actor {
+ Default {
+  Projectile; Radius 9; Height 12; Speed 13; Damage 3; Scale 0.62;
+  RenderStyle "Add"; Translation "0:255=%[0.0,0.0,0.0]:[0.6,1.8,0.7]"; Alpha 0.8;
+  SeeSound "mesa/exhale"; Obituary "%o caught the green hand.";
+ }
+ States {
+ Spawn:
+  LMPF A 2 Bright A_SpawnItemEx("GreenWisp",0,0,0,0,0,0.3);
+  Loop;
+ Death:
+  LMPF C 4 Bright A_SetScale(1.0);
+  LMPF D 6 Bright A_SetScale(1.4);
+  Stop;
+ }
+}
+// Vibe Girl. Rolls up slow and swaying, grabs on and squeezes. Next to a Smoke Dude she
+// takes his bong for a hit, and then both of them glow green and hit harder.
+class VibeGirl : ShiftLead {
+ SmokeDude buddy;
+ bool powered;
+ int bongAt, squeezes, holdLeft, seekFails, grabReady;
+ void FindBuddy() {
+  ThinkerIterator it=ThinkerIterator.Create("SmokeDude");
+  SmokeDude dude;
+  double best=600;
+  while((dude=SmokeDude(it.Next()))) {
+   if(dude.health<=0 || dude.boosted) continue;
+   if(dude.partner && dude.partner!=self && dude.partner.health>0) continue;
+   double d=Distance2D(dude);
+   if(d<best && CheckSight(dude,SF_IGNOREVISIBILITY)) {best=d;buddy=dude;}
+  }
+  if(buddy) buddy.partner=self;
+ }
+ void Wake() {
+  ArrivalLook();
+  if(!target && buddy && buddy.health>0 && buddy.target && buddy.target.player) {
+   target=buddy.target;
+   SetStateLabel("See");
+  }
+ }
+ state Vibe() {
+  if(powered) return ResolveState("PSee");
+  if(buddy && buddy.health>0 && target && !buddy.target) {
+   buddy.target=target;
+   buddy.SetStateLabel("See");
+  }
+  if(!bongAt) bongAt=level.time+random(60,140);
+  if(buddy && (buddy.health<=0 || buddy.boosted)) buddy=null;
+  if(!buddy && seekFails<3) FindBuddy();
+  if(!buddy || !target || level.time<bongAt) return null;
+  double d=Distance2D(buddy);
+  if(d<=radius+buddy.radius+40) return ResolveState("Bong");
+  if(d<520 && seekFails<3) return ResolveState("Seek");
+  return null;
+ }
+ void Sway() {
+  // After letting go she needs a moment before grabbing again, so a hold can't chain.
+  A_DoChase(level.time>=grabReady ? FindState('Melee') : null,null);
+  vel.xy+=AngleToVector(angle+90,sin(level.time*7.0)*0.45);
+ }
+ void SeekBuddy() {
+  if(!buddy || buddy.health<=0) return;
+  A_Face(buddy);
+  if(!TryMove(Vec2Angle(Speed*1.4,angle),0)) {
+   seekFails++;
+   bongAt=level.time+70;
+   SetStateLabel("See");
+  }
+ }
+ void TakeBong() {
+  if(buddy && buddy.health>0) {
+   A_Face(buddy);
+   buddy.Lend(self);
+  }
+ }
+ void PowerUp() {
+  powered=true;
+  Speed=7; PainChance=90; health+=40;
+  bAMBUSH=false;
+  if(buddy) buddy.Boost();
+  A_StartSound("mesa/exhale",CHAN_WEAPON);
+  for(int i=0;i<6;i++) A_SpawnItemEx("GreenWisp",frandom(-14,14),frandom(-14,14),frandom(18,50),0,0,frandom(0.5,1.2));
+ }
+ void PChase() {
+  A_DoChase(level.time>=grabReady ? FindState('PMelee') : null,FindState('PMissile'));
+  if(random(0,4)==0) A_SpawnItemEx("GreenWisp",frandom(-12,12),frandom(-12,12),frandom(14,30),0,0,frandom(0.3,0.8));
+ }
+ state Grab() {
+  if(!target || target.health<=0 || !CheckSight(target)) return null;
+  if(Distance2D(target)>MeleeRange+target.radius+10 || abs(target.pos.z-pos.z)>40) return null;
+  target.DamageMobj(self,self,powered ? random(6,12) : random(3,8),'Melee');
+  squeezes=0;
+  holdLeft=powered ? 14 : 10;
+  return (powered ? ResolveState('PHold') : ResolveState('Hold'));
+ }
+ state Squeeze() {
+  if(!target || target.health<=0 || --holdLeft<0 || Distance2D(target)>MeleeRange+target.radius+24) {
+   grabReady=level.time+(powered ? 50 : 70);
+   return (powered ? ResolveState('PRelease') : ResolveState('Release'));
+  }
+  A_FaceTarget();
+  target.GiveInventory("VibeHold",1);
+  target.vel.xy*=0.4;
+  if(++squeezes%3==0) target.DamageMobj(self,self,powered ? 5 : 3,'Melee');
+  return null;
+ }
+ Default {
+  Health 75; Speed 4; Radius 16; Height 60; Scale 0.44;
+  MeleeRange 60; PainChance 160; Mass 90;
+  Tag "Vibe Girl";
+  Obituary "%o got vibed on.";
+  HitObituary "%o couldn't shake her off.";
+  PainSound ""; DeathSound "";
+ }
+ States {
+ Spawn:
+  LMVG A 6 Wake;
+  Loop;
+ See:
+  LMVG A 0 Vibe;
+  LMVG BB 4 Sway;
+  LMVG CC 4 Sway;
+  LMVG A 0 A_Jump(14,"Taunt");
+  Loop;
+ Taunt:
+  LMVG G 18 A_FaceTarget;
+  Goto See;
+ Seek:
+  LMVG BBCC 4 SeekBuddy;
+  Goto See;
+ Melee:
+  LMVG I 6 A_FaceTarget;
+  LMVG D 7 A_FaceTarget;
+  LMVG D 0 Grab;
+  LMVG A 8;
+  Goto See;
+ Missile:
+  Goto See;
+ Hold:
+  LMVG H 5 Squeeze;
+  Loop;
+ Release:
+  LMVG G 14 A_FaceTarget;
+  Goto See;
+ Bong:
+  LMVG J 0 TakeBong;
+  LMVG J 22 A_Stop;
+  LMVG K 34;
+  LMVG L 0 PowerUp;
+  LMVG L 22 Bright;
+  Goto PSee;
+ PSee:
+  LMVG NN 3 PChase;
+  LMVG OO 3 PChase;
+  Loop;
+ PMelee:
+  LMVG P 5 Bright A_FaceTarget;
+  LMVG P 5 Bright A_FaceTarget;
+  LMVG P 0 Grab;
+  LMVG M 6 Bright;
+  Goto PSee;
+ PHold:
+  LMVG Q 5 Bright Squeeze;
+  Loop;
+ PRelease:
+  LMVG M 8 Bright A_FaceTarget;
+  Goto PSee;
+ PMissile:
+  LMVG R 10 Bright A_FaceTarget;
+  LMVG R 8 Bright A_SpawnProjectile("VibeBlast",30);
+  LMVG M 10 Bright;
+  Goto PSee;
+ Pain:
+  LMVG E 6 { A_Pain(); bongAt=level.time+105; grabReady=level.time+20; }
+  Goto See;
+ Death:
+ XDeath:
+  LMVG E 6 A_Scream;
+  LMVG E 4 A_NoBlocking;
+  LMVG F -1;
+  Stop;
+ Raise:
+  LMVG E 6;
   Goto See;
  }
 }
