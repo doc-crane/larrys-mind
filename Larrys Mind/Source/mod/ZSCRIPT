@@ -2,6 +2,7 @@ version "4.10"
 #include "scripts/tempo.zs"
 #include "scripts/intermission.zs"
 #include "scripts/chapter2.zs"
+#include "scripts/c2hints.zs"
 class MesaRanger : DoomPlayer {
  Default {
   Player.StartItem "Shotgun";
@@ -206,7 +207,7 @@ class ShiftRadio : EventHandler {
   nextTime=subtitleEnd+52;
  }
  override void WorldThingDied(WorldEvent e) {
-  if(e.Thing is "Superintendent" || e.Thing is "FinaleBoss") {bossDown=true;}
+  if(e.Thing is "Superintendent" || e.Thing is "FinaleBoss" || e.Thing is "C2Boss" || e.Thing is "JoeDHead") {bossDown=true;}
  }
  // The Superintendent's finale lines (bossvoice.py). They cut in over the crowd.
  static const String BossCaption[]={"YOU'RE LATE. PUNCH IN.","ALL HANDS ON DECK!","I CAN SEE THE WHOLE FLOOR FROM UP HERE!","THAT'S IT. YOU'RE FIRED!","THIS... ISN'T... EFFICIENT..."};
@@ -229,7 +230,8 @@ class ShiftRadio : EventHandler {
   if (!players[0].mo) return;
   String hint="";
   int age=level.time-startTic;
-  if(level.levelnum==4) {
+  if(level.levelnum>=5) hint=C2Hints.Get(players[0].mo,age,bossDown);
+  else if(level.levelnum==4) {
    if(age<96) hint="04   /   ROTARY FEST     JUNE 15, 2002";
    else if(bossDown) hint="CLOCK OUT   /   EXIT BOOTH BEHIND THE GIANT WHEEL";
    else if(players[0].mo.pos.y>3720) hint=players[0].mo.pos.y<3960 ? "THE GIANT WHEEL   /   BACK LOT" : "TAKE DOWN THE SUPERINTENDENT";
