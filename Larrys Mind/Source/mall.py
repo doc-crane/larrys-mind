@@ -1,6 +1,7 @@
 """Woodfield, 1998. Axes follow the published directory, not compass bearings."""
 from shapely.geometry import box
 from secret import gold_room,hidden_door,closet,lift
+from hazards import ESC_UP,ESC_DOWN,RAIL_UP,RAIL_DOWN,escalators,wet_ring
 
 def make_mall(layer,sign,obj,doors,octagon):
     def space(a,b,x,y,h=0,c=272,f='WFTILE',w='WFPLAZA',l=201,t='WFCEIL',**kw):
@@ -15,6 +16,8 @@ def make_mall(layer,sign,obj,doors,octagon):
     def enemy(x,y,n,angle=180,hard=False):
         obj(x,y,12000+n,angle,hard,True)
     def pool(x,y,r,z=0,c=272):
+        k=r+64 if z==0 else r+56
+        wet_ring(layer,obj,octagon,x,y,k,z,c,'LMWETT',[(k-14,-30),(-k+14,30)])
         for size,h,f,w in [(r,10,'WFGOLD','WFPOT'),(r-8,13,'WFMINT','WFGOLD'),(r-15,8,'FWATER1','WFMINT'),
                            (r//2,33,'FWATER1','WFFALL'),(r//2-6,36,'FWATER1','WFGOLD'),(r//4,58,'FWATER1','WFFALL')]:
             layer(octagon(x,y,size),z+h,c,239,f,'WFGLASS',w)
@@ -55,14 +58,18 @@ def make_mall(layer,sign,obj,doors,octagon):
     enemy(326,-198,3,145)
     enemy(-78,359,4,230)
     enemy(120,420,5,200,True)
-    # Parallel horizontal treads. The opposing belts are driven by ShiftRadio.
+    # Paired escalators. The left lane (north) runs up, the right lane down.
+    # Treads, risers and handrails scroll with the belt and carry whatever
+    # stands on them (hazards.py), so the direction reads at a glance.
     space(336,-156,1216,156,128,272,'WFMINT','WFPLAZA')
     space(336,-156,400,156)
     for i in range(16):
         x=400+i*24
-        space(x,-136,x+24,136,8*(i+1),272,'WFSTEP','WFRISE',208)
-        for a,b in [(-156,-136),(-8,8),(136,156)]:
-            space(x,a,x+24,b,8*(i+1)+34,272,'WFRAIL','WFBRASS',180)
+        for a,b,tag in [(-136,-8,ESC_DOWN),(8,136,ESC_UP)]:
+            space(x,a,x+24,b,8*(i+1),272,'LMESC','LMESCR',208,id=tag)
+        for a,b,tag in [(-156,-136,RAIL_DOWN),(-8,0,RAIL_DOWN),(0,8,RAIL_UP),(136,156,RAIL_UP)]:
+            space(x,a,x+24,b,8*(i+1)+34,272,'LMHAND','WFRAIL',180,id=tag)
+    escalators(obj)
     for a,b in [(-336,-156),(156,336)]:
         space(512,a,784,b,128,272,'WFTILE','WFBRASS')
     space(784,-336,1216,336,128,272,'WFTILE','WFPLAZA')
