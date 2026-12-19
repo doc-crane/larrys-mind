@@ -77,12 +77,12 @@ Extract full ZIPs to a new folder so you can keep the previous one.
 
 WASD    Move and strafe              Mouse     Turn
 LMB     Fire                         E         Doors and switches
-1-7     Change weapon                Tab       Automap
+1-6     Change weapon                Tab       Automap
 F2/F3   Save and load                Esc       Menu and quit
 Alt+Enter    Toggle fullscreen
 E            Skip the white Ford Tempo intro
 
-The ranch pump is ready. Aim left and right. Classic vertical auto-aim is on.
+The shotgun is ready. Aim left and right. Classic vertical auto-aim is on.
 01   VISITING ARIZONA
 Head left into West Mine and take the yellow passcard from the raised deck.
 Return through the mine. Use the yellow door at East Gate. Defeat the
@@ -149,7 +149,7 @@ for p in Path("Engine").rglob("*"):
  if p.is_file() and (p.parent.name in ('Freedoom','fm_banks','soundfonts') or p.name in ('licenses.zip','uzdoom.exe','updater.exe','libcurl-x64.dll','sndfile.dll','soft_oal.dll','brightmaps.pk3','game_support.pk3','game_widescreen_gfx.pk3','lights.pk3','uzdoom.pk3')):files.append(p)
 files.extend([Path("Sprite Sheet.png"),Path("VERSION.txt"),Path("Check for updates.exe")])
 src=Path("Source")
-source_names=set("""arrivalart.py nightscenes.py Art.ps1 BUILD.md COMBAT_BALANCE.md combat_audit.py build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py surfaceart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 uiart.py Updater.cs village.py voice.ps1 WineVoice.ps1 vibeart.py vibevoice.py playervoice.py goldart.py secret.py propart.py vipvoice.py hazards.py hazardart.py finale.py finaleart.py bossvoice.py drive.py tempoart.py temposound.py weaponart.py weaponkit.py weaponsound.py interart.py usmap.json
+source_names=set("""arrivalart.py nightscenes.py Art.ps1 BUILD.md COMBAT_BALANCE.md combat_audit.py build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py surfaceart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 uiart.py Updater.cs village.py voice.ps1 WineVoice.ps1 vibeart.py vibevoice.py playervoice.py goldart.py secret.py propart.py vipvoice.py hazards.py hazardart.py finale.py finaleart.py bossvoice.py drive.py tempoart.py temposound.py interart.py usmap.json
 PlayerFaces.ps1 tempo.png tempo4.png band.png blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png vibe1.png vibe2.png vibe3.png
 cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav vibe0.wav vibe1.wav vibe2.wav lovejeff0.wav lovejeff1.wav boss0.wav boss1.wav boss2.wav boss3.wav boss4.wav""".split())
 source_names.update('ranger%d.wav'%i for i in range(sum(bool(s.strip()) for s in (src/'PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines())))
