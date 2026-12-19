@@ -24,3 +24,8 @@ lm/arc sounds/arc.ogg
 lm/bell sounds/bell.ogg
 lm/bump sounds/bump.ogg
 lm/sizzle sounds/sizzle.ogg
+boss/line0 sounds/boss0.ogg
+boss/line1 sounds/boss1.ogg
+boss/line2 sounds/boss2.ogg
+boss/line3 sounds/boss3.ogg
+boss/line4 sounds/boss4.ogg
