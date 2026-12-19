@@ -120,6 +120,16 @@ qa="""
   if(e.Name=="red") {p.setorigin((2535,316,0),false);p.angle=0;}
   if(e.Name=="out") {p.setorigin((2752,320,0),false);p.angle=0;}
   if(e.Name=="closet") {p.setorigin((-1052,324,0),false);p.angle=180;}
+  if(e.Name=="lot") {p.setorigin((-2040,4100,0),false);p.angle=90;}
+  if(e.Name=="clockout") level.ExitLevel(0,false);
+  if(e.Name=="hurt" || e.Name=="bossstat") {
+   ThinkerIterator bosses=ThinkerIterator.Create("FinaleBoss");
+   FinaleBoss b;
+   while((b=FinaleBoss(bosses.Next()))) {
+    if(e.Name=="hurt") b.DamageMobj(p,p,e.Args[0],"Normal");
+    Console.printf("BOSS hp %d phase %d xyz %.0f %.0f %.0f",b.health,b.phase,b.pos.x,b.pos.y,b.pos.z);
+   }
+  }
   if(e.Name=="dump") {
    ThinkerIterator it=ThinkerIterator.Create("RedCard");
    Actor card=Actor(it.Next());
@@ -132,5 +142,5 @@ with ZipFile('../LarrysMind.pk3') as original, ZipFile('../Engine/qa.pk3','w',ZI
  for name in original.namelist():
   data=original.read(name)
   if name=='ZSCRIPT':
-   data=data.decode().replace(' override void WorldTick()',qa+' override void WorldTick()').replace('nextQuip=level.time','Console.printf(caption);nextQuip=level.time').replace('subtitleEnd=level.time+duration;', 'Console.printf(caption);subtitleEnd=level.time+duration;')
+   data=data.decode().replace(' override void WorldTick()',qa+' override void WorldTick()').replace('nextQuip=level.time','Console.printf(caption);nextQuip=level.time').replace('subtitleEnd=level.time+duration;', 'Console.printf(caption);subtitleEnd=level.time+duration;').replace('subtitleEnd=level.time+BossTics[n];','Console.printf(caption);subtitleEnd=level.time+BossTics[n];')
   qaZip.writestr(name,data)

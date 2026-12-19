@@ -44,7 +44,7 @@ It starts easy and gets meaner every map. You pick up one new gun per level, the
 
 ![Center Court and the fountain at Woodfield](Woodfield%20Mall.png)
 
-**04 · Rotary Fest, 2002.** Leave the band in the beer tent and cut through the food stands. Funnel cakes give you health and a speed boost. Swing by the Lions Park pool for the yellow pass in the bath house, then walk the Ghost Train to get the pass for Bumper Cars.
+**04 · Rotary Fest, 2002.** Leave the band in the beer tent and cut through the food stands. Funnel cakes give you health and a speed boost. Swing by the Lions Park pool for the yellow pass in the bath house, then walk the Ghost Train to get the pass for Bumper Cars. The red pass there opens the gate to the back lot, where the Superintendent makes his last stand at the Giant Wheel. He fights you on the asphalt, jumps on the wheel and rides it while his Shift Leads clock in, then comes down mad when it jams. Put him down, clock out at the booth behind the wheel, and Chapter 1 ends.
 
 ![Vibe Girl and Smoke Dude walking out of the beer tent](Rotary%20Fest.png)
 
@@ -56,7 +56,7 @@ Every level hides a gold room behind a wall with gold seams in it. Inside: coin 
 
 ## Who's after you
 
-- **Shift Lead** fires plasma and yells about productivity. Goes down fast. The **Superintendent** is the big one, and he's holding the red key.
+- **Shift Lead** fires plasma and yells about productivity. Goes down fast. The **Superintendent** is the big one, and he's holding the red key. At Rotary Fest he's the final boss.
 - **Smoke Dude** blows a spread of bong smoke. Strafe out of the way.
 - **Vibe Girl** rolls with Smoke Dude. She drifts toward you real slow, then grabs on and squeezes, and you crawl until you break free. If she gets to his bong, they both go green and fast. Take her out before she gets there. "What's up though."
 - **Foot Racer** only has a katana, but he's quick and tough. Back off when he winds up.

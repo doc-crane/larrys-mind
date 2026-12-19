@@ -55,7 +55,7 @@ map MAP04 "Rotary Fest, 2002" {
  levelnum = 4
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
- next = EndPic, "RMDONE"
+ next = EndSequence, "LMEnding"
  par = 270
  nojump
  nocrouch
@@ -68,6 +68,8 @@ DoomEdNums {
  12064 = GoldCannon
  12065 = VIPDancer
  12066 = VIPDancerB
+ 12007 = FinaleBoss
+ 12069 = GiantWheel
  12067 = VIPBanner
  12068 = VIPChorus
  12040 = FunnelCake
@@ -104,6 +106,46 @@ DoomEdNums {
  12011 = Blossom
  12012 = Pear
  12013 = Yucca
+}
+// Chapter 1 ending: what happened at the wheel, SHIFT OVER, then the Chapter 2 tease.
+intermission LMEnding
+{
+ TextScreen
+ {
+  Background = "LMEND1"
+  Music = "LMTEMPO"
+  TextColor = "LMBone"
+  Position = 16, 14
+  Text = "THE SUPERINTENDENT IS DOWN.",
+   "THE GIANT WHEEL HANGS JAMMED OVER",
+   "LIONS PARK, AND ONE BY ONE ITS",
+   "LIGHTS COME BACK ON.",
+   "",
+   "HIS CLIPBOARD SKIDS ACROSS THE",
+   "ASPHALT. CLIPPED TO THE TOP IS A",
+   "MEMO ON CORPORATE LETTERHEAD:",
+   "",
+   "   TO:   ALL SUPERINTENDENTS",
+   "   FROM: REGIONAL",
+   "   RE:   THE NEW GUY. HANDLE IT.",
+   "",
+   "SO IT GOES HIGHER THAN HIM.",
+   "THE TEMPO IS WHERE YOU LEFT IT."
+  TextSpeed = 2
+ }
+ Image
+ {
+  Background = "RMDONE"
+  Time = -1
+ }
+ Image
+ {
+  Background = "LMCH2"
+  Time = -1
+ }
+ GotoTitle
+ {
+ }
 }
 // Same five Doom skills, but with text names so they use the game's menu font.
 clearskills
