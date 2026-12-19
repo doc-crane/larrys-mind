@@ -49,6 +49,12 @@ def make_drive(layer, obj, sign):
 
     verge = snap(LINE.buffer(HW + VERGE, join_style='round').union(LOT))
     fence = snap(verge.buffer(8, join_style='mitre').difference(verge))
+    # A closed sky sector against the fence acts as a solid vertical curtain
+    # across the next bend. Keep the sightline open all the way to the
+    # warehouses, stopping short of the cafe. The compiler blocks the edges
+    # of '-' sectors, so the new scenery cannot bypass the town roadblock.
+    backdrop = box(-1200, -5160, 2360, -540).union(box(-680, -560, 380, TOWN))
+    area(backdrop, 4, GRASS, '-', 166, c=640)
     area(fence, 35, WOOD, WOOD, 178)
     area(verge, 4, GRASS, BRICK)
     area(snap(LINE.buffer(HW, cap_style='flat', join_style='round')), 0, ROAD, BRICK)
@@ -88,10 +94,12 @@ def make_drive(layer, obj, sign):
     # The bend: two Foot Racers charge head-on.
     foe(470, -3260, 12004, 225); foe(590, -3150, 12004, 225, True)
     # Gas station: the bong duo by the shop, Wine Lady at the pumps, barrels.
-    block(1420, -2880, 1560, -2380, 120, 'LMSTORE')
+    block(1420, -2880, 1560, -2380, 120, BRICK)
+    sign(1420, -2880, 1420, -2630, 'EGGAS')
+    sign(1420, -2630, 1420, -2380, 'LMSTORE')
     layer(box(1000, -2800, 1320, -2460), 0, 128, 236, 'RMDECK', 'WFCEIL', 'RMPIPE')
     for face in [(1000, -2800, 1320, -2800), (1000, -2460, 1320, -2460), (1000, -2800, 1000, -2460), (1320, -2800, 1320, -2460)]:
-        sign(*face, 'LMGASS')
+        sign(*face, 'LMGASS' if face[1]==face[3] else 'LMBPSIDE')
     for x in (1030, 1276):
         for y in (-2780, -2496):
             layer(box(x, y, x + 14, y + 16), 0, 0, 200, 'RMDECK', 'RMDECK', 'RMPIPE')
@@ -108,7 +116,7 @@ def make_drive(layer, obj, sign):
     for k in range(-3, 4):
         obj(x0 + nx * 32 * k, y0 + ny * 32 * k, 2035)
     for k, t in [(-2, 12001), (0, 12001), (2, 12001), (1, 12004)]:
-        foe(x0 + nx * 56 * k + dx * 120, y0 + ny * 56 * k + dy * 120, t, 315)
+        foe(x0 + nx * 58 * k + dx * 120, y0 + ny * 58 * k + dy * 120, t, 315)
     foe(x0 + nx * 190 + dx * 60, y0 + ny * 190 + dy * 60, 12005, 300, True)
     # Town line: the welcome sign, then a last crowd at the barricade.
     obj(200, -1270, 12025)
@@ -116,7 +124,8 @@ def make_drive(layer, obj, sign):
     foe(150, -720, ang=250, hard=True)
     # ROAD CLOSED: a board across the lanes and striped posts 40 apart out to the fences.
     y0, y1 = -640, -616
-    block(-64, y0, 64, y1, 48, 'LMCLOSD', 'RMDECK', 210)
+    block(-64, y0, 64, y1, 68, 'LMBARR', 'RMDECK', 210)
+    for y in (y0,y1):sign(-64,y,64,y,'LMCLOSD')
     for sgn in (-1, 1):
         x = 64
         while x < HW + VERGE:

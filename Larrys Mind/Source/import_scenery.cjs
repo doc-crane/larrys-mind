@@ -36,7 +36,7 @@ async function atlas(sheet,keys) {
 }
 async function run(){
   await atlas('landmarks',['RFENTRY',['RFSCHOOL',432,226],['EGGAS',250,120],'LMCLOSD',
-    'FSTIX',['RFGHOST',444,84,[0,0,621,106]],['WFENT',208,128],'ILPARK']);
+    'FSTIX',null,['WFENT',208,128],'ILPARK']);
   await wall('RFTRAIN',await tile('landmarks',5),402,184);
   await wall('RFTIX',await tile('landmarks',4));
   await wall('LMGASS',await tile('landmarks',2,[0,8,621,74]),320,48);
@@ -77,6 +77,23 @@ async function run(){
   for (const [i,n] of [[0,'A'],[1,'B'],[2,'D'],[7,'E']]) {
     let face=await sharp(await tile(i===7?'landmarks':'route',i)).resize(352,172,{fit:'fill'}).png().toBuffer();
     await sharp(pole).composite([{input:face,left:6,top:8}]).png().toFile(out('sprites','BWSD'+n+'0'));
+  }
+  // The shot pans over each venue behind the existing animated Tempo.
+  // Keep the 344px curb and the foreground lane in their original positions.
+  for (let [atlas,first,edges] of [['village',2,[0,418,810,1254]],['city',5,[0,240,482,724]],['sequel',8,[0,241,483,724]]]){
+    const sheet=path.join(src,atlas+'.png');
+    const meta=await sharp(sheet).metadata();
+    for(let i=0;i<3;i++){
+      const level=first+i,top=level<5?82:126;
+      const trim=level===5?352:level===7?300:level===9?220:0;
+      const still=await sharp(sheet).extract({left:trim,top:edges[i]+3,width:meta.width-2*trim,height:edges[i+1]-edges[i]-6})
+        .resize(1024,344-top,{fit:'fill'}).png().toBuffer();
+      const file=out('graphics','LMROAD'+level);
+      const road=await sharp(file).extract({left:0,top:344,width:1024,height:196}).png().toBuffer();
+      const canvas=sharp({create:{width:1024,height:540,channels:3,background:'#10101b'}});
+      const picture=await canvas.composite([{input:still,top,left:0},{input:road,top:344,left:0}]).png().toBuffer();
+      fs.writeFileSync(file,picture);
+    }
   }
   console.log(seen.size+' detailed surfaces imported and four road signs.');
 }

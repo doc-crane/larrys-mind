@@ -22,6 +22,10 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
         slab(x-18,y+176,x+50,y+224,0,0)
         slab(x,y+48,x+32,y+176,0,0,195,id=tag)
         doors[tag]=(tex,key)
+    for i,(x,y) in enumerate([(-950,-160),(-1140,490),(-860,850),(-1020,1340),
+                               (-830,1850),(595,2220),(802,1890),(1330,2150),
+                               (2170,2400),(2910,2320),(3780,1800),(3890,620),(3650,-490)]):
+        deco(x,y,1+i%2)
     # Higgins Road & Arlington Heights Road. Pasture west of the road.
     out(-685,-245,490,1000,4)
     out(-109,-245,109,1000,0,road)
@@ -256,8 +260,9 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
                 cafe(x-69,cy-12,x+69,cy+12,22,146,'WFBOOTH','WFBOOTH')
             cafe(x-61,y-25,x+61,y+25,36,146,'WFOAK')
             obj(x,y,12034);obj(x,y,12033)
-    cafe(650,-419,895,-362,47,146,'WFOAK','WFBOOTH')
-    for x in [684,868]:obj(x,-390,12034)
+    cafe(650,-490,895,-419,16,146)
+    cafe(650,-419,895,-362,41,146,'WFOAK','WFBOOTH')
+    for x in [744,795]:obj(x,-390,12034)
     for x in (565,992):
         out(x-40,194,x+40,234,36,'WFOAK','WFOAK')
         obj(x,215,12034)
@@ -265,7 +270,9 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
         out(x-22,164,x+22,212,27,'WFGREEN',brick)
         obj(x,187,12035)
     obj(776,-455,2023);obj(837,-455,2008)
-    wine(666,-220,55)
+    # Keep both members of the counter cast in place on every skill.
+    obj(694,-455,12005,90,False,True,counter_cast=True)
+    obj(851,-455,12006,90,False,True,counter_cast=True)
     obj(1079,-179,12004,180,True,True)
     # Open the original wall behind the counter. The kitchen's only outside
     # door needs the same blue card as the gate on Higgins Road.

@@ -553,11 +553,15 @@ class TempoDrive : EventHandler {
  }
  // The top line on MAP02 while south of town (ShiftRadio draws it).
  static ui String RoadHint(Actor mo) {
-  if(mo.FindInventory("TempoSeat")) return mo.pos.y> -1270 ? "ROAD CLOSED AHEAD   /   BRAKE AND USE TO PARK" : "ARLINGTON HTS RD   /   DRIVE INTO TOWN";
-  if(mo.pos.y> -700) return "ROAD CLOSED AT THE TOWN LINE   /   WALK INTO ELK GROVE";
+  if(mo.FindInventory("TempoSeat")) {
+   if(mo.pos.y> -1270) return "ROAD CLOSED AHEAD   /   BRAKE THEN E TO PARK";
+   return "FOLLOW THE ROAD TO ELK GROVE. PARK AT THE BARRICADE";
+  }
+  if(mo.pos.y> -616) return "WALK TO THE HIGGINS ROAD CROSSING";
+  if(mo.pos.y> -900) return "WALK BETWEEN THE STRIPED POSTS INTO TOWN";
   let drive=TempoDrive(EventHandler.Find("TempoDrive"));
-  if(drive && drive.wreckTic) return "ARLINGTON HTS RD   /   TOWN IS UP THE ROAD";
-  return "ARLINGTON HTS RD   /   USE THE TEMPO TO GET BACK IN";
+  if(drive && drive.wreckTic) return "FOLLOW THE ROAD TO ELK GROVE ON FOOT";
+  return "FOLLOW THE ROAD TO TOWN OR USE THE TEMPO TO DRIVE";
  }
  override void RenderOverlay(RenderEvent e) {
   let mo=players[consoleplayer].mo;
