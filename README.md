@@ -26,7 +26,7 @@ To check by hand, close the game and run **Check for updates.exe**.
 
 ## Chapter 1
 
-Every level opens with the white Ford Tempo rolling up to wherever you're headed. Press **E** to skip it. **Esc → Level Select** jumps to any map or changes the difficulty.
+Every level opens with the white Ford Tempo rolling up to wherever you're headed. Press **E** to skip it. **Esc → Level Select** jumps to any map or changes the difficulty. There are five difficulties, from Mom's Driving (double ammo, half damage, fewer enemies) up to Double Shift (half again as many enemies) and Yo What The Fuck (Doom's Nightmare).
 
 ![The Ford Tempo pulling up to Elk Grove Village](Ford%20Tempo.png)
 

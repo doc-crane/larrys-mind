@@ -1,5 +1,5 @@
 """Larry's Mind / Visiting Arizona. UDMF layer compiler and map. Positive Y is north."""
-from shapely.geometry import box, Polygon,Point
+from shapely.geometry import box, Polygon,Point,LineString
 from shapely.ops import unary_union, polygonize
 from shapely import union_all
 from pathlib import Path
@@ -196,6 +196,67 @@ header((2476,194,2496,450),(2496,194,2496,450),'RMOUT',128)
 header((-1088,652,-864,676),(-1088,652,-864,652),'RMRETN',152,40)
 header((1544,244,1564,396),(1544,244,1544,396),'RMSEC',144)
 header((972,128,1220,148),(972,128,1220,128),'LMPUMP',128)
+# Difficulty. Normal is the hand-tuned curve that gets harder map by map. The
+# other skills scale each map from it, so the curve holds on every setting:
+# easy (skills 1-2) keeps about 60% of normal's threat, hard (skills 4-5)
+# brings about 150%. Threat is health times average hit, summed; a Smoke Dude
+# counts his Vibe Girl too. The Superintendent is the same on every skill, so
+# the shares apply to everyone else; he still counts in each map's total, and
+# that total climbs map by map on every skill.
+THREAT={12001:60*13.5,12003:89*40.5+75*9,12004:120*21,12005:70*13.5}
+BOSS={n:(400+150*n)*54 for n in range(1,5)}
+EASY_SHARE,HARD_SHARE=0.6,1.5
+def threat(things,skill,number):
+ return BOSS[number]+sum(THREAT.get(t['type'],0) for t in things if t.get('skill%d'%skill))
+def skill_pass(number,things,faces,attrs):
+ rng=random.Random(700+number)
+ foes=[t for t in things if t['type'] in THREAT]
+ normal=threat(things,3,number)-BOSS[number]
+ # Easy: thin out crowds first. Drop the enemy with the most company nearby,
+ # from whichever kind still has the most of its normal count, and never empty
+ # a fight (a lone enemy stays) or lose the last of a kind on a map.
+ base={k:sum(1 for t in foes if t['type']==k and t['skill3']) for k in THREAT}
+ def left(k):return sum(1 for t in foes if t['type']==k and t['skill1'])
+ def company(t):
+  return sum(1 for o in foes if o is not t and o['skill1'] and (o['x']-t['x'])**2+(o['y']-t['y'])**2<448**2)
+ while threat(things,1,number)-BOSS[number]>EASY_SHARE*normal:
+  pool=[t for t in foes if t['skill1'] and company(t)>0 and left(t['type'])>1]
+  if not pool:break
+  t=max(pool,key=lambda t:(company(t),left(t['type'])/max(1,base[t['type']]),THREAT[t['type']],-t['x'],-t['y']))
+  t.update(skill1=False,skill2=False)
+ # Hard: the hand-placed hard-only enemies stay. Top up with extra Shift Leads,
+ # Foot Racers and Wine Ladies standing next to normal enemies, Doom style,
+ # in the same room and on the same floor, never inside anything.
+ rooms={}
+ for g,i in faces:rooms.setdefault(i,[]).append(g)
+ rooms={i:unary_union(g) for i,g in rooms.items()}
+ def room_of(x,y):
+  pt=Point(x,y)
+  for g,i in faces:
+   if g.covers(pt):
+    a=attrs[i][0]
+    if a['heightceiling']-a['heightfloor']<72 or a.get('id') is not None:return None
+    r=rooms[i]
+    return next((p for p in getattr(r,'geoms',[r]) if p.covers(pt)),None)
+  return None
+ sources=[t for t in foes if t['skill3'] and t['type']!=12003]
+ rng.shuffle(sources)
+ offsets=[(c*r,s*r) for r in (56,80) for c,s in [(1,0),(-1,0),(0,1),(0,-1),(.7,.7),(-.7,.7),(.7,-.7),(-.7,-.7)]]
+ made=0
+ while threat(things,4,number)-BOSS[number]<HARD_SHARE*normal and sources:
+  t=sources.pop(0)
+  room=room_of(t['x'],t['y'])
+  if room is None:continue
+  for dx,dy in offsets:
+   x,y=round(t['x']+dx),round(t['y']+dy)
+   if not room.contains(Point(x,y).buffer(28)):continue
+   if not room.contains(LineString([(t['x'],t['y']),(x,y)]).buffer(20)):continue
+   if any((o['x']-x)**2+(o['y']-y)**2<44**2 for o in things):continue
+   things.append(dict(t,x=float(x),y=float(y),skill1=False,skill2=False,skill3=False,skill4=True,skill5=True))
+   made+=1
+   break
+ print('MAP%02d'%number,'threat easy/normal/hard %d/%d/%d'%(threat(things,1,number),threat(things,3,number),threat(things,4,number)),
+  'enemies',[sum(1 for t in things if t['type'] in THREAT or t['type']==12002 if t.get('skill%d'%k)) for k in (1,3,4)],'hard extras',made)
 def compile_map(number):
  mapname='MAP%02d'%number
  # Cut all polygon boundaries into a planar graph. Assign each face its topmost material.
@@ -312,6 +373,8 @@ def compile_map(number):
  support={1:{(-663,849),(1886,-54),(773,381),(-774,589)},2:{(180,1431),(1520,568),(2176,180),(3074,119)},3:{(-105,-206),(520,1256),(-664,-909),(1696,-229),(3422,792)},4:{((a-610)*6,(650-b)*6) for a,b in [(486,449),(545,201),(488,55),(225,80),(542,351)]}}[number]
  for t in things:
   if (t["x"],t["y"]) in support and 12001<=t["type"]<=12005:t.update(skill1=False,skill2=False)
+ skill_pass(number,things,faces,attrs)
+ for t in things:
   xy=Point(t['x'],t['y'])
   a=next((attrs[i][0] for g,i in faces if g.covers(xy)),None)
   if not a or a['heightceiling']-a['heightfloor']<56:print('Outside',t)

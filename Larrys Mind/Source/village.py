@@ -140,7 +140,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     out(2820,1896,2884,1912,c=0)
     sign(2820,1896,2884,1896,'LMSW1',(11,66,16))
     foe(2100,1040,270);foe(2180,1060,250,True)
-    smoker(1760,1280,300);foe(1820,1300,290,True)
+    smoker(1785,1290,300);foe(1840,1300,290,True)
     wine(2420,1500,230);runner(2300,1510,210)
     foe(2000,1700,250);foe(2780,1300,200);foe(1560,1760,330,True)
     smoker(2850,1740,270);foe(2800,1650,300,True);foe(2920,1820,250)
