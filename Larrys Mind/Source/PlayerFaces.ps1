@@ -1,6 +1,8 @@
 # Compile the nine transparent portraits into the standard status bar slots.
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
+# faces.png is a private master that stays on the dev PC. The compiled faces in indexed/graphics already ship.
+if(!(Test-Path -LiteralPath faces.png)){Write-Output 'No faces.png here, keeping the HUD faces in indexed/graphics.';return}
 $slots=@{}
 foreach($tier in 0..4){
  $normal=@(0,0,6,6,7)[$tier]
