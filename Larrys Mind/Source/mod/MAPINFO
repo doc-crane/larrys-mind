@@ -100,6 +100,13 @@ DoomEdNums {
  12025 = GroveSign
  12026 = HigginsSign
  12027 = SemiTruck
+ 12070 = EscalatorLight
+ 12071 = EscalatorStop
+ 12072 = DownedLine
+ 12073 = LooseBumperCar
+ 12074 = WetFloorSign
+ 12075 = BalerMotor
+ 12076 = SlagHiss
  12010 = Saguaro
  12011 = Blossom
  12012 = Pear
