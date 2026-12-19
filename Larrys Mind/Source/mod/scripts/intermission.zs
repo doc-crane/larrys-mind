@@ -76,6 +76,72 @@ class LMStatusScreen : DoomStatusScreen
    AddStop(151.0,71.3,"WOODFIELD MALL",1,1);
    AddStop(274.0,189.5,"ROTARY FEST / LIONS PARK",2,1);
   }
+  if(beat==5) {
+   mapTex="LMIMAP3";
+   AddPoint(352.4,181.0);
+   AddPoint(365.6,176.6);
+   AddPoint(392.0,171.1);
+   AddPoint(411.8,166.7);
+   AddPoint(411.8,174.4);
+   AddStop(352.4,181.0,"O'HARE TERMINAL 1",1,3);
+   AddStop(411.8,174.4,"ROSEMONT",2,1);
+  }
+  if(beat==6) {
+   mapTex="LMIMAP3";
+   AddPoint(411.8,174.4);
+   AddPoint(411.8,166.7);
+   AddPoint(414.0,165.6);
+   AddPoint(392.0,156.8);
+   AddPoint(350.2,130.4);
+   AddPoint(308.4,90.8);
+   AddPoint(277.6,64.4);
+   AddPoint(229.2,61.1);
+   AddPoint(152.2,59.6);
+   AddPoint(62.0,57.1);
+   AddPoint(62.0,64.4);
+   AddStop(352.4,181.0,"O'HARE",0,3);
+   AddStop(411.8,174.4,"ROSEMONT",1,3);
+   AddStop(62.0,64.4,"MEDIEVAL TIMES",2,3);
+  }
+  if(beat==7) {
+   mapTex="LMIMAP3";
+   AddPoint(62.0,64.4);
+   AddPoint(62.0,73.2);
+   AddPoint(152.2,73.2);
+   AddPoint(152.2,122.7);
+   AddPoint(185.2,129.3);
+   AddPoint(198.4,131.9);
+   AddPoint(198.4,106.2);
+   AddStop(411.8,174.4,"ROSEMONT",0,3);
+   AddStop(62.0,64.4,"MEDIEVAL TIMES",1,3);
+   AddStop(198.4,106.2,"BUSSE WOODS",2,0);
+  }
+  if(beat==8) {
+   mapTex="LMIMAP3";
+   AddPoint(198.4,106.2);
+   AddPoint(176.4,90.8);
+   AddPoint(176.4,73.2);
+   AddPoint(99.4,73.2);
+   AddPoint(99.4,67.7);
+   AddStop(198.4,106.2,"BUSSE WOODS",1,0);
+   AddStop(99.4,67.7,"REGIONAL OFFICE",2,2);
+  }
+  if(beat==10) {
+   mapTex="LMIMAP3";
+   AddPoint(411.8,174.4);
+   AddPoint(411.8,166.7);
+   AddPoint(414.0,165.6);
+   AddPoint(392.0,156.8);
+   AddPoint(350.2,130.4);
+   AddPoint(308.4,90.8);
+   AddPoint(277.6,64.4);
+   AddPoint(229.2,61.1);
+   AddPoint(152.2,59.6);
+   AddPoint(62.0,57.1);
+   AddPoint(62.0,64.4);
+   AddStop(411.8,174.4,"ROSEMONT",1,3);
+   AddStop(62.0,64.4,"MEDIEVAL TIMES",2,3);
+  }
   // ROUTES END
  }
  // Leg titles and the two story lines under the map, in the game's voice.
@@ -84,6 +150,11 @@ class LMStatusScreen : DoomStatusScreen
    case 1: return "ARIZONA  TO  ILLINOIS";
    case 2: return "HIGGINS  TO  WOODFIELD";
    case 3: return "WOODFIELD  TO  LIONS PARK";
+   case 5: return "O'HARE  TO  ROSEMONT";
+   case 6: return "ROSEMONT  TO  SCHAUMBURG";
+   case 7: return "MEDIEVAL TIMES  TO  BUSSE WOODS";
+   case 8: return "BUSSE WOODS  TO  GOLF ROAD";
+   case 10: return "ROSEMONT  TO  ... SCHAUMBURG?";
   }
   return "";
  }
@@ -95,6 +166,16 @@ class LMStatusScreen : DoomStatusScreen
    case 5: return "WEST ON HIGGINS, UP 53 TO GOLF. THE RADIO SAYS IT'S 1998.";
    case 6: return "HE'S STILL CLOCKED IN. FOLLOW THE FERRIS WHEEL LIGHTS.";
    case 7: return "EAST ON GOLF, DOWN ARLINGTON HEIGHTS. JUNE 15, 2002.";
+   case 10: return "THE DISTRICT MANAGER HAD REGIONAL'S ITINERARY ON HIM.";
+   case 11: return "I-190 TO RIVER ROAD. THE KICKOFF STARTS AT EIGHT.";
+   case 12: return "REGIONAL BOOKED THE WHOLE CASTLE FOR THE TEAM DINNER.";
+   case 13: return "I-90 WEST TO ROSELLE ROAD. DOORS OPEN AT SEVEN.";
+   case 14: return "THE RED KNIGHT HAD A PICNIC FLYER UNDER HIS ARMOR.";
+   case 15: return "SOUTH ON 53, EAST ON HIGGINS. SUNDAY. ATTENDANCE MANDATORY.";
+   case 16: return "THE LIMO GOT AWAY. REGIONAL'S FIRST MEETING IS AT SEVEN.";
+   case 17: return "OUT THE GOLF ROAD GATE, WEST TO THE TOWER. MONDAY, 6 AM.";
+   case 20: return "YOU DON'T REMEMBER THE DRIVE. THE TEMPO DOES.";
+   case 21: return "YOU COME TO IN THE MEDIEVAL TIMES PARKING LOT.";
   }
   return "";
  }
@@ -102,7 +183,7 @@ class LMStatusScreen : DoomStatusScreen
  static int MapNumber(String m) {
   m=m.MakeUpper();
   if(m.Left(3)!="MAP") return 0;
-  return m.Mid(3).ToInt();
+  return m.Mid(3).ToInt(10);   // base 10: "08" and "09" are not octal
  }
 
  override void Start(wbstartstruct w) {
@@ -111,7 +192,11 @@ class LMStatusScreen : DoomStatusScreen
   nextNo=MapNumber(wbs.next);
   // Only the chapter's own legs get a road map; anything else gets a plain
   // "now entering" card, and the last map goes straight on to the ending.
-  beat=(mapNo>=1 && mapNo<=3 && nextNo==mapNo+1) ? mapNo : 0;
+  // Chapter 2 runs MAP05 to MAP09; MAP06's secret exit to MAP10 gets the plain
+  // card (you took a hit, you didn't drive), and MAP10 comes back out to MAP07
+  // on its own leg.
+  beat=((mapNo>=1 && mapNo<=3) || (mapNo>=5 && mapNo<=8)) && nextNo==mapNo+1 ? mapNo : 0;
+  if(mapNo==10 && nextNo==7) beat=10;
   Routes();
  }
 
@@ -168,7 +253,7 @@ class LMStatusScreen : DoomStatusScreen
  }
  void Backdrop(int n, double dim) {
   Screen.Clear(0,0,Screen.GetWidth(),Screen.GetHeight(),Color(255,0,0,0));
-  if(n>=1 && n<=4) Pic(String.Format("LMROAD%d",n),-16,0,512,270);
+  if(n>=1 && n<=10) Pic(String.Format("LMROAD%d",n),-16,0,512,270);
   Shade(0,0,480,270,dim);
  }
  static String Clock(int t) {
@@ -203,7 +288,7 @@ class LMStatusScreen : DoomStatusScreen
  }
  override void drawStats() {
   int bone=Font.FindFontColor('LMBone'), white=Font.FindFontColor('LMWhite'), red=Font.FindFontColor('LMRed');
-  Print(SmallFont,red,240,48,String.Format("SHIFT REPORT  /  CHAPTER 1  /  LEVEL %d",mapNo),1);
+  Print(SmallFont,red,240,48,(mapNo==10 ? "SHIFT REPORT  /  CHAPTER 2  /  SECRET LEVEL" : String.Format("SHIFT REPORT  /  CHAPTER %d  /  LEVEL %d",mapNo>=5 ? 2 : 1,mapNo)),1);
   Glass(112,60,368,204);
   StatRow("KILLS",70,cnt_kills[0],wbs.maxkills);
   StatRow("ITEMS",92,cnt_items[0],wbs.maxitems);
