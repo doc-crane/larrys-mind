@@ -17,6 +17,7 @@ for n,q in enumerate(quips):
 switch+='}'
 def sprite(data,stem):
     # Doom graphic anchor metadata
+    if data[37:41]==b"grAb":return data   # weaponart.py sets its own offsets
     w,h=struct.unpack(">II",data[16:24])
     anchor=h-(1 if stem.startswith("RMPL") else 2)
     if stem.startswith(('LMPF','LMRS')):anchor=h//2
