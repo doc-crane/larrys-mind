@@ -24,7 +24,7 @@ def save_sprite(im,name,colors=96):
     alpha=im.getchannel('A').point(lambda v:255 if v>=128 else 0)
     rgb=Image.new('RGB',im.size,(0,0,0));rgb.paste(im,mask=alpha)
     q=rgb.quantize(colors,dither=Image.Dither.NONE)
-    pal=q.getpalette()[:colors*3]+[255,0,255]*(256-colors)
+    pal=(q.getpalette()+[0]*768)[:colors*3]+[255,0,255]*(256-colors)
     q.putpalette(pal)
     px=q.load();a=alpha.load()
     for y in range(im.height):
@@ -189,79 +189,131 @@ def poly_shaded(d,pts,pal):
     d.polygon([(cx+(x-cx)*.84-1.2*S,cy+(y-cy)*.9-.6*S) for x,y in pts],fill=base)
     d.polygon([(cx+(x-cx)*.34-2.6*S,cy+(y-cy)*.7-.8*S) for x,y in pts],fill=hi)
 
-def dancer(pose,look):
-    skin=[hexc(c) for c in look['skin']]
-    suit=[hexc(c) for c in look['suit']]
-    hair=[hexc(c) for c in look['hair']]
-    im=Image.new('RGBA',(144*S,144*S),(0,0,0,0));d=ImageDraw.Draw(im)
-    P=lambda p:(p[0]*S,p[1]*S)
-    j={k:P(v) for k,v in pose.items() if isinstance(v,tuple)}
-    sway=pose['sway']
-    # Hair falls behind the shoulders.
-    hx,hy=j['head']
-    d.polygon([(hx-9*S,hy-4*S),(hx+9*S,hy-4*S),(hx+12*S+sway*S,hy+24*S),(hx+2*S,hy+28*S),(hx-11*S+sway*S,hy+25*S)],fill=hair[0])
-    d.polygon([(hx-6*S,hy-2*S),(hx+6*S,hy-2*S),(hx+7*S+sway*S,hy+19*S),(hx-6*S+sway*S,hy+20*S)],fill=hair[1])
-    # Far limbs first.
-    for side in ('r','l'):
-        if pose['back']==side:
-            shaded_limb(d,j['sh'+side],j['el'+side],4.1*S,3.4*S,skin)
-            shaded_limb(d,j['el'+side],j['ha'+side],3.4*S,2.5*S,skin)
-    back_leg='l' if pose['back']=='l' else 'r'
-    front_leg='r' if back_leg=='l' else 'l'
-    for side in (back_leg,front_leg):
-        shaded_limb(d,j['hp'+side],j['kn'+side],7.0*S,4.6*S,skin)
-        shaded_limb(d,j['kn'+side],j['an'+side],4.6*S,2.8*S,skin)
-    # Torso with an hourglass silhouette.
-    shl,shr,hpl,hpr=j['shl'],j['shr'],j['hpl'],j['hpr']
-    wx=(hpl[0]+hpr[0]+shl[0]+shr[0])/4+sway*S*.4;wy=(shl[1]+hpl[1])/2+4*S
-    torso=[(shl[0]-1*S,shl[1]),(shr[0]+1*S,shr[1]),(wx+8.5*S,wy),(hpr[0]+5*S,hpr[1]),(hpr[0]+3*S,hpr[1]+7*S),
-           (hpl[0]-3*S,hpl[1]+7*S),(hpl[0]-5*S,hpl[1]),(wx-8.5*S,wy)]
-    poly_shaded(d,torso,skin)
+FS=4;FW=192;FK=FW/144
+def solid(m,col):
+    im=Image.new('RGBA',m.size,col);im.putalpha(m);return im
+
+def part(canvas,draw,pal,sh=7,hl=5,soft=3):
+    """Draw one body part as a mask, then light it from the upper left."""
+    m=Image.new('L',canvas.size,0);draw(ImageDraw.Draw(m))
+    base,dark,light=pal
+    out=solid(m,base)
+    shadow=ImageChops.subtract(m,ImageChops.offset(m,-sh,-sh)).filter(ImageFilter.GaussianBlur(soft))
+    shadow=ImageChops.multiply(shadow,m)
+    deep=ImageChops.subtract(m,ImageChops.offset(m,-sh//2,-sh//2))
+    hi=ImageChops.subtract(m,ImageChops.offset(m,hl,hl)).filter(ImageFilter.GaussianBlur(soft))
+    hi=ImageChops.multiply(hi,m)
+    out.alpha_composite(solid(shadow.point(lambda v:v*3//4),dark))
+    out.alpha_composite(solid(ImageChops.multiply(deep,m).point(lambda v:v//3),dark))
+    out.alpha_composite(solid(hi.point(lambda v:v*2//3),light))
+    canvas.alpha_composite(out)
+    return m
+
+def cap(d,a,b,ra,rb):capsule(d,a,b,ra,rb,255)
+
+def figure(pose,look):
+    boy=look.get('boy',False)
+    skin=[hexc(c) for c in look['skin']];suit=[hexc(c) for c in look['suit']];hair=[hexc(c) for c in look['hair']]
+    skin=(skin[1],skin[0],skin[2]);suitp=(suit[1],suit[0],suit[2]);hairp=(hair[1],hair[0],hair[2])
+    k=FK*FS
+    im=Image.new('RGBA',(FW*FS,FW*FS),(0,0,0,0))
+    P={key:(v[0]*k+(FW-144*FK)/2*FS,v[1]*k+(FW-144*FK)*FS) for key,v in pose.items() if isinstance(v,tuple)}
+    sw=pose['sway']
+    hx,hy=P['head'];u=k  # one source pixel
+    # Hair behind the head and shoulders.
+    long=look.get('long',True)
+    def back_hair(d):
+        if long:d.polygon([(hx-10*u,hy-6*u),(hx+10*u,hy-6*u),(hx+13*u+sw*u,hy+(24 if not boy else 14)*u),(hx+2*u,hy+(29 if not boy else 17)*u),(hx-12*u+sw*u,hy+(26 if not boy else 15)*u)],fill=255)
+        d.ellipse((hx-10.5*u,hy-12*u,hx+10.5*u,hy+8*u),fill=255)
+    part(im,back_hair,hairp)
+    back='r' if pose['back']=='r' else 'l'
+    armr=(4.0,3.2,2.4) if not boy else (4.3,3.5,2.6)
+    def arm(side):
+        def f(d):cap(d,P['sh'+side],P['el'+side],armr[0]*u,armr[1]*u);cap(d,P['el'+side],P['ha'+side],armr[1]*u,armr[2]*u)
+        part(im,f,skin)
+        x,y=P['ha'+side];part(im,lambda d:d.ellipse((x-3*u,y-3.2*u,x+3*u,y+3.2*u),fill=255),skin,4,3,2)
+    arm(back)
+    legr=(6.6,4.4,2.8) if not boy else (6.0,4.2,2.8)
     for side in ('l','r'):
-        ax,ay=j['an'+side]
-        d.polygon([(ax-3*S,ay-1*S),(ax+3*S,ay-1*S),(ax+4*S,ay+4*S),(ax-2*S,ay+5*S)],fill=suit[0])
-        d.line((ax-2*S,ay+4*S,ax-2*S,ay+7*S),fill=suit[0],width=S)
-    # Swimsuit: bottom then top, with string ties.
+        part(im,lambda d,s=side:(cap(d,P['hp'+s],P['kn'+s],legr[0]*u,legr[1]*u),cap(d,P['kn'+s],P['an'+s],legr[1]*u,legr[2]*u)),skin)
+        ax,ay=P['an'+side]
+        if boy:
+            # Thigh-high socks with two stripes at the cuff.
+            kx,ky=P['kn'+side];hxp,hyp=P['hp'+side]
+            tx,ty=kx+(hxp-kx)*.45,ky+(hyp-ky)*.45
+            sock=part(im,lambda d:(cap(d,(tx,ty),(kx,ky),legr[1]*1.12*u,legr[1]*1.02*u),cap(d,(kx,ky),(ax,ay),legr[1]*1.02*u,legr[2]*1.08*u)),[hexc(c) for c in look['sock']])
+            sd=ImageDraw.Draw(im)
+            for j in (3.5,7):
+                yy=ty+j*u
+                band=Image.new('L',im.size,0);ImageDraw.Draw(band).rectangle((0,yy-1.3*u,im.width,yy+1.3*u),fill=255)
+                im.alpha_composite(solid(ImageChops.multiply(band,sock),hexc(look['stripe'])))
+        part(im,lambda d:d.polygon([(ax-3.4*u,ay-1.5*u),(ax+3.2*u,ay-1.5*u),(ax+4.6*u,ay+4.2*u),(ax-2.6*u,ay+5*u)],fill=255),
+             [hexc(c) for c in look.get('shoe',look['suit'])],4,3,2)
+    # Torso.
+    shl,shr,hpl,hpr=P['shl'],P['shr'],P['hpl'],P['hpr']
+    wx=(hpl[0]+hpr[0]+shl[0]+shr[0])/4+sw*u*.4;wy=(shl[1]+hpl[1])/2+4*u
+    waist=7.6 if boy else 8.2;hip=3.6 if boy else 5.6;shx=2.2 if boy else 0.6
+    torso=[(shl[0]-shx*u,shl[1]),(shr[0]+shx*u,shr[1]),(wx+waist*u,wy),(hpr[0]+hip*u,hpr[1]),(hpr[0]+2.5*u,hpr[1]+7*u),
+           (hpl[0]-2.5*u,hpl[1]+7*u),(hpl[0]-hip*u,hpl[1]),(wx-waist*u,wy)]
+    part(im,lambda d:(d.polygon(torso,fill=255),d.ellipse((shl[0]-4*u,shl[1]-3.5*u,shl[0]+4*u,shl[1]+4*u),fill=255),d.ellipse((shr[0]-4*u,shr[1]-3.5*u,shr[0]+4*u,shr[1]+4*u),fill=255)),skin,10,6,5)
+    d=ImageDraw.Draw(im)
+    bx=(shl[0]+shr[0])/2+sw*u*.15;by=(shl[1]+shr[1])/2
+    # Collarbones, navel and a hint of ribs or abs.
+    for sx in (-1,1):d.line((bx+sx*1.5*u,by+2.6*u,bx+sx*8*u,by+1.2*u),fill=skin[1],width=max(1,int(u*.7)))
+    nx=wx;ny=wy+3*u;d.ellipse((nx-.9*u,ny-1.2*u,nx+.9*u,ny+1.2*u),fill=skin[1])
+    if boy:
+        for sx in (-1,1):d.arc((bx+sx*4.5*u-5*u,by+4*u,bx+sx*4.5*u+5*u,by+12*u),20 if sx>0 else 100,80 if sx>0 else 160,fill=skin[1],width=max(1,int(u*.6)))
+    # Swimsuit.
     cx=(hpl[0]+hpr[0])/2
-    bottom=[(hpl[0]-4.5*S,hpl[1]),(hpr[0]+4.5*S,hpr[1]),(cx+3.5*S,hpl[1]+9*S),(cx-3.5*S,hpl[1]+9*S)]
-    poly_shaded(d,bottom,suit)
-    by=(shl[1]+shr[1])/2+7*S;bx=(shl[0]+shr[0])/2+sway*S*.15
-    for dx in (-4.8,4.8):
-        c=bx+dx*S;tip=c-(1.2 if dx<0 else -1.2)*S
-        poly_shaded(d,[(c-4.6*S,by+3*S),(c+4.6*S,by+3*S),(c+3.4*S,by-1.5*S),(tip,by-4.4*S),(c-3.4*S,by-1.5*S)],suit)
-    d.line((bx-9*S,by+2.6*S,bx+9*S,by+2.6*S),fill=suit[0],width=S)
-    d.line((bx-8*S,by-1*S,shl[0],shl[1]+1*S),fill=suit[0],width=S)
-    d.line((bx+8*S,by-1*S,shr[0],shr[1]+1*S),fill=suit[0],width=S)
-    # Neck and head.
-    nx,ny=j['neck']
-    capsule(d,(nx,ny),(hx,hy),2.6*S,2.6*S,skin[0])
-    capsule(d,(nx-.7*S,ny),(hx-.7*S,hy),1.8*S,1.8*S,skin[1])
-    d.ellipse((hx-7.8*S,hy-9.6*S,hx+7.8*S,hy+9*S),fill=skin[0])
-    d.ellipse((hx-7.3*S,hy-9.2*S,hx+6.4*S,hy+8*S),fill=skin[1])
-    d.ellipse((hx-4*S,hy-6*S,hx+1*S,hy-1*S),fill=skin[2])
-    lk=pose.get('look',0)*S
-    for ex in (-2.6,2.4):
-        d.ellipse((hx+ex*S+lk-1*S,hy-1.2*S,hx+ex*S+lk+1*S,hy+.8*S),fill=(40,24,30))
-    d.ellipse((hx+lk-2*S,hy+3*S,hx+lk+2*S,hy+4.8*S),fill=hexc(look['lips']))
-    # Bangs and crown over the forehead.
-    d.chord((hx-8.6*S,hy-11*S,hx+8.6*S,hy+1*S),180,360,fill=hair[0])
-    d.chord((hx-7.8*S,hy-10.4*S,hx+7.2*S,hy-1*S),190,350,fill=hair[1])
-    d.line((hx-4*S,hy-7*S,hx+2*S,hy-8*S),fill=hair[2],width=S)
-    d.polygon([(hx-8.8*S,hy-5*S),(hx-6.4*S,hy-5*S),(hx-8.4*S+sway*S*.3,hy+14*S)],fill=hair[0])
-    d.polygon([(hx+8.8*S,hy-5*S),(hx+6.4*S,hy-5*S),(hx+8.4*S+sway*S*.3,hy+14*S)],fill=hair[0])
-    # Near arm over the body.
-    for side in ('l','r'):
-        if pose['back']!=side:
-            shaded_limb(d,j['sh'+side],j['el'+side],4.1*S,3.4*S,skin)
-            shaded_limb(d,j['el'+side],j['ha'+side],3.4*S,2.5*S,skin)
-    for side in ('l','r'):
-        x,y=j['ha'+side];d.ellipse((x-2.6*S,y-2.6*S,x+2.6*S,y+2.6*S),fill=skin[1])
+    part(im,lambda d:d.polygon([(hpl[0]-(hip+.6)*u,hpl[1]-.5*u),(hpr[0]+(hip+.6)*u,hpr[1]-.5*u),(cx+3.6*u,hpl[1]+9.5*u),(cx-3.6*u,hpl[1]+9.5*u)],fill=255),suitp,5,4,2)
+    d.line((hpl[0]-(hip+.6)*u,hpl[1]-.5*u,hpl[0]-(hip+2.6)*u,hpl[1]+3*u),fill=suit[0],width=int(u))
+    d.line((hpr[0]+(hip+.6)*u,hpr[1]-.5*u,hpr[0]+(hip+2.6)*u,hpr[1]+3*u),fill=suit[0],width=int(u))
+    cy=by+(7.5 if not boy else 6.5)*u
+    for dx in (-1,1):
+        c=bx+dx*(5 if not boy else 4.6)*u
+        if boy:pts=[(c-3.6*u,cy+2.4*u),(c+3.6*u,cy+2.4*u),(c+dx*.6*u,cy-3.4*u)]
+        else:pts=[(c-4.8*u,cy+3.2*u),(c+4.8*u,cy+3.2*u),(c+3.6*u,cy-1.4*u),(c-dx*1.2*u,cy-4.6*u),(c-3.6*u,cy-1.4*u)]
+        part(im,lambda d,pts=pts:d.polygon(pts,fill=255),suitp,4,3,2)
+        d.line((pts[-1][0] if not boy else pts[2][0],pts[-1][1] if not boy else pts[2][1],(shl if dx<0 else shr)[0],(shl if dx<0 else shr)[1]+1*u),fill=suit[0],width=int(u*.8))
+    d.line((bx-10*u,cy+2.6*u,bx+10*u,cy+2.6*u),fill=suit[0],width=int(u*.9))
+    # Neck, head, ears and face.
+    nkx,nky=P['neck']
+    part(im,lambda d:cap(d,(nkx,nky+2*u),(hx,hy),(3.0 if boy else 2.7)*u,2.8*u),skin,6,4,3)
+    if boy:d.rectangle((nkx-3.2*u,nky-.4*u,nkx+3.2*u,nky+1.3*u),fill=hexc(look['choker']))
+    else:d.arc((nkx-6*u,nky-4*u,nkx+6*u,nky+5*u),20,160,fill=(255,214,94),width=int(u*.8))
+    part(im,lambda d:(d.ellipse((hx-8*u,hy-9.8*u,hx+8*u,hy+9.4*u),fill=255),d.ellipse((hx-9.4*u,hy-1.8*u,hx-6.4*u,hy+2.4*u),fill=255),d.ellipse((hx+6.4*u,hy-1.8*u,hx+9.4*u,hy+2.4*u),fill=255)),skin,8,5,4)
+    lk=pose.get('look',0)*u
+    for ex in (-3.2,3.0):
+        ex=hx+ex*u+lk;ey=hy+.3*u
+        d.ellipse((ex-1.9*u,ey-1.3*u,ex+1.9*u,ey+1.3*u),fill=(250,246,240))
+        d.ellipse((ex-1.1*u,ey-1.3*u,ex+1.1*u,ey+1.3*u),fill=hexc(look['eyes']))
+        d.ellipse((ex-.5*u,ey-.6*u,ex+.5*u,ey+.6*u),fill=(20,12,16))
+        d.point((ex-.5*u,ey-.6*u),fill=(255,255,255))
+        d.line((ex-2.2*u,ey-1.5*u,ex+2.2*u,ey-1.7*u),fill=(40,22,26),width=int(u*.8))
+        d.line((ex-2*u,ey-3.4*u,ex+1.8*u,ey-3.8*u),fill=hair[0],width=int(u*.7))
+        d.ellipse((ex-2*u,ey+2.2*u,ex+1.4*u,ey+3.6*u),fill=(255,150,150,90))
+    d.line((hx+lk+.4*u,hy+1.5*u,hx+lk+1*u,hy+3.6*u),fill=skin[1],width=int(u*.6))
+    d.chord((hx+lk-2.4*u,hy+4.4*u,hx+lk+2.4*u,hy+7*u),0,180,fill=hexc(look['lips']))
+    d.line((hx+lk-2.2*u,hy+5.4*u,hx+lk+2.2*u,hy+5.4*u),fill=(120,40,50),width=int(u*.5))
+    # Bangs and front strands.
+    def bangs(d):
+        d.chord((hx-9.6*u,hy-12.4*u,hx+9.6*u,hy+2*u),180,360,fill=255)
+        for j,(ox,ln) in enumerate([(-7,5),(-3.5,4),(0,4.6),(3.5,3.6),(7,5)]):
+            d.polygon([(hx+(ox-2.4)*u,hy-5*u),(hx+(ox+2.4)*u,hy-5*u),(hx+(ox+.6+sw*.1)*u,hy+(-5+ln)*u)],fill=255)
+        if long:
+            for sx in (-1,1):d.polygon([(hx+sx*9.8*u,hy-6*u),(hx+sx*7*u,hy-6*u),(hx+sx*(9.2+sw*.3)*u,hy+(15 if not boy else 8)*u)],fill=255)
+    part(im,bangs,hairp,6,4,2)
+    for j in range(5):
+        x0=hx+(-6+3*j)*u;d.line((x0,hy-10.5*u,x0+1.5*u,hy-5.5*u),fill=hair[2],width=int(u*.5))
+    if look.get('bow'):
+        bxx,byy=hx+7*u,hy-10*u
+        part(im,lambda d:(d.polygon([(bxx,byy),(bxx-4*u,byy-3*u),(bxx-4*u,byy+3*u)],fill=255),d.polygon([(bxx,byy),(bxx+4*u,byy-3*u),(bxx+4*u,byy+3*u)],fill=255)),[hexc(c) for c in look['sock']],3,2,1)
+    arm('l' if back=='r' else 'r')
     for side in pose.get('coins',''):
-        x,y=j['ha'+side]
-        for k,(ox,oy) in enumerate([(-3,-6),(2,-9),(5,-4),(-1,-13),(-5,-11)][:pose.get('n',3)]):
-            coin(d,x+ox*S,y+oy*S,2.6*S,.8)
-    small=im.resize((144,144),Image.LANCZOS)
-    return outline(small)
+        x,y=P['ha'+side]
+        for ox,oy in [(-3,-6),(2,-9),(5,-4),(-1,-13),(-5,-11)][:pose.get('n',3)]:
+            coin(d,x+ox*u,y+oy*u,2.8*u,.8)
+    return outline(im.resize((FW,FW),Image.LANCZOS))
 
 def pose(sway,back,arms,legs,coins='',n=3,look=0):
     p={'sway':sway,'back':back,'coins':coins,'n':n,'look':look}
@@ -286,9 +338,16 @@ def frames():
     ]
 
 LOOKS={
-    'LMDA':{'skin':['b87553','e9ae84','ffd6b4'],'suit':['7d0f1c','d8243a','ff8c96'],'hair':['8a5a1c','e0b050','fff0a0'],'lips':'c8283c'},
-    'LMDB':{'skin':['8d5638','c98b62','eab08a'],'suit':['8a5a10','f0b838','fff0a0'],'hair':['1c1012','3a2228','6a4650'],'lips':'a8203a'},
-    'LMDC':{'skin':['c27f5c','f0bc94','ffe2c4'],'suit':['0d5e6a','16b8c8','a0f4ff'],'hair':['6a1c10','b8401c','f09060'],'lips':'d0304a'},
+    # Gold room dancers.
+    'LMDA':{'boy':True,'skin':['b07050','eaae86','ffd8b8'],'suit':['7a1040','e0307a','ff9cc8'],'hair':['6e4a1a','d8a848','fff0a8'],'lips':'d86a7a','eyes':'4a8ad8',
+            'sock':['d8d8e8','ffffff','b0b0c8'],'stripe':'e0307a','choker':'1a1020','shoe':['30202a','5a3a48','8a6070'],'bow':True},
+    'LMDB':{'boy':True,'skin':['865236','c68a62','ecb48c'],'suit':['202030','3a3a58','7a7aa8'],'hair':['140c10','2e2028','604a58'],'lips':'b8606a','eyes':'6a4a2a',
+            'sock':['20202c','3a3a4e','6a6a84'],'stripe':'b8a0ff','choker':'d8b040','shoe':['20141c','40303a','70606a']},
+    'LMDC':{'boy':True,'skin':['c08060','f2c09a','ffe4c8'],'suit':['0c5a64','18b4c4','a4f4ff'],'hair':['a06cb0','e0a8f0','fff0ff'],'lips':'e07a8a','eyes':'b060d0',
+            'sock':['e8e8f0','ffffff','c0c0d0'],'stripe':'18b4c4','choker':'18b4c4','shoe':['e0e0ea','ffffff','a8a8b8'],'long':False},
+    # VIP room dancers.
+    'LMDV':{'skin':['b87553','e9ae84','ffd6b4'],'suit':['7d0f1c','d8243a','ff8c96'],'hair':['8a5a1c','e0b050','fff0a0'],'lips':'c8283c','eyes':'3a7ac8'},
+    'LMDW':{'skin':['8d5638','c98b62','eab08a'],'suit':['8a5a10','f0b838','fff0a0'],'hair':['1c1012','3a2228','6a4650'],'lips':'a8203a','eyes':'5a3a1a'},
 }
 
 def spin_coins():
@@ -314,12 +373,81 @@ def coin_pile():
         coin(d,x,y,rr.choice([2.6,3,3.4])*S,rr.uniform(.45,.75))
     save_sprite(outline(im.resize((48,28),Image.LANCZOS)),'LMGPA0',48)
 
-def pass_door(name,text,accent):
-    im=shutter();d=ImageDraw.Draw(im)
-    band=Image.new('RGBA',(128,48),(0,0,0,0))
+def pass_door(name,text,accent,width=128):
+    tile=shutter();im=Image.new('RGBA',(width,128))
+    for x in range(0,width,128):im.paste(tile,(x,0))
+    band=Image.new('RGBA',(width,48),(0,0,0,0))
     header('_tmp',text,accent,band)
     im.alpha_composite(band,(0,36))
     save_texture(im,name,64)
+
+def ruby_wall():
+    im=gold_wall();d=ImageDraw.Draw(im)
+    d.rectangle((40,40,88,88),fill=(80,40,8));d.rectangle((44,44,84,84),fill=(200,140,40))
+    d.polygon([(64,48),(80,64),(64,80),(48,64)],fill=(120,0,20))
+    d.polygon([(64,50),(77,64),(64,64),(51,64)],fill=(230,30,60))
+    d.polygon([(60,55),(64,52),(66,58)],fill=(255,190,200))
+    return im
+
+def doom_hint(base,name):
+    """Doom's tell: one panel a shade off from the wall around it, with a scuff."""
+    src=Image.open(OUT/'textures'/(base+'.png')).convert('RGBA')
+    w,h=src.size
+    lift=Image.new('RGBA',src.size,(255,255,255,0));ld=ImageDraw.Draw(lift)
+    ld.rectangle((w//8,h//8,w-w//8,h-h//8),fill=(255,248,220,34))
+    src.alpha_composite(lift);d=ImageDraw.Draw(src)
+    d.rectangle((w//8,h//8,w-w//8,h-h//8),outline=(30,24,20))
+    for k in range(4):d.line((w*.3+k*3,h*.62,w*.55+k*3,h*.7),fill=(40,32,28))
+    save_texture(src,name)
+
+def lift_face():
+    im=Image.new('RGBA',(64,128),(54,58,66,255));d=ImageDraw.Draw(im)
+    for y in range(0,128,4):d.line((0,y,63,y),fill=(62+(y%8),66,74))
+    for y in range(12,120,28):
+        d.polygon([(10,y+14),(32,y),(54,y+14),(54,y+22),(32,y+8),(10,y+22)],fill=(240,190,30))
+    d.rectangle((0,0,63,3),fill=(240,190,30));d.rectangle((0,124,63,127),fill=(240,190,30))
+    return im
+
+def banner():
+    """Pink neon sign for the VIP room: WE LOVE YOU JEFF between two hearts."""
+    for k,glow in enumerate([(255,90,180),(255,170,220)]):
+        im=Image.new('RGBA',(380,70),(0,0,0,0))
+        band=Image.new('RGBA',(320,48),(0,0,0,0))
+        header('_tmp','WE LOVE YOU JEFF','ff5ab4' if k==0 else 'ffaadc',band)
+        im.paste(band,(30,11))
+        d=ImageDraw.Draw(im)
+        for hx in (16,364):
+            d.ellipse((hx-12,22,hx,34),fill=glow);d.ellipse((hx,22,hx+12,34),fill=glow)
+            d.polygon([(hx-12,30),(hx+12,30),(hx,48)],fill=glow)
+        d.rectangle((0,0,379,69),outline=glow,width=3)
+        save_sprite(im,'LMJF'+'AB'[k]+'0',64)
+
+def fireworks():
+    """Rotary Fest bursts. The big one draws exactly what Jeff asked for."""
+    rr=random.Random(21)
+    shape=[]
+    for t in range(40):  # shaft
+        y=-60+t*2.6;shape+=[(-11,y),(11,y)]
+    for t in range(26):  # rounded tip
+        a=math.pi*t/25;shape.append((-12*math.cos(a)*1.05,-60-12*math.sin(a)*1.15))
+    for cx in (-17,17):  # the pair
+        for t in range(22):
+            a=2*math.pi*t/22;shape.append((cx+15*math.cos(a),48+13*math.sin(a)))
+    shape+=[(0,-74+t*2) for t in range(4)]
+    for i in range(8):
+        im=Image.new('RGBA',(224,328),(0,0,0,0));d=ImageDraw.Draw(im)
+        t=(i+1)/8;grow=min(1,t*1.6);fade=1 if t<.75 else (1-t)/.25+.15
+        cx,cy=112,150
+        for (x,y) in shape:
+            px,py=cx+x*grow*1.25,cy+y*grow*1.25+t*t*10
+            for tr in range(3):
+                q=1-tr*.3;c=(int(255*fade),int((200-tr*40)*fade),int((120+tr*40)*fade))
+                d.ellipse((px-2*q-x*grow*.06*tr,py-2*q-y*grow*.06*tr,px+2*q-x*grow*.06*tr,py+2*q-y*grow*.06*tr),fill=c+(255,))
+        for k in range(30):
+            a=rr.uniform(0,2*math.pi);r=rr.uniform(10,80)*grow
+            x,y=cx-60+math.cos(a)*r*.6,cy+110+math.sin(a)*r*.6
+            d.point((x,y),fill=(int(120*fade),int(220*fade),255,255))
+        save_sprite(im,'RFFX'+'ABCDEFGH'[i]+'0',64)
 
 def header(name,text,accent,into=None):
     """Wayfinding band in the Art.ps1 style, lettered with the game's own big font."""
@@ -353,7 +481,13 @@ def main():
     save_texture(gold_wall(),'LMGOLDW')
     save_texture(velvet(),'LMVELV',48)
     save_texture(shutter(),'LMSHUT',48)
-    pass_door('LMYPASS','YELLOW','f8d040')
+    pass_door('LMYPASS','YELLOW PASS','f8d040',448)
+    pass_door('LMBPASS','BLUE','80b0ff',136)
+    header('LMSIGNL','SIGNALS','8fd0f0')
+    save_texture(ruby_wall(),'LMGOLDX')
+    save_texture(lift_face(),'LMLIFTF',48)
+    for base,name in [('RMPIPE','LMHS1'),('ILBRICK','LMHS2'),('LMCONC','LMHS3')]:doom_hint(base,name)
+    banner();fireworks()
     save_texture(gravel(False),'LMGRAVL',48)
     save_texture(concrete(),'LMCONC',48)
     save_texture(gravel(True),'LMRAILS',48)
@@ -363,7 +497,7 @@ def main():
         hint(base,name,seed)
     for name,look in LOOKS.items():
         for k,p in enumerate(frames()):
-            save_sprite(dancer(p,look),name+'ABCD'[k]+'0')
+            save_sprite(figure(p,look),name+'ABCD'[k]+'0',128)
     spin_coins();coin_pile()
     print('gold art written')
 
