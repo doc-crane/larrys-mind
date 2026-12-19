@@ -66,20 +66,6 @@ Every level hides a gold room behind a wall with gold seams in it. Inside: coin 
 
 Every character talks and has their own caption color, including you. All the animation frames are on the [sprite sheet](Larrys%20Mind/Sprite%20Sheet.png).
 
-## What you're packing
-
-You pick up one new gun per level. Each one hits exactly as hard as the Doom weapon it stands in for.
-
-1. **Mag-Lite.** A four-cell flashlight in black aluminum. You start with it.
-2. **The Nine.** A beat-up 9mm. Also from the start.
-3. **Ranch pump** (you start with it) and the **coach gun**, a side-by-side with outside hammers, from Elk Grove on.
-4. **Tec-9.** Shares the 9mm with the Nine. Found in Arizona.
-5. **Firework launcher.** A mortar tube duct-taped to a PVC frame, lit with a barbecue lighter. The shells whistle and go off in a starburst. Woodfield.
-6. **Bug zapper.** A backyard zapper bolted onto a cordless drill, running on batteries. Rotary Fest.
-7. **Gold Cannon.** Sitting on a pedestal in every gold room.
-
-Ammo comes the way you'd find it: 9mm boxes, buckshot, firework shells and crates, D batteries and car batteries, and a fanny pack that doubles what you can carry.
-
 Single player. Cartoon violence, lots of swearing, booze and weed jokes, and bikini dancers in the gold rooms. The characters are fictionalized.
 
 ## Under the hood
