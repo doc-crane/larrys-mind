@@ -1,4 +1,4 @@
-"""Static enemy-radius and normal-skill pickup audit. Run from Source: python combat_audit.py."""
+"""Chapter 1 static enemy-radius and normal-skill pickup audit. Run from Source: python combat_audit.py."""
 import inspect
 import runpy
 import sys
@@ -13,7 +13,7 @@ root = Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolv
 sys.path.insert(0,str(root))
 os.chdir(root)
 sys.dont_write_bytecode=True
-bounds={1:(16,56),12001:(20,66),12002:(34,112),12003:(21,66),12004:(17,65),12005:(16,64),12006:(16,60),2035:(10,42)}
+bounds={1:(16,56),12001:(20,66),12002:(34,112),12007:(34,112),12084:(32,108),12003:(21,66),12004:(17,65),12005:(16,64),12006:(16,60),2035:(10,42)}
 checked=[]
 progress=[]
 def check(number,faces,attrs,things):
@@ -52,9 +52,10 @@ def check(number,faces,attrs,things):
     checked.append(len(issues))
     # Smoke Dude creates a Vibe Girl at runtime. Count that as a second actor.
     for skill in (1,3,4):
-        counts=Counter(t['type'] for t in things if t['skill'+str(skill)] and 12001<=t['type']<=12005)
+        counts=Counter(t['type'] for t in things if t['skill'+str(skill)] and (12001<=t['type']<=12005 or t['type'] in (12007,12084)))
         effective=sum(counts.values())+counts[12003]
-        assert counts[12002]==1, (number,skill,'missing or duplicate boss')
+        assert counts[12007 if number==4 else 12002]==1, (number,skill,'missing or duplicate boss')
+        if number==4:assert counts[12084]==1, (number,skill,'missing or duplicate arena encounter')
         print(f'  Skill {skill}: {effective} expected opponents (includes Smoke Dude partners)')
         if skill==3:progress.append(effective)
     # Each chapter's new weapon must remain available on the main map.
@@ -63,6 +64,7 @@ def check(number,faces,attrs,things):
 
 def examine(path,data):
     scope=inspect.currentframe().f_back.f_locals
+    if scope['number']>4:return len(data)
     check(scope['number'],scope['faces'],scope['attrs'],inspect.currentframe().f_back.f_globals['things'])
     return len(data)
 

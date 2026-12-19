@@ -90,6 +90,23 @@ for x,y in [(-1386,1038)]:foe(x,y,300 if x<-1000 else 226)
 wine(-663,849,168);foe(-1096,1145,270,True)
 for x,y,n in [(-1145,744,1),(-1190,768,3),(-1412,853,0),(-1390,832,2),(-878,1130,1),(-900,1100,2),(-715,962,3),(-632,928,1),(-1164,1219,2),(-764,758,3)]:plant(x,y,n)
 obj(-1230,1084,2035);obj(-1210,1040,2035);obj(-663,1011,2012);obj(-1272,1187,2002);obj(-1250,1223,2048)
+# Yellow-key return: a short tunnel through the east quarry wall, then a
+# descending sight line to the east gate and a one-way drop to the overlook.
+slab(-598,904,-450,1032,40,176,196)
+for y in (888,1032):slab(-562,y,-486,y+16,0,0)
+slab(-548,904,-520,1032,40,40,223,id=18)
+doors[18]=('RMGATE',131)
+for i in range(3):
+ layer(box(-450+26*i,904,-424+26*i,1032),56+i*16,512,202+i*8,STEEL,SKY,PIPE)
+layer([(-373,1032),(-280,953),(-96,872),(12,713),(12,570),(-166,570),
+       (-216,728),(-375,805),(-396,904),(-373,904)],88,512,217,SAND,SKY,ROCK)
+# Back the ledge with rock so the sky rim cannot show through below it.
+layer([(-218,727),(-165,565),(-157,568),(-208,734)],143,512,175,ROCK)
+layer([(10,568),(10,711),(26,716),(26,568)],134,512,179,ROCK)
+layer(box(-162,570,8,612),89,512,229,'LMGRATE',SKY,PIPE)
+for x,y in [(-350,990),(-219,902),(-88,842),(-32,733)]:
+ layer(box(x-7,y-7,x+7,y+7),128,512,214,STEEL,SKY,PIPE)
+obj(-144,690,2008);obj(-112,662,2011)
 # Hidden supply room behind a panel marked B-07.
 slab(-1280,270,-1088,382,0,128,215,special=1024)
 slab(-1112,294,-1088,358,0,0,140,id=8)
@@ -135,7 +152,7 @@ def octagon(x,y,r):
 for r,h in [(213,-12),(179,-24),(136,-36)]:layer(octagon(2056,302,r),h,512,193,STEEL,SKY,PIPE)
 obj(2122,323,12002,180,False,True)
 foe(1950,625,219,True);foe(1886,-54,135);obj(2430,315,12005,180,True,True)
-for x,y,n in [(1600,205,1),(1658,471,0),(1698,435,3),(1894,172,2),(2088,657,0),(2121,645,3),(2356,144,2),(2360,395,3),(2200,-74,1),(1894,-114,0),(1870,-105,2)]:plant(x,y,n)
+for x,y,n in [(1600,205,1),(1658,471,0),(1698,435,3),(1894,172,2),(2088,657,0),(2121,645,3),(2312,170,2),(2360,395,3),(2190,88,1),(1894,-114,0),(1870,-105,2)]:plant(x,y,n)
 for x,y,t in [(1610,380,2049),(1598,351,2048),(2072,559,2012),(2100,549,2008),(2012,10,2011),(2170,5,2008),(2404,209,2011)]:obj(x,y,t)
 slab(2496,194,2848,450,0,128,180)
 gate(2576,256,2,'RMLIFT',129)
@@ -162,10 +179,17 @@ slab(1536,-1104,2264,-520,0,0)
 slab(1560,-1080,2240,-544,0,192,150)
 slab(1520,-860,1572,-740,0,144,170)
 for r in [(1720,-1000,2040,-838),(1720,-782,2040,-620)]:
- layer(box(*r),-24,192,168,'NUKAGE1',STEEL,PIPE,damageamount=5,damageinterval=32,hurtmonsters=True)
+ layer(box(*r),-24,192,168,'NUKAGE1',STEEL,PIPE,damageamount=5,damageinterval=32,hurtmonsters=True,id=103)
+# The switch drains the two basins, shuts off damage and raises this strip.
+# Shallow steps at the ends keep the empty basins escapable.
+for y in (-1000,-782):
+ for x in (1720,1996):
+  layer(box(x,y+60,x+44,y+102),-18,192,185,STEEL,STEEL,PIPE)
+layer(box(1900,-782,1980,-620),-24,192,168,'NUKAGE1',STEEL,PIPE,
+      damageamount=5,damageinterval=32,hurtmonsters=True,id=104)
 for x in (1760,1880,2000):
  for y in (-950,-670):slab(x-20,y-20,x+20,y+20,-24,0)
-for x,y in [(1640,-1020),(1640,-600),(1990,-1050),(1990,-574)]:slab(x-28,y-22,x+28,y+22,0,72,140)
+for x,y in [(1640,-1020),(1640,-600),(1990,-1050),(2012,-574)]:slab(x-28,y-22,x+28,y+22,0,72,140)
 # Control room on the east end, three steps up, switch in an alcove.
 slab(2064,-1000,2240,-620,48,160,188)
 for i,x in enumerate((2040,2052)):slab(x,-860,x+12,-760,16*(i+1),192,175)
@@ -177,6 +201,19 @@ slab(1880,-544,2000,-150,0,128,164)
 slab(1888,-400,1992,-372,0,0,170,id=65)
 slab(1460,252,1488,388,0,0,170,id=65)
 doors[65]=('LMSHUT',0)
+for y in (-800,-602,-490):
+ for x in (1894,1980):obj(x,y,12080,90,arg0=1)
+# Optional stepped firing platform on the right side of the service entrance.
+for i in range(8):
+ layer(box(1980+i*32,-111,2012+i*32,-7),8*(i+1),512,185+i*6,STEEL,SKY,PIPE)
+layer([(2236,-111),(2376,-111),(2492,8),(2492,284),(2344,284),
+       (2344,32),(2306,-7),(2236,-7)],64,512,211,'LMGRATE',SKY,PIPE)
+for y in range(28,274,80):
+ layer(box(2478,y,2492,y+10),107,512,227,'ILYELLOW',SKY,PIPE)
+layer(box(2174,266,2278,340),40,512,233,STEEL,SKY,'LMDRUM')
+for x,y in [(2190,316),(2226,298),(2262,280)]:obj(x,y,2035)
+obj(2420,100,2008)
+
 foe(1700,-700,0);foe(1700,-900,0,True);smoker(1940,-960,180);foe(2150,-700,200);foe(2150,-940,160,True)
 wine(2120,-820,180);foe(1940,-600,270,True);foe(1800,-1040,90,True)
 foe(1940,-250,270,True);obj(1940,-300,12004,270,False,True)
@@ -265,6 +302,9 @@ def skill_pass(number,things,faces,attrs):
    if not room.contains(Point(x,y).buffer(28)):continue
    if not room.contains(LineString([(t['x'],t['y']),(x,y)]).buffer(20)):continue
    if any((o['x']-x)**2+(o['y']-y)**2<44**2 for o in things):continue
+   # Doom tests square footprints. Diagonally offset hard spawns can still
+   # overlap even after the radial clearance test passes.
+   if number<=4 and any(o['type'] in THREAT and abs(o['x']-x)<42 and abs(o['y']-y)<42 for o in things):continue
    things.append(dict(t,x=float(x),y=float(y),skill1=False,skill2=False,skill3=False,skill4=True,skill5=True))
    made+=1
    break
@@ -316,6 +356,16 @@ def compile_map(number):
   if item and not (item[0]["heightceiling"]==0 and "id" not in item[0]):
    if item not in attrs:attrs.append(item)
    addface(shape,attrs.index(item))
+ def glazing(a,b):
+  # The two record shop panes each occupy one complete linedef. The glass
+  # beside the lift door and along the back of the cab is permanent.
+  if number!=3:return 0
+  (x,y),(X,Y)=sorted((a,b))
+  if (x,y,X,Y)==(192,-1024,192,-896):return 1
+  if (x,y,X,Y)==(208,-536,336,-536):return 2
+  if x==X==1612 and y>=924 and Y<=1196:return 3
+  if x==X==1412 and y>=886 and Y<=1196 and (Y<=1024 or y>=1152):return 3
+  return 0
  def attach(idx,other,a,b):
   att,w=attrs[idx]
   kw={'sector':idx}
@@ -325,7 +375,25 @@ def compile_map(number):
    oa,ow=attrs[other]
    if number==4 and ow=='RFMESH' and w!='RFMESH':
     kw.update(texturemiddle='RFCHAIN')
+   if glazing(a,b):kw.update(texturemiddle='LMGLAZE')
    kw.update(texturebottom=ow,texturetop=ow)
+   if number==4 and ow in ('RFBEEF','RFCAKE','RFLEMO','RFWIN','RFTIX'):
+    # Use the long sides for each booth's marquee. Prize cases wrap the ends
+    # instead of repeating half a title around the corner.
+    length=round(abs(a[0]-b[0])+abs(a[1]-b[1]))
+    if a[1]==b[1] and a[1] in (2778,2874,2604,2706):
+     # Parking stripes cut the ticket and prize fronts into many small lines.
+     left=-648 if ow=='RFTIX' else -1704
+     kw.update(texturebottom='FS'+ow[2:],offsetx=round(a[0]-left if b[0]>a[0] else left+252-a[0]))
+    elif length==252:kw['texturebottom']='FS'+ow[2:]
+    elif length==132:kw['texturebottom']='FT'+ow[2:]
+    elif length==120:
+     case={'RFBEEF':'FSGAME','RFCAKE':'FSTOY','RFLEMO':'FSCD','RFWIN':'FSSHELF'}
+     kw['texturebottom']=case.get(ow,'RFSTRP')
+    elif ow!='RFTIX' or length>70:kw['texturebottom']='RFSTRP'
+   if number==4 and ow=='FSBEER':
+    if a[0]!=b[0]:kw['texturebottom']='RFSTRP'
+    else:kw['offsetx']=round(a[1]+120 if b[1]>a[1] else 210-a[1])
    if oa.get('id') in doors:kw['texturetop']=doors[oa['id']][0]
    if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8) else PIPE
   if w in OWN_WALLS:
@@ -384,6 +452,12 @@ def compile_map(number):
   if back!=None and '-' in (attrs[front][1],attrs[back][1]):m['blocking']=True
   if number==4 and back!=None and 'RFMESH' in (attrs[front][1],attrs[back][1]):
    m.update(dontpegbottom=True,blocking=True)
+  pane=glazing(a,b)
+  if pane and back!=None:
+   m.update(blocking=True,alpha=.52,wrapmidtex=True)
+   if pane<3:
+    m.update(blockeverything=True,impact=True,id=180+pane)
+    action.update(special=49,arg0=0) # GlassBreak
   if riser and not action:action.update(riser)
   elif statics and not action and not m.get('blocking'):action.update(statics.pop())
   lines.append(emit('linedef',dict(m,**action)))

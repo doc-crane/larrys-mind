@@ -21,16 +21,33 @@ qa="""
   if(e.Name=="quiet") {
    ThinkerIterator team=ThinkerIterator.Create("ShiftLead");
    Actor mob;
-   while((mob=Actor(team.Next())))mob.Destroy();
+   while((mob=Actor(team.Next())))if(!(mob is "LMArenaBoss"))mob.Destroy();
   }
-  if(e.Name=="go") {p.setorigin((e.Args[0],e.Args[1],p.floorz),false);p.SetZ(p.CurSector.floorplane.zatpoint(p.pos.xy));}
+  if(e.Name=="arena") {
+   let lead=Actor(ThinkerIterator.Create("LMArenaBoss").Next());
+   let card=Actor(ThinkerIterator.Create("RedCard").Next());
+   let logic=LMRouteLogic(EventHandler.Find("LMRouteLogic"));
+   Console.printf("ARENA foreman %d pass %d reverse %d exit %d",lead!=null,card!=null,logic.reversed,bossDown);
+  }
+  if(e.Name=="points") {
+   let rx=TempoDrive(EventHandler.Find("TempoDrive"));
+   Console.printf("POINTS %d road kills %d best %d repair %d",rx.points,rx.roadKills,rx.bestChain,rx.repaired);
+  }
+  if(e.Name=="retune") TempoDrive(EventHandler.Find("TempoDrive")).nextSong=level.time;
+  if(e.Name=="carstat") {
+   let car=LMRunaway(ThinkerIterator.Create("LMRunaway").Next());
+   if(car) Console.printf("CAR x %.1f rolling %d released %d impacts %d",car.pos.x,car.rolling,car.released,car.struck.Size());
+  }
+  if(e.Name=="stereo"){let rx=TempoDrive(EventHandler.Find("TempoDrive"));Console.printf("RADIO active %d at %d playing %d",rx.radioOn,rx.radioOffset,p.IsActorPlayingSound(CHAN_5));}
+  if(e.Name=="getin"){let car=TempoCar(ThinkerIterator.Create("TempoCar").Next()); if(car)car.Used(p);}
+  if(e.Name=="go") {p.vel=(0,0,0);p.setorigin((e.Args[0],e.Args[1],p.floorz),false);p.SetZ(p.CurSector.floorplane.zatpoint(p.pos.xy));}
   if(e.Name=="sec") {Sector sc=p.CurSector;Console.printf("SEC %d floor %.0f ceil %.0f %s light %d",sc.Index(),sc.floorplane.zatpoint(p.pos.xy),sc.ceilingplane.zatpoint(p.pos.xy),TexMan.GetName(sc.GetTexture(Sector.ceiling)),sc.lightlevel);}
   if(e.Name=="ceil") {Vector2 q=(e.Args[0],e.Args[1]);Sector sc=level.PointInSector(q);Console.printf("CEIL %d at %d %d = %.1f (floor %.1f)",sc.Index(),e.Args[0],e.Args[1],sc.ceilingplane.zatpoint(q),sc.floorplane.zatpoint(q));}
   if(e.Name=="turn") p.angle=e.Args[0];
   if(e.Name=="god") {players[0].cheats|=CF_GODMODE;}
   if(e.Name=="give") {p.GiveInventory("GoldCannon",1);p.GiveInventory("Cell",300);}
   if(e.Name=="secrets") Console.printf("SECRETS %d/%d ITEMS %d/%d KILLS %d/%d",level.found_secrets,level.total_secrets,level.found_items,level.total_items,level.killed_monsters,level.total_monsters);
-  if(e.Name=="tempo") {let st=TempoSeat(p.FindInventory("TempoSeat")); Console.printf("TEMPO %s hp %d speed %.1f at %.0f %.0f",st ? "driving" : "parked",st && st.car ? st.car.carHealth : -1,st ? st.speed : 0,p.pos.x,p.pos.y);}
+  if(e.Name=="tempo") {let st=TempoSeat(p.FindInventory("TempoSeat")); Console.printf("TEMPO %s hp %d speed %.1f at %.0f %.0f yaw %.1f t %d",st ? "driving" : "parked",st && st.car ? st.car.carHealth : -1,st ? st.speed : 0,p.pos.x,p.pos.y,p.angle,level.time);}
   if(e.Name=="wreck") {let st=TempoSeat(p.FindInventory("TempoSeat")); if(st) st.Hurt(999);}
   if(e.Name=="where") Console.printf("XYZ %.1f %.1f %.1f",p.pos.x,p.pos.y,p.pos.z);
   if(e.Name=="keys") Console.printf("KEYS Y%d B%d R%d",(p.FindInventory("YellowCard")!=null ? 1 : 0),(p.FindInventory("BlueCard")!=null ? 1 : 0),(p.FindInventory("RedCard")!=null ? 1 : 0));

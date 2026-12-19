@@ -10,6 +10,7 @@ class LMStatusScreen : DoomStatusScreen
  const HOLD_TICS=140;       // tics the arrival stays up before the level loads
  const CARW=38.0;      // car width on the map; LMCAR is 602x211
  int mapNo, nextNo, beat, drive, reviewTic;
+ int scoreTotal, carKills, bestStreak;
  String mapTex;
  Array<double> ptX, ptY, ptLen;
  double total;
@@ -190,6 +191,10 @@ class LMStatusScreen : DoomStatusScreen
   Super.Start(w);
   mapNo=MapNumber(wbs.current);
   nextNo=MapNumber(wbs.next);
+  let tally=TempoDrive(EventHandler.Find("TempoDrive"));
+  if(tally) {
+   scoreTotal=tally.points; carKills=tally.roadKills; bestStreak=tally.bestChain;
+  }
   // Only the chapter's own legs get a road map; anything else gets a plain
   // "now entering" card, and the last map goes straight on to the ending.
   // Chapter 2 runs MAP05 to MAP09; MAP06's secret exit to MAP10 gets the plain
@@ -299,6 +304,12 @@ class LMStatusScreen : DoomStatusScreen
   if(wbs.partime) {
    Print(BigFont,bone,252,145,"PAR");
    Print(BigFont,white,352,145,Clock(cnt_par),2);
+  }
+  if(scoreTotal) {
+   String scoreText=String.Format("SCORE %06d",scoreTotal);
+   if(carKills) scoreText=scoreText..String.Format("   RAMS %d   BEST %d",carKills,bestStreak);
+   Glass(112,208,368,228);
+   Print(SmallFont,Font.CR_GOLD,240,214,scoreText,1);
   }
   if(reviewTic) {
    // Stamped on: drops in large and settles.
