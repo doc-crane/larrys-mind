@@ -57,7 +57,7 @@ crosshair=0
 save("READ ME.txt","""
 LARRY'S MIND   /   WINDOWS x64
 Press a button at the title. NEW GAME starts the campaign after you pick
-a difficulty. LEVEL SELECT offers 19 starts across four chapters.
+a difficulty. LEVEL SELECT offers 23 starts across five chapters.
 01   Visiting Arizona
 02   Elk Grove Village, IL
 03   Woodfield Mall, 1998
@@ -85,8 +85,19 @@ CHAPTER 4   OFF THE CLOCK
 20   Arlington Heights
 21   One More Song
 
-Chapters connect automatically. Each chapter starts fresh. Try the copier
-at the Mart and the arcade at Gutterball to find two more secret levels.
+CHAPTER 5   DEAD AIR
+23   Midnight Grill
+24   Video Hell
+25   The Empty Bottle
+26   Dead Air
+
+Chapters connect automatically. Each chapter starts fresh. Try the service
+lift in Rosemont, the copier at the Mart, the arcade at Gutterball and the
+east stockroom wall in Video Hell for hidden levels.
+
+At O'Hare go through the middle security arch. Take the yellow pass from
+the C17 podium. On the ramp follow the yellow stripe to Baggage Makeup.
+Take the red pass from the manager and use the exit by the white car.
 
 Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
 Keep the entire folder together. Everything needed to play is included.
@@ -198,14 +209,15 @@ src=Path("Source")
 source_names=set("""arrivalart.py nightscenes.py Art.ps1 BUILD.md COMBAT_BALANCE.md combat_audit.py build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py surfaceart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 uiart.py Updater.cs village.py voice.ps1 WineVoice.ps1 vibeart.py vibevoice.py playervoice.py goldart.py secret.py propart.py vipvoice.py hazards.py hazardart.py finale.py finaleart.py bossvoice.py drive.py tempoart.py temposound.py interart.py usmap.json
 PlayerFaces.ps1 tempo.png tempo4.png band.png blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png vibe1.png vibe2.png vibe3.png
 cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav vibe0.wav vibe1.wav vibe2.wav lovejeff0.wav lovejeff1.wav boss0.wav boss1.wav boss2.wav boss3.wav boss4.wav""".split())
-# All four chapters must be rebuildable from an unpacked source distribution.
+# All five chapters must be rebuildable from an unpacked source distribution.
 source_names.update("""CHAPTER2.md busse.py busseart.py c2art.py c2rooms.py c2sound.py c2voice.py
 castle.py castleart.py chase.py floorplan.py gridkit.py mind.py office.py officeart.py ohare.py ohareart.py
 regionalscenes.py rosemont.py rosemontart.py routeart.py terminalart.py terminalsound.py voicecast.py
 import_scenery.cjs import_panels.cjs import_dancers.cjs tempo_console.cjs
 barrier_audit.py scenery_check.py walk_audit.py""".split())
 source_names.update("""city.py home.py nightdrive.py nightdrive_art.py cityart.cjs homeart.cjs
-afterhours.cjs latevoices.py AFTERHOURS.md""".split())
+afterhours.cjs latevoices.py AFTERHOURS.md encounters.py ohare_route.py OHARE.md
+backstage.py deadair.py deadair_art.cjs air_audit.py DEADAIR.md""".split())
 source_names.update('ranger%d.wav'%i for i in range(sum(bool(s.strip()) for s in (src/'PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines())))
 for p in src.rglob("*"):
  if not p.is_file() or "__pycache__" in p.parts or p.name in ("wine.png","splash.png"): continue

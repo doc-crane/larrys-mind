@@ -558,10 +558,15 @@ def after_hours():
         ('The Long Cut',158,29,62,38,41,[0,5,3,10], '0 12 0 . 7 . 5 . 0 12 0 . 3 5 7 .',0),
         ('Covering Sunday',84,4,89,32,38,[0,8,3,5], '12 - . 10 7 - - . 3 - 5 - 2 - - .',3),
         ('Tracking',134,80,10,39,37,[0,3,8,7], '0 3 7 12 15 . 10 . 0 3 7 12 14 . 12 .',1),
+        ('Grease Trap',141,30,17,33,40,[0,5,0,8], '0 . 3 . 5 6 7 . 12 - 10 . 7 . 3 .',2),
+        ('Three Day Rental',122,81,89,38,38,[0,8,3,5], '0 7 . 12 10 - 7 . 3 5 . 7 0 - . .',1),
+        ('Last Call',176,29,30,34,40,[0,0,3,5], '0 0 . 12 0 0 7 . 10 10 . 7 3 5 3 .',0),
+        ('Drive Time',150,62,81,39,36,[0,1,5,8], '12 - 12 11 7 . 0 1 0 . 7 6 3 - 1 .',2),
+        ('Love on Tape',115,88,4,35,41,[0,7,8,3], '7 - 5 . 3 - - 0 . . 3 7 10 - 12 .',1),
         ('Quarter Eater',170,80,81,38,40,[0,8,10,3], '0 0 12 . 7 10 . 12 0 0 15 . 14 12 7 .',2)
     ]
     for i,(title,bpm,lead,pad,low,key,changes,riff,style) in enumerate(tunes,11):
-        song(title,bpm,[(lead,91,55),(pad,68,82),(low,104,65),(80 if i==23 else 11,66,36),(48,58,100)])
+        song(title,bpm,[(lead,91,55),(pad,68,82),(low,104,65),(80 if i==28 else 11,66,36),(48,58,100)])
         for bar in range(32):
             block,b=divmod(bar,8)
             t=16*bar
@@ -581,6 +586,6 @@ def after_hours():
                 seq(3,t,'. . . . 3 . 7 . 12 - . . 10 . 7 .',r+24,70)
             phrase=riff if b%4!=3 else '7 . 10 . 7 5 3 . 0 - - - . . . .'
             seq(0,t,phrase,r+(12 if sparse else 24),83 if sparse else 99)
-        finish('LMPIERST' if i==23 else 'LMRUN%d'%i,32*16)
+        finish('LMPIERST' if i==28 else 'LMRUN%d'%i,32*16)
 
 after_hours()

@@ -12,6 +12,7 @@ layers=[]; things=[]; signs=[]; doors={}
 # Map-load line specials (floor scrollers) ride on any line without an action.
 # risers maps a sector tag to the wall scroller for the steps inside it.
 from hazards import statics,risers
+from encounters import ENEMIES,add_groups
 SAND,ROCK,STEEL,PIPE,SKY='RMSAND','RMROCK','RMDECK','RMPIPE','F_SKY1'
 def layer(poly,h=0,c=512,light=202,f=SAND,t=SKY,wall=ROCK,**extras):
  if isinstance(poly,list): poly=Polygon(poly)
@@ -258,10 +259,10 @@ THREAT.update({12100:50*9,12101:110*18,12102:25*6,12103:30*8,12104:80*12,12105:3
 # Chapter 2 bosses: the District Manager on 05/06/08, the Red Knight on 07,
 # Regional on 09 and Joe D's head on the secret level 10.
 BOSS.update({5:800*40,6:1000*45,7:1400*50,8:1200*50,9:3500*60,10:2500*40})
-BOSS.update(dict.fromkeys(range(11,23),0))
+BOSS.update(dict.fromkeys(range(11,28),0))
+BOSS[26]=1150*20
 BOSS.update({13:550*15,15:1250*28,21:900*22})
 EASY_SHARE,HARD_SHARE=0.6,1.5
-CH2_BOSSES=(12107,12108,12109,12110)
 CHAPTER2=[(5,'ohare'),(6,'rosemont'),(7,'castle'),(8,'busse'),(9,'office'),(10,'mind')]
 def threat(things,skill,number):
  return BOSS[number]+sum(THREAT.get(t['type'],0) for t in things if t.get('skill%d'%skill))
@@ -313,8 +314,10 @@ def skill_pass(number,things,faces,attrs):
    things.append(dict(t,x=float(x),y=float(y),skill1=False,skill2=False,skill3=False,skill4=True,skill5=True))
    made+=1
    break
- print('MAP%02d'%number,'threat easy/normal/hard %d/%d/%d'%(threat(things,1,number),threat(things,3,number),threat(things,4,number)),
-  'enemies',[sum(1 for t in things if t['type'] in THREAT or t['type'] in (12002,12007)+CH2_BOSSES if t.get('skill%d'%k)) for k in (1,3,4)],'hard extras',made)
+ # Place support groups after scaling to keep their own difficulty settings
+ # and prevent hard-mode duplication at the new flanking positions.
+ add_groups(number,things,faces,attrs,obj)
+ return made
 def compile_map(number):
  mapname='MAP%02d'%number
  # Cut all polygon boundaries into a planar graph. Assign each face its topmost material.
@@ -536,7 +539,14 @@ def compile_map(number):
  support={5:set(),6:set(),7:set(),8:set(),9:set(),10:set(),1:{(-663,849),(1886,-54),(773,381),(-774,589)},2:{(180,1431),(1520,568),(2176,180),(3074,119)},3:{(-105,-206),(520,1256),(-664,-909),(1696,-229),(3422,792)},4:{((a-610)*6,(650-b)*6) for a,b in [(486,449),(545,201),(488,55),(225,80),(542,351)]}}.get(number,())
  for t in things:
   if (t["x"],t["y"]) in support and 12001<=t["type"]<=12005:t.update(skill1=False,skill2=False)
- skill_pass(number,things,faces,attrs)
+ hard_extras=skill_pass(number,things,faces,attrs)
+ # Funnel Cake Break keeps the quick, low-health targets of the last
+ # chapter. Mom's Driving still gets the full accessibility reduction.
+ if number>=23:
+  for t in things:
+   if t['type'] in (12102,12001) and t['skill3']:t['skill2']=True
+ print(mapname,'threat easy/normal/hard %d/%d/%d'%(threat(things,2,number),threat(things,3,number),threat(things,4,number)),
+  'enemies',[sum(1 for t in things if t['type'] in ENEMIES and t['skill%d'%k]) for k in (2,3,4)],'hard extras',hard_extras)
  for t in things:t.pop("counter_cast",None)
  for t in things:
   xy=Point(t['x'],t['y'])
@@ -591,8 +601,9 @@ for number,module in CHAPTER2:
  compile_map(number)
 
 # The late chapters share kits and actors within each set of venues.
-for number in range(11,23):
- module='nightdrive' if number in (11,20) else 'city' if number<17 else 'home'
+for number in range(11,28):
+ if number>=23:module='backstage' if number in (25,27) else 'deadair'
+ else:module='nightdrive' if number in (11,20) else 'city' if number<17 else 'home'
  layers.clear();things.clear();signs.clear();doors.clear();HIDDEN.clear()
  importlib.import_module(module).build(kit,number)
  compile_map(number)

@@ -92,7 +92,7 @@ def elk_grove(data):
 
 def main():
     maps = sorted(Path(__file__).with_name('mod').joinpath('maps').glob('*.wad'))
-    missing = {f'MAP{i:02d}' for i in range(1, 23)} - {p.stem for p in maps}
+    missing = {f'MAP{i:02d}' for i in range(1, 28)} - {p.stem for p in maps}
     errors = [f'{name} missing' for name in sorted(missing)]
     checked = 0
     for path in maps:

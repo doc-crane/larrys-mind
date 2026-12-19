@@ -1,4 +1,4 @@
-"""Kokoro game voices for Corporate and Off the Clock. Offline regeneration only.
+"""Kokoro game voices for Corporate, Off the Clock and Dead Air. Offline regeneration only.
 Use KOKORO_DIR as in voicecast.py. Each character has a fixed voice blend.
 """
 from pathlib import Path
@@ -28,6 +28,12 @@ TAKES = [
  ('hr','af_jessica','bf_lily',.66,.96,.94,'phone','You’re caller number one. You have been for seventeen fucking years.'),
  ('echo','am_michael','am_echo',.78,.91,.93,'echo','I covered one lousy Sunday. You never fucking came back!'),
  ('bot','am_fenrir','bm_lewis',.48,1.23,1.22,'phone','Package out!'),
+ ("23","af_kore","af_sarah",0.63,1.06,0.93,"room","Larry, order sixty nine. Grab your ticket and get the hell out of my kitchen."),
+ ("24","am_puck","am_eric",0.76,1.13,1.05,"phone","Return both tapes, asshole. The late fees are starting to breed."),
+ ("25","bf_emma","af_heart",0.34,1.04,0.97,"pa","You want an encore? Turn both mixers on, you cheap bastard."),
+ ("26","am_fenrir","am_onyx",0.63,0.98,0.92,"pa","You're live on one oh one point nine. Tell Chicago why you quit."),
+ ("27","af_nova","af_bella",0.73,1.06,1.09,"echo","Three dates, one winner. Check your baggage for emotional damage."),
+ ("host","am_fenrir","am_onyx",0.63,1.09,0.92,"pa","Don't touch that fucking dial!"),
 ]
 FX={'room':'highpass=f=82','pa':'highpass=f=320,lowpass=f=4300,aecho=0.9:0.89:98:0.22',
     'phone':'highpass=f=380,lowpass=f=3500','echo':'highpass=f=85,aecho=0.85:0.85:65|165:0.35|0.17'}

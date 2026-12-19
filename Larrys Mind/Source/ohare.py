@@ -104,8 +104,7 @@ def build(kit):
     p.thing(26.0, 31.5, 2018)
     p.thing(26.8, 29.3, 2049)
     p.thing(25.2, 29.0, 2008)
-    # ... with a wired window into Baggage Makeup.
-    p.area(28 - E, 29.4, 28 + E, 30.6, 48, 104, 168, A.CONC, A.CONC, A.WIRE)
+    # Retain the solid wall between the office and the later boss room.
 
     # The ticketing hall upstairs (furnished below); the escalators cut into it.
     p.room(2, 13, 22, 10, UP, 416, 200, A.TERRAZZO, A.CEIL, A.WALL)
@@ -169,17 +168,17 @@ def build(kit):
     # ----------------------------------------------------------- security
     p.room(24, 13, 8, 10, UP, 352, 206, A.TERRAZZO, A.CEIL, A.WALL)
     p.door('v', 24, 16, 3, UP, None, 200, key='blue')
-    # Three screening lanes: an x-ray belt with a walk-through arch beside each.
-    for x in (25, 27, 29):
-        p.block(x, 15.8, x + .6, 19.2, UP + 40, A.BELT, A.XRAY)
-        p.area(x + .6, 17.2, x + 1.4, 17.45, UP, UP + 96, 230, A.TERRAZZO, A.ARCHTOP, A.ARCH)
-    p.block(31.0, 15.8, 31.6, 19.2, UP + 40, A.BELT, A.XRAY)
-    p.block(24 + E, 15.6, 31.6, 15.8, UP + 40, 'LMHAND', 'WFRAIL')
+    # Run the belts parallel to the passenger flow. Previously, four belts
+    # cut across both doors and the only route ended in a 39-unit squeeze.
+    for y in (14.8, 16.4, 18.0, 19.6):
+        p.block(26, y, 30, y + .6, UP + 40, A.BELT, A.XRAY)
+        if y < 19.6:
+            p.area(27.8, y + .6, 28.2, y + 1.6, UP, UP + 96, 230, A.TERRAZZO, A.ARCHTOP, A.ARCH)
     p.hanging(28, 21.4, 30, 21.5, A.SIGN_GATES)
 
     # -------------------------------------------------------- Concourse B
     p.room(32, 2, 6, 21, UP, 352, 196, A.CARPET, A.CEIL, A.WALL)
-    p.door('v', 32, 15, 3, UP, A.GLASS, 200, frame=A.WALL, width=256)
+    p.door('v', 32, 16, 3, UP, A.GLASS, 200, frame=A.WALL, width=256)
     p.hanging(33, 14.5, 37, 14.6, A.SIGN_B)
     p.thing(33.5, 4.6, 82)
     for y in (6.5, 16.5):
@@ -246,9 +245,17 @@ def build(kit):
 
     # ---------------------------------------------------- Baggage Makeup
     p.room(28, 23, 10, 8, LOW, 192, 160, A.CONC, A.CONC, A.MAKEUP)
+    # Make both sorting belts traversable, including if the red key drops
+    # on one during the fight. The player's maximum step is 24 units.
     for y in (26.0, 28.5):
-        p.block(29.5, y, 36.0, y + .8, 32, A.BELT, A.CAROUSEL, light=170)
+        p.block(29.5, y, 36.0, y + .8, 20, A.BELT, A.CAROUSEL, light=170)
     p.wallsign(28 + E, 23.6, 28 + E + .125, 25.6, A.SIGN_MAKEUP, 'e')
+    # Backlit awning above the belt so it reads as the way into Baggage
+    # Makeup from the ramp. Keep the painted lane outside the engine blast.
+    p.area(36.125, 31 + E, 38.125, 31.56, LOW, 144, 218, A.APRON, A.CONC, A.CONC)
+    p.cur = (LOW, 144, 232, A.APRON, A.CONC)
+    p.hanging(36.125, 31.19, 38.125, 31.28, A.SIGN_MAKEUP)
+    p.area(38.125, 31.28, 46.1, 31.40, LOW, 512, 215, 'ILYELLOW', SKY, A.CONC)
     # The ramp belt comes in through a low opening in the south wall.
     p.area(36.2, 28.2, 37.8, 31 - E, 24, 120, 170, A.BELT, A.CONC, A.CAROUSEL, id=96)
     scroll_floor(96, 0, 1.0)
@@ -279,13 +286,17 @@ def build(kit):
     g(50.75, 6, RC, 2, 270); g(53.5, 15, SL, 2, 180); g(51, 20.5, CG, 1, 90)
     g(44.5, 23.9, SL, 3, 0); g(47.8, 27.3, FR, 1, 90)
     g(39, 33.5, GU, 4, 0, spacing=72); g(51, 32, GU, 2, 180, spacing=72); g(41.5, 31.9, CG, 2, 0); g(55, 32.2, RC, 2, 180)
-    g(30, 24.6, CG, 2, 0); g(37, 29.4, SL, 2, 180); g(30, 36.5, RC, 2, 90)
+    g(30, 24.6, CG, 1, 0); g(37, 29.4, SL, 2, 180); g(30, 36.5, RC, 2, 90)
     p.thing(33.5, 27.6, DM, 270, arg0=1)
 
     # -------------------------------------------------------------- items
+    # Face the boss with a health reserve. This also lights the way into
+    # the low conveyor entrance behind the jet.
+    p.thing(37, 30.2, 2013)
     for tx, ty, t in [(3, 32, 2011), (22, 32, 2008), (22.5, 14.5, 2018), (30, 22, 2012), (36, 21.5, 2048),
                       (37, 8, 2011), (54, 9, 2048), (54, 26, 2012), (48.5, 22.5, 2049), (55.4, 35.6, 2011),
                       (37, 31.8, 2049), (29, 30.2, 2012), (3.5, 22, 2008), (15.5, 31.5, 2011), (54, 4.5, 2007),
-                      (9.0, 29.6, 2001)]:
+              (9.0, 29.6, 2001), (11.8, 30.5, 2018), (5.5, 17.5, 2049), (22, 17.5, 2012),
+              (50.5, 14, 2012), (47.1, 25.2, 2049), (46, 27.3, 2018), (39.6, 31.35, 2012)]:
         p.thing(tx, ty, t)
     p.flush()

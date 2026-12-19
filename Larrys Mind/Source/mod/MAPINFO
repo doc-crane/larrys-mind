@@ -2,7 +2,7 @@ gameinfo {
  titlepage = "LMTITLE"
  creditpage = "LMTITLE"
  PlayerClasses = "MesaRanger"
- AddEventHandlers = "ShiftRadio", "TempoDrive", "LMRouteLogic", "CityShift", "HomeShow", "NightRide", "PierArcade"
+ AddEventHandlers = "ShiftRadio", "TempoDrive", "LMRouteLogic", "CityShift", "HomeShow", "NightRide", "PierArcade", "AirShift"
  statscreen_single = "LMStatusScreen"
  menudelegateclass = "LMMenuDelegate"
  menufontcolor_title = "LMWhite"
@@ -38,6 +38,10 @@ episode MAP18 { name = "Gutterball" key = "u" }
 episode MAP19 { name = "The Last Drive-In" key = "d" }
 episode MAP20 { name = "Arlington Heights" key = "i" }
 episode MAP21 { name = "One More Song" key = "s" }
+episode MAP23 { name = "Midnight Grill" key = "f" }
+episode MAP24 { name = "Video Hell" key = "n" }
+episode MAP25 { name = "The Empty Bottle" key = "x" }
+episode MAP26 { name = "Dead Air" key = "y" }
 map MAP01 "Visiting Arizona" {
  levelnum = 1
  sky1 = "RMSKY", 0
@@ -232,7 +236,7 @@ map MAP21 "One More Song" {
  levelnum = 21
  sky1 = "ILSKY", 0
  music = "LMTEMPO"
- next = EndSequence, "LMEnding4"
+ next = "MAP23"
  par = 240
  nojump
  nocrouch
@@ -246,7 +250,57 @@ map MAP22 "Channel 3" {
  nojump
  nocrouch
 }
+map MAP23 "Midnight Grill" {
+ levelnum = 23
+ sky1 = "ILSKY", 0
+ music = "LMTEMPO"
+ next = "MAP24"
+ par = 210
+ resethealth
+ resetinventory
+ nojump
+ nocrouch
+}
+map MAP24 "Video Hell" {
+ levelnum = 24
+ sky1 = "RFSKY", 0
+ music = "LMTEMPO"
+ next = "MAP25"
+ secretnext = "MAP27"
+ par = 225
+ nojump
+ nocrouch
+}
+map MAP25 "The Empty Bottle" {
+ levelnum = 25
+ sky1 = "RFSKY", 0
+ music = "LMTEMPO"
+ next = "MAP26"
+ par = 240
+ nojump
+ nocrouch
+}
+map MAP26 "Dead Air" {
+ levelnum = 26
+ sky1 = "RFSKY", 0
+ music = "LMTEMPO"
+ next = EndSequence, "LMEnding5"
+ par = 210
+ nojump
+ nocrouch
+}
+map MAP27 "Tracking Error" {
+ levelnum = 27
+ sky1 = "RFSKY", 0
+ music = "LMTEMPO"
+ next = "MAP25"
+ par = 100
+ nojump
+ nocrouch
+}
 DoomEdNums {
+ 12500 = AirSwitch
+ 12501 = DriveTimeDJ
  12200 = PriceGun
  12201 = CitySafe
  12202 = FareInspector
@@ -429,8 +483,8 @@ intermission LMEnding
 }
 // Five skills in Doom's shape and the game's voice. The taglines under the menu
 // live in LMListMenu (mod/ZSCRIPT). Enemy counts per skill come from the map
-// scripts (skill_pass in level.py): easy flags drop about 40% of each map's
-// threat, normal is the tuned curve, hard flags add about half again.
+// scripts. level.py scales the base encounters, then encounters.py places
+// additional groups and supplies using their own difficulty filters.
 clearskills
 skill baby
 {
@@ -499,6 +553,31 @@ intermission LMEnding4
    "YEARS, NOBODY COVERS SUNDAY.",
    "",
    "LARRY'S MIND   /   OFF THE CLOCK"
+  TextSpeed = 2
+ }
+ GotoTitle
+ {
+ }
+}
+
+intermission LMEnding5
+{
+ TextScreen
+ {
+  Background = "LMEND1"
+  Music = "LMRUN23"
+  TextColor = "LMBone"
+  Position = 16, 14
+  Text = "THE ON AIR LIGHT FINALLY GOES DARK.",
+   "LARRY LEANS IN AND HITS THE MIC.",
+   "",
+   "THIS IS LARRY. FIRST TIME CALLER.",
+   "LONG TIME FUCKING EMPLOYEE.",
+   "",
+   "THEN HE PLAYS THE WHOLE DAMN SONG.",
+   "ALL THE WAY FROM THE BEGINNING.",
+   "",
+   "LARRY'S MIND   /   DEAD AIR"
   TextSpeed = 2
  }
  GotoTitle

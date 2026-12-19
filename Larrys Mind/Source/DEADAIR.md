@@ -1,0 +1,39 @@
+# Chapter 5 · Dead Air
+
+One More Song leads straight to Midnight Grill. Start a fresh level to load the revised encounters. The chapter starts with fresh health and weapons. Weapons carry across the rest of the chapter, including the bonus stage. Each level is also laid out for a pistol start.
+
+## Route
+
+| Map | Stop | Route |
+| --- | --- | --- |
+| 23 | Midnight Grill | Go in beside the neon sign. Pick up order 69 on the gold square in the diner. Open the blue kitchen door and pass either side of the grill. The exit is across the truck yard. |
+| 24 | Video Hell | Use the Horror and Sci-Fi returns at the ends of the two colored aisles in either order. Enter the center stockroom. The regular exit goes to the club. Try the panel in the east wall for a secret tape. |
+| 27 | Tracking Error | Use PLAY in the hidden room at Video Hell. Pick any numbered door on the game show, climb the gold stage, collect the cannon and exit to the club. |
+| 25 | The Empty Bottle | Follow the gold floor strips and turn on a mixer at each end of the stage. Head through the center shutter. |
+| 26 | Dead Air | Hit ON AIR, walk through either studio opening and take cover behind the racks. The DJ fires three rings at once. Use either MONO panel to cut him down to one. His death opens the exit behind the stage. |
+
+Press **E** at eye-level controls and doors. Tab shows the map. The two tape returns and the two mixers work in either order. The level remembers the first switch and changes the on-screen directions. The secret tape, MONO switches and gold rooms are optional.
+
+## Encounters
+
+The compiler adds individually placed enemies and supplies after the regular skill pass. See `encounters.py` for each group and clearance checks. The default difficulty is Funnel Cake Break. Mom’s Driving gets alternate light support enemies and all added supplies. Some tougher guards appear from Clocking In upward.
+
+| Difficulty | Extra enemies on MAP01–22 compared with 74a2420 | Enemies on the five new maps | Total on all 27 maps |
+| --- | ---: | ---: | ---: |
+| Mom’s Driving | 105 | 96 | 629 |
+| Funnel Cake Break | 206 | 133 | 767 |
+| Clocking In | 244 | 158 | 1,131 |
+| Double Shift | 242 | 238 | 1,644 |
+| Yo What The Fuck | 242 | 238 | 1,644 |
+
+Counts include placed bosses, all secret stages and driving targets. They exclude summons and respawns. Individual shift reports count only actors flagged for the kill tally. For directions and the controls-only airport test see [O’Hare](OHARE.md).
+
+## Rebuild and test
+
+Run `python build.py` from Source as described in [BUILD.md](BUILD.md). Indexed artwork, scores and voices are included. The optional private radio recording is supplied separately.
+
+- `deadair.py` builds the diner, video store and radio station. `backstage.py` builds the club and game show. The episode table and exits live in `mod/MAPINFO`. The DJ, switches and hints live in `mod/scripts/deadair.zs`.
+- To re-import the three original sheets, use `node deadair_art.cjs path/to/masters` with sharp and @napi-rs/canvas. Files are txart0.png and txart1.png for the venue panels and txart2.png for the DJ. Rebuild after importing.
+- `score.py` produces five original MIDI tracks during the build. Optional `latevoices.py` uses the offline Kokoro setup from voicecast.py to regenerate the late chapter voices.
+- Run `python air_audit.py` to check all five new maps, switch access, keys, exit locks and each numbered door. Also run `python barrier_audit.py`, `python walk_audit.py`, `python scenery_check.py` and `python combat_audit.py`. The geometry tests do not play through combat.
+- For controlled engine tests only, `python qa.py --advance` generates a separate test package with automatic report advancement. Never distribute the QA package.

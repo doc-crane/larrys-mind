@@ -20,12 +20,58 @@ class C2Hints {
  }
 }
 class C2Hint5 {
+ // Tile coordinates match ohare.py. Give the next turn relative to the
+ // player's view, so the route also makes sense when backtracking.
+ static String Toward(Actor mo, double tx, double ty, String what) {
+  Vector2 d=(128*tx-mo.pos.x,-128*ty-mo.pos.y);
+  if(d.length()<44) return what;
+  double turn=Actor.DeltaAngle(mo.angle,atan2(d.y,d.x));
+  String dir=abs(turn)<23 ? "AHEAD" : abs(turn)>144 ? "BEHIND YOU" : turn>0 ? "LEFT" : "RIGHT";
+  return String.Format("%s   /   %s",dir,what);
+ }
  static String Get(Actor mo, int age, bool bossDown) {
-  if(age<100) return "O'HARE     TERMINAL 1";
-  if(bossDown) return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   SERVICE LANE");
-  if(!mo.FindInventory("BlueCard")) return "BOARDING PASS   /   TICKETING, UP THE ESCALATORS";
-  if(!mo.FindInventory("YellowCard")) return "SECURITY   /   CONCOURSE C   /   GATE C17";
-  return "JET BRIDGE STAIRS   /   RAMP   /   BAGGAGE MAKEUP";
+  if(!mo) return "";
+  double x=mo.pos.x/128., y=-mo.pos.y/128.;
+  bool blue=!!mo.FindInventory("BlueCard"), yellow=!!mo.FindInventory("YellowCard");
+  if(x<28 && y>=33) return Toward(mo,x<15 ? 10.5 : 20.5,33,"BAGGAGE CLAIM   /   E AT GLASS DOORS");
+  if(x<28 && y>=23) {
+   if(y>29.8 && (x<11 || x>13)) return Toward(mo,11.9,30.6,"AISLE BETWEEN FIRST TWO CAROUSELS");
+   return Toward(mo,11.7,23,"UP ESCALATOR TO TICKETING");
+  }
+  if(x<24) {
+   if(!blue) {
+    if(x>4 && y>=14.6) return Toward(mo,3,15.6,"FAR END OF TICKET COUNTER");
+    return Toward(mo,3,14.05,"BLUE PASS ON THE LIT PAD");
+   }
+   if(x<4 && y<15) return Toward(mo,3,16,"PASS IN HAND   /   ROUND THE COUNTER");
+   return Toward(mo,24,17.5,"E AT BLUE SECURITY DOOR");
+  }
+  if(x<32 && y>=13 && y<23) {
+   if(x<26 && (y<16.8 || y>18.2)) return Toward(mo,25,17.5,"CENTER SCREENING LANE");
+   return Toward(mo,32,17.5,"E AT GLASS DOOR TO B GATES");
+  }
+  if(x<38 && y<23) return Toward(mo,38,11.5,"NEON TUNNEL TO C GATES");
+  if(x>=38 && x<49 && y<22) {
+   if(y<10 || y>13) return "RETURN TO THE CONCOURSE   /   FIND C17";
+   return Toward(mo,49,11.5,"THROUGH THE NEON TUNNEL");
+  }
+  if(x>=49 && y<28) {
+   if(y<21) return Toward(mo,50.6,23.5,"FOLLOW THE C17 SIGNS PAST THE SEATS");
+   return Toward(mo,49,25,"TURN INTO GATE C17");
+  }
+  if(x>=43 && y<31) {
+   if(!yellow) return Toward(mo,47.1,26.2,"YELLOW PASS   /   WALK UP TO C17 DESK");
+   if(y<28) return Toward(mo,46,28,"E AT JET BRIDGE DOOR");
+   return Toward(mo,46,31,"DOWNSTAIRS   /   E AT YELLOW DOOR");
+  }
+  if(y>=31 && x>=36) {
+   if(x>38) return Toward(mo,37,31.4,"YELLOW LINE TO BAGGAGE BELT ON NORTH WALL");
+   return Toward(mo,37,30.3,"WALK UP THE BAGGAGE BELT");
+  }
+  if(y>=31) return Toward(mo,33.5,37.6,"E AT EXIT SWITCH BESIDE THE TEMPO");
+  if(!bossDown) return "BAGGAGE MAKEUP   /   TAKE DOWN THE DISTRICT MANAGER";
+  if(!mo.FindInventory("RedCard")) return "GRAB THE MANAGER'S RED KEY";
+  return Toward(mo,31.5,31,"CROSS THE BELT   /   E AT RED DOOR");
  }
 }
 class C2Hint6 {
