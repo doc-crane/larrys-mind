@@ -2,9 +2,9 @@
 
 [**Download for Windows**](https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip) · [What's new](https://github.com/doc-crane/larrys-mind/releases/latest)
 
-Grab a shotgun in the Arizona desert and fight your way to Rotary Fest, 2002. Along the way you'll dodge a katana, clouds of bong smoke and a whole lot of flying white wine.
+Grab a shotgun in the Arizona desert and fight your way to Rotary Fest, 2002. Along the way you'll dodge a katana, clouds of bong smoke, a whole lot of flying white wine and a girl who just wants to grab you and hit the bong.
 
-![The Shift Lead and Wine Lady in Arizona](Visiting%20Arizona.png)
+![The Shift Lead throwing plasma in Arizona](Visiting%20Arizona.png)
 
 ## Play it
 
@@ -18,7 +18,7 @@ That's it. There's no installer and no account, and you don't need to own any ot
 
 ## Updates
 
-Just launch the game. It checks for a new version, installs it and then starts. If you're offline it starts the version you have. Your saves and settings are left alone, and the old version goes into the Backups folder in case you want it back. If a map changed, an old save on that map might need a fresh start of the level.
+Just launch the game. It checks for a new version, installs it and then starts. If you're offline it starts the version you have. Your saves and settings are left alone, and the old version goes into the Backups folder in case you want it back. The levels got bigger in v1.0.4, so start a level fresh instead of loading an old save.
 
 **Still on v1.0.0?** That version can't update itself. Grab the ZIP above once, extract it into a new folder and you're covered from then on. Keep the old folder if you want your saves.
 
@@ -26,36 +26,45 @@ To check by hand, close the game and run **Check for updates.exe**.
 
 ## Chapter 1
 
-Every level opens with the white Ford Tempo pulling up. Press **E** to skip it. **Esc → Level Select** jumps to any map or changes the difficulty.
+Every level opens with the white Ford Tempo rolling up to wherever you're headed. Press **E** to skip it. **Esc → Level Select** jumps to any map or changes the difficulty.
 
-![The Ford Tempo pulling into Arizona](Ford%20Tempo.png)
+![The Ford Tempo pulling up to Elk Grove Village](Ford%20Tempo.png)
 
-**01 · Visiting Arizona.** Get the yellow key in the mine, then take the red card off the Superintendent. The exit drops you straight into Illinois.
+It starts easy and gets meaner every map. You pick up one new gun per level, the crowds get bigger, and the Superintendent gets tougher each time you see him.
 
-**02 · Elk Grove Village.** Head past the elk pasture and over the Pirates' Cove boardwalk, then through the business park and out Dock 06. Stop into Rose Garden Café on Higgins on the way, and check behind the counter.
+**01 · Visiting Arizona.** Get the yellow key in the mine, then head down the slot canyon to the Pump Station and throw the switch to open the yard. Take the red card off the Superintendent and the exit drops you straight into Illinois.
+
+**02 · Elk Grove Village.** Head past the elk pasture and over the Pirates' Cove boardwalk, then through the business park. The depot gate won't budge until you throw the switch in the rail yard signal house. Stop into Rose Garden Café on Higgins on the way, and check behind the counter.
 
 ![Higgins Road, the elk pasture and the water tower](Elk%20Grove%20Village.png)
 
 ![Inside Rose Garden Café](Rose%20Garden%20Cafe.png)
 
-**03 · Woodfield Mall, 1998.** The keys are in KB Toys and Electronics Boutique, in either order. Ride the escalator up from Center Court and decide whether the Nordstrom detour is worth it before you hit Lord & Taylor. This is a made-up version of the mall. Distances are squished, and the store directory is mostly imagination.
+**03 · Woodfield Mall, 1998.** The keys are in KB Toys and Electronics Boutique, in either order. Ride the escalator up from Center Court, decide whether the Nordstrom detour is worth it, then fight through Lord & Taylor and both levels of the parking deck to get out. This is a made-up version of the mall. Distances are squished, and the store directory is mostly imagination.
 
 ![Center Court and the fountain at Woodfield](Woodfield%20Mall.png)
 
-**04 · Rotary Fest, 2002.** Leave the band in the beer tent and cut through the food stands. Funnel cakes give you health and a speed boost. Keep the tennis courts on your left and the ball field on your right, then walk through the Ghost Train to get the pass for Bumper Cars.
+**04 · Rotary Fest, 2002.** Leave the band in the beer tent and cut through the food stands. Funnel cakes give you health and a speed boost. Swing by the Lions Park pool for the yellow pass in the bath house, then walk the Ghost Train to get the pass for Bumper Cars.
 
-![The band playing under the Rotary Fest tent](Rotary%20Fest.png)
+![Vibe Girl and Smoke Dude walking out of the beer tent](Rotary%20Fest.png)
+
+### The gold rooms
+
+Every level hides a gold room behind a wall with gold seams in it. Inside: coin piles for health, dancers throwing money in the air and the **Gold Cannon** sitting on a pedestal. Good luck finding all four.
+
+![A gold room](Gold%20Room.png)
 
 ## Who's after you
 
-- **Shift Lead** fires plasma and yells about productivity. The **Superintendent** is the big one, and he's holding the red key.
-- **Smoke Dude** blows three drifting clouds from his bong. Strafe out of the way.
-- **Foot Racer** only has a katana, so back off when he winds up.
+- **Shift Lead** fires plasma and yells about productivity. Goes down fast. The **Superintendent** is the big one, and he's holding the red key.
+- **Smoke Dude** blows a spread of bong smoke. Strafe out of the way.
+- **Vibe Girl** rolls with Smoke Dude. She drifts toward you real slow, then grabs on and squeezes, and you crawl until you break free. If she gets to his bong, they both go green and fast. Take her out before she gets there. "What's up though."
+- **Foot Racer** only has a katana, but he's quick and tough. Back off when he winds up.
 - **Wine Lady** scowls, then whips white wine at you. Move when the glass goes up.
 
-Every character talks with a synthesized voice and has their own caption color. All the animation frames are on the [sprite sheet](Larrys%20Mind/Sprite%20Sheet.png).
+Every character talks and has their own caption color, including you. All the animation frames are on the [sprite sheet](Larrys%20Mind/Sprite%20Sheet.png).
 
-Single player. Cartoon violence, lots of swearing, plus booze and weed jokes. The characters are fictionalized.
+Single player. Cartoon violence, lots of swearing, booze and weed jokes, and bikini dancers in the gold rooms. The characters are fictionalized.
 
 ## Under the hood
 
