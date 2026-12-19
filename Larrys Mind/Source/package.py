@@ -22,7 +22,7 @@ echo Checking GitHub for Larry's Mind updates...
 :play
 if not exist "LarrysMind.ini" copy /y "Defaults.ini" "LarrysMind.ini" >nul
 if not exist "Saves" mkdir "Saves"
-uzdoom.exe -config LarrysMind.ini -savedir Saves -iwad freedoom2.wad -file "..\LarrysMind.pk3" -noautoload -skill 3 -warp 01 %*
+uzdoom.exe -config LarrysMind.ini -savedir Saves -iwad freedoom2.wad -file "..\LarrysMind.pk3" -noautoload +set skill 2 %*
 if errorlevel 1 pause
 popd
 """)
@@ -56,7 +56,7 @@ crosshair=0
 """)
 save("READ ME.txt","""
 LARRY'S MIND   /   WINDOWS x64
-CHAPTER 1    Press Esc, then LEVEL SELECT to start on any map.
+CHAPTER 1    The game opens on the title screen. Press Esc, then LEVEL SELECT.
 01   Visiting Arizona
 02   Elk Grove Village, IL
 03   Woodfield Mall, 1998

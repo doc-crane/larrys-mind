@@ -327,10 +327,14 @@ def compile_map(number):
   for shape,name,special in signs:
    if shape.covers(Point(a)) and shape.covers(Point(b)):
     if name:kw['texturemiddle' if other is None else 'texturetop']=name
-    if number>=3 or (name or "").startswith("RG"):
+    if number>=3 or (name or "").startswith("RG") or (number==1 and name=="RMYARD"):
      lo,bot,hi,top=shape.bounds
      if a[0]==b[0]:kw["offsetx"]=round(a[1]-bot if b[1]>a[1] else top-a[1])
      else:kw["offsetx"]=round(a[0]-lo if b[0]>a[0] else hi-a[0])
+    # Only 100 of this sign's 128 pixels are exposed: centre the lettering on them.
+    if number==1 and name=="RMMINE":kw["offsetx"]=14
+    # The middle of the yard sign hangs under a lower ceiling; lift it to match its neighbours.
+    if number==1 and name=="RMYARD" and att["heightceiling"]<128:kw["offsety"]=128-att["heightceiling"]
     if isinstance(special,tuple):
      action.update(special=special[0],playeruse=True,**{'arg%d'%i:v for i,v in enumerate(special[1:])})
      if special[0]==62:action['repeatspecial']=True
