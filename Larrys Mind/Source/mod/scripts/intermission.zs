@@ -288,8 +288,12 @@ class LMStatusScreen : DoomStatusScreen
  }
  override void drawStats() {
   int bone=Font.FindFontColor('LMBone'), white=Font.FindFontColor('LMWhite'), red=Font.FindFontColor('LMRed');
-  Print(SmallFont,red,240,48,(mapNo==10 ? "SHIFT REPORT  /  CHAPTER 2  /  SECRET LEVEL" : String.Format("SHIFT REPORT  /  CHAPTER %d  /  LEVEL %d",mapNo>=5 ? 2 : 1,mapNo)),1);
-  Glass(112,60,368,204);
+  Pic("LMFRAME",95,42,290,180);
+  Pic("LMSEL",105,48,270,18);
+  Print(SmallFont,white,119,54,"SHIFT REPORT");
+  Print(SmallFont,bone,361,54,(mapNo==10 ? "SECRET STOP" : mapNo>=5 ? String.Format("STOP 0%d   OF   05",mapNo-4) : String.Format("STOP 0%d   OF   04",mapNo)),2);
+  Shade(111,88,369,108,0.29);
+  Box(124,165,356,166,Color(255,104,69,42));
   StatRow("KILLS",70,cnt_kills[0],wbs.maxkills);
   StatRow("ITEMS",92,cnt_items[0],wbs.maxitems);
   StatRow("SECRETS",114,cnt_secret[0],wbs.maxsecret);
@@ -448,7 +452,7 @@ class LMStatusScreen : DoomStatusScreen
   switch(CurState) {
   case StatCount:
    Backdrop(mapNo,0.62);
-   TitlePlate(lnametexts[0].MakeUpper(),14);
+   TitlePlate(lnametexts[0].MakeUpper(),10);
    drawStats();
    break;
   case ShowNextLoc:

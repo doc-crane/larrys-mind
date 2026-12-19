@@ -10,7 +10,7 @@ qa="""
   if(e.Name=="path") {p.setorigin((-351,1692,0),false);p.angle=118;}
   if(e.Name=="ball") {p.setorigin((-198,1848,0),false);p.angle=33;}
   if(e.Name=="rides") {p.setorigin((-756,2400,0),false);p.angle=102;}
-  if(e.Name=="train") {p.setorigin((-960,2730,0),false);p.angle=92;}
+  if(e.Name=="mirrors") {p.setorigin((-960,2730,0),false);p.angle=92;}
   if(e.Name=="pass") {p.setorigin((-1158,3504,0),false);p.angle=90;}
   if(e.Name=="bump") {p.setorigin((-1644,2838,0),false);p.angle=180;}
   if(e.Name=="cars") {p.setorigin((-1860,2850,0),false);p.angle=122;}

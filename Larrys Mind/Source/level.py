@@ -29,6 +29,8 @@ def obj(x,y,typ,angle=270,hard=False,ambush=False,**extra):
  things.append(dict(x=float(x),y=float(y),type=typ,angle=angle,skill1=not hard,skill2=not hard,skill3=not hard,skill4=True,skill5=True,single=True,coop=True,dm=True,ambush=ambush,**extra))
 def foe(x,y,ang=270,hard=False,sentry=True):obj(x,y,12001,ang,hard,sentry)
 def plant(x,y,n=0):obj(x,y,12010+n)
+# Most signs hang on lintels. These sit on raised scenery facing the player.
+BOTTOM_SIGNS={'LMSTORE','LMCLOSD','RFENTRY','RFTIX','RMLAMP'}
 def sign(x,y,X,Y,texture,special=0):
  signs.append((box(min(x,X)-0.1,min(y,Y)-0.1,max(x,X)+.1,max(y,Y)+.1),texture,special))
 # Initial overlook. The thin sky sectors at the rim open a view into Monument Valley.
@@ -53,8 +55,8 @@ obj(0,-15,2015);obj(-68,-79,2011);obj(-92,-62,2008);obj(294,231,2011)
 obj(-259,242,2035);obj(-279,276,2035);obj(88,532,2008)
 # West adit, a dogleg under a low roof with alternating light bands.
 slab(-908,180,-514,404,0,128,132)
-slab(-595,122,-514,180,0,0,199)
-slab(-595,404,-514,462,0,0,199)
+layer(box(-595,122,-514,180),176,512,200,STEEL,SKY,PIPE)
+layer(box(-595,404,-514,462),176,512,200,STEEL,SKY,PIPE)
 sign(-514,122,-514,180,'RMLAMP');sign(-514,404,-514,462,'RMLAMP')
 slab(-756,180,-628,204,0,0,180)
 sign(-756,204,-628,204,'RMMINE')
@@ -137,6 +139,9 @@ obj(2122,323,12002,180,False,True)
 foe(1950,625,219,True);foe(1886,-54,135);obj(2430,315,12005,180,True,True)
 for x,y,n in [(1600,205,1),(1658,471,0),(1698,435,3),(1894,172,2),(2088,657,0),(2121,645,3),(2356,144,2),(2360,395,3),(2200,-74,1),(1894,-114,0),(1870,-105,2)]:plant(x,y,n)
 for x,y,t in [(1610,380,2049),(1598,351,2048),(2072,559,2012),(2100,549,2008),(2012,10,2011),(2170,5,2008),(2404,209,2011)]:obj(x,y,t)
+# The booth is enclosed. A lower sky sector touching the booth used
+# to expose rock below the roof and crop the time clock to an 18px sliver.
+slab(2496,182,2860,462,0,0)
 slab(2496,194,2848,450,0,128,180)
 gate(2576,256,2,'RMLIFT',129)
 slab(2792,290,2848,354,0,0)
@@ -174,8 +179,8 @@ slab(2240,-896,2264,-832,0,0)
 sign(2240,-896,2240,-832,'LMSW1',(11,65,16))
 # North service road to the yard, behind the same shutter as the refinery.
 slab(1880,-544,2000,-150,0,128,164)
-slab(1888,-400,1992,-372,0,0,170,id=65)
-slab(1460,252,1488,388,0,0,170,id=65)
+slab(1880,-400,2000,-372,0,0,170,id=65)
+slab(1460,244,1488,396,0,0,170,id=65)
 doors[65]=('LMSHUT',0)
 foe(1700,-700,0);foe(1700,-900,0,True);smoker(1940,-960,180);foe(2150,-700,200);foe(2150,-940,160,True)
 wine(2120,-820,180);foe(1940,-600,270,True);foe(1800,-1040,90,True)
@@ -209,7 +214,7 @@ header((972,128,1220,148),(972,128,1220,128),'LMPUMP',128)
 # counts his Vibe Girl too. The Superintendent is the same on every skill, so
 # the shares apply to everyone else; he still counts in each map's total, and
 # that total climbs map by map on every skill.
-THREAT={12001:60*13.5,12003:89*40.5+75*9,12004:120*21,12005:70*13.5}
+THREAT={12001:60*13.5,12003:89*40.5+75*9,12004:120*21,12005:70*13.5,12006:75*9}
 BOSS={n:(400+150*n)*54 for n in range(1,5)}
 # Chapter 2 regulars (see CHAPTER2.md). Health times average hit, same as above.
 THREAT.update({12100:50*9,12101:110*18,12102:25*6,12103:30*8,12104:80*12,12105:30*14,12106:260*30})
@@ -233,7 +238,7 @@ def skill_pass(number,things,faces,attrs):
  def company(t):
   return sum(1 for o in foes if o is not t and o['skill1'] and (o['x']-t['x'])**2+(o['y']-t['y'])**2<448**2)
  while threat(things,1,number)-BOSS[number]>EASY_SHARE*normal:
-  pool=[t for t in foes if t['skill1'] and company(t)>0 and left(t['type'])>1]
+  pool=[t for t in foes if not t.get("counter_cast") and t['skill1'] and company(t)>0 and left(t['type'])>1]
   if not pool:break
   t=max(pool,key=lambda t:(company(t),left(t['type'])/max(1,base[t['type']]),THREAT[t['type']],-t['x'],-t['y']))
   t.update(skill1=False,skill2=False)
@@ -252,7 +257,7 @@ def skill_pass(number,things,faces,attrs):
     r=rooms[i]
     return next((p for p in getattr(r,'geoms',[r]) if p.covers(pt)),None)
   return None
- sources=[t for t in foes if t['skill3'] and t['type']!=12003]
+ sources=[t for t in foes if not t.get("counter_cast") and t['skill3'] and t['type']!=12003]
  rng.shuffle(sources)
  offsets=[(c*r,s*r) for r in (56,80) for c,s in [(1,0),(-1,0),(0,1),(0,-1),(.7,.7),(-.7,.7),(.7,-.7),(-.7,-.7)]]
  made=0
@@ -264,7 +269,8 @@ def skill_pass(number,things,faces,attrs):
    x,y=round(t['x']+dx),round(t['y']+dy)
    if not room.contains(Point(x,y).buffer(28)):continue
    if not room.contains(LineString([(t['x'],t['y']),(x,y)]).buffer(20)):continue
-   if any((o['x']-x)**2+(o['y']-y)**2<44**2 for o in things):continue
+   # Doom uses axis-aligned actor bounds, including on diagonals.
+   if any(max(abs(o['x']-x),abs(o['y']-y))<44 for o in things):continue
    things.append(dict(t,x=float(x),y=float(y),skill1=False,skill2=False,skill3=False,skill4=True,skill5=True))
    made+=1
    break
@@ -297,14 +303,19 @@ def compile_map(number):
      assert edge not in edges
      edges[edge]=idx
   faces.append((geom,idx))
+ def align(name):
+  return number>=3 or name in BOTTOM_SIGNS or name in {"LMGASS","LMBPSIDE","ILPARK","RMYARD"} or (name or "").startswith("RG")
  marks=set()
  for shape,name,_ in signs:
-  if number>=3 or (name or "").startswith("RG"):
+  if align(name):
    x,y,X,Y=map(round,shape.bounds)
    marks.update([(x,y),(X,Y)])
  if number==1:layer(box(-2100,-1500,3330,1800),110,110,202,ROCK)
- elif number==2:layer(box(-2600,-5200,4500,3300),30,30,180,"ILBRICK",SKY,"ILBRICK")
- if number==4:layer(box(-2860,-840,1500,5700),38,38,160,'ILGRASS',SKY,'WFBRASS')
+ # Distant land beyond the playable boundary. Never drop the sky to eye
+ # height at bends. The outer one-sided lines extend the floor to infinity.
+ elif number==2:layer(box(-3200,-6000,5100,4000),0,640,168,"ILGRASS",SKY,"ILBRICK")
+ if number==4:layer(box(-3800,-1800,2300,6600),0,768,160,'ILGRASS',SKY,'RFEDGE')
+ # Chapter 2 maps (5+) build their own surroundings.
  if number in (1,2,4):layers.insert(0,layers.pop())
  boundaries=[p.boundary for p,_,_ in layers]
  # Snap intersections before tracing edges. Separate subpixel intersections on
@@ -316,6 +327,8 @@ def compile_map(number):
   if item and not (item[0]["heightceiling"]==0 and "id" not in item[0]):
    if item not in attrs:attrs.append(item)
    addface(shape,attrs.index(item))
+ def scenery(idx):
+  return number in (2,4) and idx is not None and attrs[idx][0] is layers[0][1]
  def attach(idx,other,a,b):
   att,w=attrs[idx]
   kw={'sector':idx}
@@ -333,15 +346,25 @@ def compile_map(number):
   if other is not None and attrs[other][0].get('id') in HIDDEN:kw['texturetop']=doors[attrs[other][0]['id']][0]
   for shape,name,special in signs:
    if shape.covers(Point(a)) and shape.covers(Point(b)):
-    if name:kw['texturemiddle' if other is None else 'texturetop']=name
-    if number>=3 or (name or "").startswith("RG"):
+    if name:
+     key='texturemiddle' if other is None else 'texturetop'
+     if name in BOTTOM_SIGNS:key='texturebottom'
+     kw[key]=name
+    if align(name):
      lo,bot,hi,top=shape.bounds
      if a[0]==b[0]:kw["offsetx"]=round(a[1]-bot if b[1]>a[1] else top-a[1])
      else:kw["offsetx"]=round(a[0]-lo if b[0]>a[0] else hi-a[0])
+    # Only 100 of this sign's 128 pixels are exposed: centre the lettering on them.
+    if number==1 and name=="RMMINE":kw["offsetx"]=14
+    # The middle of the yard sign hangs under a lower ceiling; lift it to match its neighbours.
+    if number==1 and name=="RMYARD" and att["heightceiling"]<128:kw["offsety"]=128-att["heightceiling"]
     if isinstance(special,dict):action.update(special)
     elif isinstance(special,tuple):
      action.update(special=special[0],playeruse=True,**{'arg%d'%i:v for i,v in enumerate(special[1:])})
      if special[0] in (62,71):action['repeatspecial']=True
+    elif special==182:
+     assert other is None, ("Mirrors require a solid wall",a,b)
+     action.update(special=182)
     elif special:action.update(special=special,playeruse=True)
   sides.append(emit('sidedef',kw))
   return len(sides)-1
@@ -369,6 +392,9 @@ def compile_map(number):
     action.update(special=13 if key else 11,arg0=tag,arg1=24,playeruse=True,repeatspecial=True)
     if key:action['arg3']=key
   else:m['blocking']=True
+  if scenery(front) or scenery(back):
+   m['blocking']=True
+   if back is None:action.update(special=9)  # Line_Horizon
   if number==3 and a==(-3000,0) and b==(-3000,64):
    action.update(special=160,arg0=88,arg1=1,arg3=255)
   # Walk-over releases are spatial traps. They open real rooms, never spawn
@@ -397,6 +423,7 @@ def compile_map(number):
  for t in things:
   if (t["x"],t["y"]) in support and 12001<=t["type"]<=12005:t.update(skill1=False,skill2=False)
  skill_pass(number,things,faces,attrs)
+ for t in things:t.pop("counter_cast",None)
  for t in things:
   xy=Point(t['x'],t['y'])
   a=next((attrs[i][0] for g,i in faces if g.covers(xy)),None)

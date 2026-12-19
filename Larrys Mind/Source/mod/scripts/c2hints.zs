@@ -21,7 +21,7 @@ class C2Hints {
 }
 class C2Hint5 {
  static String Get(Actor mo, int age, bool bossDown) {
-  if(age<100) return "CHAPTER 2   /   05   O'HARE, TERMINAL 1";
+  if(age<100) return "O'HARE AIRPORT     TERMINAL 1     2002";
   if(bossDown) return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   SERVICE LANE");
   if(!mo.FindInventory("BlueCard")) return "BOARDING PASS   /   TICKETING, UP THE ESCALATORS";
   if(!mo.FindInventory("YellowCard")) return "SECURITY   /   CONCOURSE C   /   GATE C17";
@@ -30,7 +30,7 @@ class C2Hint5 {
 }
 class C2Hint6 {
  static String Get(Actor mo, int age, bool bossDown) {
-  if(age<100) return "06   /   ROSEMONT   /   REGIONAL KICKOFF 2002";
+  if(age<100) return "ROSEMONT     REGIONAL KICKOFF 2002";
   if(bossDown) return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   KITCHEN   /   VALET GARAGE");
   if(!mo.FindInventory("BlueCard")) return "SKYBRIDGE   /   REGISTRATION OFFICE";
   if(!mo.FindInventory("YellowCard")) return "EXPO HALL A   /   LOADING DOCK   /   SECURITY";
@@ -39,7 +39,7 @@ class C2Hint6 {
 }
 class C2Hint7 {
  static String Get(Actor mo, int age, bool bossDown) {
-  if(age<100) return "07   /   MEDIEVAL TIMES   /   SCHAUMBURG";
+  if(age<100) return "MEDIEVAL TIMES     SCHAUMBURG";
   if(bossDown) return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   THE KING'S BOX");
   if(mo.FindInventory("YellowCard")) return "YELLOW DOOR   /   TOURNAMENT SEATING";
   if(mo.FindInventory("BlueCard")) return "BLUE DOOR   /   ARMORY, DOWN IN THE DUNGEON";
@@ -48,7 +48,7 @@ class C2Hint7 {
 }
 class C2Hint8 {
  static String Get(Actor mo, int age, bool bossDown) {
-  if(age<100) return "08   /   BUSSE WOODS   /   COMPANY PICNIC";
+  if(age<100) return "BUSSE WOODS     COMPANY PICNIC";
   if(bossDown) return C2Hints.RedKey(mo,bossDown,"RED GATE   /   FOREST ROAD");
   if(mo.FindInventory("YellowCard")) return "YELLOW DOOR   /   DAM GATEHOUSE";
   if(mo.FindInventory("BlueCard")) return "BLUE GATE   /   PONTOON DOCK";
@@ -57,14 +57,14 @@ class C2Hint8 {
 }
 class C2Hint9 {
  static String Get(Actor mo, int age, bool bossDown) {
-  if(age<100) return "09   /   REGIONAL OFFICE   /   MONDAY 6 AM";
+  if(age<100) return "REGIONAL OFFICE     GOLF ROAD     MONDAY 6 AM";
   if(bossDown) return "ROOF ACCESS IS OPEN   /   CLOCK OUT";
   return "";
  }
 }
 class C2Hint10 {
  static String Get(Actor mo, int age, bool bossDown) {
-  if(age<100) return "??   /   INSIDE LARRY'S MIND";
+  if(age<100) return "INSIDE LARRY'S MIND";
   if(bossDown) return "THE BOOTH IS OPEN   /   WAKE UP";
   return "";
  }

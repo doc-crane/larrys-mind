@@ -1,75 +1,28 @@
 # Larry's Mind
 
-[**Download for Windows**](https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip) · [What's new](https://github.com/doc-crane/larrys-mind/releases/latest)
+[**Download for Windows x64**](https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip) · [Release notes](https://github.com/doc-crane/larrys-mind/releases)
 
-Grab a shotgun in the Arizona desert and fight your way to Rotary Fest, 2002. Along the way you'll dodge a katana, clouds of bong smoke, a whole lot of flying white wine and a girl who just wants to grab you and hit the bong.
+Your shift lead is yelling about productivity and firing plasma at you. You've got a shotgun and a white Ford Tempo.
 
-![The Shift Lead throwing plasma in Arizona](Visiting%20Arizona.png)
+Larry's Mind is a fast, single-player retro shooter set in the Arizona desert, Elk Grove Village, Woodfield Mall in 1998, and Rotary Fest in 2002. Expect hidden rooms, loud taunts, and a lot of flying white wine.
 
-## Play it
+**Play offline.** Extract the ZIP and double-click **PLAY LARRYS MIND.cmd**. No installer or account required.
 
-1. Download **LarrysMind-Windows.zip** from the link up top.
-2. Right-click it and pick **Extract All**.
-3. Open the **Larrys Mind** folder and double-click **PLAY LARRYS MIND.cmd**.
+| Arizona | Woodfield Mall |
+| --- | --- |
+| ![The Shift Lead fires plasma across a desert canyon at sunset](Visiting%20Arizona.png) | ![The Foot Racer charges past the fountain in Center Court](Woodfield%20Mall.png) |
 
-That's it. There's no installer and no account, and you don't need to own any other game. It runs offline. Windows might warn you about an unknown publisher because the build isn't signed. That's normal for a small homemade game like this.
+## Patch history
 
-**WASD** move · **Mouse** look · **Left-click** shoot · **E** doors and switches · **Tab** map · **F2 / F3** save and load · **Esc** menu
+- **1.0.9** — Added New Game, the House of Mirrors, and two walk-in shops. Reworked the Tempo, signs, and skies across the campaign.
+- **1.0.8** — Refreshed all four levels, fixed Arizona signs, and added a new title screen, menus, and HUD.
+- **1.0.7** — Restored the classic guns, ammo, and Gold Cannon.
+- **1.0.6** — Added a drivable Tempo, five difficulty settings, hazards, custom weapons, shift reports, and a new finale.
+- **1.0.5** — Reworked enemy tactics, encounters, and supply placement.
+- **1.0.4** — Expanded every level and added Vibe Girl, gold rooms, and a soundtrack for each map.
+- **1.0.3** — Cleaned up the download and refreshed the documentation.
+- **1.0.2** — Added Rotary Fest, Tempo intros, new music, and player portraits.
+- **1.0.1** — Added Woodfield Mall, Rose Garden Café, level selection, and automatic updates.
+- **1.0.0** — Launched with Arizona, Elk Grove Village, and four enemy types.
 
-## Updates
-
-Just launch the game. It checks for a new version, installs it and then starts. If you're offline it starts the version you have. Your saves and settings are left alone, and the old version goes into the Backups folder in case you want it back. The levels got bigger in v1.0.4, so start a level fresh instead of loading an old save.
-
-**Still on v1.0.0?** That version can't update itself. Grab the ZIP above once, extract it into a new folder and you're covered from then on. Keep the old folder if you want your saves.
-
-To check by hand, close the game and run **Check for updates.exe**.
-
-## Chapter 1
-
-Every level opens with the white Ford Tempo rolling up to wherever you're headed. Press **E** to skip it. **Esc → Level Select** jumps to any map or changes the difficulty. There are five difficulties, from Mom's Driving (double ammo, half damage, fewer enemies) up to Double Shift (half again as many enemies) and Yo What The Fuck (Doom's Nightmare).
-
-![The Ford Tempo pulling up to Elk Grove Village](Ford%20Tempo.png)
-
-Between levels you get a shift report (kills, items, secrets and your time against par, plus a performance review), then the Tempo drives the road map to the next stop. Any key skips ahead.
-
-It starts easy and gets meaner every map. You pick up one new gun per level, the crowds get bigger, and the Superintendent gets tougher each time you see him.
-
-**01 · Visiting Arizona.** Get the yellow key in the mine, then head down the slot canyon to the Pump Station and throw the switch to open the yard. Take the red card off the Superintendent and the exit drops you straight into Illinois.
-
-**02 · Elk Grove Village.** Head past the elk pasture and over the Pirates' Cove boardwalk, then through the business park. The depot gate won't budge until you throw the switch in the rail yard signal house. Stop into Rose Garden Café on Higgins on the way, and check behind the counter.
-
-![Higgins Road, the elk pasture and the water tower](Elk%20Grove%20Village.png)
-
-![Inside Rose Garden Café](Rose%20Garden%20Cafe.png)
-
-**03 · Woodfield Mall, 1998.** The keys are in KB Toys and Electronics Boutique, in either order. Ride the escalator up from Center Court, decide whether the Nordstrom detour is worth it, then fight through Lord & Taylor and both levels of the parking deck to get out. This is a made-up version of the mall. Distances are squished, and the store directory is mostly imagination.
-
-![Center Court and the fountain at Woodfield](Woodfield%20Mall.png)
-
-**04 · Rotary Fest, 2002.** Leave the band in the beer tent and cut through the food stands. Funnel cakes give you health and a speed boost. Swing by the Lions Park pool for the yellow pass in the bath house, then walk the Ghost Train to get the pass for Bumper Cars. The red pass there opens the gate to the back lot, where the Superintendent makes his last stand at the Giant Wheel. He fights you on the asphalt, jumps on the wheel and rides it while his Shift Leads clock in, then comes down mad when it jams. Put him down, clock out at the booth behind the wheel, and Chapter 1 ends.
-
-![Vibe Girl and Smoke Dude walking out of the beer tent](Rotary%20Fest.png)
-
-### The gold rooms
-
-Every level hides a gold room behind a wall with gold seams in it. Inside: coin piles for health, dancers throwing money in the air and the **Gold Cannon** sitting on a pedestal. Good luck finding all four.
-
-![A gold room](Gold%20Room.png)
-
-## Who's after you
-
-- **Shift Lead** fires plasma and yells about productivity. Goes down fast. The **Superintendent** is the big one, and he's holding the red key. At Rotary Fest he's the final boss.
-- **Smoke Dude** blows a spread of bong smoke. Strafe out of the way.
-- **Vibe Girl** rolls with Smoke Dude. She drifts toward you real slow, then grabs on and squeezes, and you crawl until you break free. If she gets to his bong, they both go green and fast. Take her out before she gets there. "What's up though."
-- **Foot Racer** only has a katana, but he's quick and tough. Back off when he winds up.
-- **Wine Lady** scowls, then whips white wine at you. Move when the glass goes up.
-
-Every character talks and has their own caption color, including you. All the animation frames are on the [sprite sheet](Larrys%20Mind/Sprite%20Sheet.png).
-
-Single player. Cartoon violence, lots of swearing, booze and weed jokes, and bikini dancers in the gold rooms. The characters are fictionalized.
-
-## Under the hood
-
-Want to mess with the maps or build it yourself? Start with the [build notes](Larrys%20Mind/Source/BUILD.md). If you're the one shipping updates, see [publishing](PUBLISHING.md).
-
-The ZIP comes with the unmodified [UZDoom 5.0.4 engine](https://github.com/UZDoom/UZDoom/tree/5.0.4) and [Freedoom Phase 2 v0.13.0](https://github.com/freedoom/freedoom/releases/tag/v0.13.0). Their licenses and credits are in the Engine folder. Larry's Mind is an independent game. The green Code button and GitHub's source archives are for developers. Players should use the download link at the top.
+Built with [UZDoom](https://github.com/UZDoom/UZDoom) and [Freedoom](https://freedoom.github.io/). [Build notes](Larrys%20Mind/Source/BUILD.md) · [Publishing](PUBLISHING.md)

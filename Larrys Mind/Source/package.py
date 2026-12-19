@@ -22,7 +22,7 @@ echo Checking GitHub for Larry's Mind updates...
 :play
 if not exist "LarrysMind.ini" copy /y "Defaults.ini" "LarrysMind.ini" >nul
 if not exist "Saves" mkdir "Saves"
-uzdoom.exe -config LarrysMind.ini -savedir Saves -iwad freedoom2.wad -file "..\LarrysMind.pk3" -noautoload -skill 3 -warp 01 %*
+uzdoom.exe -config LarrysMind.ini -savedir Saves -iwad freedoom2.wad -file "..\LarrysMind.pk3" -noautoload +set skill 2 %*
 if errorlevel 1 pause
 popd
 """)
@@ -56,7 +56,8 @@ crosshair=0
 """)
 save("READ ME.txt","""
 LARRY'S MIND   /   WINDOWS x64
-CHAPTER 1    Press Esc, then LEVEL SELECT to start on any map.
+Press a button at the title. NEW GAME starts the campaign after you pick
+a difficulty. LEVEL SELECT lets you start at any stop.
 01   Visiting Arizona
 02   Elk Grove Village, IL
 03   Woodfield Mall, 1998
@@ -110,7 +111,7 @@ red key and head to the parking deck. The exit leads to Rotary Fest.
 Start under the beer tent. Walk north past the band and food stands.
 Funnel cakes give 35 health (up to 200) and 12 seconds of extra speed.
 Keep the tennis courts on your left and the diamond on your right.
-Walk through the Ghost Train for the blue pass. Clear Bumper Cars and take
+Walk through the House of Mirrors for the blue pass. Clear Bumper Cars and take
 the red pass. The red gate leads to the Giant Wheel and the Superintendent.
 He rides the wheel, then comes down hard. Beat him and clock out behind it.
 The maps are stylized layouts. See Source/BUILD.md for references.
