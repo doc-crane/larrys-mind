@@ -17,7 +17,7 @@ class C2Lines {
   // 9 Knight
   "FOR THE KING!","YIELD, KNAVE!","GET OFF MY HORSE!"
  };
- static const int Tics[]={56,70,80, 70,66,72, 72,64,76, 66,86,76, 62,60,70};
+ static const int Tics[]={56,60,62, 56,56,56, 58,62,64, 58,71,64, 56,59,66};
  static int Color(int speaker) {
   if(speaker==5) return Font.CR_SAPPHIRE;
   if(speaker==6) return Font.CR_BROWN;
@@ -380,7 +380,7 @@ class Binder : Actor {
 class DistrictManager : C2Boss {
  int round;
  static const String DMCap[]={"YOU'RE NOT ON MY SCHEDULE.","LET'S TALK ABOUT YOUR ATTITUDE.","CLOCK OUT. PERMANENTLY."};
- static const int DMTics[]={80,86,76};
+ static const int DMTics[]={62,75,70};
  override void PostBeginPlay() {
   Super.PostBeginPlay();
   round=level.levelnum>=8 ? 3 : (level.levelnum>=6 ? 2 : 1);
@@ -436,7 +436,7 @@ class Lancefire : DoomImpBall { Default { Speed 14; Damage 5; } }
 class RedKnight : C2Boss {
  int charges;
  static const String RKCap[]={"FOR REGIONAL!","THE CROWD LOVES ME!","YIELD!"};
- static const int RKTics[]={66,74,50};
+ static const int RKTics[]={56,63,50};
  Default {
   Health 1600; Speed 12; Radius 40; Height 120; Scale 0.9; Mass 2000;
   MeleeRange 110; PainChance 25; Tag "The Red Knight";
@@ -505,7 +505,7 @@ class Regional : C2Boss {
  int phase;
  Actor chopper;
  static const String RGCap[]={"LET'S TAKE THIS OFFLINE.","YOU'RE BEING LET GO.","I FLEW IN FOR THIS?","CORPORATE WILL HEAR ABOUT THIS."};
- static const int RGTics[]={70,66,64,88};
+ static const int RGTics[]={62,57,56,73};
  void Talk(int n) { lineAt=0; Say(String.Format("c2/rg%d",n),RGCap[n],RGTics[n],11); }
  override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle) {
   // A big hit can't skip a phase.
@@ -597,7 +597,7 @@ class JoeDCube : SpawnShot {
 class JoeDHead : Actor {
  int hits, nextSpit, nextLine, lineNo;
  static const String JDCap[]={"I WORK FOR A FUCKING CLOWN, TONE.","WHAT THE FUCK IS THE MATTER WITH YOU?","THIS COCKSUCKER."};
- static const int JDTics[]={90,86,60};
+ static const int JDTics[]={109,92,71};
  void Talk() {
   let radio=ShiftRadio(EventHandler.Find("ShiftRadio"));
   Actor hero=players[0].mo;
