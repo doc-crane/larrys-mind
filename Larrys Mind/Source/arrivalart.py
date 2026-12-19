@@ -2,7 +2,7 @@
 
 Run from Source with `python -I arrivalart.py` after the other art scripts.
 It reads tempo.png (the side-profile master) and the finished sprites and
-textures in indexed/, and writes LMCAR, LMCARB, LMTIRE0-7 and LMROAD1-4 into
+textures in indexed/, and writes LMCAR, LMCARB, LMTIRE0-7 and LMROAD1-10 into
 indexed/graphics. ShiftRadio.Tempo in mod/ZSCRIPT draws them at half size, so
 every graphic here is twice the 480x270 virtual screen resolution.
 """
@@ -12,6 +12,7 @@ import math, os, random, sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nightscenes  # noqa: E402  (the Woodfield and Rotary Fest paintings)
+import regionalscenes  # noqa: E402  (the Chapter 2 stops)
 
 os.chdir(Path(__file__).resolve().parent)
 rng = random.Random(19890521)
@@ -183,13 +184,62 @@ def scene(j):
         put(im, s['B'], 1000, 354, 1.05, flip=True)
     elif j == 3:  # Woodfield Mall, Schaumburg, 1998
         im.alpha_composite(nightscenes.woodfield(), (0, 0))
-    else:        # Rotary Fest, Lions Park, June 2002
+    elif j == 4:  # Rotary Fest, Lions Park, June 2002
         im.alpha_composite(nightscenes.rotaryfest(), (0, 0))
+    else:         # Chapter 2: Regional's itinerary
+        paint = {5: regionalscenes.ohare, 6: regionalscenes.rosemont, 7: regionalscenes.medieval_times,
+                 8: regionalscenes.busse_woods, 9: regionalscenes.regional_office, 10: regionalscenes.larrys_mind}[j]
+        im.alpha_composite(paint(), (0, 0))
     roadway(im)
     save(im, 'LMROAD%d' % j)
     return im
 
 
+# ---------------------------------------------------------------- Chapter 2 title cards
+# midwayart.py makes the Chapter 1 cards (LMTAG1-4) with Windows Impact. These
+# match them: same bands, same colours, Impact on the dev PC and the bundled
+# Anton (widened to Impact's proportions) anywhere else. The bottom band is
+# copied from LMTAG1 so the radio line and the skip prompt are pixel-identical.
+CHAPTER2 = {5: ("O'HARE", 'TERMINAL 1  /  FRIDAY NIGHT'),
+            6: ('REGIONAL KICKOFF', 'ROSEMONT  /  SATURDAY'),
+            7: ('MEDIEVAL TIMES', 'SCHAUMBURG  /  SATURDAY NIGHT'),
+            8: ('BUSSE WOODS', 'COMPANY PICNIC  /  SUNDAY'),
+            9: ('REGIONAL OFFICE', 'GOLF ROAD  /  MONDAY 6 AM'),
+            10: ("INSIDE LARRY'S MIND", '???  /  ???')}
+INK, GOLD, CREAM = '#161226', '#ffbb3e', '#ffefc2'
+
+
+def card_text(im, cx, cy, s, size, fill, hard=True):
+    try:
+        f = nightscenes.ImageFont.truetype('C:/Windows/Fonts/impact.ttf', size)
+        widen = 1.0
+    except OSError:
+        f = nightscenes.font(round(size * .9), 'impact')
+        widen = 1.16
+    w = round(f.getlength(s)) + 8
+    h = size * 2
+    for (dx, dy), c in (((1, 2), INK), ((0, 0), fill)):
+        layer = Image.new('RGBA', (w, h))
+        ImageDraw.Draw(layer).text((w / 2, h / 2), s, anchor='mm', font=f, fill=c)
+        layer = layer.resize((round(w * widen), h), Image.Resampling.LANCZOS)
+        if hard:   # over the backdrop: no half-transparent edge pixels
+            layer.putalpha(layer.getchannel('A').point(lambda a: 255 if a > 110 else 0))
+        im.alpha_composite(layer, (round(cx - layer.width / 2 + dx), round(cy - h / 2 + dy)))
+
+
+def title_card(j):
+    title, where = CHAPTER2[j]
+    im = Image.new('RGBA', (480, 270))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 479, 27), INK)
+    im.alpha_composite(load('graphics', 'LMTAG1').crop((0, 242, 480, 270)), (0, 242))
+    card_text(im, 240, 13, 'CHAPTER  2      /      %02d      /      ' % j + where, 13, GOLD, hard=False)
+    card_text(im, 240, 49, title, 29, CREAM)
+    save(im, 'LMTAG%d' % j)
+
+
 if __name__ == '__main__':
-    for j in range(1, 5):
+    for j in range(1, 11):
         scene(j)
+    for j in range(5, 11):
+        title_card(j)
