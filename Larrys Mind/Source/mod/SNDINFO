@@ -39,3 +39,54 @@ boss/line1 sounds/boss1.ogg
 boss/line2 sounds/boss2.ogg
 boss/line3 sounds/boss3.ogg
 boss/line4 sounds/boss4.ogg
+
+// Chapter 2 (c2sound.py, c2voice.py)
+c2/line0 sounds/c2line0.ogg
+c2/line1 sounds/c2line1.ogg
+c2/line2 sounds/c2line2.ogg
+c2/line3 sounds/c2line3.ogg
+c2/line4 sounds/c2line4.ogg
+c2/line5 sounds/c2line5.ogg
+c2/line6 sounds/c2line6.ogg
+c2/line7 sounds/c2line7.ogg
+c2/line8 sounds/c2line8.ogg
+c2/line9 sounds/c2line9.ogg
+c2/line10 sounds/c2line10.ogg
+c2/line11 sounds/c2line11.ogg
+c2/line12 sounds/c2line12.ogg
+c2/line13 sounds/c2line13.ogg
+c2/line14 sounds/c2line14.ogg
+c2/dm0 sounds/c2dm0.ogg
+c2/dm1 sounds/c2dm1.ogg
+c2/dm2 sounds/c2dm2.ogg
+c2/rk0 sounds/c2rk0.ogg
+c2/rk1 sounds/c2rk1.ogg
+c2/rk2 sounds/c2rk2.ogg
+c2/rg0 sounds/c2rg0.ogg
+c2/rg1 sounds/c2rg1.ogg
+c2/rg2 sounds/c2rg2.ogg
+c2/rg3 sounds/c2rg3.ogg
+c2/jd0 sounds/c2jd0.ogg
+c2/jd1 sounds/c2jd1.ogg
+c2/jd2 sounds/c2jd2.ogg
+c2/taser sounds/c2taser.ogg
+c2/cart sounds/c2cart.ogg
+c2/flick sounds/c2flick.ogg
+c2/gull sounds/c2gull.ogg
+c2/falcon sounds/c2falcon.ogg
+c2/splat sounds/c2splat.ogg
+c2/shield sounds/c2shield.ogg
+c2/mace sounds/c2mace.ogg
+c2/whoosh sounds/c2whoosh.ogg
+c2/binder sounds/c2binder.ogg
+c2/golf sounds/c2golf.ogg
+c2/glass sounds/c2glass.ogg
+c2/rotor sounds/c2rotor.ogg
+c2/horse sounds/c2horse.ogg
+c2/jdpain sounds/c2jdpain.ogg
+c2/jdspit sounds/c2jdspit.ogg
+c2/nail sounds/c2nail.ogg
+$limit c2/gull 2
+$limit c2/falcon 2
+$limit c2/flick 3
+$limit c2/nail 2

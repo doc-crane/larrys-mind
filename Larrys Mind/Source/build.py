@@ -23,6 +23,8 @@ def sprite(data,stem):
     if stem=='LMILH0':anchor=h-16
     if stem=='LMSMH0' or stem=='LMKTH0':anchor=h-10
     off=b"grAb"+struct.pack(">ii",w//2,anchor)
+    # Chapter 2 weapons sit bottom-centre on the 320x200 weapon screen.
+    if stem.startswith(('C2NG','C2LN')):off=b"grAb"+struct.pack(">ii",-(160-w//2),-(200-h)+32)
     return data[:33]+struct.pack(">I",8)+off+struct.pack(">I",zlib.crc32(off))+data[33:]
 runpy.run_path("score.py")
 runpy.run_path("uiart.py")
