@@ -1,0 +1,38 @@
+// Larry's Mind menus. Centered silver text on a dark plate, a red drop marks the
+// selection, and each screen gets a steel title plate (drawn in ZSCRIPT, LMListMenu).
+
+DEFAULTLISTMENU
+{
+	Font "BigFont", "LMDim", "LMWhite"
+	Selector "LMDROP", -14, 2
+	LineSpacing 18
+}
+
+LISTMENU "MainMenu"
+{
+	Class "LMListMenu"
+	Position 160, 72
+	CenterText
+	TextItem "Level Select", "l", "PlayerclassMenu"
+	TextItem "Options", "o", "OptionsMenu"
+	TextItem "Load Game", "a", "LoadGameMenu"
+	TextItem "Save Game", "s", "SaveGameMenu"
+	TextItem "Quit", "q", "QuitMenu"
+}
+
+ListMenu "EpisodeMenu"
+{
+	Class "LMListMenu"
+	NetgameMessage "$NEWGAME"
+	Position 160, 64
+	CenterText
+	LineSpacing 20
+}
+
+ListMenu "SkillMenu"
+{
+	Class "LMListMenu"
+	Position 160, 64
+	CenterText
+	LineSpacing 20
+}

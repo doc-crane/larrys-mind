@@ -3,6 +3,19 @@ gameinfo {
  creditpage = "LMTITLE"
  PlayerClasses = "MesaRanger"
  AddEventHandlers = "ShiftRadio"
+ menudelegateclass = "LMMenuDelegate"
+ menufontcolor_title = "LMWhite"
+ menufontcolor_label = "LMBone"
+ menufontcolor_value = "LMRed"
+ menufontcolor_action = "LMBone"
+ menufontcolor_header = "LMRed"
+ menufontcolor_highlight = "LMWhite"
+ menufontcolor_selection = "LMRed"
+ menuslidercolor = "LMRed"
+ menusliderbackcolor = "LMDim"
+ borderflat = "LMBORDR"
+ dimcolor = "12 2 2"
+ dimamount = 0.62
 }
 clearepisodes
 episode MAP01 { name = "01 / Visiting Arizona" key = "v" }
@@ -81,4 +94,48 @@ DoomEdNums {
  12011 = Blossom
  12012 = Pear
  12013 = Yucca
+}
+// Same five Doom skills, but with text names so they use the game's menu font.
+clearskills
+skill baby
+{
+ AutoUseHealth
+ AmmoFactor = 2
+ DamageFactor = 0.5
+ EasyBossBrain
+ SpawnFilter = Baby
+ Name = "$SKILL_BABY"
+ Key = "p"
+}
+skill easy
+{
+ EasyBossBrain
+ SpawnFilter = Easy
+ Name = "$SKILL_EASY"
+ Key = "w"
+}
+skill normal
+{
+ SpawnFilter = Normal
+ Name = "$SKILL_NORMAL"
+ Key = "b"
+ DefaultSkill
+}
+skill hard
+{
+ SpawnFilter = Hard
+ Name = "$SKILL_HARD"
+ Key = "e"
+}
+skill nightmare
+{
+ AmmoFactor = 2
+ FastMonsters
+ InstantReaction
+ DisableCheats
+ RespawnTime = 12
+ SpawnFilter = Nightmare
+ Name = "$SKILL_NIGHTMARE"
+ MustConfirm
+ Key = "m"
 }

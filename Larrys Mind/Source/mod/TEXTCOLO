@@ -1,0 +1,17 @@
+// Larry's Mind menu colors. Silver like Blood's menus, with a blood-red accent.
+LMDim
+{
+	#1c1918 #9c978f
+}
+LMBone
+{
+	#2a2624 #e2ddd4
+}
+LMWhite
+{
+	#3a3634 #ffffff
+}
+LMRed
+{
+	#300000 #ff5a40
+}
