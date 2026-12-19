@@ -19,10 +19,10 @@ gameinfo {
  dimamount = 0.62
 }
 clearepisodes
-episode MAP01 { name = "01 / Visiting Arizona" key = "v" }
-episode MAP02 { name = "02 / Elk Grove Village" key = "e" }
-episode MAP03 { name = "03 / Woodfield Mall" key = "w" }
-episode MAP04 { name = "04 / Rotary Fest" key = "r" }
+episode MAP01 { name = "Visiting Arizona" key = "v" }
+episode MAP02 { name = "Elk Grove Village" key = "e" }
+episode MAP03 { name = "Woodfield Mall" key = "w" }
+episode MAP04 { name = "Rotary Fest" key = "r" }
 map MAP01 "Visiting Arizona" {
  levelnum = 1
  sky1 = "RMSKY", 0
@@ -83,6 +83,7 @@ DoomEdNums {
  12033 = DinerLight
  12034 = DinerMenu
  12035 = RoseBed
+ 12036 = CourtSpray
  12030 = CourtJet
  12031 = CourtPalm
  12032 = DirectoryKiosk

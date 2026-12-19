@@ -146,9 +146,7 @@ for key in ['RFHAUNT','RFSKUL']:
     skull(63,65,28)
     for x in [51,75]:dot(x,65,4,aqua if key=='RFSKUL' else pink)
     bulbs(6);save(key)
-new(444,84,ink);tx(222,39,'GHOST TRAIN',54,'#9aff7c')
-for x in (41,403):skull(x,38,22)
-bulbs(6);bulbs(76);save('RFGHOST')
+# The House of Mirrors marquee is finished art in indexed/textures/RFGHOST.png.
 new(198,128,ink);tx(99,37,'BUMPER CARS',28,aqua);tx(99,83,'BLUE PASS',24,cream);bulbs(8);bulbs(111);save('RFBLUE')
 for v,key in enumerate(['RFRAIL','RFTRACK']):
     new(54,54,'#17122a')

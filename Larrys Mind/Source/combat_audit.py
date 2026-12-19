@@ -6,6 +6,7 @@ import os
 from unittest.mock import patch
 from pathlib import Path
 from collections import Counter
+sys.path.append(str(Path(__file__).resolve().parents[2]/'.build'/'deps'))
 from shapely import STRtree
 from shapely.geometry import Point, box
 
@@ -13,10 +14,10 @@ root = Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolv
 sys.path.insert(0,str(root))
 os.chdir(root)
 sys.dont_write_bytecode=True
-bounds={1:(16,56),12001:(20,66),12002:(34,112),12003:(21,66),12004:(17,65),12005:(16,64),12006:(16,60),2035:(10,42)}
+bounds={1:(16,56),12001:(20,66),12002:(34,112),12003:(21,66),12004:(17,65),12005:(16,64),12006:(16,60),12007:(34,112),2035:(10,42)}
 checked=[]
 progress=[]
-def check(number,faces,attrs,things):
+def check(number,faces,attrs,things,threat):
     solids=[]
     tree=STRtree([g for g,i in faces])
     issues=[]
@@ -52,22 +53,24 @@ def check(number,faces,attrs,things):
     checked.append(len(issues))
     # Smoke Dude creates a Vibe Girl at runtime. Count that as a second actor.
     for skill in (1,3,4):
-        counts=Counter(t['type'] for t in things if t['skill'+str(skill)] and 12001<=t['type']<=12005)
+        counts=Counter(t['type'] for t in things if t['skill'+str(skill)] and 12001<=t['type']<=12007)
         effective=sum(counts.values())+counts[12003]
-        assert counts[12002]==1, (number,skill,'missing or duplicate boss')
+        assert counts[12002]+counts[12007]==1 and counts[12007]==int(number==4), (number,skill,'missing or duplicate boss')
         print(f'  Skill {skill}: {effective} expected opponents (includes Smoke Dude partners)')
-        if skill==3:progress.append(effective)
+        # The driving section adds several easy roadkills before the village.
+        # Compare the tuned combat budget, while still reporting actual counts.
+        if skill==3:progress.append(threat(things,skill,number))
     # Each chapter's new weapon must remain available on the main map.
     weapon={1:2002,2:82,3:2003,4:2004}[number]
     assert any(t['type']==weapon and t['skill3'] for t in things), (number,'missing chapter weapon')
 
 def examine(path,data):
     scope=inspect.currentframe().f_back.f_locals
-    check(scope['number'],scope['faces'],scope['attrs'],inspect.currentframe().f_back.f_globals['things'])
+    check(scope['number'],scope['faces'],scope['attrs'],inspect.currentframe().f_back.f_globals['things'],inspect.currentframe().f_back.f_globals['threat'])
     return len(data)
 
 with patch.object(Path,'write_bytes',examine):
     runpy.run_path(str(root/'level.py'))
 assert len(checked)==4, checked
-assert progress==sorted(progress), ('normal enemy count regression',progress)
+assert progress==sorted(progress), ('normal threat regression',progress)
 sys.exit(1 if any(checked) else 0)

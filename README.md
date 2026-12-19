@@ -14,6 +14,7 @@ Larry's Mind is a fast, single-player retro shooter set in the Arizona desert, E
 
 ## Patch history
 
+- **1.0.9** — Added New Game, the House of Mirrors, and two walk-in shops. Reworked the Tempo, signs, and skies across the campaign.
 - **1.0.8** — Refreshed all four levels, fixed Arizona signs, and added a new title screen, menus, and HUD.
 - **1.0.7** — Restored the classic guns, ammo, and Gold Cannon.
 - **1.0.6** — Added a drivable Tempo, five difficulty settings, hazards, custom weapons, shift reports, and a new finale.
