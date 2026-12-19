@@ -1,6 +1,6 @@
 # Corporate and Off the Clock
 
-The four chapters have separate endings. Start Chapter 3 at MAP11 and Chapter 4 at MAP17 through Level Select. The standard build command in BUILD.md includes the new maps without the personal radio recording. The two drives use the same Tempo as the earlier chapters.
+The four chapters play in sequence. Level Select also lets you start at Lower Wacker for Chapter 3 or After the Bell for Chapter 4. The standard build command in BUILD.md includes the new maps without the personal radio recording. The two drives use the same Tempo as the earlier chapters.
 
 | Map | Goal | Optional route or trick |
 | --- | --- | --- |

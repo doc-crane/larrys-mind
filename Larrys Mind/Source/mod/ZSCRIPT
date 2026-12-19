@@ -291,7 +291,7 @@ class ShiftRadio : EventHandler {
   else if(level.levelnum>=12) hint=CityHints.Get(players[0].mo,age,bossDown);
   else if(level.levelnum>=5) hint=C2Hints.Get(players[0].mo,age,bossDown);
   else if(level.levelnum==4) {
-   if(age<96) hint="04   /   ROTARY FEST     JUNE 15, 2002";
+   if(age<96) hint="LIONS PARK     JUNE 15, 2002";
    else if(bossDown) hint="CLOCK OUT   /   EXIT BOOTH BEHIND THE GIANT WHEEL";
    else if(players[0].mo.pos.y>3720) hint=players[0].mo.pos.y<3960 ? "THE GIANT WHEEL   /   BACK LOT" : "TAKE DOWN THE SUPERINTENDENT";
    else if(players[0].mo.FindInventory("RedCard")) hint="RED GATE AT THE NORTH FENCE   /   GIANT WHEEL OUT BACK";
@@ -310,7 +310,7 @@ class ShiftRadio : EventHandler {
   } else if(level.levelnum==3) {
    bool toy=players[0].mo.FindInventory("YellowCard")!=null;
    bool games=players[0].mo.FindInventory("BlueCard")!=null;
-   if(age<105) hint="CHAPTER 1   /   03   WOODFIELD MALL   /   1998";
+   if(age<105) hint="WOODFIELD MALL     CENTER COURT     1998";
    else if(players[0].mo.pos.x>3990) hint=players[0].mo.pos.z>64 ? "SHOOT THE YELLOW CHOCK   /   STAND CLEAR" : "LOWER DECK   /   EXIT AT THE FAR END";
    else if(players[0].mo.pos.x>950 && players[0].mo.pos.x<1612 && players[0].mo.pos.y>862) hint="GLASS LIFT   /   RIDE UP TO THE FOOD COURT";
    else if(games && players[0].mo.pos.x<810 && players[0].mo.pos.y< -570) hint="VINYL   /   SHOOT BOTH SHOP WINDOWS";

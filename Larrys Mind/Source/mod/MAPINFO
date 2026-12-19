@@ -19,25 +19,25 @@ gameinfo {
  dimamount = 0.62
 }
 clearepisodes
-episode MAP01 { name = "01 / Visiting Arizona" key = "v" }
-episode MAP02 { name = "02 / Elk Grove Village" key = "e" }
-episode MAP03 { name = "03 / Woodfield Mall" key = "w" }
-episode MAP04 { name = "04 / Rotary Fest" key = "r" }
-episode MAP05 { name = "05 / O'Hare" key = "o" }
-episode MAP06 { name = "06 / Rosemont" key = "k" }
-episode MAP07 { name = "07 / Medieval Times" key = "t" }
-episode MAP08 { name = "08 / Busse Woods" key = "b" }
-episode MAP09 { name = "09 / Regional Office" key = "g" }
-episode MAP11 { name = "11 / Lower Wacker" key = "l" }
-episode MAP12 { name = "12 / Merchandise Mart" key = "m" }
-episode MAP13 { name = "13 / Last Train" key = "a" }
-episode MAP14 { name = "14 / Navy Pier" key = "p" }
-episode MAP15 { name = "15 / Corporate" key = "c" }
-episode MAP17 { name = "17 / After the Bell" key = "h" }
-episode MAP18 { name = "18 / Gutterball" key = "u" }
-episode MAP19 { name = "19 / The Last Drive-In" key = "d" }
-episode MAP20 { name = "20 / Arlington Heights" key = "i" }
-episode MAP21 { name = "21 / One More Song" key = "s" }
+episode MAP01 { name = "Visiting Arizona" key = "v" }
+episode MAP02 { name = "Elk Grove Village" key = "e" }
+episode MAP03 { name = "Woodfield Mall" key = "w" }
+episode MAP04 { name = "Rotary Fest" key = "r" }
+episode MAP05 { name = "O'Hare" key = "o" }
+episode MAP06 { name = "Rosemont" key = "k" }
+episode MAP07 { name = "Medieval Times" key = "t" }
+episode MAP08 { name = "Busse Woods" key = "b" }
+episode MAP09 { name = "Regional Office" key = "g" }
+episode MAP11 { name = "Lower Wacker" key = "l" }
+episode MAP12 { name = "Merchandise Mart" key = "m" }
+episode MAP13 { name = "Last Train" key = "a" }
+episode MAP14 { name = "Navy Pier" key = "p" }
+episode MAP15 { name = "Corporate" key = "c" }
+episode MAP17 { name = "After the Bell" key = "h" }
+episode MAP18 { name = "Gutterball" key = "u" }
+episode MAP19 { name = "The Last Drive-In" key = "d" }
+episode MAP20 { name = "Arlington Heights" key = "i" }
+episode MAP21 { name = "One More Song" key = "s" }
 map MAP01 "Visiting Arizona" {
  levelnum = 1
  sky1 = "RMSKY", 0
@@ -68,7 +68,7 @@ map MAP04 "Rotary Fest, 2002" {
  levelnum = 4
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
- next = EndSequence, "LMEnding"
+ next = "MAP05"
  par = 270
  nojump
  nocrouch
@@ -118,7 +118,7 @@ map MAP09 "Regional Office, Schaumburg" {
  levelnum = 9
  sky1 = "ILSKY", 0
  music = "LMTEMPO"
- next = EndSequence, "LMEnding2"
+ next = "MAP11"
  par = 330
  nojump
  nocrouch
@@ -175,7 +175,7 @@ map MAP15 "Corporate" {
  levelnum = 15
  sky1 = "ILSKY", 0
  music = "LMTEMPO"
- next = EndSequence, "LMEnding3"
+ next = "MAP17"
  par = 240
  nojump
  nocrouch
@@ -477,32 +477,6 @@ skill nightmare
  Key = "y"
 }
 
-intermission LMEnding3
-{
- TextScreen
- {
-  Background = "LMEND1"
-  Music = "LMRUN16"
-  TextColor = "LMBone"
-  Position = 16, 14
-  Text = "THE PHONE STOPS RINGING.",
-   "A PRINTER COUGHS OUT SEVENTEEN",
-   "YEARS OF OVERTIME. EVERY SHIFT",
-   "HAS YOUR NAME ON IT.",
-   "",
-   "EXCEPT SUNDAY.",
-   "",
-   "SOME POOR BASTARD HAS BEEN",
-   "COVERING FOR YOU AT HOME.",
-   "",
-   "CHAPTER 4 STARTS AT ELK GROVE HIGH.",
-   "LEVEL SELECT  /  17  AFTER THE BELL"
-  TextSpeed = 2
- }
- GotoTitle
- {
- }
-}
 intermission LMEnding4
 {
  TextScreen
