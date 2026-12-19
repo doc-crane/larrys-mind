@@ -4,7 +4,7 @@
 
 Your shift lead is yelling about productivity and firing plasma at you. You've got a shotgun and a white Ford Tempo.
 
-Larry's Mind is a fast, single-player retro shooter set in the Arizona desert, Elk Grove Village, Woodfield Mall in 1998, and Rotary Fest in 2002. Expect hidden rooms, loud taunts, and a lot of flying white wine.
+Larry's Mind is a single-player retro shooter with nine campaign levels and a secret map. Fight your way from the Arizona desert through Woodfield Mall and Rotary Fest, then chase Regional across the Chicago suburbs. Expect hidden rooms, loud taunts, and a lot of flying white wine.
 
 **Play offline.** Extract the ZIP and double-click **PLAY LARRYS MIND.cmd**. No installer or account required.
 
@@ -14,6 +14,7 @@ Larry's Mind is a fast, single-player retro shooter set in the Arizona desert, E
 
 ## Patch history
 
+- **1.0.10** — Added Chapter 2, Regional, with five campaign levels, a secret map, new weapons and bosses, and a limo chase through Busse Woods.
 - **1.0.9** — Added New Game, the House of Mirrors, and two walk-in shops. Reworked the Tempo, signs, and skies across the campaign.
 - **1.0.8** — Refreshed all four levels, fixed Arizona signs, and added a new title screen, menus, and HUD.
 - **1.0.7** — Restored the classic guns, ammo, and Gold Cannon.

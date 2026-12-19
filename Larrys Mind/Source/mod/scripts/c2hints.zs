@@ -21,7 +21,7 @@ class C2Hints {
 }
 class C2Hint5 {
  static String Get(Actor mo, int age, bool bossDown) {
-  if(age<100) return "CHAPTER 2   /   05   O'HARE, TERMINAL 1";
+  if(age<100) return "O'HARE     TERMINAL 1";
   if(bossDown) return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   SERVICE LANE");
   if(!mo.FindInventory("BlueCard")) return "BOARDING PASS   /   TICKETING, UP THE ESCALATORS";
   if(!mo.FindInventory("YellowCard")) return "SECURITY   /   CONCOURSE C   /   GATE C17";
@@ -30,7 +30,7 @@ class C2Hint5 {
 }
 class C2Hint6 {
  static String Get(Actor mo, int age, bool bossDown) {
-  if(age<100) return "06   /   ROSEMONT   /   REGIONAL KICKOFF 2002";
+  if(age<100) return "ROSEMONT   /   REGIONAL KICKOFF 2002";
   if(mo.pos.z>1450) return "SUITE 1420   /   USE THE GIANT BONG FOR A SECRET EXIT";
   if(bossDown) return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   KITCHEN   /   VALET GARAGE");
   if(!mo.FindInventory("BlueCard")) return "SKYBRIDGE   /   REGISTRATION OFFICE";
@@ -40,7 +40,7 @@ class C2Hint6 {
 }
 class C2Hint7 {
  static String Get(Actor mo, int age, bool bossDown) {
-  if(age<100) return "07   /   MEDIEVAL TIMES   /   SCHAUMBURG";
+  if(age<100) return "MEDIEVAL TIMES   /   SCHAUMBURG";
   if(bossDown) return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   THE KING'S BOX");
   double x=mo.pos.x/128., y=-mo.pos.y/128.;
   if(mo.FindInventory("BlueCard")) {
@@ -72,7 +72,7 @@ class C2Hint8 {
    return "HIGGINS ROAD   /   CHASE REGIONAL'S LIMO";
   }
   if(y<4 && x<20 && x>=18.6) return "WALK TOWARD THE LIMO TO START THE CHASE";
-  if(age<100) return "08   /   BUSSE WOODS   /   COMPANY PICNIC";
+  if(age<100) return "BUSSE WOODS   /   COMPANY PICNIC";
   if(bossDown) return C2Hints.RedKey(mo,bossDown,"FOREST ROAD   /   WEST THROUGH THE RED GATE");
   if(mo.pos.z<= -28 && x>=22 && x<44) return "SWIM TO THE BOAT OR THE RAMP ON THE WEST BANK";
   if(mo.FindInventory("YellowCard")) {
@@ -93,7 +93,7 @@ class C2Hint8 {
 }
 class C2Hint9 {
  static String Get(Actor mo, int age, bool bossDown) {
-  if(age<100) return "09   /   REGIONAL OFFICE   /   MONDAY 6 AM";
+  if(age<100) return "REGIONAL OFFICE   /   MONDAY 6 AM";
   if(bossDown) return "ROOF ACCESS OPEN   /   USE THE EXIT BY THE HELIPAD";
   double x=mo.pos.x/128., y=-mo.pos.y/128.;
   if(y<8 && x<10) return mo.FindInventory("BlueCard") ? "TAKE THE GUNS   /   RETURN TO THE LOBBY" : "BLUE BADGE ON THE DESK   /   WEAPONS TO YOUR LEFT";
@@ -108,7 +108,7 @@ class C2Hint9 {
 }
 class C2Hint10 {
  static String Get(Actor mo, int age, bool bossDown) {
-  if(age<100) return "??   /   INSIDE LARRY'S MIND";
+  if(age<100) return "INSIDE LARRY'S MIND";
   if(bossDown) return "WAKE UP   /   BOOTH RIGHT OF JOE ON THE NORTH WALL";
   if(mo.pos.y> -1024) {
    let joe=JoeDHead(ThinkerIterator.Create("JoeDHead").Next());

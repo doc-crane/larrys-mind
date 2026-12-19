@@ -57,13 +57,36 @@ crosshair=0
 save("READ ME.txt","""
 LARRY'S MIND   /   WINDOWS x64
 Press a button at the title. NEW GAME starts the campaign after you pick
-a difficulty. LEVEL SELECT lets you start at any stop.
+a difficulty. LEVEL SELECT offers 19 starts across four chapters.
 01   Visiting Arizona
 02   Elk Grove Village, IL
 03   Woodfield Mall, 1998
 04   Rotary Fest, June 2002
 
-Each chapter has its own ending. Use Level Select for the next chapter.
+CHAPTER 2   REGIONAL
+05   O'Hare, Terminal 1
+06   Rosemont
+07   Medieval Times
+08   Busse Woods
+09   Regional Office
+One extra map is hidden in Chapter 2.
+
+CHAPTER 3   CORPORATE
+11   Lower Wacker
+12   Merchandise Mart
+13   Last Train
+14   Navy Pier
+15   Corporate
+
+CHAPTER 4   OFF THE CLOCK
+17   After the Bell
+18   Gutterball
+19   The Last Drive-In
+20   Arlington Heights
+21   One More Song
+
+Chapters connect automatically. Each chapter starts fresh. Try the copier
+at the Mart and the arcade at Gutterball to find two more secret levels.
 
 Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
 Keep the entire folder together. Everything needed to play is included.

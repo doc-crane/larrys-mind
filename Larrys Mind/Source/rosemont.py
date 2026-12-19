@@ -119,9 +119,10 @@ def build(kit):
     p.cur = (Z, 160, 168, 'ILROAD', A.CONC)
     p.hanging(19.5, 11.6, 22.5, 11.7, A.SIGN_VALET)
     # The valet stand by the Tempo is the exit.
-    p.area(19.75, 9.6, 20.25, 10.0, 48, 160, 200, A.DESKTOP, A.CONC, A.DESK)
+    p.area(19.5, 9.1, 20.5, 9.6, Z, 128, 232, A.CONC, A.CONC, A.CONC)
+    p.void(19.5, 9.6, 20.5, 10.0)
     p.face(19.75, 9.6, 20.25, 9.6, 'RMEXIT', 243)
-    obj(*P(19.6, 8.2), 12077, 180)
+    obj(*P(18.6, 8.2), 12077, 180)
 
     # ------------------------------------------------- the skybridge
     p.room(16, 20, 10, 3, Z, 176, 196, A.BRIDGEFLOOR, A.LOBBYCEIL, A.WALL)

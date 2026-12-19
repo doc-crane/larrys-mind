@@ -434,7 +434,13 @@ class LMStatusScreen : DoomStatusScreen
   if(!beat) {
    Backdrop(nextNo,0.55);
    Glass(90,104,390,160);
-   Print(SmallFont,red,240,114,"NOW ENTERING",1);
+   String chapter=nextNo==5 ? "CHAPTER 2     REGIONAL" : nextNo==11 ? "CHAPTER 3     CORPORATE" : nextNo==17 ? "CHAPTER 4     OFF THE CLOCK" : "NOW ENTERING";
+   Print(SmallFont,red,240,114,chapter,1);
+   if(nextNo==11 || nextNo==17) {
+    Glass(37,183,443,218);
+    Print(SmallFont,white,240,190,nextNo==11 ? "THE CHOPPER LEAVES REGIONAL ON THE ROOF." : "THE PRINTER SPITS OUT SEVENTEEN YEARS OF SHIFTS.",1);
+    Print(SmallFont,white,240,202,nextNo==11 ? "CORPORATE, LINE ONE. THE PHONE RINGS IN YOUR TRUNK." : "YOUR NAME ON EVERY ONE. WHO THE HELL IS AT HOME?",1);
+   }
    Print(BigFont,white,240,128,dest,1);
    return;
   }
