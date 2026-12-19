@@ -140,10 +140,10 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     out(2820,1896,2884,1912,c=0)
     sign(2820,1896,2884,1896,'LMSW1',(11,66,16))
     foe(2100,1040,270);foe(2180,1060,250)
-    smoker(1760,1310,300);foe(1820,1300,290)
+    smoker(1785,1290,300);foe(1840,1300,290)
     wine(2420,1500,230);runner(2300,1510,210)
     foe(2000,1700,250);foe(2780,1300,200);foe(1560,1760,330)
-    smoker(2850,1740,270);foe(2780,1650,300);foe(2920,1820,250)
+    smoker(2850,1740,270);foe(2800,1650,300);foe(2920,1820,250)
     obj(2160,1500,12004,200,True,True);obj(1700,1500,12004,330,True,True);foe(2600,1760,240,True)
     obj(1440,1160,2049);obj(1440,1820,2012);obj(2700,1150,2008);obj(2950,1640,2011);obj(2940,1840,2018);obj(2060,1160,2008)
     # One cargo box against the north fence hides the gold room.
