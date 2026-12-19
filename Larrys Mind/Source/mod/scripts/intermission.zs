@@ -288,7 +288,7 @@ class LMStatusScreen : DoomStatusScreen
  }
  override void drawStats() {
   int bone=Font.FindFontColor('LMBone'), white=Font.FindFontColor('LMWhite'), red=Font.FindFontColor('LMRed');
-  Print(SmallFont,red,240,48,String.Format("SHIFT REPORT  /  CHAPTER 1  /  LEVEL %d",mapNo),1);
+  Print(SmallFont,red,240,48,(mapNo==10 ? "SHIFT REPORT  /  CHAPTER 2  /  SECRET LEVEL" : String.Format("SHIFT REPORT  /  CHAPTER %d  /  LEVEL %d",mapNo>=5 ? 2 : 1,mapNo)),1);
   Glass(112,60,368,204);
   StatRow("KILLS",70,cnt_kills[0],wbs.maxkills);
   StatRow("ITEMS",92,cnt_items[0],wbs.maxitems);
