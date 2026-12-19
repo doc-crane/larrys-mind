@@ -9,6 +9,9 @@ import random
 from secret import HIDDEN,OWN_WALLS,gold_room,hidden_door,closet,lift
 rng=random.Random(49)
 layers=[]; things=[]; signs=[]; doors={}
+# Map-load line specials (floor scrollers) ride on any line without an action.
+# risers maps a sector tag to the wall scroller for the steps inside it.
+from hazards import statics,risers
 SAND,ROCK,STEEL,PIPE,SKY='RMSAND','RMROCK','RMDECK','RMPIPE','F_SKY1'
 def layer(poly,h=0,c=512,light=202,f=SAND,t=SKY,wall=ROCK,**extras):
  if isinstance(poly,list): poly=Polygon(poly)
@@ -159,7 +162,7 @@ slab(1536,-1104,2264,-520,0,0)
 slab(1560,-1080,2240,-544,0,192,150)
 slab(1520,-860,1572,-740,0,144,170)
 for r in [(1720,-1000,2040,-838),(1720,-782,2040,-620)]:
- layer(box(*r),-24,192,168,'NUKAGE1',STEEL,PIPE,damageamount=5,damageinterval=32)
+ layer(box(*r),-24,192,168,'NUKAGE1',STEEL,PIPE,damageamount=5,damageinterval=32,hurtmonsters=True)
 for x in (1760,1880,2000):
  for y in (-950,-670):slab(x-20,y-20,x+20,y+20,-24,0)
 for x,y in [(1640,-1020),(1640,-600),(1990,-1050),(1990,-574)]:slab(x-28,y-22,x+28,y+22,0,72,140)
@@ -185,6 +188,9 @@ layer(box(690,-520,870,-440),0,112,150,SAND,ROCK,ROCK)
 gold_room(layer,obj,470,-480,0,facing=0,inner='mega',side='W',doors=doors,tag=10)
 # Supply closet behind the station's south wall.
 closet(layer,obj,doors,(1840,-1104,1904,-1080),(1808,-1232,1936,-1104),0,16,'LMHS1',PIPE,[(1872,-1170,2019),(1830,-1210,8),(1914,-1210,2048)],c=112,light=190)
+
+from hazards import arizona
+arizona(layer,obj)
 
 # Sky parapets and wayfinding above the four approaches
 def header(rect,face,label,ceiling,base=0):
@@ -338,6 +344,13 @@ def compile_map(number):
    isDoor=attrs[front][0].get('id') in doors
    if isDoor or (attrs[back][0].get('id') not in doors and back<front):continue
   action={}
+  # Escalator risers scroll from the lower step's side, so face the line that way.
+  riser=None
+  if back is not None:
+   fa,ba=attrs[front][0],attrs[back][0]
+   if fa.get('id') in risers and fa.get('id')==ba.get('id') and fa['heightfloor']!=ba['heightfloor']:
+    riser=risers[fa['id']]
+    if fa['heightfloor']>ba['heightfloor']:a,b,front,back=b,a,back,front
   m=dict(v1=vertex(a),v2=vertex(b),sidefront=attach(front,back,a,b))
   if back is not None:
    m.update(sideback=attach(back,front,b,a),twosided=True)
@@ -363,6 +376,8 @@ def compile_map(number):
   if back!=None and '-' in (attrs[front][1],attrs[back][1]):m['blocking']=True
   if number==4 and back!=None and 'RFMESH' in (attrs[front][1],attrs[back][1]):
    m.update(dontpegbottom=True,blocking=True)
+  if riser and not action:action.update(riser)
+  elif statics and not action and not m.get('blocking'):action.update(statics.pop())
   lines.append(emit('linedef',dict(m,**action)))
  sections=[emit('sector',att) for att,w in attrs]
  rounded=[(round(x,5),round(y,5)) for x,y in points]
@@ -378,6 +393,8 @@ def compile_map(number):
   xy=Point(t['x'],t['y'])
   a=next((attrs[i][0] for g,i in faces if g.covers(xy)),None)
   if not a or a['heightceiling']-a['heightfloor']<56:print('Outside',t)
+ assert not statics,'No free line left for '+str(statics)
+ risers.clear()
  text='namespace="ZDoom";\n'+''.join(verts+sections+sides+lines+[emit('thing',t) for t in things])
  assert 'special=243;' in text
  lumps=[(mapname.encode(),b''),(b'TEXTMAP',text.encode()),(b'ENDMAP',b'')]
