@@ -193,3 +193,21 @@ card = cutout('lanyard', (20, 568, 85, 612), [(0, 0), (65, 0), (65, 44), (0, 44)
 save(fit(card, 24), 'C2BCA0')
 save(fit(card.rotate(90, expand=True), 10), 'C2BCB0')
 print('C2BN, C2TL, C2GB, C2BC written')
+
+
+# Placeholder for Joe D's wall until Jeff's art arrives: dark carved stone,
+# 512 x 256, with the 128 x 128 black mouth hole at the bottom centre that
+# MAP10's recess lines up with (x 192-320, the bottom 128 rows).
+import random
+rng = random.Random(10)
+wall = Image.new('RGB', (512, 256))
+wp = wall.load()
+for y in range(256):
+    for x in range(512):
+        v = 70 + (x * 7 + y * 13) % 9 + rng.randint(-10, 10) - (12 if (x // 64 + y // 32) % 2 else 0)
+        wp[x, y] = (v + 30, v, v - 10)
+d = ImageDraw.Draw(wall)
+d.rectangle((192, 128, 319, 255), fill=(0, 0, 0))
+d.rectangle((186, 122, 325, 127), fill=(40, 22, 18))
+save(wall.convert('RGBA'), '../textures/JDFACE')
+print('JDFACE placeholder written')
