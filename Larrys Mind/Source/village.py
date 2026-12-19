@@ -56,7 +56,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     for x in (-683,-481):slab(x,244,x+24,275,0,0)
     out(-665,108,-498,203,4,wood,wood,165,108,special=1024)
     obj(-570,144,2013);obj(-537,161,2008)
-    obj(0,0,1,90);obj(-48,-52,2011);obj(88,153,2049);obj(-83,162,2015)
+    obj(-48,-52,2011);obj(88,153,2049);obj(-83,162,2015)
     wine(-62,472,268);foe(110,709,273);foe(-449,407,330);smoker(520,445,180)
     # Return from the boardwalk to an opened maintenance bay on Higgins.
     slab(563,522,730,690,0,130,168)
@@ -225,3 +225,6 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     obj(776,-455,2013);obj(837,-455,2049)
     wine(666,-220,55)
     obj(1079,-179,12004,180,True,True)
+    # The level opens with the drive in on Arlington Hts Rd (drive.py).
+    from drive import make_drive
+    make_drive(layer,obj,sign)

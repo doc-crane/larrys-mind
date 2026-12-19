@@ -1,4 +1,5 @@
 version "4.10"
+#include "zscript/tempo.zs"
 class MesaRanger : DoomPlayer {
  Default {
   Player.StartItem "Shotgun";
@@ -6,6 +7,13 @@ class MesaRanger : DoomPlayer {
   Player.StartItem "Clip",50;
   Player.StartItem "Fist";
   Player.StartItem "Shell",24;
+ }
+
+ // Behind the wheel of the Tempo the car does the moving (zscript/tempo.zs).
+ override void MovePlayer() {
+  let seat=TempoSeat(FindInventory("TempoSeat"));
+  if(seat && seat.Drive()) return;
+  Super.MovePlayer();
  }
 }
 class SugarRush : PowerSpeed {
@@ -231,6 +239,7 @@ class ShiftRadio : EventHandler {
    else hint="TAKE DOWN THE SUPERINTENDENT";
   } else if(level.levelnum==2) {
    if(age<104) hint="LARRY'S MIND  /  02  ELK GROVE VILLAGE, IL";
+   else if(players[0].mo.Pos.Y< -330) hint=TempoDrive.RoadHint(players[0].mo);
    else if(bossDown) hint=players[0].mo.FindInventory("RedCard") ? "USE THE RED DOOR AT DOCK 06" : "PICK UP THE RED KEY";
    else if(players[0].mo.Pos.X>428 && players[0].mo.Pos.X<1132 && players[0].mo.Pos.Y<148) hint="ROSE GARDEN CAFE   /   CHECK BEHIND THE COUNTER";
    else if(players[0].mo.Pos.X>1000 && level.PointInSector((2454,407)).ceilingplane.zatpoint((2454,407))<60) hint=players[0].mo.Pos.Y>959 ? "RAIL YARD   /   THROW THE SWITCH IN THE SIGNAL HOUSE" : "DEPOT GATE IS DOWN   /   RAIL YARD TO THE NORTH";
