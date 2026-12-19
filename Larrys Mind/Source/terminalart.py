@@ -7,6 +7,7 @@ drawn big, lit from the upper left, then shrunk like propart.py's props.
 Run it from Source with: python -I ohareart.py and python -I rosemontart.py
 (after goldart.py and surfaceart.py, which it borrows from).
 """
+import os
 import zlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -1066,5 +1067,6 @@ def rosemont():
     G.hint(A.HALLWALL, A.GOLDHINT, 6)
     for name, text, accent, width in A.SIGNS:
         band(name, text, accent, width)
-    forklift()
+    if not os.path.exists('ch2art/forklift.png'):
+        forklift()
     print('Rosemont art written')

@@ -136,6 +136,10 @@ DoomEdNums {
  12110 = JoeDHead
  12111 = NailGun
  12112 = Lance
+ 12113 = MineMemory
+ 12114 = C2DancerA
+ 12115 = C2DancerB
+ 12116 = C2DancerC
  12120 = RegionalLimo
  12121 = ParkedCar
  12122 = SwordStone
@@ -298,6 +302,8 @@ skill baby
 skill easy
 {
  AmmoFactor = 1.5
+ DamageFactor = 0.75
+ DefaultSkill
  EasyBossBrain
  SpawnFilter = Easy
  Name = "Funnel Cake Break"
@@ -308,7 +314,6 @@ skill normal
  SpawnFilter = Normal
  Name = "Clocking In"
  Key = "c"
- DefaultSkill
 }
 skill hard
 {

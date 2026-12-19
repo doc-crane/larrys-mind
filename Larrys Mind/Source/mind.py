@@ -11,12 +11,9 @@ melting (blue, guarded by the Superintendent's ghost), the Rose Garden cafe
 hung upside down (yellow) and the Woodfield fountain court flooded (red).
 The north smoke hall's blue, yellow and red doors lead to the Big Head.
 
-The Big Head works like Doom 2's Icon of Sin. Joe D's face (JDFACE, painted
-by the Chapter 2 build from Jeff's photo) fills the north wall over a recess;
-his mouth is a 128x128 opening at height 96 with JoeDHead (12110) in the
-alcove behind it. He spits enemies at the BossTarget spots, and only rockets
-or the Gold Cannon into the open mouth hurt him. His death special raises
-the WAKE UP booth (tag 73), whose switch is the exit.
+Joe D's face is a single animated target on the north wall. His glowing
+mouth lines up with autoaim. Three rockets or Gold Cannon shots on separate
+openings raise the WAKE UP booth (tag 73), whose switch is the exit.
 """
 from gridkit import G
 from shapely.geometry import box
@@ -28,7 +25,7 @@ STIM, MEDKIT, BLUEARMOR, MEGA, BACKPACK = 2011, 2012, 2019, 83, 8
 CLIPS, SHELLS, ROCKETS, CELLS, ROCKET1 = 2048, 2049, 2046, 17, 2010
 LAUNCHER = 2003
 RC, CG, LB, GU, KN = 12100, 12101, 12102, 12103, 12106
-SL, SUPT, SD, FR, WL, VG = 12001, 12002, 12003, 12004, 12005, 12006
+SL, SUPT, SD, FR, WL, VG = 12001, 12113, 12003, 12004, 12005, 12006
 JOED, BOSSTARGET = 12110, 87
 DANCERS, GOLDPILE, GOLDCANNON, BIGWHEEL, LIGHTS, JET = (12060, 12061, 12062), 12063, 12064, 12041, 12043, 12030
 
@@ -127,13 +124,14 @@ def build(kit):
     # Cover: two raised flesh ledges, one step up.
     for r in [(13, 3.5, 17, 5), (33, 3.5, 37, 5)]:
         g.block(*r, 24, 512, 150, 'LXFLSH', 'LXFLSH', 'LXFLSH')
-    # Joe D's face: a 512x256 recess in the north wall, his open mouth in it.
+    # Recess the smoke backdrop only. Keep Joe in the room so his mouth
+    # is on the firing line even when playing with vertical look disabled.
     fx, fy = g.p(25, 0)
-    face = fy - 12                       # the room's north wall face
-    g.units(fx - 256, face, fx + 256, face + 8, 96, 352, 170, 'LXFLSH', 'LXFLSH', 'LXFLSH')
-    g.units(fx - 64, face + 8, fx + 64, face + 136, 96, 224, 120, 'LXFLSH', 'LXFLSH', 'LXFLSH')
-    sign(fx - 256, face + 8, fx + 256, face + 8, 'JDFACE')
-    kit.obj(fx, face + 72, JOED, 270, False, True, special=11, arg0=WAKE_BOOTH, arg1=16)
+    g.units(fx - 184, fy - 13, fx + 184, fy + 80, 0, 284, 185, 'LXFLSH', 'LXSMOK', 'LXSMOK')
+    for offset in (-188, 188):
+        g.units(fx + offset - 14, fy - 96, fx + offset + 14, fy - 12,
+                296, 512, 204, 'WFGOLD', 'LXFLSH', 'RMPIPE')
+    kit.obj(fx, fy - 112, JOED, 270, False, True, special=11, arg0=WAKE_BOOTH, arg1=16)
     # The WAKE UP booth on the north wall, east of the face. Opens when he dies.
     kit.layer(g.r(33.75, -1.4, 35.25, 0, 12), 0, 0, 200, 'LXSMKF', 'LXSMOK', 'LXSMOK')
     kit.layer(g.r(33.75, -1.4, 35.25, 0, -12), 0, 128, 220, 'LXSMKF', 'LXSMOK', 'LXSMOK')
@@ -148,6 +146,8 @@ def build(kit):
     g.put(4.5, 12.5, BLUE); g.put(46, 12.5, YELLOW); g.put(25.5, 36.7, RED)
     g.put(8.5, 13.6, SUPT, None, ambush=True)
     g.put(9, 26.2, LAUNCHER)
+    g.put(25, 10.2, LAUNCHER)  # spare on the way in if the mine one was missed
+    g.put(26, 10.2, ROCKETS)
     for x, y, t, n in [(21, 17, SD, 3), (29, 23.5, SD, 1), (25, 27.5, SD, 2),
                        (15.5, 21.4, VG, 1), (34.5, 21.4, VG, 1),
                        (5, 12, SL, 4), (10, 24.6, FR, 2),

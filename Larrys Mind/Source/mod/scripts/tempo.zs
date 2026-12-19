@@ -168,7 +168,8 @@ class TempoSeat : Inventory {
   let it=BlockThingsIterator.Create(mo,80+spd*2);
   while(it.Next()) {
    Actor t=it.thing;
-   if(!t || t==mo || t==car || t.health<=0 || !t.bSHOOTABLE || t.player) continue;
+   if(!t || t==mo || t==car || t.health<=0 || t.player) continue;
+   if(!t.bSHOOTABLE && !(t is "ParkedCar" && t.args[1])) continue;
    if(!t.bSOLID && !t.bISMONSTER) continue;
    Vector2 d=mo.Vec2To(t);
    double along=d dot dir;
@@ -177,6 +178,19 @@ class TempoSeat : Inventory {
    Vector2 gap=d-dir*clamp(along,0.,spd+1.);
    if(along< -2 || max(abs(gap.x),abs(gap.y))>mo.radius+t.radius+1) continue;
    if(t.pos.z>mo.pos.z+mo.height || t.pos.z+t.height<mo.pos.z) continue;
+   if(t is "ParkedCar") {
+    if(ParkedCar(t).BreakAway(mo,dir,spd)) {
+     speed*=.81;
+     mo.A_QuakeEx(2,2,1,7,0,128,"",QF_SCALEDOWN);
+     let drive=TempoDrive(EventHandler.Find("TempoDrive"));
+     if(drive && !drive.blockTic) {
+      drive.blockTic=drive.scoreTic=level.time;
+      drive.points+=500;
+      mo.A_StartSound("lm/bell",CHAN_AUTO,0,.65,ATTN_NONE,1.35);
+     }
+    }
+    continue;
+   }
    Smack(mo,t,dir,spd);
   }
  }
@@ -343,7 +357,8 @@ class TempoSeat : Inventory {
 }
 
 class TempoDrive : EventHandler {
- int wreckTic;
+ int wreckTic, blockTic;
+ Actor limo;
  bool started, radioOn;
  int radioOffset, nextSong;
  // One award per player takedown. No points for repeated bumps, props or
@@ -392,6 +407,39 @@ class TempoDrive : EventHandler {
     left+(49-SmallFont.StringWidth(msg)/2.)*s,top+76*s,msg,DTA_ScaleX,s,DTA_ScaleY,s,DTA_Alpha,alpha);
   Screen.DrawThickLine(left+s,top+89*s,left+(1.+94.*(ChainTics-age)/ChainTics)*s,top+89*s,
    max(1.,1.5*s),Color(255,255,122,27));
+ }
+ // Distance along Higgins, the Golf Road dogleg and the office driveway.
+ ui double ChaseFraction(Actor car) {
+  double x=car.pos.x, y=car.pos.y;
+  double d=x;
+  if(y>3500 && x>11900) d=13146+y-3500;
+  else if(x>11600) d=12014+(x-11600+y-2700)*.7071;
+  else if(x>6200) d=x+414;
+  else if(x>5200) d=5200+(x-5200+y-1700)*.7071;
+  return clamp(d/16986.,0.,1.);
+ }
+ ui void ChaseHUD(Actor hero) {
+  if(!limo || automapactive || hero.pos.y<1300) return;
+  int vx,vy,vw,vh;
+  [vx,vy,vw,vh]=Screen.GetViewWindow();
+  double s=min(vw/480.,vh/218.);
+  double x=vx+vw-122*s,y=vy+51*s;
+  double pct=ChaseFraction(hero);
+  bool bonus=blockTic && level.time-blockTic<82;
+  Screen.Dim(Color(255,8,11,19),.88,int(x),int(y),int(115*s),int(27*s));
+  String msg=bonus ? "ROADBLOCK +500" : String.Format("LIMO    %d%%",int(pct*100));
+  Screen.DrawText(SmallFont,bonus ? Font.CR_GOLD : Font.CR_WHITE,x+(115-SmallFont.StringWidth(msg))*.5*s,y+4*s,msg,DTA_ScaleX,s,DTA_ScaleY,s);
+  x+=7*s; y+=18*s;
+  Screen.DrawThickLine(x,y,x+100*s,y,3*s,Color(255,76,89,113));
+  Screen.DrawThickLine(x,y,x+max(1.,100*pct)*s,y,3*s,Color(255,60,213,249));
+  for(int i=0;i<2;i++) {
+   double tick=x+(i ? 71 : 31)*s;
+   Screen.DrawThickLine(tick,y-2*s,tick,y+2*s,s,Color(255,230,210,137));
+  }
+  double goal=x+100*ChaseFraction(limo)*s;
+  Screen.DrawThickLine(goal,y-4*s,goal,y+2*s,3*s,Color(255,255,105,44));
+  double you=x+100*pct*s;
+  Screen.DrawThickLine(you,y-1*s,you,y+4*s,3*s,Color(255,240,255,255));
  }
  void TuneIn(Actor mo) {
   int pick=random[TempoDial](52,238);
@@ -499,7 +547,8 @@ class TempoDrive : EventHandler {
   String tip="";
   if(seat.slowWarn>0) tip="SLOW DOWN TO GET OUT";
   else if(seat.slowWarn<0) tip="NO ROOM TO OPEN THE DOOR";
-  else if(t-seat.enterTic<35*5) tip="W GAS   S BRAKE / REV   A D STEER   ALT FIRE HANDBRAKE   FIRE HORN   E OUT";
+  else if(t-seat.enterTic<95) tip="W GAS   S BRAKE / REV   A D STEER";
+  else if(t-seat.enterTic<175) tip="ALT FIRE HANDBRAKE   FIRE HORN   E OUT";
   if(tip!="") Screen.DrawText(f,Font.CR_WHITE,240-f.StringWidth(tip)/2,26,tip,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
  }
  // The top line on MAP02 while south of town (ShiftRadio draws it).
@@ -513,6 +562,7 @@ class TempoDrive : EventHandler {
  override void RenderOverlay(RenderEvent e) {
   let mo=players[consoleplayer].mo;
   if(mo && mo.health>0) Scoreboard(mo.FindInventory("TempoSeat")!=null);
+  if(mo && mo.health>0) ChaseHUD(mo);
   if(automapactive || !wreckTic || level.time-wreckTic>105) return;
   Font f=SmallFont;
   String tip="THE TEMPO IS TOTALED   /   GET CLEAR BEFORE IT BLOWS";

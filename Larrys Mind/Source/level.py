@@ -518,4 +518,6 @@ for number,module in CHAPTER2:
  if not Path(module+'.py').exists():continue
  layers.clear();things.clear();signs.clear();doors.clear();HIDDEN.clear()
  importlib.import_module(module).build(kit)
+ for t in things:
+  if 12060<=t["type"]<=12062:t["type"]+=12114-12060
  compile_map(number)

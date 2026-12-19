@@ -109,8 +109,11 @@ def build(kit):
     # The boat ramp: the one place you can wade out of the lake.
     for k, z in enumerate((-8, -16, -24)):
         open_(R(21.25 + k * .25, 22.5, .25, 2.5), z, floor=DIRT, wall=DIRT, light=200)
+    # Lay water first. The dock and blue gate must sit on top of it.
+    open_(R(22, 10, 22, 22), -32, floor=WATER, wall='BWBANK', light=212, id=LAKE)
+    # Stop the dock just short of the floating deck.
     # Dock with a railing, the blue gate on its north side.
-    open_(R(20, 26, 5, 4), 8, floor=PLANK, wall=PLANK, light=210)
+    open_(R(20, 26, 4.25, 4), 8, floor=PLANK, wall=PLANK, light=210)
     for r in [R(20, 29.85, 5, .15), R(24.85, 28.6, .15, 1.4)]:
         open_(r, 48, floor='WFOAK', wall='BWFENC')
     open_(R(20, 25.85, 1, .15), 48, floor='WFOAK', wall='BWFENC')
@@ -122,7 +125,6 @@ def build(kit):
     obj(*T(21, 31), 2012)
 
     # ------------------------------------------------------------ the lake
-    open_(R(22, 10, 22, 22), -32, floor=WATER, wall='BWBANK', light=212, id=LAKE)
     open_(R(30, 16, 8, 8), 0, wall='BWBANK', light=216)                 # island
     open_(R(29.2, 20, .8, 1.1), 0, floor=PLANK, wall=PLANK)             # island landing
     open_(R(33.6, 22.6, 2.6, 1), 20, floor=PLANK, wall='BWHULL')        # the wrecked ranger boat
@@ -199,8 +201,8 @@ def build(kit):
     sign(U * 14, -U * 1, U * 14, -U * 4, 'BWROAD')
 
     # --------------------------------------------------------- the pontoon
-    stops = [(24.7, 27.6, 1), (27, 26.4, 0), (29.375, 24, 0), (29.375, 20.5, 1), (29.375, 25.4, 0), (41, 25.4, 0),
-             (42.375, 22.5, 1), (41, 25.6, 0), (27, 26.6, 0)]
+    stops = [(24.7, 27.6, 1), (27, 26.4, 0), (28.7, 24, 0), (28.7, 20.5, 1), (28.7, 25.4, 0), (41, 25.4, 0),
+             (42.5, 22.5, 1), (41, 25.6, 0), (27, 26.6, 0)]
     for k, (tx, ty, stop) in enumerate(stops):
         obj(*T(tx, ty), 9001, 0, id=850 + k, arg0=stop)
     obj(*T(24.7, 27.6), 12125, 0, arg0=850, arg1=len(stops))
