@@ -37,6 +37,7 @@ class Plan:
         self.k = kit
         self.tag = 1          # use-doors and hidden panels
         self.remote = 60      # shutters opened by a line special
+        self.pending = []     # doors and openings, laid last so no room covers them
 
     # ------------------------------------------------------------ geometry
     def layer(self, poly, z, c, light, floor, ceil, wall, **kw):
@@ -96,6 +97,7 @@ class Plan:
     def _gap(self, o, tx, ty, n, margin, depth):
         """The door opening across the wall line: o='h' runs along y=ty from
         tx to tx+n, o='v' along x=tx from ty to ty+n."""
+        margin = round(margin)
         if o == 'h':
             x0, x1 = round(T * tx) + margin, round(T * (tx + n)) - margin
             y = round(-T * ty)
@@ -107,22 +109,27 @@ class Plan:
     def opening(self, o, tx, ty, n, z, head, light, floor, ceil, wall, margin=16, **kw):
         """A doorless opening through the wall with a lintel at z+head."""
         g = self._gap(o, tx, ty, n, margin, WALL)
-        self.layer(g, z, z + head, light, floor, ceil, wall, **kw)
+        self.pending.append(lambda: self.layer(g, z, z + head, light, floor, ceil, wall, **kw))
         return g
 
     def door(self, o, tx, ty, n, z, tex, light=176, key=None, head=128, floor='RMDECK',
-             frame='RMPIPE', margin=16, tag=None):
+             frame='RMPIPE', margin=16, tag=None, width=None):
         """A Doom door in the wall: a 16-unit slab between two lintels, so it
         opens to a door-sized height whatever the rooms' ceilings are."""
         if key:
             tex, lock = KEYS[key]
+            width = width or 128     # key doors are one panel wide, as in Chapter 1
         else:
             lock = 0
+        if width:
+            margin = (n * T - width) / 2
         if tag is None:
             tag = self.tag
             self.tag += 1
-        self.layer(self._gap(o, tx, ty, n, margin, WALL + 8), z, z + head, light, floor, frame, frame)
-        self.layer(self._gap(o, tx, ty, n, margin, 8), z, z, light, floor, frame, tex, id=tag)
+        def lay():
+            self.layer(self._gap(o, tx, ty, n, margin, WALL + 8), z, z + head, light, floor, frame, frame)
+            self.layer(self._gap(o, tx, ty, n, margin, 8), z, z, light, floor, frame, tex, id=tag)
+        self.pending.append(lay)
         self.k.doors[tag] = (tex, lock)
         return tag
 
@@ -137,10 +144,18 @@ class Plan:
         """A hidden panel (flagged secret on the automap) that opens on use."""
         tag = self.tag
         self.tag += 1
-        self.layer(self._gap(o, tx, ty, n, margin, WALL + 8), z, z + head, light, 'RMDECK', wall, wall)
-        g = self._gap(o, tx, ty, n, margin, 8)
-        hidden_door(self.k.layer, self.k.doors, g.bounds, z, tag, hint, wall, light)
+        def lay():
+            self.layer(self._gap(o, tx, ty, n, margin, WALL + 8), z, z + head, light, 'RMDECK', wall, wall)
+            g = self._gap(o, tx, ty, n, margin, 8)
+            hidden_door(self.k.layer, self.k.doors, g.bounds, z, tag, hint, wall, light)
+        self.pending.append(lay)
         return tag
+
+    def flush(self):
+        """Lay the doors and openings, after every room."""
+        for f in self.pending:
+            f()
+        self.pending.clear()
 
     # ------------------------------------------------------- line specials
     def lines(self, poly, special, texture=None):

@@ -62,12 +62,12 @@ def terrazzo(name, base, chips, seed):
     col = ramp(.5 + (n - .5) * .4, base)
     r = np.random.default_rng(seed)
     yy, xx = np.mgrid[0:h, 0:w]
-    for _ in range(520):
+    for _ in range(700):
         cx, cy = r.random() * w, r.random() * h
-        rr = .6 + r.random() * 1.6
+        rr = .5 + r.random() * .8
         c = rgb(chips[r.integers(len(chips))])
         d = ((xx - cx + w / 2) % w - w / 2) ** 2 + ((yy - cy + h / 2) % h - h / 2) ** 2
-        col = np.where((d < rr * rr)[..., None], c * (.85 + .3 * r.random()), col)
+        col = np.where((d < rr * rr)[..., None], col * .45 + c * (.5 + .2 * r.random()), col)
     # brass divider strips every 64 and a polished sheen
     strip = (xx % 64 < 1) | (yy % 64 < 1)
     col = np.where(strip[..., None], ramp(.6 + 0 * n, S.BRASS), col)
@@ -644,3 +644,427 @@ def ohare():
     G.doom_hint(A.WALL, A.HINT)
     G.hint(A.WALL, A.GOLDHINT, 5)
     print("O'Hare art written")
+
+
+# --------------------------------------------------------------- Rosemont
+def marble(name, stops, vein, seed, w=64, h=64, size=64):
+    dist, tid = edge_distance(w, h, size, size)
+    n = noise(w, h, 3, seed, 6, .6)
+    v = np.abs(noise(w, h, (2, 3), seed + 1, 5) - .5)
+    veins = np.clip(1 - v * 14, 0, 1) ** 2
+    col = ramp(.55 + (n - .5) * .4 + tid_jitter(tid, seed, .1), stops)
+    col = col * (1 - veins[..., None] * .35) + rgb(vein) * veins[..., None] * .35
+    col = col * (1 - .35 * (dist < 1))[..., None]
+    yy, xx = np.mgrid[0:h, 0:w]
+    col = col * (1 + .1 * np.clip(1 - np.abs(((xx + yy) % 64) / 64 - .35) * 5, 0, 1))[..., None]
+    save(name, dither_tex(col * grime(w, h, seed + 2, .12)[..., None], seed, 4))
+
+
+def coffered(name, wood, seed):
+    im, d, k = big(64, 64, fill=wood)
+    W = 64 * k
+    dk = tuple(int(c * .55) for c in wood)
+    lt = tuple(min(255, int(c * 1.3)) for c in wood)
+    d.rectangle((0, 0, W, W), fill=dk)
+    d.rectangle((6 * k, 6 * k, 58 * k, 58 * k), fill=wood)
+    d.line((6 * k, 6 * k, 58 * k, 6 * k), fill=lt, width=2 * k)
+    d.line((6 * k, 6 * k, 6 * k, 58 * k), fill=lt, width=2 * k)
+    d.rectangle((14 * k, 14 * k, 50 * k, 50 * k), fill=(236, 226, 200))
+    d.ellipse((26 * k, 26 * k, 38 * k, 38 * k), fill=(255, 244, 210))
+    finish(shrink(im, 64, 64), name, .15, 4)
+
+
+def hotel_wall(name, paper, wood, seed, w=64, h=128):
+    """Walnut wainscot under damask wallpaper, a brass chair rail between."""
+    n = noise(w, h, 4, seed, 5)
+    yy, xx = np.mgrid[0:h, 0:w]
+    damask = (np.sin(xx / w * 4 * np.pi) * np.sin(yy / 32 * 2 * np.pi) + np.sin((xx + yy) / 11)) * .5
+    col = ramp(.5 + damask * .12 + (n - .5) * .15, paper)
+    wy = int(h * .62)
+    wood_t = .5 + (noise(w, h, (8, 1), seed + 1, 4) - .5) * .5
+    col[wy:] = ramp(wood_t[wy:], wood)
+    dist, _ = edge_distance(w, h - wy, 32, h - wy)
+    col[wy:] = col[wy:] * light(bevel(dist, 3), .9)[..., None] * (1 - .5 * (dist < 1))[..., None]
+    col[wy - 4:wy + 2] = ramp(np.array([.95, .8, .6, .4, .25, .1])[:, None] + 0 * n[:6], S.BRASS)
+    save(name, dither_tex(col * grime(w, h, seed + 3, .18, bottom=.2)[..., None], seed, 5))
+
+
+def elevator_doors(name, w=128, h=128, brass=True):
+    im, d, k = big(w, h, fill=(60, 50, 40))
+    W, H = w * k, h * k
+    face = (190, 150, 80) if brass else (150, 156, 162)
+    d.rectangle((0, 0, W, 10 * k), fill=(40, 34, 30))
+    d.rectangle((0, 10 * k, W, H), fill=(40, 34, 30))
+    for x0 in (8 * k, W // 2 + 2 * k):
+        d.rectangle((x0, 16 * k, x0 + W // 2 - 10 * k, H), fill=face)
+        for i in range(0, W // 2 - 10 * k, 3 * k):
+            d.line((x0 + i, 16 * k, x0 + i, H), fill=tuple(int(c * (.9 + .1 * ((i // k) % 2))) for c in face), width=k)
+    d.line((W // 2, 16 * k, W // 2, H), fill=(20, 16, 12), width=k)
+    d.rectangle((W // 2 - 14 * k, 3 * k, W // 2 + 14 * k, 8 * k), fill=(10, 10, 10))
+    d.text((W // 2, 5.5 * k), '14', font=S.fit('14', 5 * k, 20 * k), fill=(255, 120, 40), anchor='mm')
+    finish(shrink(im, w, h), name, .15, 4)
+
+
+def car_panel(name, w=64, h=128):
+    im, d, k = big(w, h, fill=(150, 156, 162))
+    W, H = w * k, h * k
+    d.rectangle((14 * k, 30 * k, 50 * k, 100 * k), fill=(40, 42, 46), outline=(200, 200, 204), width=k)
+    for i, lab in enumerate(['14', 'L', 'B']):
+        y = (40 + i * 20) * k
+        d.ellipse((24 * k, y, 40 * k, y + 16 * k), fill=(230, 200, 120) if lab == '14' else (180, 180, 184))
+        d.text((32 * k, y + 8 * k), lab, font=S.fit(lab, 8 * k, 14 * k), fill=(20, 20, 20), anchor='mm')
+    d.text((32 * k, 104 * k), 'SERVICE', font=S.fit('SERVICE', 6 * k, 40 * k), fill=(30, 30, 30), anchor='mm')
+    finish(shrink(im, w, h), name, .15, 4)
+
+
+def suite_wall(name, w=128, h=192):
+    """Floor 14: smoky glass and lacquer, purple party light, a neon sign."""
+    im, d, k = big(w, h, fill=(26, 18, 34))
+    W, H = w * k, h * k
+    for x in range(0, W, 32 * k):
+        d.rectangle((x + k, 0, x + 31 * k, H), fill=(36, 24, 48))
+        d.line((x + 2 * k, 0, x + 2 * k, H), fill=(70, 50, 90), width=k)
+    d.rectangle((0, H - 20 * k, W, H), fill=(14, 10, 18))
+    d.rectangle((0, 40 * k, W, 44 * k), fill=(200, 60, 200))
+    d.rectangle((0, 41 * k, W, 43 * k), fill=(255, 200, 255))
+    im = im.filter(ImageFilter.GaussianBlur(k * .5))
+    finish(shrink(im, w, h), name, .2, 4)
+
+
+def tower(name, w=128, h=256):
+    """Hotel tower facade at night: precast bands, lit and dark windows."""
+    import random
+    rr = random.Random(seed_of(name))
+    im, d, k = big(w, h, fill=(70, 66, 62))
+    W, H = w * k, h * k
+    for y in range(0, H, 16 * k):
+        d.rectangle((0, y, W, y + 4 * k), fill=(110, 104, 96))
+        for x in range(0, W, 16 * k):
+            lit = rr.random() < .35
+            d.rectangle((x + 2 * k, y + 6 * k, x + 14 * k, y + 14 * k),
+                        fill=(250, 210, 140) if lit else (24, 28, 38))
+    finish(shrink(im, w, h), name, .2, 5)
+
+
+def bong(name, part):
+    """The giant bong in green glass: chamber with murky water and bubbles,
+    a long tube with a shine and a rubber grommet, a dark base."""
+    import random
+    rr = random.Random(420)
+    if part == 'base':
+        im, d, k = big(64, 8, fill=(20, 20, 24))
+        finish(shrink(im, 64, 8), name, .1, 3)
+        return
+    if part == 'top':
+        im, d, k = big(64, 64, fill=(40, 120, 70))
+        for _ in range(30):
+            x, y = rr.randrange(64 * k), rr.randrange(64 * k)
+            d.ellipse((x, y, x + 3 * k, y + 3 * k), fill=(120, 220, 160))
+        finish(shrink(im, 64, 64), name, .1, 3, edge_light=False)
+        return
+    h = 48 if part == 'chamber' else 136
+    im, d, k = big(64, h, fill=(30, 110, 60))
+    W, H = 64 * k, h * k
+    for x in range(W):
+        t = x / W
+        g = .55 + .45 * np.sin(t * np.pi)
+        d.line((x, 0, x, H), fill=(int(40 * g), int(150 * g), int(80 * g)))
+    d.rectangle((10 * k, 0, 14 * k, H), fill=(190, 255, 210))
+    if part == 'chamber':
+        d.rectangle((0, 16 * k, W, H), fill=(60, 90, 40))
+        for _ in range(26):
+            x, y = rr.randrange(W), rr.randrange(18 * k, H)
+            r = rr.randint(1, 3) * k
+            d.ellipse((x - r, y - r, x + r, y + r), outline=(200, 240, 200), width=k // 2 + 1)
+    else:
+        d.rectangle((0, 0, W, 8 * k), fill=(30, 30, 30))
+        d.rectangle((0, 70 * k, W, 76 * k), fill=(220, 220, 220))
+        d.text((W // 2, 100 * k), '420', font=S.fit('420', 14 * k, 40 * k), fill=(240, 240, 240), anchor='mm')
+    finish(shrink(im, 64, h), name, .08, 3, edge_light=False)
+
+
+def convention_carpet(name, seed):
+    w = h = 64
+    yy, xx = np.mgrid[0:h, 0:w]
+    a = np.sin(xx / w * 2 * np.pi * 2) + np.cos(yy / h * 2 * np.pi * 2)
+    b = np.sin((xx + yy) / w * 2 * np.pi * 3)
+    idx = np.digitize(a + .6 * b, [-1.2, -.3, .5, 1.3])
+    pal = [rgb(c) for c in ('180c22', '2a163c', '143e44', '6a5420', '4a1828')]
+    fine = grain(w, h, seed)
+    col = np.choose(idx[..., None], pal) * (.85 + .25 * fine[..., None])
+    col = col * grime(w, h, seed + 1, .25)[..., None]
+    save(name, dither_tex(col, seed, 4))
+
+
+def fabric_wall(name, stops, seed, w=64, h=128):
+    n = noise(w, h, (8, 2), seed, 4)
+    fine = grain(w, h, seed)
+    weave = ((np.arange(w)[None, :] % 2) ^ (np.arange(h)[:, None] % 2)) * .06
+    col = ramp(.5 + (n - .5) * .25 + (fine - .5) * .15 + weave, stops)
+    dist, _ = edge_distance(w, h, 64, 128)
+    col = col * light(bevel(dist, 3), .9)[..., None] * (1 - .55 * (dist < 1))[..., None]
+    save(name, dither_tex(col * grime(w, h, seed + 2, .2, bottom=.3)[..., None], seed, 4))
+
+
+def banner(name, w=256, h=96):
+    im, d, k = big(w, h, fill=(18, 28, 70))
+    W, H = w * k, h * k
+    d.rectangle((0, 0, W, 6 * k), fill=(200, 160, 60))
+    d.rectangle((0, H - 6 * k, W, H), fill=(200, 160, 60))
+    d.text((W // 2, 30 * k), 'REGIONAL KICKOFF', font=S.fit('REGIONAL KICKOFF', 30 * k, W - 24 * k), fill=(250, 250, 250), anchor='mm')
+    d.text((W // 2, 60 * k), '2002', font=S.fit('2002', 22 * k, 120 * k), fill=(240, 200, 70), anchor='mm')
+    d.text((W // 2, 82 * k), 'SYNERGY  /  ACCOUNTABILITY  /  RESULTS', font=S.fit('SYNERGY  /  ACCOUNTABILITY  /  RESULTS', 9 * k, W - 30 * k), fill=(170, 190, 230), anchor='mm')
+    finish(shrink(im, w, h), name, .1, 3)
+
+
+def booth_back(name, title, sub, bg, fg, w=128, h=120):
+    im, d, k = big(w, h, fill=bg)
+    W, H = w * k, h * k
+    for y in range(H):
+        t = y / H
+        d.line((0, y, W, y), fill=tuple(int(c * (1.15 - .4 * t)) for c in bg))
+    d.rectangle((0, 0, W, 4 * k), fill=(150, 150, 156))
+    d.text((W // 2, 36 * k), title, font=S.fit(title, 26 * k, W - 12 * k), fill=fg, anchor='mm')
+    d.text((W // 2, 62 * k), sub, font=S.fit(sub, 11 * k, W - 16 * k), fill=(240, 240, 240), anchor='mm')
+    d.rectangle((8 * k, 76 * k, W - 8 * k, 78 * k), fill=fg)
+    d.rectangle((0, H - 30 * k, W, H), fill=(30, 30, 40))
+    finish(shrink(im, w, h), name, .15, 4)
+
+
+def contractor(name, w=128, h=120):
+    """The contractor-supply booth: pegboard of tools and the nail gun ad."""
+    im, d, k = big(w, h, fill=(170, 130, 80))
+    W, H = w * k, h * k
+    for x in range(4 * k, W, 6 * k):
+        for y in range(30 * k, H - 30 * k, 6 * k):
+            d.ellipse((x, y, x + k, y + k), fill=(110, 80, 50))
+    d.rectangle((0, 0, W, 26 * k), fill=(220, 120, 20))
+    d.text((W // 2, 13 * k), 'MIDWEST CONTRACTOR SUPPLY', font=S.fit('MIDWEST CONTRACTOR SUPPLY', 12 * k, W - 10 * k), fill=(20, 20, 20), anchor='mm')
+    for i, x in enumerate(range(12, 120, 22)):
+        d.rectangle((x * k, 40 * k, (x + 14) * k, 46 * k), fill=(40, 40, 44))
+        d.rectangle(((x + 10) * k, 46 * k, (x + 14) * k, 62 * k), fill=(200, 40, 30) if i % 2 else (230, 180, 20))
+    d.text((W // 2, 78 * k), 'NAIL GUN DEMO TODAY', font=S.fit('NAIL GUN DEMO TODAY', 11 * k, W - 16 * k), fill=(250, 250, 240), anchor='mm')
+    d.rectangle((0, H - 30 * k, W, H), fill=(30, 30, 40))
+    finish(shrink(im, w, h), name, .2, 4)
+
+
+def vegas(name, w=128, h=128):
+    im, d, k = big(w, h, fill=(20, 10, 30))
+    W, H = w * k, h * k
+    for x in range(0, W, 10 * k):
+        for y in (4 * k, H - 8 * k):
+            d.ellipse((x + 2 * k, y, x + 6 * k, y + 4 * k), fill=(255, 220, 120))
+    d.text((W // 2, 34 * k), 'WIN A TRIP', font=S.fit('WIN A TRIP', 22 * k, W - 16 * k), fill=(255, 80, 200), anchor='mm')
+    d.text((W // 2, 64 * k), 'TO VEGAS!', font=S.fit('TO VEGAS!', 26 * k, W - 16 * k), fill=(255, 220, 60), anchor='mm')
+    d.text((W // 2, 92 * k), 'DROP YOUR CARD HERE', font=S.fit('DROP YOUR CARD HERE', 9 * k, W - 24 * k), fill=(200, 220, 255), anchor='mm')
+    finish(shrink(im, w, h), name, .15, 4, edge_light=False)
+
+
+def screen(name, w=512, h=288):
+    """The keynote screen: Regional live by video link from HQ, a slide
+    behind him, the event logo along the bottom."""
+    im, d, k = big(w, h, k=2, fill=(10, 14, 30))
+    W, H = w * k, h * k
+    d.rectangle((8 * k, 8 * k, W - 8 * k, H - 8 * k), fill=(24, 40, 90))
+    for y in range(8 * k, H - 8 * k):
+        t = (y - 8 * k) / (H - 16 * k)
+        d.line((8 * k, y, W - 8 * k, y), fill=(int(20 + 30 * t), int(40 + 30 * t), int(100 + 40 * t)))
+    # Regional: a silhouette in a suit at a desk with the flag behind him.
+    cx = int(W * .34)
+    d.rectangle((cx - 70 * k, 70 * k, cx + 70 * k, 200 * k), fill=(140, 30, 40))
+    for i in range(7):
+        d.rectangle((cx - 70 * k, (70 + i * 18) * k, cx + 70 * k, (79 + i * 18) * k), fill=(230, 230, 230) if i % 2 else (160, 30, 40))
+    d.rectangle((cx - 70 * k, 70 * k, cx - 10 * k, 130 * k), fill=(30, 50, 120))
+    d.ellipse((cx - 34 * k, 96 * k, cx + 34 * k, 172 * k), fill=(226, 180, 150))
+    d.rectangle((cx - 34 * k, 94 * k, cx + 34 * k, 118 * k), fill=(120, 110, 100))
+    d.polygon([(cx - 90 * k, 280 * k), (cx - 60 * k, 180 * k), (cx + 60 * k, 180 * k), (cx + 90 * k, 280 * k)], fill=(30, 34, 44))
+    d.polygon([(cx - 12 * k, 180 * k), (cx + 12 * k, 180 * k), (cx, 230 * k)], fill=(240, 240, 240))
+    d.polygon([(cx - 5 * k, 186 * k), (cx + 5 * k, 186 * k), (cx + 7 * k, 228 * k), (cx - 7 * k, 228 * k)], fill=(180, 20, 30))
+    d.rectangle((cx - 120 * k, 236 * k, cx + 120 * k, 280 * k), fill=(70, 46, 30))
+    d.rectangle((16 * k, 16 * k, 96 * k, 36 * k), fill=(200, 20, 20))
+    d.text((56 * k, 26 * k), 'LIVE', font=S.fit('LIVE', 14 * k, 60 * k), fill=(255, 255, 255), anchor='mm')
+    d.text((cx, 50 * k), 'REGIONAL  /  LIVE FROM HQ', font=S.fit('REGIONAL  /  LIVE FROM HQ', 16 * k, 260 * k), fill=(240, 240, 240), anchor='mm')
+    sx = int(W * .72)
+    d.rectangle((sx - 120 * k, 40 * k, sx + 120 * k, 230 * k), fill=(245, 245, 240))
+    d.text((sx, 62 * k), 'Q3 TARGETS', font=S.fit('Q3 TARGETS', 20 * k, 200 * k), fill=(20, 30, 80), anchor='mm')
+    for i, (lab, v) in enumerate([('SYNERGY', 140), ('HEADCOUNT', 60), ('RESULTS', 180), ('LARRY', 20)]):
+        y = (90 + i * 32) * k
+        d.text((sx - 112 * k, y + 10 * k), lab, font=S.fit(lab, 12 * k, 90 * k), fill=(30, 30, 40), anchor='lm')
+        d.rectangle((sx - 10 * k, y, sx - 10 * k + v * k, y + 20 * k), fill=(200, 40, 40) if lab == 'LARRY' else (40, 90, 180))
+    d.rectangle((8 * k, H - 40 * k, W - 8 * k, H - 8 * k), fill=(10, 16, 50))
+    d.text((W // 2, H - 24 * k), 'REGIONAL KICKOFF 2002   /   ROSEMONT, ILLINOIS', font=S.fit('REGIONAL KICKOFF 2002   /   ROSEMONT, ILLINOIS', 16 * k, W - 40 * k), fill=(240, 200, 70), anchor='mm')
+    finish(shrink(im, w, h), name, .05, 3, edge_light=False)
+
+
+def lane(name, seed):
+    w = h = 64
+    n = noise(w, h, 4, seed, 5)
+    col = ramp(.5 + (n - .5) * .35, ['3a3a38', '5c5a56', '7c7a74', '9a968e'])
+    yy, xx = np.mgrid[0:h, 0:w]
+    stripe = ((xx + yy) % 32) < 12
+    m = (yy < 6) | (yy > 57)
+    col = np.where(m[..., None], np.where(stripe[..., None], rgb('e0b020'), rgb('141414')), col)
+    wear = noise(w, h, 8, seed + 1, 3)
+    col = col * (1 - .25 * np.clip((wear - .6) * 4, 0, 1))[..., None]
+    save(name, dither_tex(col, seed, 5))
+
+
+def trailer(name, inside=False, w=128, h=128):
+    im, d, k = big(w, h, fill=(226, 226, 222) if not inside else (130, 96, 60))
+    W, H = w * k, h * k
+    if inside:
+        for x in range(0, W, 8 * k):
+            d.line((x, 0, x, H), fill=(90, 64, 40), width=k)
+        finish(shrink(im, w, h), name, .3, 5)
+        return
+    for x in range(0, W, 16 * k):
+        d.line((x, 0, x, H), fill=(190, 190, 186), width=k)
+    d.rectangle((0, H - 10 * k, W, H), fill=(60, 60, 64))
+    d.rectangle((0, H - 18 * k, W, H - 15 * k), fill=(200, 40, 30))
+    d.text((W // 2, H // 2), 'EXPO FREIGHT', font=S.fit('EXPO FREIGHT', 14 * k, W - 20 * k), fill=(40, 60, 120), anchor='mm')
+    finish(shrink(im, w, h), name, .3, 5)
+
+
+def trailer_door(name, w=128, h=104):
+    im, d, k = big(w, h, fill=(214, 214, 210))
+    W, H = w * k, h * k
+    d.line((W // 2, 0, W // 2, H), fill=(80, 80, 80), width=2 * k)
+    for x in (W // 4, 3 * W // 4):
+        d.rectangle((x - 2 * k, 6 * k, x + 2 * k, H - 6 * k), fill=(140, 140, 146))
+        d.rectangle((x - 6 * k, H // 2 - 4 * k, x + 6 * k, H // 2 + 4 * k), fill=(90, 90, 96))
+    d.rectangle((W // 2 + 4 * k, H // 2 - 14 * k, W // 2 + 14 * k, H // 2 - 4 * k), fill=(200, 160, 40))
+    finish(shrink(im, w, h), name, .35, 5)
+
+
+def kitchen_wall(name, seed, w=64, h=128):
+    dist, tid = edge_distance(w, h, 16, 8, stagger=8)
+    n = noise(w, h, 4, seed, 4)
+    col = ramp(.75 + (n - .5) * .12 + tid_jitter(tid, seed, .05), ['5a5c5c', 'a8aca8', 'd6dad4', 'f0f2ec', 'ffffff'])
+    col = col * light(bevel(dist, 1.5), .8)[..., None] * (1 - .45 * (dist < 1))[..., None]
+    col[h - 40:] = ramp(.5 + noise(w, 40, (1, 16), seed + 1, 3) * .4, STEEL)
+    save(name, dither_tex(col * grime(w, h, seed + 2, .25, bottom=.35)[..., None], seed, 4))
+
+
+def griddle(name, seed):
+    w = h = 64
+    n = noise(w, h, 4, seed, 5)
+    yy, xx = np.mgrid[0:h, 0:w]
+    heat = .5 + .5 * np.sin(xx / w * 2 * np.pi) * np.sin(yy / h * 2 * np.pi)
+    col = ramp(.25 + (n - .5) * .25 + heat * .25, ['0a0808', '2a1c16', '4a3024', '8a4a26', 'e07a30', 'ffd080'])
+    grease = noise(w, h, 8, seed + 3, 3)
+    col = col * (1 + .25 * np.clip((grease - .6) * 4, 0, 1))[..., None]
+    col[:2] = ramp(np.full((2, w), .7), STEEL)
+    save(name, dither_tex(col, seed, 5))
+
+
+def lectern(name):
+    im, d, k = big(64, 80, fill=(70, 46, 30))
+    W, H = 64 * k, 80 * k
+    d.rectangle((8 * k, 10 * k, W - 8 * k, H), fill=(90, 60, 40))
+    d.ellipse((20 * k, 22 * k, 44 * k, 46 * k), fill=(200, 160, 60))
+    d.text((32 * k, 34 * k), 'RK', font=S.fit('RK', 10 * k, 18 * k), fill=(60, 30, 10), anchor='mm')
+    finish(shrink(im, 64, 80), name, .2, 4)
+
+
+def forklift():
+    """Yellow sit-down forklift, side on: mast and forks, overhead guard,
+    counterweight, black tires. Painted at 4x and shrunk to a sprite."""
+    from PIL import Image as I
+    k = 4
+    W, H = 112, 96
+    im = I.new('RGBA', (W * k, H * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    Y = (236, 186, 30, 255)
+    Yd = (170, 124, 16, 255)
+    blk = (24, 24, 26, 255)
+    d.rectangle((6 * k, 8 * k, 12 * k, 86 * k), fill=(70, 72, 78, 255))           # mast
+    d.rectangle((14 * k, 8 * k, 18 * k, 86 * k), fill=(90, 92, 98, 255))
+    d.rectangle((0, 78 * k, 30 * k, 82 * k), fill=(120, 120, 126, 255))             # forks
+    d.rectangle((0, 70 * k, 3 * k, 82 * k), fill=(120, 120, 126, 255))
+    d.rounded_rectangle((18 * k, 40 * k, 98 * k, 80 * k), radius=6 * k, fill=Y)     # body
+    d.rectangle((70 * k, 36 * k, 106 * k, 80 * k), fill=Yd)                          # counterweight
+    for x in (34, 92):
+        d.line((x * k, 10 * k, x * k, 44 * k), fill=blk, width=3 * k)                # guard posts
+    d.rectangle((30 * k, 8 * k, 96 * k, 12 * k), fill=blk)
+    d.rectangle((48 * k, 26 * k, 62 * k, 44 * k), fill=(40, 40, 46, 255))            # seat
+    d.rectangle((40 * k, 32 * k, 44 * k, 44 * k), fill=blk)                          # wheel
+    d.ellipse((80 * k, 2 * k, 88 * k, 8 * k), fill=(255, 140, 20, 255))              # beacon
+    for x, r in ((34, 13), (86, 11)):
+        d.ellipse(((x - r) * k, (82 - r) * k, (x + r) * k, (82 + r) * k), fill=blk)
+        d.ellipse(((x - r // 2) * k, (82 - r // 2) * k, (x + r // 2) * k, (82 + r // 2) * k), fill=(150, 150, 150, 255))
+    d.text((70 * k, 60 * k), 'DOCK 4', font=S.fit('DOCK 4', 8 * k, 30 * k), fill=(30, 30, 30, 255), anchor='mm')
+    a = np.asarray(im, float)
+    lum = a[..., :3].mean(2) / 255
+    a[..., :3] *= np.clip(light(S.blur(lum, 2) * 1.2, .9, wrap=False), .6, 1.4)[..., None]
+    sprite = I.fromarray(np.uint8(np.clip(a, 0, 255)), 'RGBA').resize((W, H), I.LANCZOS)
+    G.save_sprite(sprite, 'C2FKA0', 96)
+
+
+def rosemont():
+    import rosemontart as A
+    tower(A.HOTELOUT)
+    tower(A.TOWER)
+    marble(A.MARBLE, ['6a5c4c', 'a89478', 'd2c2a4', 'ece0c8', 'fff8ea'], '6a5040', 2002)
+    coffered(A.LOBBYCEIL, (120, 78, 44), 2002)
+    hotel_wall(A.WALL, ['3a1418', '62222a', '8a3a3e', 'a85a50'], ['1a0c06', '3a2010', '5a3418', '7a4a24'], 2003)
+    marble(A.FOUNTAIN, ['3c3a36', '6e6a62', '9a948a', 'c4bcae'], '2c2a26', 2004, size=32)
+    S.speckle_floor(A.DESKTOP, ['14141a', '24242c', '34343e', '4a4a54'], ['b0a890', 'e0d8c8', '806040'], 2005)
+    S.planks(A.DESK, ['1a0c06', '3a2010', '5a3418', '7a4a24', '9a6234'], 2006, width=16)
+    S.tufted(A.SOFA, 2007, ['200a0c', '481418', '702028', '983040'])
+    S.tufted(A.SOFATOP, 2008, ['200a0c', '481418', '702028', '983040'])
+    elevator_doors(A.ELEVATOR)
+    counter_front(A.BARFRONT, (110, 70, 30), logo='LOBBY BAR')
+    S.speckle_floor(A.CARFLOOR, ['1a1a1e', '2a2a30', '3a3a42', '50505a'], ['909098'], 2009)
+    stainless(A.CARCEIL, 2010)
+    stainless(A.CARWALL, 2011, w=64, h=128, ribs=True)
+    car_panel(A.CARPANEL)
+    elevator_doors(A.SVCDOOR, 128, 128, brass=False)
+    S.carpet(A.SUITEFLOOR, ['0c0610', '1c0e24', '2c1638', '402050', '5a2e6e'], 2012)
+    flat_black(A.SUITECEIL)
+    suite_wall(A.SUITEWALL)
+    stainless(A.TUBSIDE, 2013)
+    bong(A.BONGBASE, 'base')
+    bong(A.BONGCHAMBER, 'chamber')
+    bong(A.BONGTOP, 'top')
+    bong(A.BONGTUBE, 'tube')
+    glass_door(A.REVOLVE, tint=(60, 50, 30))
+    convention_carpet(A.HALLCARPET, 2014)
+    fabric_wall(A.HALLWALL, ['2a2420', '4a4038', '6a5c50', '8a7a6a', 'a89886'], 2015)
+    counter_front(A.REGDESK, (40, 60, 140), logo='REGISTRATION')
+    banner(A.BANNER)
+    S.speckle_floor(A.EXPOFLOOR, ['4a4844', '625e58', '7a766e', '928c82'], ['3a3a3a', 'b0aca4'], 2016, size=64)
+    S.metal_panels(A.TRUSS, ['08090c', '1a1e26', '2e3440', '4a5260', '7a8494'], 2017, pw=64, ph=32, rivets=False)
+    wall_panels(A.EXPOWALL, ['2e2e30', '5a5a5c', '828280', 'a8a8a4', 'cacac4'], 2018, w=128, h=128, pw=128, ph=64, kick=STEEL)
+    S.carpet(A.BOOTHCARPET, ['08142c', '102448', '1a346a', '284a8a', '3a64aa'], 2019)
+    fabric_wall(A.DRAPE, ['0a1430', '142450', '1e3470', '2c4890', '4060b0'], 2020, w=64, h=64)
+    booth_back(A.B1, 'MIDWEST PAYROLL', 'Payroll the way it should be', (20, 60, 120), (250, 210, 60))
+    booth_back(A.B2, 'SHIFTPRO', 'Scheduling for the floor', (120, 20, 30), (250, 250, 250))
+    booth_back(A.B3, 'BREAKROOM PLUS', 'Coffee. Vending. Morale.', (30, 90, 50), (250, 230, 160))
+    booth_back(A.B4, 'SYNERGY SOLUTIONS', 'Consultants since 1997', (60, 40, 90), (180, 230, 255))
+    contractor(A.CONTRACTOR)
+    vegas(A.VEGAS)
+    G.doom_hint(A.VEGAS, A.VEGASHINT)
+    S.carpet(A.VEGASIN, ['200408', '400a14', '601420', '802030'], 2021)
+    fabric_wall(A.TABLESKIRT, ['040814', '0a1430', '142450', '1e3470', '2c4890'], 2022, w=64, h=64)
+    fabric_wall(A.TABLECLOTH, ['807460', 'b8ac94', 'e0d8c4', 'f8f4ea', 'ffffff'], 2023, w=64, h=64)
+    lane(A.LANE, 2024)
+    trailer(A.TRAILER)
+    trailer(A.TRAILERIN, inside=True)
+    trailer_door(A.TRAILERDOOR)
+    S.carpet(A.BALLCARPET, ['1a0408', '3a0a12', '5a121c', '7a1c26', 'a08030'], 2025)
+    coffered(A.BALLCEIL, (180, 150, 100), 2026)
+    hotel_wall(A.BALLWALL, ['2a2418', '4a4028', '6a5c3a', '8a7a50'], ['1a0c06', '3a2010', '5a3418', '7a4a24'], 2027)
+    flat_black(A.STAGE)
+    fabric_wall(A.STAGEFRONT, ['040406', '0c0c10', '16161c', '22222a'], 2028, w=64, h=32)
+    screen(A.SCREEN)
+    lectern(A.LECTERN)
+    S.floor_tiles(A.QUARRY, ['3a120a', '6a2414', '8a3a22', 'a85234', 'c07050'], '2a1a14', size=16, seed=2029)
+    kitchen_wall(A.KITCHENWALL, 2030)
+    plain_door(A.KITCHENDOOR, 'KITCHEN', (160, 164, 170), w=128)
+    griddle(A.GRIDDLE, 2031)
+    stainless(A.HOOD, 2032, ribs=True)
+    G.hint(A.HALLWALL, A.GOLDHINT, 6)
+    for name, text, accent, width in A.SIGNS:
+        band(name, text, accent, width)
+    forklift()
+    print('Rosemont art written')

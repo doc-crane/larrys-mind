@@ -9,7 +9,7 @@ and C concourses joined by the neon tunnel. Escalators climb out of baggage
 claim, and the jet bridge stairs at Gate C17 come back down to the ramp.
 """
 from floorplan import Plan, P, T, E, trect
-from secret import gold_room, lift
+from secret import gold_room, lift, OWN_WALLS
 from hazards import scroll_floor, risers
 import ohareart as A
 
@@ -52,12 +52,14 @@ def build(kit):
     p.block(43.4, 33.9, 44.2, 35.1, 120, A.JETTOP, A.JETTAIL, light=182)
     for y0, y1 in [(32.3, 33.1), (35.9, 36.7)]:
         p.block(47.4, y0, 49.0, y1, 56, A.JETTOP, A.ENGINE, light=176)
+        p.thing(47.25, (y0 + y1) / 2, 12130, 180)
     # Secret 4: up the airstairs at the nose and through the forward door.
     for i, y in enumerate((31.6, 31.95, 32.3, 32.65)):
         p.area(52.0, y, 53.0, y + .35, 18 * (i + 1), 512, 176, A.STEP, SKY, A.AIRSTAIR)
     for x0, x1 in [(51.85, 52.0), (53.0, 53.15)]:
         p.area(x0, 31.6, x1, 33.0, 104, 512, 176, A.STEP, SKY, A.AIRSTAIR)
     p.area(52.0, 33.0, 53.0, 33.4, 72, 136, 150, A.CABINF, A.CABIN, A.JET)
+    OWN_WALLS.add(A.COCKPIT)
     p.area(51.0, 33.4, 53.8, 35.4, 72, 136, 150, A.CABINF, A.CABIN, A.COCKPIT, special=1024)
     p.thing(52.6, 34.6, 2019)
     # Tug and bag carts by the nose. The Tec-9 lies beside the tug.
@@ -70,8 +72,8 @@ def build(kit):
     p.rooms([(6, 24, 18, 9), (2, 27, 4, 6)], LOW, 232, 194, A.TERRAZZO, A.CEIL, A.WALL)
     p.hanging(10, 24.35, 16, 24.45, A.SIGN_TICKET_UP)
     # Doors 1 and 2 from the curb.
-    p.door('h', 9, 33, 3, LOW, A.GLASS, 190)
-    p.door('h', 19, 33, 3, LOW, A.GLASS, 190)
+    p.door('h', 9, 33, 3, LOW, A.GLASS, 190, frame=A.WALL, width=256)
+    p.door('h', 19, 33, 3, LOW, A.GLASS, 190, frame=A.WALL, width=256)
     # Three carousels: a stainless hub inside a moving ring. The ring is four
     # conveyor strips running clockwise, so it carries bags, players and
     # anything else round the loop.
@@ -105,6 +107,8 @@ def build(kit):
     # ... with a wired window into Baggage Makeup.
     p.area(28 - E, 29.4, 28 + E, 30.6, 48, 104, 168, A.CONC, A.CONC, A.WIRE)
 
+    # The ticketing hall upstairs (furnished below); the escalators cut into it.
+    p.room(2, 13, 22, 10, UP, 416, 200, A.TERRAZZO, A.CEIL, A.WALL)
     # Escalators to ticketing: the west lane runs up, the east lane down.
     # Treads, risers and handrails move with the belt (like Woodfield's).
     ESC_UP, ESC_DN, RAIL_UP, RAIL_DN = 90, 91, 92, 93
@@ -130,7 +134,6 @@ def build(kit):
         obj(*P(x, 20.75), 12071 if up else 12070, ang)
 
     # ---------------------------------------------------------- ticketing
-    p.room(2, 13, 22, 10, UP, 416, 200, A.TERRAZZO, A.CEIL, A.WALL)
     # Glass balustrade round the escalator well.
     p.area(9.9, top, 10.15, 23 - E, UP + 44, 416, 190, 'LMHAND', A.CEIL, 'WFRAIL')
     p.area(15.85, top, 16.1, 23 - E, UP + 44, 416, 190, 'LMHAND', A.CEIL, 'WFRAIL')
@@ -174,7 +177,7 @@ def build(kit):
 
     # -------------------------------------------------------- Concourse B
     p.room(32, 2, 6, 21, UP, 352, 196, A.CARPET, A.CEIL, A.WALL)
-    p.door('v', 32, 15, 3, UP, A.GLASS, 200)
+    p.door('v', 32, 15, 3, UP, A.GLASS, 200, frame=A.WALL, width=256)
     p.hanging(33, 14.5, 37, 14.6, A.SIGN_B)
     p.thing(33.5, 4.6, 82)
     for y in (6.5, 16.5):
@@ -232,12 +235,12 @@ def build(kit):
         p.block(43.6, y, 46.2, y + .6, UP + 32, A.SEAT, A.SEATS)
     p.block(46.6, 26.2, 47.6, 26.8, UP + 44, A.COUNTERTOP, A.PODIUM, light=220)
     p.thing(47.1, 26.5, 6)
-    p.door('h', 45, 28, 2, UP, A.JETDOOR, 200, margin=12)
+    p.door('h', 45, 28, 2, UP, A.JETDOOR, 200, frame=A.WALL, width=128)
     p.room(45, 28, 2, 3, LOW, 320, 160, A.STEP, A.CONC, A.AIRSTAIR)
     for i in range(16):
         y0 = 28 + E + i * ((3 - 2 * E) / 16)
         p.area(45 + E, y0, 47 - E, y0 + (3 - 2 * E) / 16, UP - 8 * i, 320, 168 - i, A.STEP, A.CONC, A.AIRSTAIR)
-    p.door('h', 45, 31, 2, LOW, None, 180, key='yellow', margin=12)
+    p.door('h', 45, 31, 2, LOW, None, 180, key='yellow')
 
     # ---------------------------------------------------- Baggage Makeup
     p.room(28, 23, 10, 8, LOW, 192, 160, A.CONC, A.CONC, A.MAKEUP)
@@ -250,11 +253,11 @@ def build(kit):
     p.layer(p._gap('h', 36, 31, 2, 26, 12), 24, 96, 170, A.BELT, A.CONC, A.CONC)
     p.door('h', 30, 31, 3, LOW, None, 176, key='red')
     # Service lane exit: the valet stand by the moved Tempo.
-    p.area(32.6, 37.6, 34.4, 38 - E, LOW, 120, 200, A.CONC, A.CONC, A.CONC)
-    p.face(32.6, 37.6, 34.4, 37.6, 'RMEXIT', 243)
+    p.area(33.25, 37.6, 33.75, 38 - E, LOW, 128, 200, A.CONC, A.CONC, A.CONC)
+    p.face(33.25, 37.6, 33.75, 37.6, 'RMEXIT', 243)
     obj(*P(33.5, 36.6), 12077, 0)
     obj(*P(11.5, 36.3), 12077, 0)
-    obj(*P(6, 34.0), 1, 90)
+    obj(*P(10.5, 34.35), 1, 90)
 
     # ----------------------------------------------------------- the cast
     RC, CG, GU, SL, SD, FR, WL, DM = 12100, 12101, 12103, 12001, 12003, 12004, 12005, 12107
@@ -280,3 +283,4 @@ def build(kit):
                       (37, 31.8, 2049), (29, 30.2, 2012), (3.5, 22, 2008), (15.5, 31.5, 2011), (54, 4.5, 2007),
                       (9.0, 29.6, 2001)]:
         p.thing(tx, ty, t)
+    p.flush()
