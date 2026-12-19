@@ -3,6 +3,7 @@ version "4.10"
 #include "scripts/intermission.zs"
 #include "scripts/chapter2.zs"
 #include "scripts/c2hints.zs"
+#include "scripts/terminals.zs"
 class MesaRanger : DoomPlayer {
  Default {
   Player.StartItem "Shotgun";
