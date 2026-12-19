@@ -148,7 +148,7 @@ for p in Path("Engine").rglob("*"):
  if p.is_file() and (p.parent.name in ('Freedoom','fm_banks','soundfonts') or p.name in ('licenses.zip','uzdoom.exe','updater.exe','libcurl-x64.dll','sndfile.dll','soft_oal.dll','brightmaps.pk3','game_support.pk3','game_widescreen_gfx.pk3','lights.pk3','uzdoom.pk3')):files.append(p)
 files.extend([Path("Sprite Sheet.png"),Path("VERSION.txt"),Path("Check for updates.exe")])
 src=Path("Source")
-source_names=set("""arrivalart.py Art.ps1 BUILD.md build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py surfaceart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 uiart.py Updater.cs village.py voice.ps1 WineVoice.ps1 vibeart.py vibevoice.py playervoice.py
+source_names=set("""arrivalart.py Art.ps1 BUILD.md build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py surfaceart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 uiart.py Updater.cs village.py voice.ps1 WineVoice.ps1 vibeart.py vibevoice.py playervoice.py goldart.py secret.py
 PlayerFaces.ps1 tempo.png band.png blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png vibe1.png vibe2.png vibe3.png
 cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav vibe0.wav vibe1.wav vibe2.wav""".split())
 source_names.update('ranger%d.wav'%i for i in range(sum(bool(s.strip()) for s in (src/'PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines())))
@@ -156,7 +156,7 @@ for p in src.rglob("*"):
  if not p.is_file() or "__pycache__" in p.parts or p.name in ("wine.png","splash.png"): continue
  if p.suffix==".png" and "mod" in p.parts: continue
  if p.parent==src and p.name in source_names: files.append(p)
- elif p.parent==src/'mod' and p.name in ('GAMEINFO','ZSCRIPT','MAPINFO','SNDINFO','MENUDEF','TEXTCOLO'): files.append(p)
+ elif p.parent==src/'mod' and p.name in ('GAMEINFO','ZSCRIPT','MAPINFO','SNDINFO','MENUDEF','TEXTCOLO','ANIMDEFS'): files.append(p)
  elif p.parent.parent==src/'mod'/'fonts' and p.name=='font.inf': files.append(p)
  elif p.parent==src/'mod'/'maps' and p.suffix=='.wad': files.append(p)
  elif p.parent==src/'mod'/'music' and p.suffix=='.mid': files.append(p)
