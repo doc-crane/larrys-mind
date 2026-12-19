@@ -6,6 +6,8 @@ a difficulty. LEVEL SELECT lets you start at any stop.
 03   Woodfield Mall, 1998
 04   Rotary Fest, June 2002
 
+Each chapter has its own ending. Use Level Select for the next chapter.
+
 Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
 Keep the entire folder together. Everything needed to play is included.
 
@@ -57,6 +59,26 @@ Keep the tennis courts on your left and the diamond on your right.
 Walk through the House of Mirrors for the blue pass. Clear Bumper Cars and take
 the red pass. The red gate leads to the Giant Wheel and the Superintendent.
 He rides the wheel, then comes down hard. Beat him and clock out behind it.
+05-09   REGIONAL
+From O'Hare go to Rosemont, Medieval Times, Busse Woods and Regional's office.
+The service lift behind the Rosemont bar leads to a secret in Suite 1420.
+Stand still on the pontoon. At the island, step east to the wreck and take
+the yellow pass back. Tap E on the winch control and head to the limo.
+
+11-15   CORPORATE
+Use the headlights and amber markers on Lower Wacker. At the Mart, shoot
+the safe. Watch for OfficeBot's red beacon and step sideways. In the train
+use both red handles. At Navy Pier cut both feeds and use FOCUS on the north
+pier. A gold star west of the wheel hides an arcade portal. In Pier Panic,
+hold fire, use A/D to move and W or right click to jump. Hold S to leave.
+At Corporate disconnect all three lines and hang up on HR.
+
+17-21   OFF THE CLOCK
+Shoot the hoops. On lane 13 use the gold arrows and roll the ball. Light
+the three projectors at the drive-in. On the road 1,500 pin points start
+Gold Rush. The detour pays double. In the basement stand by each amp
+and fire to bait your double. Once all three break, use the radio.
+
 The maps are stylized layouts. See Source/BUILD.md for references.
 
 To change difficulty use Esc and Level Select. To reset the video

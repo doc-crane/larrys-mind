@@ -1,0 +1,30 @@
+# Corporate and Off the Clock
+
+The four chapters have separate endings. Start Chapter 3 at MAP11 and Chapter 4 at MAP17 through Level Select. The standard build command in BUILD.md includes the new maps without the personal radio recording. The two drives use the same Tempo as the earlier chapters.
+
+| Map | Goal | Optional route or trick |
+| --- | --- | --- |
+| 11 · Lower Wacker | Follow the amber ramps to the toll gate. Cross the stripe. | Clip all three time clocks for 500 points. |
+| 12 · Merchandise Mart | Shoot the rolling safe. Take the north shutter to the east lift. | Plug in the copier and press Copy for MAP16. The price gun hits the safe extra hard. |
+| 13 · Last Train | Use the red straps in both cars. Defeat the inspector and use the front cab. | Step behind a pole when he marks the floor. |
+| 14 · Navy Pier | Cut the feed in each booth. Focus the north projector. Exit east. | Walk left from spawn. Use the star on the west wall and step into the portal. |
+| 15 · Corporate | Pull the three lines, finish HR and hang up. | Strafe when OfficeBot leans back. It locks its aim before launching. |
+| 16 · Please Hold | Answer the gold phone, then take the east lift back to MAP13. | Cross the toner and move north. |
+| 17 · After the Bell | Fire at the west and east hoops in the gym to open the way out. | Both aisles work. |
+| 18 · Gutterball | Stand on the lane 13 arrows. Fire or press E to roll. | The token activates Channel 3 in the east arcade and leads to MAP22. |
+| 19 · The Last Drive-In | Shoot or use three lamps. Use the image behind the screen. | Walk around the ticket booth. Find the center lamp last. |
+| 20 · Arlington Heights | Drive through the garage. | The detour doubles pin and ram points. 1,500 points from pins alone starts Gold Rush once and pays 1,000 extra. |
+| 21 · One More Song | Fire near each amp to draw Larry’s echo to it. Use the radio after the third hit. | Start at the south amp. |
+| 22 · Channel 3 | Follow the tracking line and grab the remote. Use the north TV to reach MAP19. | Look for the birthday party. |
+
+## Pier Panic
+
+A and D move, W or alt fire jumps, primary fire shoots. Grab a pink S for spread and a life. The Ferris wheel at the end has 26 HP. Five lives and a 90-second timer are local to the cabinet. Win, run out of lives, time out or hold S to return. The arcade handler stays in MAP14 so the player's inventory and booth switches survive. The return marker is MapSpot 1420. The score record lasts for the current visit. The game discards held fire until it is released on return.
+
+## Developer notes
+
+- The game loads the finished indexed art and sounds on an ordinary build. Run `python build.py` in Source. Each map has its own MIDI score. The arcade track is LMPIERST.
+- Geometry is in city.py, home.py and nightdrive.py. Their handlers, the bot and the arcade are in mod/scripts. Menu and chapter-level voice triggers are in mod/ZSCRIPT. The ten standard stops and two secret levels use the existing map compiler.
+- To re-import the optional numbered masters run `node afterhours.cjs path/to/masters` with Sharp and @napi-rs/canvas. The first six sheets provide the walls and backdrops, then come two bosses, the arcade sheet, the skyline and the OfficeBot. cityart.cjs, homeart.cjs and nightdrive_art.py supply additional signs and props.
+- Regenerate the supporting cast with `python latevoices.py` in the voicecast.py environment. The original Smoke Dude returns in MAP20. Relief Larry blends the original Larry profile with a second voice and a delay.
+- The QA script writes a separate Engine/qa.pk3. Do not ship that archive or the local recording.

@@ -359,7 +359,7 @@ class TempoSeat : Inventory {
 class TempoDrive : EventHandler {
  int wreckTic, blockTic;
  Actor limo;
- bool started, radioOn;
+ bool started, radioOn, bonusRam;
  int radioOffset, nextSong;
  // One award per player takedown. No points for repeated bumps, props or
  // ambient hazards. The map handler survives parking and save/load.
@@ -369,7 +369,9 @@ class TempoDrive : EventHandler {
   let seat=TempoSeat(driver.FindInventory("TempoSeat"));
   scoreTic=level.time;
   if(cause!='Tempo' || !seat || !seat.car) {points+=100; return;}
-  points+=200;
+  // The long branch around the volcano pays twice the usual car bounty.
+  bonusRam=NightHints.Detour(driver);
+  points+=bonusRam ? 400 : 200;
   roadKills++;
   chain=lastRam && level.time-lastRam<ChainTics ? chain+1 : 1;
   bestChain=max(chain,bestChain);
@@ -399,7 +401,7 @@ class TempoDrive : EventHandler {
   if(age>=ChainTics) return;
   double punch=1.+.12*max(0.,1.-age/8.);
   double alpha=clamp((ChainTics-age)/12.,0.,1.);
-  Art("LM2X",0,23,117*punch,47*punch,left,top,s,alpha);
+  Art(bonusRam ? "NR4X" : "LM2X",0,23,117*punch,47*punch,left,top,s,alpha);
   Art("LMCHAIN",0,72,101,18,left,top,s,alpha);
   bool repair=repairTic>0 && level.time-repairTic<45 && repaired>0;
   String msg=repair ? String.Format("REPAIR +%d",repaired) : String.Format("%d HIT STREAK",chain);

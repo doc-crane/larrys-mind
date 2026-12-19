@@ -258,6 +258,8 @@ THREAT.update({12100:50*9,12101:110*18,12102:25*6,12103:30*8,12104:80*12,12105:3
 # Chapter 2 bosses: the District Manager on 05/06/08, the Red Knight on 07,
 # Regional on 09 and Joe D's head on the secret level 10.
 BOSS.update({5:800*40,6:1000*45,7:1400*50,8:1200*50,9:3500*60,10:2500*40})
+BOSS.update(dict.fromkeys(range(11,23),0))
+BOSS.update({13:550*15,15:1250*28,21:900*22})
 EASY_SHARE,HARD_SHARE=0.6,1.5
 CH2_BOSSES=(12107,12108,12109,12110)
 CHAPTER2=[(5,'ohare'),(6,'rosemont'),(7,'castle'),(8,'busse'),(9,'office'),(10,'mind')]
@@ -502,7 +504,7 @@ def compile_map(number):
   raise ValueError(mapname+' has duplicate vertices after rounding')
  verts=[emit('vertex',{'x':x,'y':y}) for x,y in rounded]
  # Keep routes, bosses and keys identical. Thin out supporting enemies on easy.
- support={5:set(),6:set(),7:set(),8:set(),9:set(),10:set(),1:{(-663,849),(1886,-54),(773,381),(-774,589)},2:{(180,1431),(1520,568),(2176,180),(3074,119)},3:{(-105,-206),(520,1256),(-664,-909),(1696,-229),(3422,792)},4:{((a-610)*6,(650-b)*6) for a,b in [(486,449),(545,201),(488,55),(225,80),(542,351)]}}[number]
+ support={5:set(),6:set(),7:set(),8:set(),9:set(),10:set(),1:{(-663,849),(1886,-54),(773,381),(-774,589)},2:{(180,1431),(1520,568),(2176,180),(3074,119)},3:{(-105,-206),(520,1256),(-664,-909),(1696,-229),(3422,792)},4:{((a-610)*6,(650-b)*6) for a,b in [(486,449),(545,201),(488,55),(225,80),(542,351)]}}.get(number,())
  for t in things:
   if (t["x"],t["y"]) in support and 12001<=t["type"]<=12005:t.update(skill1=False,skill2=False)
  skill_pass(number,things,faces,attrs)
@@ -557,4 +559,11 @@ for number,module in CHAPTER2:
  importlib.import_module(module).build(kit)
  for t in things:
   if 12060<=t["type"]<=12062:t["type"]+=12114-12060
+ compile_map(number)
+
+# The late chapters share kits and actors within each set of venues.
+for number in range(11,23):
+ module='nightdrive' if number in (11,20) else 'city' if number<17 else 'home'
+ layers.clear();things.clear();signs.clear();doors.clear();HIDDEN.clear()
+ importlib.import_module(module).build(kit,number)
  compile_map(number)
