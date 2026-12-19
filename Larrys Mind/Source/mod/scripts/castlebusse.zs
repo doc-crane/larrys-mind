@@ -40,6 +40,20 @@ class ParkedCar : Actor {
   Super.PostBeginPlay();
   frame=clamp(args[0],0,4);
  }
+ // Only cruisers at the chase roadblock can be knocked aside.
+ bool BreakAway(Actor driver, Vector2 dir, double speed) {
+  if(!args[1] || !bSOLID || speed<8) return false;
+  Vector2 edge=(-dir.y,dir.x);
+  double side=(driver.Vec2To(self) dot edge)<0 ? -1 : 1;
+  bSOLID=false;
+  vel=(dir*speed*.38+edge*side*speed*.68,6);
+  A_StartSound("tempo/crash",CHAN_BODY,0,.85);
+  for(int i=0;i<8;i++) {
+   let sparks=Spawn("BulletPuff",pos+(frandom(-30,30),frandom(-30,30),frandom(10,40)));
+   if(sparks) sparks.vel=(edge*side*frandom(1,9),frandom(2,7));
+  }
+  return true;
+ }
  States { Spawn: BWCR A -1; Stop; }
 }
 
@@ -92,7 +106,7 @@ class RegionalLimo : Actor {
   else if(d<480) want=27;
   else if(d<900) want=21;
   else if(d<1500) want=13;
-  else want=4;
+  else want=0; // Stay in reach if the driver parks or gets spun around.
   speed+=clamp(want-speed,-1.2,0.7);
   if(!IsActorPlayingSound(CHAN_6)) A_StartSound("tempo/engine",CHAN_6,CHANF_LOOPING,0.35,ATTN_NORM,0.55);
   let p=RouteSpot(spot);
@@ -120,7 +134,7 @@ class BussePontoon : Actor {
  mixin LMRoute;
  int waitTics, boardTics;
  Default {
-  Radius 72; Height 28; Mass 10000; Tag "Pontoon";
+  Radius 72; Height 24; Mass 10000; Tag "Pontoon";
   +SOLID +ACTLIKEBRIDGE +DONTTHRUST +NOBLOOD +NOTAUTOAIMED +NODAMAGE +NOGRAVITY;
  }
  override void PostBeginPlay() {
@@ -144,7 +158,7 @@ class BussePontoon : Actor {
   // Wait at a stop until the hero has been aboard a moment.
   if(waitTics>0 || (p.args[0]==1 && Distance2D(p)<1)) {
    boardTics=hero ? boardTics+1 : 0;
-   if(boardTics<35) return;
+   if(boardTics<65) return;
    waitTics=0; boardTics=0;
    spot=(spot+1)%args[1];
    p=RouteSpot(spot);
@@ -184,7 +198,12 @@ class ChaseCue : Actor {
   // Already driving: bring the Tempo along. Otherwise the one left at the lot goes away.
   let seat=TempoSeat(mo.FindInventory("TempoSeat"));
   if(seat) {
-   if(car) {mo.SetOrigin(car.pos,false); mo.angle=car.angle; car.Destroy();}
+   if(car) {
+    mo.SetOrigin(car.pos,false); mo.angle=car.angle; mo.vel=(0,0,0); mo.player.vel=(0,0);
+    seat.speed=seat.lastSpeed=seat.steer=seat.sway=seat.swayVel=0;
+    seat.tracking=false; seat.enterTic=level.time;
+    car.Destroy();
+   }
   } else {
    let old=Level.CreateActorIterator(args[2]).Next();
    if(old) old.Destroy();
@@ -193,8 +212,10 @@ class ChaseCue : Actor {
     car.Used(mo);
    }
   }
-  mo.A_SetBlend("00 00 00",1.0,45);
-  Console.MidPrint(SmallFont,"HIGGINS ROAD\nDON'T LOSE THE LIMO");
+  let drive=TempoDrive(EventHandler.Find("TempoDrive"));
+  if(drive) { drive.limo=limo; drive.wreckTic=0; }
+  mo.A_SetBlend("00 00 00",0.85,24);
+  mo.A_StartSound("tempo/horn",CHAN_AUTO,0,.7,ATTN_NONE,1.15);
   if(limo) limo.Activate(mo);
  }
  States { Spawn: TNT1 A -1; Stop; }

@@ -210,7 +210,7 @@ class ShiftRadio : EventHandler {
   nextTime=subtitleEnd+52;
  }
  override void WorldThingDied(WorldEvent e) {
-  if(e.Thing is "Superintendent" || e.Thing is "FinaleBoss" || e.Thing is "C2Boss" || e.Thing is "JoeDHead") {bossDown=true;}
+  if((level.levelnum!=10 && e.Thing is "Superintendent") || e.Thing is "FinaleBoss" || e.Thing is "C2Boss" || e.Thing is "JoeDHead") {bossDown=true;}
  }
  // The Superintendent's finale lines (bossvoice.py). They cut in over the crowd.
  static const String BossCaption[]={"YOU'RE LATE. PUNCH IN.","ALL HANDS ON DECK!","I CAN SEE THE WHOLE FLOOR FROM UP HERE!","THAT'S IT. YOU'RE FIRED!","THIS... ISN'T... EFFICIENT..."};
@@ -244,14 +244,14 @@ class ShiftRadio : EventHandler {
     let logic=LMRouteLogic(EventHandler.Find("LMRouteLogic"));
     if(logic && logic.retreated) hint="TAKE THE RED PASS   /   NORTH END OF THE ARENA";
     else if(logic && logic.reversed) hint="REVERSE ENGAGED   /   CLEAR THE FLASHING LANE";
-    else hint="USE REVERSE AT THE SOUTH BOOTH   /   OR SHOOT THE BOSS";
+    else hint="USE REVERSE AT SOUTH BOOTH OR SHOOT THE BOSS";
    }
    else if(players[0].mo.FindInventory("BlueCard") && players[0].mo.pos.y>3100) hint="GHOST TRAIN   /   THE EAST AISLE IS OPEN";
-   else if(players[0].mo.FindInventory("BlueCard")) hint="BLUE PASS   /   BUMPER CARS LEFT OF THE GHOST TRAIN";
-   else if(!players[0].mo.FindInventory("YellowCard")) hint=(players[0].mo.pos.x< -1320 && players[0].mo.pos.y<1330) ? "LIONS POOL   /   YELLOW PASS IN THE BATH HOUSE" : "GHOST TRAIN IS LOCKED   /   LIONS POOL WEST OF THE BEER TENT";
+   else if(players[0].mo.FindInventory("BlueCard")) hint="USE BLUE GATE LEFT OF THE GHOST TRAIN";
+   else if(!players[0].mo.FindInventory("YellowCard")) hint=(players[0].mo.pos.x< -1320 && players[0].mo.pos.y<1330) ? "LIONS POOL   /   YELLOW PASS IN THE BATH HOUSE" : "GO WEST PAST THE BEER TENT TO LIONS POOL";
    else if(players[0].mo.pos.y>2335) hint="GHOST TRAIN   /   FIND THE BLUE PASS";
    else if(players[0].mo.pos.x< -1320 && players[0].mo.pos.y>950) hint="STAFF GATE   /   THROUGH THE COURTS TO THE MIDWAY";
-   else hint="PAST THE FOOD TABLES   /   FOLLOW THE PATH TO THE RIDES";
+   else hint="NORTH PAST THE TABLES TO THE GHOST TRAIN";
   } else if(level.levelnum==3) {
    bool toy=players[0].mo.FindInventory("YellowCard")!=null;
    bool games=players[0].mo.FindInventory("BlueCard")!=null;
@@ -292,8 +292,12 @@ class ShiftRadio : EventHandler {
    else hint="YARD SHUTTER IS DOWN   /   PUMP STATION TO THE SOUTH";
   }
   else if(players[0].mo.FindInventory("YellowCard")) hint=players[0].mo.pos.y>680 ? "QUARRY OVERLOOK   /   USE THE EAST DOOR" : "OPEN THE EAST GATE";
-  else if(age<245) hint="FIND THE YELLOW KEY IN THE WEST MINE";
-  if (hint!="") Screen.DrawText(f,Font.CR_WHITE,240-f.StringWidth(hint)/2,12,hint,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
+  else hint="WEST MINE   /   FIND THE YELLOW KEY";
+  if (hint!="") {
+   int width=max(480,f.StringWidth(hint)+28);
+   Screen.DrawText(f,Font.CR_WHITE,(width-f.StringWidth(hint))/2,width/40,hint,
+     DTA_VirtualWidth,width,DTA_VirtualHeight,width*9/16);
+  }
  }
 }
 class ShiftLead : DoomImp {
@@ -1292,7 +1296,7 @@ class LMListMenu : ListMenu {
   if (mDesc.mMenuName=='SkillMenu' && bottom>top) {
    static const String tags[] = {
     "Double ammo, half the hurt. Mom's got snacks.",
-    "Fewer of these assholes. Half again the ammo.",
+    "Fewer enemies, 25% less hurt, 50% more ammo.",
     "Larry's shift as tuned. Worse at every stop.",
     "A lot more of them. Same ammo. Count shells.",
     "Fast, mean, they get back up. Double ammo."

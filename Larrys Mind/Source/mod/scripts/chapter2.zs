@@ -594,8 +594,14 @@ class Regional : C2Boss {
 class JoeDCube : SpawnShot {
  Default { Speed 12; }
 }
+// The Superintendent here is a memory. The red pass belongs to the fountain.
+class MineMemory : Superintendent {
+ Default { DropItem "None"; -BOSS; RenderStyle "Translucent"; Alpha 0.72; }
+}
+
 class JoeDHead : Actor {
- int hits, nextSpit, nextLine, lineNo;
+ int hits, nextLine, lineNo;
+ bool MouthOpen() const { return frame==2 && health>0; }
  static const String JDCap[]={"I WORK FOR A FUCKING CLOWN, TONE.","WHAT THE FUCK IS THE MATTER WITH YOU?","THIS COCKSUCKER."};
  static const int JDTics[]={109,92,71};
  void Talk() {
@@ -610,18 +616,16 @@ class JoeDHead : Actor {
  }
  override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle) {
   bool big=inflictor && (inflictor is "Rocket" || inflictor is "BFGBall" || inflictor is "BFGExtra");
-  if(!big || !InStateSequence(CurState,FindState("Open"))) return 0;
-  if(level.time<nextSpit-60) return 0; // one hit per opening
-  hits++;
-  nextSpit=level.time+90;
+  if(!big || !MouthOpen() || health<=0) return 0;
+  hits++; // Hurt or Death immediately closes the mouth, including splash damage.
   A_StartSound("c2/jdpain",CHAN_VOICE);
   if(hits>=3) return Super.DamageMobj(inflictor,source,health,mod,flags|DMG_FORCED,angle);
   SetStateLabel("Hurt");
   return 0;
  }
  Default {
-  Health 3000; Radius 64; Height 160; Mass 100000; Scale 1.0;
-  +SHOOTABLE +SOLID +NOGRAVITY +BOSS +DONTTHRUST +NOBLOOD +NOTAUTOAIMED;
+  Health 3000; Radius 72; Height 126; Mass 100000; Scale 1.0;
+  +SHOOTABLE +SOLID +NOGRAVITY +BOSS +DONTTHRUST +NOBLOOD;
   Tag "Joe D"; Obituary "%o got chewed out by Joe D.";
  }
  States {
@@ -629,17 +633,26 @@ class JoeDHead : Actor {
   C2JD A 10 A_Look;
   Loop;
  See:
-  C2JD A 35 { if(level.time>=nextLine) Talk(); }
-  C2JD B 10;
+  C2JD A 25 {
+   if(level.time>=nextLine) Talk();
+   Actor hero=players[0].mo;
+   // A bad run of missed shots must not leave the boss unbeatable.
+   if(hero && hero.health>0 && hero.pos.y> -1024 && CheckSight(hero)
+      && hero.FindInventory("RocketLauncher") && hero.CountInv("RocketAmmo")==0)
+    hero.GiveInventory("RocketAmmo",3);
+  }
+  C2JD G 8;
+  C2JD B 8;
+  C2JD H 7;
  Open:
-  C2JD C 50 {
+  C2JD C 70 Bright {
    {
     Array<Actor> spots;
     Actor s;
     { ThinkerIterator ti=ThinkerIterator.Create("BossTarget"); while((s=Actor(ti.Next()))) spots.Push(s); }
     if(spots.Size()) {
      Actor to=spots[random(0,spots.Size()-1)];
-     let cube=Spawn("JoeDCube",pos+(0,0,90));
+     let cube=Spawn("JoeDCube",pos+(0,0,63));
      if(cube) { cube.target=to; cube.tracer=to; cube.angle=AngleTo(to); cube.VelFromAngle(12); cube.vel.z=(to.pos.z-cube.pos.z)/max(1.0,Distance2D(to)/12.0); }
     }
    }
@@ -648,7 +661,8 @@ class JoeDHead : Actor {
   C2JD B 10;
   Goto See;
  Hurt:
-  C2JD D 40 Talk;
+  C2JD D 22 Talk;
+  C2JD F 13;
   Goto See;
  Death:
   C2JD D 30 A_StartSound("c2/jdpain",CHAN_VOICE);
@@ -732,3 +746,44 @@ class Lance : Weapon {
  }
 }
 class LancePuff : BulletPuff { Default { AttackSound "c2/mace"; SeeSound "c2/mace"; +PUFFONACTORS; } }
+
+// Regional gold rooms share Chapter 1 coin physics and use the new cast.
+class C2DancerA : CoinDancer {
+ Default { Scale 0.39; }
+ States {
+ Spawn:
+  C2DA A 0 NoDelay A_SetTics(random(1,26));
+ Dance:
+  C2DA A 7 Toss();
+  C2DA B 7;
+  C2DA C 7 Hop();
+  C2DA D 7 Toss();
+  Loop;
+ }
+}
+class C2DancerB : CoinDancer {
+ Default { Scale 0.39; }
+ States {
+ Spawn:
+  C2DB A 0 NoDelay A_SetTics(random(1,26));
+ Dance:
+  C2DB A 7 Toss();
+  C2DB B 7;
+  C2DB C 7 Hop();
+  C2DB D 7 Toss();
+  Loop;
+ }
+}
+class C2DancerC : CoinDancer {
+ Default { Scale 0.39; }
+ States {
+ Spawn:
+  C2DC A 0 NoDelay A_SetTics(random(1,26));
+ Dance:
+  C2DC A 7 Toss();
+  C2DC B 7;
+  C2DC C 7 Hop();
+  C2DC D 7 Toss();
+  Loop;
+ }
+}

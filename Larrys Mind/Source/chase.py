@@ -117,8 +117,8 @@ def build(kit, plan):
         foe(dist, side, 12101)
     rb = 6300
     x, y, dx, dy = along(rb)
-    for side in (-90, 0, 90):
-        obj(round(x - dy * side + dx * 40), round(y + dx * side + dy * 40), 12121, 90, arg0=4)
+    for side in (-102, 0, 102):
+        obj(round(x - dy * side + dx * 40), round(y + dx * side + dy * 40), 12121, 90, arg0=4, arg1=1)
     for side in (-120, -40, 40, 120):
         foe(rb + 160, side, 12100)
     for dist, side in [(7600, -80), (7640, -40), (7680, 0), (9000, 70), (9040, 100), (11200, -60)]:

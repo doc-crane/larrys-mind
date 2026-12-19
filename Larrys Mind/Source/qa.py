@@ -6,6 +6,18 @@ qa="""
  override void NetworkProcess(ConsoleEvent e) {
   Actor p=players[0].mo;
   if(e.Name=="arrive") {arrived=true;players[0].cheats &= ~CF_TOTALLYFROZEN; startTic=-350;}
+  if(e.Name=="jd") {
+   let j=JoeDHead(ThinkerIterator.Create("JoeDHead").Next());
+   if(j) Console.printf("BOSS Joe D hp %d hits %d open %d frame %d booth %d rockets %d",j.health,j.hits,j.MouthOpen(),j.frame,bossDown,p.CountInv("RocketAmmo"));
+  }
+  if(e.Name=="boat") {
+   let b=BussePontoon(ThinkerIterator.Create("BussePontoon").Next());
+   if(b) Console.printf("TEMPO pontoon xyz %.0f %.0f %.0f rider %d step %d wait %d",b.pos.x,b.pos.y,b.pos.z,b.HeroAboard(),b.spot,b.waitTics);
+  }
+  if(e.Name=="chase") {
+   let l=RegionalLimo(Level.CreateActorIterator(93).Next());
+   if(l) Console.printf("TEMPO limo xy %.0f %.0f step %d going %d parked %d",l.pos.x,l.pos.y,l.spot,l.going,l.parked);
+  }
   if(e.Name=="meal") {p.setorigin((36,780,0),false);p.angle=90;}
   if(e.Name=="path") {p.setorigin((-351,1692,0),false);p.angle=118;}
   if(e.Name=="ball") {p.setorigin((-198,1848,0),false);p.angle=33;}
