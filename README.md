@@ -1,52 +1,64 @@
 # Larry's Mind
 
-[**Download for Windows x64**](https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip) · [Release notes](https://github.com/doc-crane/larrys-mind/releases/latest)
+[**Download for Windows**](https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip) · [What's new](https://github.com/doc-crane/larrys-mind/releases/latest)
 
-Grab a shotgun in Arizona. Dodge a katana, clouds of smoke and a flying glassful of white wine all the way to Rotary Fest in 2002.
+Grab a shotgun in the Arizona desert and fight your way to Rotary Fest, 2002. Along the way you'll dodge a katana, clouds of bong smoke and a whole lot of flying white wine.
 
-![Woodfield Mall and its Center Court fountain](Woodfield%20Mall.png)
+![The Shift Lead and Wine Lady in Arizona](Visiting%20Arizona.png)
 
-## Play
+## Play it
 
-1. Download **LarrysMind-Windows.zip** above. The engine and all four maps are included.
-2. Right-click the ZIP and choose **Extract All**.
+1. Download **LarrysMind-Windows.zip** from the link up top.
+2. Right-click it and pick **Extract All**.
 3. Open the **Larrys Mind** folder and double-click **PLAY LARRYS MIND.cmd**.
 
-No installation, GitHub account or commercial game is required. Play offline. Windows may identify this independent build as unsigned. The green Code button and GitHub's source archives are for developers.
+That's it. There's no installer and no account, and you don't need to own any other game. It runs offline. Windows might warn you about an unknown publisher because the build isn't signed. That's normal for a small homemade game like this.
 
-**WASD** to move · **Mouse** to turn · **Left-click** to fire · **E** to open doors and use switches · **Tab** for the map · **F2 / F3** to save and load.
+**WASD** move · **Mouse** look · **Left-click** shoot · **E** doors and switches · **Tab** map · **F2 / F3** save and load · **Esc** menu
 
-## Get updates
+## Updates
 
-**Just start the game.** The launcher checks GitHub for a newer release, verifies the game data and installs it before play. If the check fails, the installed version starts. The previous game data stays in Backups. Saves and settings stay in place. Map changes can require starting the level again.
+Just launch the game. It checks for a new version, installs it and then starts. If you're offline it starts the version you have. Your saves and settings are left alone, and the old version goes into the Backups folder in case you want it back. If a map changed, an old save on that map might need a fresh start of the level.
 
-**Original v1.0.0 players** should extract the latest Windows ZIP into a fresh folder once to get the automatic launcher. Keep your old folder for its saves. The small PK3 release asset is game data. New engine, launcher and editable source files come with the full ZIP. For a manual check close the game and double-click **Check for updates.exe**.
+**Still on v1.0.0?** That version can't update itself. Grab the ZIP above once, extract it into a new folder and you're covered from then on. Keep the old folder if you want your saves.
+
+To check by hand, close the game and run **Check for updates.exe**.
 
 ## Chapter 1
 
-Play straight through or press **Esc → Level Select** to choose any map and difficulty. Press **E** to skip the white Ford Tempo arrival.
+Every level opens with the white Ford Tempo pulling up. Press **E** to skip it. **Esc → Level Select** jumps to any map or changes the difficulty.
 
-**01 · Visiting Arizona** — Find the yellow key in the mine and take the red card from the Superintendent. The exit leads straight to Illinois.
+![The Ford Tempo pulling into Arizona](Ford%20Tempo.png)
 
-![Visiting Arizona](Visiting%20Arizona.png)
+**01 · Visiting Arizona.** Get the yellow key in the mine, then take the red card off the Superintendent. The exit drops you straight into Illinois.
 
-**02 · Elk Grove Village** — Cross the boardwalk at Pirates' Cove. Stop inside Rose Garden Café on Higgins Road, then take on the business park and Dock 06.
+**02 · Elk Grove Village.** Head past the elk pasture and over the Pirates' Cove boardwalk, then through the business park and out Dock 06. Stop into Rose Garden Café on Higgins on the way, and check behind the counter.
 
 ![Higgins Road, the elk pasture and the water tower](Elk%20Grove%20Village.png)
 
-![Inside Rose Garden Café on Higgins](Rose%20Garden%20Cafe.png)
+![Inside Rose Garden Café](Rose%20Garden%20Cafe.png)
 
-**03 · Woodfield Mall, 1998** — Hunt for keys in KB Toys and Electronics Boutique in either order. Ride the escalator up from Center Court. Decide if the Nordstrom detour is worth it before you enter Lord & Taylor. This is a fictionalized mall with compressed distances and an imagined shop directory.
+**03 · Woodfield Mall, 1998.** The keys are in KB Toys and Electronics Boutique, in either order. Ride the escalator up from Center Court and decide whether the Nordstrom detour is worth it before you hit Lord & Taylor. This is a made-up version of the mall. Distances are squished, and the store directory is mostly imagination.
 
-**04 · Rotary Fest, 2002** — Leave the band in the open beer tent and cut through the food stands. Grab a funnel cake for health and speed. Keep the tennis courts to your left and the ball field to your right. Walk through the Ghost Train for the pass to Bumper Cars.
+![Center Court and the fountain at Woodfield](Woodfield%20Mall.png)
 
-![The band plays under the open Rotary Fest tent](Rotary%20Fest.png)
+**04 · Rotary Fest, 2002.** Leave the band in the beer tent and cut through the food stands. Funnel cakes give you health and a speed boost. Keep the tennis courts on your left and the ball field on your right, then walk through the Ghost Train to get the pass for Bumper Cars.
 
-Single player. Contains cartoon violence, strong language, alcohol and drug references. Characters are fictionalized sprites with synthesized voices.
+![The band playing under the Rotary Fest tent](Rotary%20Fest.png)
 
-## Project
+## Who's after you
 
-[Build notes and landmark references](Larrys%20Mind/Source/BUILD.md) · [Sprite sheet](Larrys%20Mind/Sprite%20Sheet.png) · [Publishing updates](PUBLISHING.md)
+- **Shift Lead** fires plasma and yells about productivity. The **Superintendent** is the big one, and he's holding the red key.
+- **Smoke Dude** blows three drifting clouds from his bong. Strafe out of the way.
+- **Foot Racer** only has a katana, so back off when he winds up.
+- **Wine Lady** scowls, then whips white wine at you. Move when the glass goes up.
 
-The Windows release includes the unmodified [UZDoom 5.0.4 engine and corresponding source](https://github.com/UZDoom/UZDoom/tree/5.0.4) and [Freedoom Phase 2 v0.13.0](https://github.com/freedoom/freedoom/releases/tag/v0.13.0). Engine licenses and Freedoom credits are under Engine in the ZIP. This is an independent game.
+Every character talks with a synthesized voice and has their own caption color. All the animation frames are on the [sprite sheet](Larrys%20Mind/Sprite%20Sheet.png).
 
+Single player. Cartoon violence, lots of swearing, plus booze and weed jokes. The characters are fictionalized.
+
+## Under the hood
+
+Want to mess with the maps or build it yourself? Start with the [build notes](Larrys%20Mind/Source/BUILD.md). If you're the one shipping updates, see [publishing](PUBLISHING.md).
+
+The ZIP comes with the unmodified [UZDoom 5.0.4 engine](https://github.com/UZDoom/UZDoom/tree/5.0.4) and [Freedoom Phase 2 v0.13.0](https://github.com/freedoom/freedoom/releases/tag/v0.13.0). Their licenses and credits are in the Engine folder. Larry's Mind is an independent game. The green Code button and GitHub's source archives are for developers. Players should use the download link at the top.

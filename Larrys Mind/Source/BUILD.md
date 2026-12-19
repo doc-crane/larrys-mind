@@ -1,10 +1,12 @@
-# Larry's Mind
+# Larry's Mind build notes
 
-The game starts in **01 / Visiting Arizona**. Double-click PLAY LARRYS MIND.cmd in the parent folder. Share the single Larrys Mind.zip. There is no separate download or mod setup.
+Want to play? Double-click PLAY LARRYS MIND.cmd in the parent folder. Nothing in here is needed for that.
 
-## Update and share
+This Source folder is for changing the game. The maps, enemies, voices, art and music all get rebuilt from here.
 
-Chapter 1 runs from Arizona to Elk Grove Village to Woodfield Mall, 1998 and Rotary Fest, 2002. Esc opens Level Select through the main menu. All four levels use all four enemy types and the Superintendent. Work in this Source folder. Python 3.13, Shapely 2.1.2, NumPy, PowerShell 7 and FFmpeg with Vorbis are for rebuilding only.
+## Setup and build
+
+You'll need Python 3.13 with Shapely 2.1.2, NumPy and Pillow, plus PowerShell 7, FFmpeg with Vorbis and the usual Windows fonts.
 
 ```powershell
 python -m pip install shapely==2.1.2 numpy pillow
@@ -12,15 +14,31 @@ python build.py
 python package.py
 ```
 
-The first build step reads the indexed PNG assets, the ZScript actors, audio and level geometry. The package step refreshes the launcher, instructions and one Windows ZIP next to the game folder. It includes source, sprites, audio, the engine and base WAD with credits. It leaves out saves, test artifacts, personal settings, reference photos and redundant intermediate renders. To save space the ZIP uses indexed copies of the full-size art masters. The original full-color masters are retained locally. Rebuilds from the ZIP use the same game-ready indexed assets.
+build.py takes the indexed art, ZScript, audio and map scripts and builds LarrysMind.pk3. package.py refreshes the launcher and player READ ME, then makes one Windows ZIP next to the game folder. The ZIP has the source, sprites, audio, engine, base WAD and credits. Saves, test files, personal settings, reference photos, the full-size face master and leftover renders stay out. To keep the download small, the art masters go in as 256-color copies at full size. The full-color originals stay on the dev PC. Rebuilding from the ZIP works fine because it uses the same game-ready art.
 
-## Edit the game
+## Maps and enemies
 
-- Edit Arizona in level.py and Elk Grove in village.py and Woodfield in mall.py and Rotary Fest in fest.py. All use the same sector compiler. Enemy IDs are 12001 for the Shift Lead, 12002 for the Superintendent, 12003 for Smoke Dude, 12004 for Foot Racer and 12005 for Wine Lady.
-- mod/ZSCRIPT defines movement, attacks, captions and cooldowns. mod/MAPINFO names the game and map. mod/SNDINFO maps the sound names. Smoke Dude fires a three-cloud spread. Foot Racer has no ranged attack.
-- To add player quips, put one line per row in PlayerLines.txt, run PlayerVoice.ps1 and encode.ps1, then rebuild. PlayerVoice.ps1 needs Microsoft Mark. The player voice waits for the current taunt to finish and has a nine-second cooldown.
-- Cast.ps1 synthesizes the two new voices via Microsoft David and Microsoft Mark. The original voice.ps1 uses Microsoft David Desktop. All WAV recordings and playable Ogg files are supplied.
-- Art prompts from the built-in image generator are in prompts.txt. Edit the indexed sprites directly for small changes. To regenerate all art from the PNG sheets, run the following from Source with the Impact font, then rebuild. This regenerates the indexed assets, replacing direct edits.
+- Every map is a Python script running through the same sector compiler. **level.py** has the compiler and Arizona. **village.py** is Elk Grove, **mall.py** is Woodfield and **fest.py** is Rotary Fest.
+- **mod/MAPINFO** sets the chapter order, Level Select and actor numbers. Enemy IDs are 12001 Shift Lead, 12002 Superintendent, 12003 Smoke Dude, 12004 Foot Racer and 12005 Wine Lady.
+- **mod/ZSCRIPT** covers movement, attacks, captions, cooldowns, hints, escalators and the car radio intro (ShiftRadio). **mod/SNDINFO** maps the sound names.
+- Smoke Dude shoots a three-cloud spread. Foot Racer has no ranged attack. Wine Lady keeps hold of her glass, and only the wine flies.
+
+## Voices
+
+- **Player quips.** Put one line per row in PlayerLines.txt, run PlayerVoice.ps1 and encode.ps1, then rebuild. This uses Microsoft Mark. The quip waits for the current taunt to finish and has a nine-second cooldown. Make sure package.py picks up the new ranger WAVs.
+- **Enemies.** voice.ps1 does the Shift Lead with Microsoft David Desktop. Cast.ps1 does Smoke Dude (Microsoft David) and Foot Racer (Microsoft Mark). WineVoice.ps1 does Wine Lady with Microsoft Zira Desktop.
+- All the WAV recordings and the Ogg files the game plays are already in here, so you only need the voices to make new lines.
+
+## Art
+
+- **indexed/** is the game-ready art. For small fixes, just edit those sprites directly.
+- **prompts.txt** keeps the prompts behind the character sheets.
+- **NewArt.ps1** slices white.png and gold.png (Wine Lady and her wine) and the Illinois landmark atlas, then encodes her three lines and the splash.
+- **mallart.py** draws the mall and café shop windows, signs, props and floors straight into indexed. It needs Pillow plus Impact, Arial and Georgia. Run it with `python -I mallart.py`.
+- **midwayart.py** makes the Rotary Fest scenery and the Ford Tempo graphics, and slices band.png.
+- **PlayerFaces.ps1** turns faces.png into the 42 status bar slots from 9 expressions, and **Roster.ps1** adds them to Sprite Sheet.png. faces.png is a private master that only lives on the dev PC, so it isn't in the ZIP or on GitHub. Without it, the script keeps the faces already in indexed/graphics.
+
+To regenerate all the art from the sheets, run this from Source. It needs the Impact font, and it **overwrites anything you hand-edited** in indexed.
 
 ```powershell
 ./NewArt.ps1
@@ -33,47 +51,55 @@ python build.py
 python package.py
 ```
 
-## Test
+## Music
 
-Run python qa.py after building. From the parent of the game folder run the test below. It creates a separate test-only copy inside Engine with position and combat shortcuts. Neither the shortcuts nor test saves are included in the game.
+build.py runs score.py, which writes a short MIDI take on Tha Crossroads for the car radio plus four original combat loops. The radio cue is built from [chord references](https://www.cifraclub.com/bone-thugs-n-harmony/tha-crossroads/) and has no recording in it.
+
+## Testing
+
+After building, run `python qa.py`. It makes a separate Engine/qa.pk3 with teleport and combat shortcuts. Those shortcuts and any test saves never end up in the real game.
+
+From the parent of the game folder:
 
 ```powershell
 & './Larrys Mind/Source/test.ps1' -mod qa.pk3 -commands '+wait 34 +netevent arrive +netevent smoke +wait 55 +netevent health +netevent sword +wait 23 +netevent health'
 ```
 
-WineVoice.ps1 uses Microsoft Zira Desktop for Wine Lady. Her sprites and projectile are white.png and gold.png. NewArt.ps1 slices those files and the Illinois landmark atlas, then encodes the three lines and splash. The projectile deals damage and the glass stays in her hand.
+Add `-map 2`, `-map 3` or `-map 4` for the other levels. Events you can fire with `+netevent`:
 
-Test the second map with the -map 2 flag in test.ps1 and events pasture, pirate, blue, busse, park, yard, dock and finish. Test events include wine, smoke, sword, sound, health, west, mine, closet, key, gate, boss, dump, red, out and shoot. The test harness can use invulnerability and shortcuts for progression. These tests do not measure difficulty.
+- **Any map:** arrive (skips the Tempo intro), wine, smoke, sword, sound, health, shoot, quiet (clears enemies so you can look at geometry), and where, keys and check (print position, keys and door heights). t1 through t4 drop you just short of each map's key pickup, so walking forward trips the real ambush.
+- **MAP01:** west, mine, closet, key, gate, boss, dump, red, out
+- **MAP02:** pasture, pirate, blue, busse, park, yard, dock, finish, cafe, dining
+- **MAP03:** court, kb, eb, up, down, loft, upper, yellow, ld, perfume, garage, end
+- **MAP04:** meal, path, ball, rides, train, pass, bump, cars, kiosk, last, status, and cake (then walk forward into it)
 
-## Illinois references
+In a normal game, E skips the five-second intro after the first quarter second. The shortcuts and invulnerability are good for checking geometry and progression. They tell you nothing about difficulty, so play it for real too.
 
-This fictional layout compresses several locations into one level. The tower, signs and scenery are original interpretations.
+## Places and references
+
+None of the maps are exact. Each one squashes real places into something fun to play, and the signs, scenery and the water tower are original takes.
+
+**Elk Grove Village (MAP02)**
 
 - [Busse Woods and the elk pasture](https://fpdcc.com/places/locations/busse-woods/)
 - [Pirates' Cove and its ship](https://www.elkgroveparks.org/wp-content/uploads/2023/12/Elk-Grove-Park-District-ACFR-22.pdf#page=8)
 - [Busse Road and the business park](https://www.elkgrove.org/home/showpublisheddocument/2675/635931396139270000#page=42)
+- [Rose Garden Café, 800 E Higgins](https://rosegardencafeelkgrove.com/) and its [dining room](https://rosegardencafeelkgrove.com/elk-grove-village-rose-garden-cafe-party). The in-game café borrows from the newer building. Seating, doors and pickups are made up.
 
-## Chapter 1 additions
+**Woodfield Mall, 1998 (MAP03)**
 
-Run `python -I mallart.py` in Source to regenerate the original shop windows, signage, props and floor textures. This needs Pillow and the Impact, Arial and Georgia fonts on Windows. Ordinary map builds read the included indexed textures. The launcher, player instructions and updater are regenerated by package.py. The development checkout skips automatic updates. See PUBLISHING.md in the Git project for release instructions.
-
-MAP03 follows the orientation of the directory on page 12 below. The short Marshall Field's link faces the long forked wing, with Sears opposite JCPenney. The player can collect either card first. The escalator lanes connect the fountain and upper promenade. The walkable gallery uses a 3D floor controlled by tag 88. The diagonal branch leads to Nordstrom. The Lord & Taylor floor holds the red key fight. Each store approach opens a service shutter on the return path. The shop units, keys, secrets, distances, vertical routes and interiors are designed for play. This is an interpretation of 1998. The available directory is later and does not establish individual tenants' 1998 positions or popularity.
+The layout follows the directory on page 12 of the 2018 map below. The short Marshall Field's link faces the long forked wing, with Sears across from JCPenney. Either key card can come first. The escalator lanes link the fountain to the upper level, where the walkway is a 3D floor on tag 88. The diagonal branch goes to Nordstrom, and the red key fight is on the Lord & Taylor floor. Each store approach opens a service shutter for the trip back. The directory is from years later, so it doesn't prove where any shop actually was in 1998.
 
 - [Woodfield layout, 2018, page 12](https://uniqlo.scene7.com/is/content/UNIQLO/us_site_assets/image_assets/site_assets/2018/09/092618_woodfield_NSO_lp_update/Woodfield_Newspaper_SinglePage_12_FINAL_R1.pdf#page=12)
 - [Schaumburg Township District Library on the 1995 expansion, Center Court and waterfall](https://ourlocalhistory.wordpress.com/2015/01/11/woodfield-mall-photos/)
-- [Local history and visitor recollections of the aquarium and fountain](https://ourlocalhistory.wordpress.com/2010/07/04/woodfield-mall-opening-day/)
+- [Local history and memories of the aquarium and fountain](https://ourlocalhistory.wordpress.com/2010/07/04/woodfield-mall-opening-day/)
 - [1998 account of Schaumburg shopping](https://www.latimes.com/archives/la-xpm-1998-jan-01-mn-4040-story.html)
 - [Electronics Boutique catalog and Woodfield memories](https://huguesjohnson.com/scans/EBFall87/)
 - [Later record of KB Toys at Woodfield](https://www.arlingtoncardinal.com/2008/11/woodfield-black-friday-deals-and-info-for-woodfield-mall-on-the-friday-after-thanksgiving/)
-- [Rose Garden Café, 800 E Higgins](https://rosegardencafeelkgrove.com/) and [dining room](https://rosegardencafeelkgrove.com/elk-grove-village-rose-garden-cafe-party). The walk-in restaurant on MAP02 uses the newer building as inspiration. Seating, entrances and game pickups are fictionalized.
 
-## Play checks
+**Rotary Fest, 2002 (MAP04)**
 
-Create the QA pack using qa.py and run test.ps1 from the project root with `-mod qa.pk3`. In MAP02 use events cafe and dining. In MAP03 use court, kb, eb, up, down, loft, upper, yellow, ld, perfume, garage and end. The where, keys and check events report positions, key inventory and door heights. Events t1 through t4 place the player just short of each map's key pickup. Walking forward crosses the actual ambush trigger. The quiet event removes active enemies for geometry inspection. These shortcuts are excluded from the playable PK3.
-## Rotary Fest and Chapter 1 art
+It runs south to north from a hand-drawn sketch. You start under the pole tent facing the food, curve past the tennis courts on the left and the ball diamond in front of the school on the right, and end up in the ride lot. The shops, the walk-through Ghost Train and the Bumper Cars arena are made up for gameplay.
 
-MAP04 in fest.py follows the supplied sketch from south to north. The player starts under a pole tent facing the concessions. The path curves past tennis courts on the left and the diamond in front of the school on the right, up into the ride lot. The layout, shops, walk-through Ghost Train and Bumper Cars arena are a gameplay interpretation. See the [June 2002 calendar](https://www.festfinderfor60srock.com/web%20pages/150m/sumr02p1.html) and [school photos](https://www.homes.com/school/elk-grove-village-il/elk-grove-high-school/cv4mysrsv1jbv/).
-
-midwayart.py generates the scenery and Ford Tempo graphics and slices band.png. PlayerFaces.ps1 compiles faces.png into the status bar portraits. Roster.ps1 includes those faces in Sprite Sheet.png. build.py runs score.py to produce a short MIDI interpretation of Tha Crossroads for the car radio and four original combat loops. The radio cue uses [chord references](https://www.cifraclub.com/bone-thugs-n-harmony/tha-crossroads/) and contains no recording.
-
-Press E after the first quarter second to skip the five-second intro. In the QA build only, use netevent meal, path, ball, rides, train, pass, bump, cars, kiosk or last for MAP04. Use cake to approach a funnel cake, then walk forward. Use status to inspect health, rush and door heights.
+- [June 2002 fest calendar](https://www.festfinderfor60srock.com/web%20pages/150m/sumr02p1.html)
+- [Elk Grove High School photos](https://www.homes.com/school/elk-grove-village-il/elk-grove-high-school/cv4mysrsv1jbv/)

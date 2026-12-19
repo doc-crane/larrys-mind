@@ -22,3 +22,5 @@ __pycache__/
 /Larrys Mind/Source/wine.png
 /Larrys Mind/Source/splash.png
 
+# Full-size player face master stays local. Only the small HUD faces ship.
+/Larrys Mind/Source/faces.png
