@@ -160,7 +160,7 @@ for p in src.rglob("*"):
  elif p.parent==src/'mod' and p.name in ('GAMEINFO','ZSCRIPT','MAPINFO','SNDINFO','MENUDEF','TEXTCOLO','ANIMDEFS'): files.append(p)
  elif p.parent.parent==src/'mod'/'fonts' and p.name=='font.inf': files.append(p)
  elif p.parent==src/'mod'/'maps' and p.suffix=='.wad': files.append(p)
- elif p.parent==src/'mod'/'zscript' and p.suffix=='.zs': files.append(p)
+ elif p.parent==src/'mod'/'scripts' and p.suffix=='.zs': files.append(p)
  elif p.parent==src/'mod'/'music' and p.suffix=='.mid': files.append(p)
  elif p.parent==src/'mod'/'sounds' and p.suffix=='.ogg': files.append(p)
  elif src/'indexed' in p.parents and p.suffix=='.png': files.append(p)
