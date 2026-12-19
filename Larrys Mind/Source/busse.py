@@ -64,6 +64,7 @@ def build(kit):
     open_(R(9.5, 11, 2, 9), floor=DIRT, light=196)                     # trail to the overlook
     # Pavilion: concrete slab, timber roof on four posts.
     layer(R(6, 24, 6, 4), 4, 136, 176, CONC, 'RFTIMB', 'RFTIMB')
+    sign(*T(6, 28), *T(12, 28), 'BWPICNIC')
     for tx, ty in [(6.1, 24.1), (11.75, 24.1), (6.1, 27.75), (11.75, 27.75)]:
         p.void(R(tx, ty, .15, .15))
     for tx, ty in [(7, 25.2), (9.5, 25.2), (7, 26.6), (9.5, 26.6)]:     # tables under the roof
@@ -145,6 +146,9 @@ def build(kit):
     p.room(46, 20, 10, 6, 0, 160, 178, CONC, 'RMDECK', 'ILBRICK')
     p.arch('h', 49, 20, 4, -8, 160, 190, CONC, 'RMDECK', CONC)
     layer(R(48, 23, 3, 1.5), 40, 160, 178, 'RMDECK', 'RMDECK', 'RMPIPE')   # gate winch
+    # Give the switch its own wall. The rim of the low drum only
+    # exposes the bottom texture, hiding the lever above it.
+    p.void(R(49.25, 24.25, .5, .25))
     sign(U * 49.25, -U * 24.5, U * 49.75, -U * 24.5, 'LMSW1', (130, 80))
     p.door('v', 46, 22, 2, 4, 'BWKEYY', 16, key=131, jamb=CONC)
     open_(R(45.6, 21.5, .4, 3), 16, floor=CONC, wall=CONC)              # step down to the door
@@ -208,6 +212,7 @@ def build(kit):
     obj(*T(24.7, 27.6), 12125, 0, arg0=850, arg1=len(stops))
 
     # -------------------------------------------------------- the Tempo
+    obj(*T(16.2, 1.5), 12117, 0, arg0=4)
     obj(*T(7, 37.4), 12077, 90, id=94)
     obj(*T(8, 38.6), 1, 90)
 

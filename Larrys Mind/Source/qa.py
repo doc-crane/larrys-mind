@@ -6,6 +6,26 @@ qa="""
  override void NetworkProcess(ConsoleEvent e) {
   Actor p=players[0].mo;
   if(e.Name=="arrive") {arrived=true;players[0].cheats &= ~CF_TOTALLYFROZEN; startTic=-350;}
+  if(e.Name=="voiceproof") {
+   int i=e.Args[0];
+   static const String role[]={"ShiftLead","SmokeDude","VibeGirl","FootRacer","WineLady","Superintendent","RentACop","CartGuy","LanyardBro","Wench","CastleKnight"};
+   if(i>=0 && i<11){
+    Actor other=Actor.Spawn(role[i],p.pos+(100,0,0),NO_REPLACE);
+    if(other) {other.target=p;other.bDormant=true; nextTime=0; subtitleEnd=0; rotation=0; }
+   }
+  }
+  if(e.Name=="payroll") {
+   let b=C2Boss(ThinkerIterator.Create("C2Boss").Next());
+   if(b) {
+    if(e.Args[0]>0 && b.health>0) b.DamageMobj(p,p,e.Args[0],"Normal");
+    Console.printf("BOSS hp %d down %d xyz %.0f %.0f %.0f",b.health,bossDown,b.pos.x,b.pos.y,b.pos.z);
+   }
+  }
+  if(e.Name=="memory") {
+   let b=MineMemory(ThinkerIterator.Create("MineMemory").Next());
+   if(b && b.health>0) b.DamageMobj(p,p,3000,"Normal");
+   Console.printf("BOSS ghost down flag %d",bossDown);
+  }
   if(e.Name=="jd") {
    let j=JoeDHead(ThinkerIterator.Create("JoeDHead").Next());
    if(j) Console.printf("BOSS Joe D hp %d hits %d open %d frame %d booth %d rockets %d",j.health,j.hits,j.MouthOpen(),j.frame,bossDown,p.CountInv("RocketAmmo"));

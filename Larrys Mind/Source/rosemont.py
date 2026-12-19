@@ -32,8 +32,8 @@ def build(kit):
     p.area(4, 34.4, 12, 36.0, -8, 176, 196, 'ILROAD', A.CANOPY, A.HOTELOUT)
     for x in (4.3, 11.7):
         p.void(x - .15, 35.6, x + .15, 35.9)
-    p.cur = (Z, 176, 200, A.CONC, A.CANOPY)
-    p.hanging(6.5, 31.2, 9.5, 31.3, A.SIGN_HOTEL)
+    p.cur = (Z, 176, 235, A.CONC, A.CANOPY)
+    p.hanging(7, 31.2, 10, 31.3, A.SIGN_HOTEL, drop=72)
     obj(*P(6, 35.2), 12077, 0)
     obj(*P(9, 34.6), 1, 90)
     p.door('h', 7, 30, 3, Z, A.REVOLVE, 200, frame=A.WALL, width=256)

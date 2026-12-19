@@ -337,9 +337,10 @@ def compile_map(number):
      assert edge not in edges
      edges[edge]=idx
   faces.append((geom,idx))
- marks=set()
+ marks={(1420,-2630)} if number==2 else set()
+ unused_actions={shape for shape,_,action in signs if action}
  for shape,name,_ in signs:
-  if number>=3 or (name or "").startswith("RG"):
+  if number>=3 or name in ('ILPARK','LMGASS') or (name or "").startswith("RG"):
    x,y,X,Y=map(round,shape.bounds)
    marks.update([(x,y),(X,Y)])
  if number==1:layer(box(-2100,-1500,3330,1800),110,110,202,ROCK)
@@ -391,18 +392,32 @@ def compile_map(number):
      case={'RFBEEF':'FSGAME','RFCAKE':'FSTOY','RFLEMO':'FSCD','RFWIN':'FSSHELF'}
      kw['texturebottom']=case.get(ow,'RFSTRP')
     elif ow!='RFTIX' or length>70:kw['texturebottom']='RFSTRP'
+   if number==2 and ow=='LMSTORE' and a[0]==b[0]==1420 and max(a[1],b[1])<=-2630:
+    kw.update(texturebottom='EGGAS',offsetx=round(a[1]+2880 if b[1]>a[1] else -2380-a[1]))
+   if number==4 and ow=='RFSTRP' and a[1]==b[1]==3072 and abs(b[0]-a[0])==402:
+    kw['texturebottom']='RFTRAIN'
+   if number==4 and ow=='RFENTRY' and a[1]==b[1]==2376:
+    kw['offsetx']=round(a[0]-144 if b[0]>a[0] else 672-a[0])
    if number==4 and ow=='FSBEER':
     if a[0]!=b[0]:kw['texturebottom']='RFSTRP'
     else:kw['offsetx']=round(a[1]+120 if b[1]>a[1] else 210-a[1])
    if oa.get('id') in doors:kw['texturetop']=doors[oa['id']][0]
    if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8) else PIPE
+  # Align each section of the roadside panorama even when posts and turns
+  # split it into short linedefs. Distance along the road is the UV origin.
+  if number==8 and other is None and w=='BWSUBUR':
+   from chase import LINE
+   da,db=LINE.project(Point(a)),LINE.project(Point(b))
+   kw["texturemiddle"]='BWHSHOP' if (da+db)/2<5900 else ('BWGMOTEL' if (da+db)/2<12520 else 'BWTOWER')
+   kw["offsetx"]=round(da if db>da else -da)%1152
   if w in OWN_WALLS:
    kw.update(texturemiddle=w) if other is None else kw.update(texturetop=w,texturebottom=w)
   if other is not None and attrs[other][0].get('id') in HIDDEN:kw['texturetop']=doors[attrs[other][0]['id']][0]
   for shape,name,special in signs:
    if shape.covers(Point(a)) and shape.covers(Point(b)):
+    if special:unused_actions.discard(shape)
     if name:kw['texturemiddle' if other is None else 'texturetop']=name
-    if number>=3 or (name or "").startswith("RG") or (number==1 and name=="RMYARD"):
+    if number>=3 or name in ('ILPARK','LMGASS') or (name or "").startswith("RG") or (number==1 and name=="RMYARD"):
      lo,bot,hi,top=shape.bounds
      if a[0]==b[0]:kw["offsetx"]=round(a[1]-bot if b[1]>a[1] else top-a[1])
      else:kw["offsetx"]=round(a[0]-lo if b[0]>a[0] else hi-a[0])
@@ -479,6 +494,7 @@ def compile_map(number):
   xy=Point(t['x'],t['y'])
   a=next((attrs[i][0] for g,i in faces if g.covers(xy)),None)
   if not a or a['heightceiling']-a['heightfloor']<56:print('Outside',t)
+ assert not unused_actions, (mapname, "No line for control", [(name,special,s.bounds) for s,name,special in signs if s in unused_actions])
  assert not statics,'No free line left for '+str(statics)
  risers.clear()
  text='namespace="ZDoom";\n'+''.join(verts+sections+sides+lines+[emit('thing',t) for t in things])

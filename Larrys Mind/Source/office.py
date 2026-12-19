@@ -66,7 +66,7 @@ def build(kit):
 
     # ================================================================ GROUND
     # Parking garage P1. Low concrete deck, the Tempo just parked.
-    g.room(.5, 26, 21.5, 43.5, 0, 112, 144, 'LMCONC', 'LMCONC', 'LMCONC')
+    g.room(.5, 26, 21.5, 43.5, 0, 112, 178, 'LMCONC', 'LMCONC', 'LODECK')
     for gx in (8, 12, 16):
         for gy in (30, 36):
             g.block(gx, gy, gx + 2.4, gy + 4, 8, 112, 150, 'LMCONC', 'LMCONC', 'ILCURB')
@@ -76,6 +76,8 @@ def build(kit):
         x0 = .5 + .75 * i
         g.block(x0, 33.8, x0 + .75, 36.2, 8 * (8 - i), 112, 150 + 4 * i, 'LMCONC', 'LMCONC', 'ILYELLOW')
     g.wall_sign(.5, 33.8, .5, 36.2, 'LMSHUT', inset=12)
+    # The amber chevrons point north toward the bright lobby.
+    g.wall_sign(.5, 27, .5, 33, 'LOBIAS', inset=12)
     # Storage cage (secret 1): one panel in the cage wall is loose.
     g.room(16, 37.5, 21, 42.5, 0, 112, 170, 'LMCONC', 'LMCONC', 'LMCONC', special=1024)
     g.secret_door('v', 16, 39, 2, 'LMHS3', 'LMCONC', floor='LMCONC', ceil='LMCONC')
@@ -221,7 +223,8 @@ def build(kit):
     g.shutter('v', 50, 38, 3, EXEC_WINDOW, 'LOGLASS', floor='LOCARPR', ceil='LOLITE')
 
     # ================================================================ THINGS
-    g.put(5, 32.2, 1, 45)
+    g.wall_sign(11.5, 26, 13.25, 26, 'LOP1', inset=12)
+    g.put(5, 32.2, 1, 62)
     g.put(3.2, 30.6, TEMPO, 180)
     g.put(7, 2.6, BLUE); g.put(56.2, 18.2, YELLOW); g.put(46.5, 29.8, RED)
     # The boss and his marks.

@@ -48,17 +48,11 @@ def build(kit, plan):
 
     verge = snap(LINE.buffer(HW + VERGE, join_style='round'))
     area(verge, 4, GRASS, 'BWSUBUR', 200)
-    # Street signs: a short stretch of each straight verge edge gets its own
-    # sector so its wall can carry the sign panel.
-    E = HW + VERGE
-    for x0, y0, x1, y1, tex in [(1200, 1700 + E, 1456, 1700 + E, 'BWHIGG'), (3400, 1700 - E, 3656, 1700 - E, 'BWHIGG'),
-                                (7000, 2700 + E, 7256, 2700 + E, 'BWGOLF'), (9600, 2700 - E, 9856, 2700 - E, 'BWGOLF'),
-                                (12400 + E, 4600, 12400 + E, 4856, 'BWSCHM'), (12400 - E, 5400, 12400 - E, 5656, 'BWSCHM')]:
-        nx, ny = (16 if x0 == x1 else 0), (16 if y0 == y1 else 0)
-        sx = -nx if x0 > 12400 else nx
-        sy = -ny if y0 > 1700 + (1000 if x0 > 6000 else 0) else ny
-        area(box(min(x0, x0 + sx), min(y0, y0 + sy), max(x1, x1 + sx), max(y1, y1 + sy)), 4, GRASS, 'BWSUBUR', 200)
-        sign(x0, y0, x1, y1, tex)
+    # Freestanding signs leave the three roadside panoramas uninterrupted.
+    for k, (x, y) in enumerate([(1240, 1896), (3500, 1504), (7080, 2896),
+                                (9700, 2504), (12596, 4670), (12204, 5510)]):
+        obj(x, y, 12117, 0, arg0=k // 2)
+    obj(10920, 2896, 12117, 0, arg0=3)   # Schaumburg
     road = snap(LINE.buffer(HW, cap_style='flat', join_style='round'))
     area(road, 0, ROAD, BRICK, 206)
     for side in (-118, 118):

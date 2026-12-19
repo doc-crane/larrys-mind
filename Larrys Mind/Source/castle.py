@@ -31,7 +31,7 @@ CEIL = 256
 def build(kit):
     p = Plan(kit, gull=12105)
     layer, obj, sign, doors = kit.layer, kit.obj, kit.sign, kit.doors
-    p.route = [T(*q) for q in [(8, 37.3), (28, 35), (28, 31), (24, 25.5), (11.5, 24.5), (9, 24.5), (6, 20.5), (6, 16),
+    p.route = [T(*q) for q in [(28, 38.6), (28, 35), (28, 31), (24, 25.5), (11.5, 24.5), (9, 24.5), (6, 20.5), (6, 16),
                                (14, 25), (28, 21), (28, 19.0), (38, 18.6), (38, 12), (42, 12), (47, 13), (51, 17),
                                (49.5, 19.5), (49.5, 23), (36, 25.5), (5.5, 15), (5.5, 11), (5, 6), (8, 8.5),
                                (15, 8.5), (22, 9.7), (28, 12), (28.5, 5.5), (28.5, 2.6), (37.6, 1.6)]]
@@ -50,14 +50,18 @@ def build(kit):
             tx = 17 + k * 2.6
             layer(R(tx, row, .06, 1.2), 0, 384, 168, 'ILWHITE', SKY, 'MTCASTL')
     # Marquee over the castle doors and the drive-up curb.
-    sign(U * 24, -U * 33, U * 26, -U * 33, 'MTSIGN')
-    sign(U * 30, -U * 33, U * 32, -U * 33, 'MTSIGN')
+    sign(U * 26, -U * 33 - HALF - 24, U * 30, -U * 33 - HALF - 24, 'MTENTRY')
+    for x in (24, 30):
+        # Light the two heraldic piers beside the one working entrance.
+        layer(R(x, 33, 2, .65), 0, 384, 220, 'ILROAD', SKY, 'MTCASTL')
+        sign(U*x, -U*33, U*(x+2), -U*33, 'MTLION')
+    layer(R(26, 33, 4, 1.5), 0, 384, 231, 'ILROAD', SKY, 'MTCASTL')
     # Parked cars of the dinner crowd, nose to the castle.
     for tx, ty in [(20, 35), (30, 35), (40, 35), (48, 35)]:
         for k in range(3):
             obj(U * (tx + .5 + k * 1.0), -U * (ty + .9), 12121, 90 if k % 2 else 270, arg0=(tx + k) % 4)
-    obj(*T(4.2, 35.0), 12077, 0)            # the Tempo, parked
-    obj(*T(8, 37.6), 1, 90)                 # the hero
+    obj(*T(25.7, 38.0), 12077, 90)            # the Tempo, parked
+    obj(*T(28, 38.6), 1, 90)                # face the lit gate instead of the west wall
 
     # ----------------------------------------------------------- gatehouse
     p.room(22, 29, 12, 4, 0, 256, 150, FLAG, BEAM, STONE)
@@ -88,7 +92,7 @@ def build(kit):
 
     # Gatehouse doors: the portcullis lifts as you walk up (tag 60), the hall
     # doors and the mews are use doors.
-    p.door('h', 26, 33, 4, 60, 'MTPORT', 0, jamb=STONE)
+    p.door('h', 26, 33, 4, 60, 'MTIRON', 0, jamb=STONE, light=231)
     p.trigger(U * 25, -U * 35.4, U * 31, -U * 35.4, dict(special=11, arg0=60, arg1=12, playercross=True),
               0, 384, 168, 'ILROAD', SKY, 'MTCASTL')
     p.door('h', 26, 29, 4, 1, 'MTDOOR', 0, jamb=STONE)
@@ -126,7 +130,9 @@ def build(kit):
     sign(U * 3, -U * 3.6, U * 7, -U * 3.6, 'MTRACK')
     p.door('h', 4, 12, 3, 5, 'MTKEYB', -64, key=130, jamb=DUNG)
     # The lever beside the tunnel door lifts the arena gate (tag 61).
-    sign(U * 10 - HALF, -U * 10.6, U * 10 - HALF, -U * 10.1, 'LMSW1', (11, 61, 16))
+    # Match the compiler's integer wall cuts exactly. Fractional endpoints
+    # missed the wall span and silently omitted the arena switch.
+    sign(U * 10 - HALF, round(-U * 10.6), U * 10 - HALF, round(-U * 10.1), 'LMSW1', (11, 61, 16))
 
     # ------------------------------------------------------ knights' tunnel
     p.void(R(16, 7.375, 4, 2.25))

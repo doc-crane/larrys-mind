@@ -151,3 +151,57 @@ for i, (cell, cx, cw) in enumerate(cells("dancers", 4, 3)):
     save(shrink(cell.crop((0, t, cell.width, b)), (164, round((b-t)*164/cw))),
          'C2D' + 'ABC'[i//4] + 'ABCD'[i%4] + '0')
 print('Regional gold room cast written')
+
+# Vehicles. Doom rotations 2, 3, 4 are mirrored for 8, 7, 6. The artists'
+# atlases have variable gutters, and front and rear views have more padding.
+def rotation(sheet, box, stem, index, width):
+    cell = sheet.crop(box)
+    sprite = cell.crop(bounds(cell))
+    rot = str(index) if index in (1, 5) else str(index) + stem[-1] + str(10-index)
+    save(fit(sprite, width), stem + rot)
+
+
+traffic = Image.open('ch2art/parking.png').convert('RGBA')
+xs = [0, 248, 589, 985, 1300, 1536]
+ys = [0, 210, 424, 605, 797, 1024]
+for row, stem in enumerate(('BWCRA', 'BWCRB', 'BWCRC', 'BWCRD', 'BWPNA')):
+    sizes = (140, 238, 272, 226, 136) if row < 4 else (176, 300, 362, 290, 176)
+    for c, width in enumerate(sizes):
+        rotation(traffic, (xs[c], ys[row], xs[c+1], ys[row+1]), stem, c+1, width)
+
+pursuit = Image.open('ch2art/chase.png').convert('RGBA')
+for stem, top, sizes in [('BWLMA', 0, (156, 300, 446, 300, 160)),
+                          ('BWCRE', 512, (142, 241, 286, 236, 142))]:
+    for i, width in enumerate(sizes):
+        row, c = divmod(i, 3)
+        xs = [0, 460 if row == 0 else 540, 1022, 1536]
+        box = (xs[c], top + row*256, xs[c+1], top + (row+1)*256)
+        rotation(pursuit, box, stem, i+1, width)
+print('Seven vehicles, all rotations written')
+
+# Three continuous 1152 x 256 panoramas for the separate chase roads.
+street = Image.open('ch2art/roadside.png').convert('RGBA')
+for i, name in enumerate(('BWHSHOP', 'BWGMOTEL', 'BWTOWER')):
+    crop = street.crop((0, (0,343,684)[i], street.width, (341,682,1024)[i]))
+    save(shrink(crop, (1152,256)), '../textures/' + name)
+print("Higgins, Golf and Office Park scenery written")
+
+# Align the poles at the bottom of the four torch frames. Their fire
+# leans in different directions, so the flame bounds are not the centre.
+castle = Image.open('ch2art/castle.png').convert('RGBA')
+stone = castle.crop((0, 0, 412, castle.height))
+stone = stone.crop(bounds(stone))
+save(shrink(stone, (38, 78)), 'MTSSA0')
+for frame, (l, x, r) in enumerate([(412,590,747),(747,897,1053),(1053,1209,1419),(1419,1554,1774)]):
+    torch = Image.new('RGBA', (440, 848))
+    torch.paste(castle.crop((l, 0, r, 848)), (220+l-x, 0))
+    save(shrink(torch, (34, 64)), 'MTTR' + 'ABCD'[frame] + '0')
+print("Sword and torches written")
+
+# Stand the guide signs on the grass so they don't interrupt the new panorama.
+from busseart import highway_sign
+for i, legend in enumerate([('HIGGINS RD', 'FOLLOW THE LIMO', '#17633c'),
+                            ('GOLF RD', 'SCHAUMBURG', '#17633c'),
+                            ('OFFICE PARK', 'GARAGE AHEAD', '#194b88')]):
+    sign = highway_sign(*legend).crop((37, 36, 219, 256))
+    save(shrink(sign, sign.size), 'BWSD' + 'ABC'[i] + '0')
