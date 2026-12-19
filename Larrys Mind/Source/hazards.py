@@ -74,6 +74,5 @@ def village(layer,obj,sign):
 
 # ---------------------------------------------------------------- Rotary Fest
 def fest(obj,xy):
-    """Three bumper cars run loose in the arena. The swing ride needs no
-    placement: TiltRide in mod/ZSCRIPT is the hazard."""
-    for p in [(270,170),(270,60),(225,130)]:obj(*xy(*p),12073,0)
+    """One free-roaming car supplements the two timed lanes in fest.py."""
+    obj(*xy(225,130),12073,0)

@@ -2,7 +2,7 @@ gameinfo {
  titlepage = "LMTITLE"
  creditpage = "LMTITLE"
  PlayerClasses = "MesaRanger"
- AddEventHandlers = "ShiftRadio", "TempoDrive"
+ AddEventHandlers = "ShiftRadio", "TempoDrive", "LMRouteLogic"
  statscreen_single = "LMStatusScreen"
  menudelegateclass = "LMMenuDelegate"
  menufontcolor_title = "LMWhite"
@@ -149,6 +149,11 @@ DoomEdNums {
  12130 = JetEngine
  12131 = Forklift
  12132 = BongBubbles
+ 12080 = LMRouteLamp
+ 12081 = LMRunaway
+ 12082 = LMWheelChock
+ 12083 = LMLaneCar
+ 12084 = LMArenaBoss
  12060 = CoinDancer
  12061 = CoinDancerB
  12062 = CoinDancerC

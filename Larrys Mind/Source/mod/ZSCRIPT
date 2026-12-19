@@ -5,6 +5,7 @@ version "4.10"
 #include "scripts/c2hints.zs"
 #include "scripts/castlebusse.zs"
 #include "scripts/terminals.zs"
+#include "scripts/routes.zs"
 class MesaRanger : DoomPlayer {
  Default {
   Player.StartItem "Shotgun";
@@ -145,10 +146,10 @@ class ShiftRadio : EventHandler {
   // Rotate between active speakers. Do not let a crowd talk over itself.
   ThinkerIterator iter=ThinkerIterator.Create("ShiftLead");
   ShiftLead who;
-  int chosen=-1, best=5;
+  int chosen=-1, best=10;
   while ((who=ShiftLead(iter.Next()))) {
    if (who.health<=0 || !who.target || who.Distance2D(hero)>850 || !who.CheckSight(hero)) continue;
-   if(who is "Gull" || who is "C2Boss") continue;
+   if(who is "Gull" || who is "C2Boss" || who is "LMArenaBoss") continue;
    int kind=(who is "C2Foe") ? C2Foe(who).Speaker() : ((who is "VibeGirl") ? 4 : ((who is "WineLady") ? 0 : ((who is "SmokeDude") ? 1 : ((who is "FootRacer") ? 2 : 3))));
    int rank=(kind+10-rotation)%10;
    if(rank<best) {chosen=kind;best=rank;}
@@ -228,7 +229,8 @@ class ShiftRadio : EventHandler {
   Font f=SmallFont;
   String label="";
   if (level.time<subtitleEnd) label=caption;
-  if (label!="") Screen.DrawText(f,isRanger ? Font.CR_LIGHTBLUE : (speaker==0 ? Font.CR_CREAM : (speaker==1 ? Font.CR_GREEN : (speaker==2 ? Font.CR_ORANGE : (speaker==4 ? Font.CR_CYAN : C2Lines.Color(speaker))))),240-f.StringWidth(label)/2,193,label,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
+  int subtitleY=players[0].mo && players[0].mo.FindInventory("TempoSeat") ? 42 : 193;
+  if (label!="") Screen.DrawText(f,isRanger ? Font.CR_LIGHTBLUE : (speaker==0 ? Font.CR_CREAM : (speaker==1 ? Font.CR_GREEN : (speaker==2 ? Font.CR_ORANGE : (speaker==4 ? Font.CR_CYAN : C2Lines.Color(speaker))))),240-f.StringWidth(label)/2,subtitleY,label,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
   if (!players[0].mo) return;
   String hint="";
   int age=level.time-startTic;
@@ -238,16 +240,25 @@ class ShiftRadio : EventHandler {
    else if(bossDown) hint="CLOCK OUT   /   EXIT BOOTH BEHIND THE GIANT WHEEL";
    else if(players[0].mo.pos.y>3720) hint=players[0].mo.pos.y<3960 ? "THE GIANT WHEEL   /   BACK LOT" : "TAKE DOWN THE SUPERINTENDENT";
    else if(players[0].mo.FindInventory("RedCard")) hint="RED GATE AT THE NORTH FENCE   /   GIANT WHEEL OUT BACK";
-   else if(players[0].mo.pos.y>2430 && players[0].mo.pos.x< -1710) hint="CLEAR THE BUMPER CAR ARENA   /   TAKE THE RED PASS";
+   else if(players[0].mo.pos.y>2430 && players[0].mo.pos.x< -1710) {
+    let logic=LMRouteLogic(EventHandler.Find("LMRouteLogic"));
+    if(logic && logic.retreated) hint="TAKE THE RED PASS   /   NORTH END OF THE ARENA";
+    else if(logic && logic.reversed) hint="REVERSE ENGAGED   /   CLEAR THE FLASHING LANE";
+    else hint="USE REVERSE AT THE SOUTH BOOTH   /   OR SHOOT THE BOSS";
+   }
+   else if(players[0].mo.FindInventory("BlueCard") && players[0].mo.pos.y>3100) hint="GHOST TRAIN   /   THE EAST AISLE IS OPEN";
    else if(players[0].mo.FindInventory("BlueCard")) hint="BLUE PASS   /   BUMPER CARS LEFT OF THE GHOST TRAIN";
    else if(!players[0].mo.FindInventory("YellowCard")) hint=(players[0].mo.pos.x< -1320 && players[0].mo.pos.y<1330) ? "LIONS POOL   /   YELLOW PASS IN THE BATH HOUSE" : "GHOST TRAIN IS LOCKED   /   LIONS POOL WEST OF THE BEER TENT";
    else if(players[0].mo.pos.y>2335) hint="GHOST TRAIN   /   FIND THE BLUE PASS";
+   else if(players[0].mo.pos.x< -1320 && players[0].mo.pos.y>950) hint="STAFF GATE   /   THROUGH THE COURTS TO THE MIDWAY";
    else hint="PAST THE FOOD TABLES   /   FOLLOW THE PATH TO THE RIDES";
   } else if(level.levelnum==3) {
    bool toy=players[0].mo.FindInventory("YellowCard")!=null;
    bool games=players[0].mo.FindInventory("BlueCard")!=null;
    if(age<105) hint="CHAPTER 1   /   03   WOODFIELD MALL   /   1998";
-   else if(players[0].mo.pos.x>3990) hint=players[0].mo.pos.z>64 ? "PARKING DECK   /   TAKE THE RAMP DOWN" : "LOWER DECK   /   EXIT AT THE FAR END";
+   else if(players[0].mo.pos.x>3990) hint=players[0].mo.pos.z>64 ? "SHOOT THE YELLOW CHOCK   /   STAND CLEAR" : "LOWER DECK   /   EXIT AT THE FAR END";
+   else if(players[0].mo.pos.x>950 && players[0].mo.pos.x<1612 && players[0].mo.pos.y>862) hint="GLASS LIFT   /   RIDE UP TO THE FOOD COURT";
+   else if(games && players[0].mo.pos.x<810 && players[0].mo.pos.y< -570) hint="VINYL   /   SHOOT BOTH SHOP WINDOWS";
    else if(bossDown) hint=players[0].mo.FindInventory("RedCard") ? "RED GATE   /   PARKING DECK" : "PICK UP THE RED KEY";
    else if(!toy && !games) hint="KB TOYS  /  SEARS WING      +      EB  /  JCPENNEY WING";
    else if(!toy) hint="YELLOW KEY   /   KB TOYS   /   SEARS WING";
@@ -257,9 +268,11 @@ class ShiftRadio : EventHandler {
    else hint="TAKE DOWN THE SUPERINTENDENT";
   } else if(level.levelnum==2) {
    if(age<104) hint="LARRY'S MIND  /  02  ELK GROVE VILLAGE, IL";
-   else if(players[0].mo.Pos.Y< -330) hint=TempoDrive.RoadHint(players[0].mo);
+   else if(players[0].mo.Pos.Y< -330 && (players[0].mo.Pos.X<410 || players[0].mo.Pos.Y< -510)) hint=TempoDrive.RoadHint(players[0].mo);
    else if(bossDown) hint=players[0].mo.FindInventory("RedCard") ? "USE THE RED DOOR AT DOCK 06" : "PICK UP THE RED KEY";
-   else if(players[0].mo.Pos.X>428 && players[0].mo.Pos.X<1132 && players[0].mo.Pos.Y<148) hint="ROSE GARDEN CAFE   /   CHECK BEHIND THE COUNTER";
+   else if(players[0].mo.Pos.X>428 && players[0].mo.Pos.X<1376 && players[0].mo.Pos.Y<148) hint="BEHIND THE COUNTER   /   BLUE KEY FOR DELIVERIES";
+   else if(players[0].mo.Pos.Y>900 && players[0].mo.Pos.X<850 && players[0].mo.FindInventory("BlueCard")) hint="PIER 02   /   EAST THROUGH THE BOAT HOUSE";
+   else if(players[0].mo.Pos.X>2700 && players[0].mo.Pos.Y>950 && level.PointInSector((2454,407)).ceilingplane.zatpoint((2454,407))>60) hint="SIGNAL GREEN   /   TAKE THE FREIGHT RAMP SOUTH";
    else if(players[0].mo.Pos.X>1000 && level.PointInSector((2454,407)).ceilingplane.zatpoint((2454,407))<60) hint=players[0].mo.Pos.Y>959 ? "RAIL YARD   /   THROW THE SWITCH IN THE SIGNAL HOUSE" : "DEPOT GATE IS DOWN   /   RAIL YARD TO THE NORTH";
    else if(players[0].mo.Pos.X>1000) hint="CLEAR THE LOADING DOCKS";
    else if(players[0].mo.Pos.X>422 && players[0].mo.Pos.Y<525) hint="ROSE GARDEN CAFE TO THE SOUTH   /   BUSSE RD AHEAD";
@@ -270,11 +283,15 @@ class ShiftRadio : EventHandler {
   else if (bossDown) {
    hint=players[0].mo.FindInventory("RedCard") ? "USE THE RED DOOR AND EXIT SWITCH" : "PICK UP THE RED KEY";
   } else if(players[0].mo.Pos.X>820) {
-   if(level.PointInSector((1474,320)).ceilingplane.zatpoint((1474,320))>60) hint="TAKE DOWN THE SUPERINTENDENT";
+    if(level.PointInSector((1474,320)).ceilingplane.zatpoint((1474,320))>60) {
+     if(players[0].mo.pos.y< -430) hint="PUMPS CLEAR   /   GREEN LIGHTS TO THE NORTH ROAD";
+     else if(players[0].mo.pos.x>1900 && players[0].mo.pos.y<80) hint="STAIRS ON THE RIGHT   /   SHOOT THE FUEL DRUMS";
+     else hint="TAKE DOWN THE SUPERINTENDENT";
+    }
    else if(players[0].mo.Pos.Y<128) hint="PUMP STATION   /   THROW THE SHUTTER SWITCH";
    else hint="YARD SHUTTER IS DOWN   /   PUMP STATION TO THE SOUTH";
   }
-  else if(players[0].mo.FindInventory("YellowCard")) hint="OPEN THE EAST GATE";
+  else if(players[0].mo.FindInventory("YellowCard")) hint=players[0].mo.pos.y>680 ? "QUARRY OVERLOOK   /   USE THE EAST DOOR" : "OPEN THE EAST GATE";
   else if(age<245) hint="FIND THE YELLOW KEY IN THE WEST MINE";
   if (hint!="") Screen.DrawText(f,Font.CR_WHITE,240-f.StringWidth(hint)/2,12,hint,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
  }
@@ -355,6 +372,8 @@ class ShiftLead : DoomImp {
   if (source && source==players[0].mo) {
     ShiftRadio radio=ShiftRadio(EventHandler.Find("ShiftRadio"));
     if(radio) radio.PlayerKill();
+    let drive=TempoDrive(EventHandler.Find("TempoDrive"));
+    if(drive) drive.TakeDown(source,cause);
   }
   Super.Die(source,inflictor,flags,cause);
  }

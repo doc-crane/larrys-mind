@@ -44,7 +44,7 @@ def make_mall(layer,sign,obj,doors,octagon):
     space(-930,-256,-512,256,48,264,'WFMINT','WFPLAZA',199)
     for i in range(6):
         space(-536-24*i,-256,-512-24*i,256,8*(i+1),264,'WFTILE','WFGOLD',193+i*5)
-    sign(-930,-256,-930,256,'WFFIELD')
+    sign(-930,-256,-930,256,'WSFIELD')
     obj(-402,0,1,0)
     obj(-404,44,2018)
     obj(-452,-46,2049)
@@ -83,7 +83,7 @@ def make_mall(layer,sign,obj,doors,octagon):
     # Offset wings. Borrowed light, contrasting floors and an address on each lintel.
     space(-164,512,292,1520)
     space(-292,-1776,164,-512)
-    for x,y,way,anchor,header in [(64,512,1,'WFSEARS','WFTOYS'),(-64,-512,-1,'WFJCP','WFGAME')]:
+    for x,y,way,anchor,header in [(64,512,1,'WSSEARS','WSTOYS'),(-64,-512,-1,'WSJCP','WSGAME')]:
         end=1520 if way>0 else -1776
         sign(x-228,end,x+228,end,anchor)
         a,b=sorted((y,y+way*48))
@@ -101,7 +101,8 @@ def make_mall(layer,sign,obj,doors,octagon):
         enemy(x+20*way,end-way*230,1,270 if way>0 else 90,True)
     # KB Toys. Two entrances and parallel shelving for a flanking route.
     space(292,816,950,1360,0,142,'WFTOYFL','WFSHELF',212)
-    sign(292,816,292,1360,'WFKB')
+    sign(292,816,292,1360,'WSKB')
+    sign(292,1360,950,1360,'WSKBEND')
     for y in (930,1088,1246):
         cover(694,y,228,52,69,0,142,'WFSHELF')
     cover(354,1088,124,162,63,0,142,'WFSHELF')
@@ -116,7 +117,8 @@ def make_mall(layer,sign,obj,doors,octagon):
     enemy(620,997,1,160,True)
     # EB. Game wall, console displays and a concealed aquarium passage.
     space(-869,-1490,-292,-862,0,142,'WFEBFL','WFBOX',188)
-    sign(-292,-1490,-292,-862,'WFEB')
+    sign(-292,-1490,-292,-862,'WSEB')
+    sign(-869,-1490,-292,-1490,'WSEBEND')
     for y in (-1350,-995):
         cover(-568,y,146,74,78,0,142,'WFCRT')
     cover(-398,-1174,62,172,40,0,142,'WFBOX')
@@ -165,13 +167,13 @@ def make_mall(layer,sign,obj,doors,octagon):
     enemy(1800,-120,4,160,True)
     enemy(1750,120,3,180,True)
     # The wing has distinct storefronts to keep the fork easy to recognize.
-    sign(1360,332,1860,332,'WFJUNGLE')
+    sign(1612,862,2066,862,'WSCAFE')
     sign(1216,-208,1360,-208,'WFCD')
-    sign(1860,208,2120,208,'WFRADIO')
+    sign(1860,208,2120,208,'WSRADIO')
     sign(336,512,512,512,'WFCD')
-    sign(-512,512,-164,512,'WFBKS')
-    sign(164,-512,512,-512,'WFRADIO')
-    sign(292,512,292,816,'WFBKS')
+    sign(-512,512,-164,512,'WSBOOK2')
+    # Leave the record shop exit clear of the Center Court storefronts.
+    sign(292,512,292,816,'WSBOOK')
     sign(-292,-862,-292,-512,'WFCD')
     # Pinch point, then the diagonal split to the two 1995 anchors.
     space(2120,-208,2250,208,0,0)
@@ -180,7 +182,7 @@ def make_mall(layer,sign,obj,doors,octagon):
     space(2320,-330,2700,330,128,272,'WFROSE','WFPLAZA',221)
     layer([(2496,-144),(2696,56),(3240,-488),(3040,-688)],128,272,207,'WFTILE','WFCEIL','WFPLAZA')
     space(2896,-960,3616,-460,128,272,'WFROSE','WFPLAZA',208)
-    sign(2992,-960,3520,-960,'WFNORD')
+    sign(2992,-960,3520,-960,'WSNORD')
     # Optional detour: armor and rocket ammunition to prepare for Lord & Taylor.
     obj(3410,-752,2019)
     obj(3362,-726,2046)
@@ -196,8 +198,8 @@ def make_mall(layer,sign,obj,doors,octagon):
     space(2512,384,2640,416,128,128,'WFMINT','WFBLUE',210,id=42)
     doors[42]=('WFBLUE',130)
     space(2336,560,3552,1496,128,304,'WFCARP','WFDRESS',201)
-    sign(2472,560,2680,560,'WFLORD')
-    sign(2632,1496,3256,1496,'WFLORD2')
+    sign(2472,560,2680,560,'WSLORDH')
+    sign(2632,1496,3256,1496,'WSLORD')
     skylight(2696,782,3192,1324,128,304)
     for x in [2560,3328]:
         for y in [892,1236]:
@@ -223,7 +225,9 @@ def make_mall(layer,sign,obj,doors,octagon):
     for x in range(4096,4880,96):
         for y in (600,1380):deck(x,y-40,x+6,y+40,128,240,170,'ILWHITE')
     for x in (4240,4496,4752):
-        for y in (744,1336):space(x-20,y-20,x+20,y+20,0,0)
+        # Leave a clean line of sight to the car and its chock.
+        for y in ((1336,) if x==4752 else (744,1336)):space(x-20,y-20,x+20,y+20,0,0)
+    deck(4650,644,4870,736,128,240,212)
     deck(4200,560,4224,1500,128,192,176)
     sign(4200,920,4200,1160,'LMDECK')
     for i in range(16):
@@ -238,9 +242,9 @@ def make_mall(layer,sign,obj,doors,octagon):
     sign(6200,800,6200,864,'RMEXIT',243)
     sign(5392,1500,5632,1500,'LMDECK')
     enemy(4400,1000,1,180);enemy(4600,800,3,160);enemy(4600,1300,5,200);enemy(4750,1050,4,180)
-    enemy(4350,700,1,150,True);enemy(4700,640,1,180,True)
-    enemy(5200,680,1,180)
-    enemy(5600,880,4,180);enemy(5750,420,3,135);enemy(5900,1250,5,200);enemy(6000,900,1,180)
+    enemy(4350,700,1,150,True);enemy(4640,600,1,180,True)
+    enemy(5200,680,4,180)
+    enemy(5600,698,4,180);enemy(5750,420,3,135);enemy(5900,1250,5,200);enemy(6000,900,1,180)
     enemy(5800,1050,1,170,True);enemy(6050,600,4,160,True);enemy(5500,1300,3,220,True)
     obj(4100,1450,2046);obj(4100,620,2012);obj(4820,1440,2049);obj(5450,260,2011);obj(5450,1440,2011);obj(6120,1440,2046);obj(5980,260,2019)
     # Maintenance panel with gold seams on the lower level's south wall.
@@ -255,4 +259,65 @@ def make_mall(layer,sign,obj,doors,octagon):
     lift(layer,sign,(5840,1340,5900,1400),(5840,1340,5840,1400),64,128,68,'ILROAD','LMCONC')
     obj(6000,1370,2013)
     sign(3728,1128,3936,1128,'WFPARK')
+
+    # A side route from the KB Toys yellow card to the upper concourse.
+    # Both store keys are still required for Lord & Taylor.
+    space(950,1024,1014,1152,0,142,'WFSTEP','WFBRASS',211)
+    space(966,1024,990,1152,0,0,'WFSTEP','WFBRASS',212,id=44)
+    doors[44]=('WFYELL',131)
+    space(1014,866,1412,1328,0,164,'WFEBFL','WFBRASS',158)
+    space(1014,1024,1050,1152,0,110,'WFEBFL','WFBRASS',208)
+    sign(1014,1024,1014,1152,'LMARCADE')
+    for i in range(5):
+        x=1038+i*72
+        for y in (934,1246):
+            # The raised cabinet faces, bright screens and overhanging valance
+            # sit above solid kick plates, with an open aisle down the middle.
+            space(x,y-31,x+64,y+31,96,164,'WFBRASS','LMGAME'+str((i+int(y>1000))%3),231)
+    space(1086,1042,1340,1134,0,170,'WFCARP','WFBRASS',208,'WFGLASS')
+    obj(1100,1170,2011);obj(1280,1012,2008)
+    enemy(1328,1160,1,195)
+    # Glass lift. The lower call is automatic on approach, with a repeatable
+    # Use control on its face in case the player misses the first trip.
+    space(1412,886,1612,1196,128,300,'WFMINT','LMGLAZE',238,'WFGLASS',id=105)
+    sign(1412,1024,1412,1152,None,(62,105,40,105))
+    space(1612,924,1692,1196,128,300,'WFBRASS','WFBRASS',180,'WFGLASS')
+    space(1692,924,1730,1196,128,300,'WFGREEN','WFCASE',180,'WFGLASS')
+    # The food court is on the same floor as the second fountain. Leave a
+    # full-width clear strip between the two rows of dining booths.
+    space(1266,434,2066,862,128,284,'WFCAFE','WFPLAZA',223)
+    space(1412,858,1612,886,128,284,'WFBRASS','WFBRASS',212)
+    space(1524,332,1708,466,128,256,'WFMINT','WFBRASS',211)
+    sign(1524,434,1708,434,'LMFOOD')
+    for x in (1400,1820):
+        for y in (556,744):
+            layer(octagon(x,y,47),164,284,225,'WFOAK','WFBOOTH', 'WFBOOTH')
+            for dy in (-67,67):
+                cover(x,y+dy,84,26,22,128,284,'WFBOOTH','WFBOOTH')
+            obj(x,y,12034);obj(x,y,12033)
+    cover(1992,642,82,352,44,128,284,'LMSTOVE','WFWOOD')
+    obj(1314,500,2012);obj(1910,802,2008)
+    enemy(1306,698,5,30);enemy(1880,514,1,150)
+    # Vinyl shop. A shutter on the existing EB trap circuit covers the west
+    # pane until the blue platform is reached. Both panes break on impact.
+    space(206,-1086,810,-621,0,152,'WFCARP','WFWOOD',191)
+    space(164,-1024,230,-896,0,112,'WFSTEP','WFBRASS',221)
+    space(166,-1024,182,-896,0,0,'WFSTEP','WFBRASS',195,id=64)
+    space(192,-1024,208,-896,0,112,'WFSTEP','WFBRASS',222)
+    space(208,-650,336,-512,0,112,'WFSTEP','WFBRASS',223)
+    space(208,-562,336,-536,0,112,'WFSTEP','WFBRASS',222)
+    sign(208,-621,336,-621,'LMVINYL')
+    for x,y in [(303,-798),(670,-936),(666,-736)]:
+        cover(x,y,152,72,42,0,152,'WFCD','WFOAK')
+    for x in (334,444,554,664):
+        layer(octagon(x,-1044,29),9,152,225,'WFSTEP','WFCEIL','WFBRASS')
+        layer(octagon(x,-1044,9),10,152,232,'WFROSE','WFCEIL','WFBRASS')
+    obj(450,-1002,2049);obj(727,-831,2011)
+    enemy(510,-714,1,232);enemy(748,-868,4,188)
+
+    # The chock is shootable. Its car waits for the warning before rolling.
+    obj(4734,672,12081,0)
+    obj(4824,688,12082,0)
+    for x in (4888,5112,5336,5560,5784):
+        for y in (570,786):obj(x,y,12080,180,arg0=3)
 

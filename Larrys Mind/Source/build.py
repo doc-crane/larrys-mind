@@ -1,10 +1,17 @@
 from pathlib import Path
-import struct,zipfile,zlib,os,runpy
+import argparse,struct,zipfile,zlib,os,runpy
 os.chdir(Path(__file__).parent)
 import sys
 sys.path.insert(0,str(Path.cwd()))
 sys.path.append(str(Path.cwd().parents[1]/'.build'/'deps'))
 P=Path("mod")
+# Opt-in, local soundtrack. A normal build and the publishing script never
+# collect personal music from the source tree.
+options=argparse.ArgumentParser(description="Build Larry's Mind.")
+options.add_argument('--radio',type=Path,metavar='MP3',help='Local 4:43 version of Tha Crossroads for the Tempo')
+radio=options.parse_args().radio
+if radio and (not radio.is_file() or radio.suffix.lower()!='.mp3'):
+    raise SystemExit('Supply the full path to the local Crossroads MP3 after --radio')
 import json,wave
 quips=[l.strip() for l in Path('PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines() if l.strip()]
 assert quips
@@ -30,6 +37,8 @@ runpy.run_path("score.py")
 runpy.run_path("uiart.py")
 if Path("level.py").exists(): runpy.run_path("level.py")
 with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED) as pk:
+    if radio:
+        pk.writestr(zipfile.ZipInfo('sounds/crossroads.mp3'),radio.read_bytes(),compress_type=zipfile.ZIP_STORED)
     files=[f for f in P.rglob("*") if f.is_file() and f.suffix!='.png']
     files.extend(P/f.relative_to('indexed') for f in Path('indexed').rglob('*.png'))
     assert len(files)>50, "Run NewArt.ps1, Title.ps1 and Compact.ps1"
@@ -40,9 +49,16 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED) as pk:
             source=Path('indexed')/file.relative_to(P)
             assert not file.exists() or source.stat().st_mtime>=file.stat().st_mtime, 'Run Compact.ps1'
         data=source.read_bytes()
+        if file.name=="MAPINFO":
+            # The Chapter 2 dev branch registers episodes before the maps
+            # arrive. A missing slot would otherwise launch a Freedoom level.
+            data=b"".join(row for row in data.splitlines(keepends=True)
+                if not row.startswith(b"episode MAP") or
+                (P/'maps'/(row.split()[1].decode()+'.wad')).exists())
         if file.name=="ZSCRIPT":
             data=data.decode().replace('// PLAYER_LINES',switch).replace('RangerCount',str(len(quips))).encode()
         if file.name=="SNDINFO":
+            if radio:data+=b"\ntempo/crossroads sounds/crossroads.mp3\n"
             data+=bytes([10])+bytes([10]).join(f'mesa/ranger{i} sounds/ranger{i}.ogg'.encode() for i in range(len(quips)))+bytes([10])
         if file.parent.name=="sprites":data=sprite(data,file.stem)
         key=file.relative_to(P).as_posix()

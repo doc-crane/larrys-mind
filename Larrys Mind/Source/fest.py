@@ -54,7 +54,9 @@ def make_fest(layer,sign,obj,doors):
     tent(562,608,595,641,40,'RFAMP','WFWOOD')
     put(580,624,12047)
     for x in [558,599]:tent(x-3,631,x+3,639,95,'RFAMP','WFRAIL')
-    tent(657,612,666,673,46,'RFBEER','WFOAK')
+    tent(657,612,666,673,34,'RFSTRP','WFOAK')
+    # The tall, lighted vendor front sits behind the low counter.
+    tent(666,615,670,670,188,'FSBEER','WFOAK',225)
     table(577,668,True)
     for x in [553,670]:
         for y in (607,650,695):
@@ -63,7 +65,7 @@ def make_fest(layer,sign,obj,doors):
         area(610,y-1,612,y+1,239,'WFBRASS','RFPOLE',217,239,'RFCAN')
     for x,y in [(511,655),(521,699),(706,654),(679,711),(539,619),(709,630)]:
         put(x,y,12021)
-    put(649,653,12048)
+    put(681,687,12048)
     put(613,684,1,90);put(616,684,2015);put(631,663,2008)
     put(647,665,12040);put(589,686,2012)
     put(638,610,12043)
@@ -84,7 +86,7 @@ def make_fest(layer,sign,obj,doors):
     put(600,480,12003,240,True);put(460,520,12004,320,True)
     put(596,557,82);put(592,541,2008);put(609,448,2008)
     put(716,536,2011);put(733,519,2002);put(736,529,2048)
-    for x,y in [(475,576),(435,501),(522,600),(727,548),(663,407),(480,428)]:put(x,y,12021)
+    for x,y in [(448,559),(435,501),(522,600),(727,548),(663,407),(480,428)]:put(x,y,12021)
 
     # Right of the path. The open playing field separates food row and school.
     area(562,256,762,403)
@@ -156,14 +158,11 @@ def make_fest(layer,sign,obj,doors):
     inside(379,68,458,105,0,0)
     for x in [352,474]:inside(x,46,x+9,121,1,146,'RFHAUNT','RFRAIL',210)
     for y in [47,115]:inside(352,y,482,y+8,1,146,'RFHAUNT','RFTRACK',216)
-    for x in [356,478]:
-        inside(x-7,81,x+7,90,18,146,'RFSKUL','WFRAIL')
-        put(x,86,12046)
     inside(401,40,433,61,12,146,'RFHAUNT','WFMINT',239)
     put(417,51,5);put(370,103,12004,342);put(488,55,12005,229)
-    put(362,50,12003,359);put(451,54,12001,180)
-    put(400,112,12004,90,True);put(470,95,12005,200,True)
-    put(350,62,2011);put(484,108,2008)
+    put(385,46,12003,359);put(451,54,12001,180)
+    put(400,112,12004,90,True);put(482,100,12005,200,True)
+    put(407,60,2011);put(484,108,2008)
     inside(397,72,438,100,0,126,'RFSKUL','WFEBFL',217,special=1024)
     inside(407,100,428,105,0,0,'RFSKUL',id=52)
     doors[52]=('RFSKUL',0)
@@ -184,13 +183,13 @@ def make_fest(layer,sign,obj,doors):
     inside(324,166,330,188,0,0,'LMBPASS',id=51)
     doors[51]=('LMBPASS',130)
     label(333,199,333,232,'RFBLUE')
-    for x,y in [(239,165),(297,137),(244,101),(298,80)]:
+    for x,y in [(239,165),(298,80)]:
         area(x-8,y-5,x+8,y+5,22,'WFRAIL','RFRAIL',228,226,'RFROOF')
         put(x,y,12046)
     for x in [232,305]:area(x-4,110,x+4,119,226,'WFRAIL','RFAMP',202,226,'RFROOF')
-    # The red pass sits in the middle of the floor. The Superintendent is out back
-    # at the Giant Wheel now (finale.py).
-    put(270,104,13);put(262,118,12004,270);put(225,80,12005,290)
+    # The foreman drops the pass when he retreats to the Giant Wheel.
+    obj(-2040,3372,12084,270,ambush=True)
+    put(262,118,12004,270);put(225,80,12005,290)
     put(267,205,12003,38);put(300,75,12004,222)
     put(250,150,12001,300);put(290,150,12001,240,True);put(240,130,12004,300)
     put(307,212,2047);put(294,212,2046);put(235,198,12040);put(244,67,2049)
@@ -229,6 +228,8 @@ def make_fest(layer,sign,obj,doors):
     for x in range(-1940,-1740,48):box_((x,1250,x+40,1300),72,128,150,'WFSTEP','WFCASE','RFROOF')
     box_((-2140,1160,-2040,1220),40,128,190,'WFOAK','WFBOOTH','RFROOF')
     obj(-2090,1130,6)
+    box_((-1700,1020,-1696,1244),0,0,192,'WFSTEP','ILBRICK')
+    sign(-1700,1020,-1700,1244,'FSROSE')
     # Pump shed with the gold seams.
     box_((-2000,-200,-1800,-60),128,128,190,'RFROOF','RFSTRP')
     hidden_door(layer,doors,(-1932,-76,-1868,-56),0,56,'LMHNT4','RFSTRP')
@@ -243,5 +244,52 @@ def make_fest(layer,sign,obj,doors):
     mob(-1560,1240,12004,200,True);mob(-2440,600,12003,0,True);mob(-1900,1150,12001,270,True)
     obj(-1400,1000,2003) # visible rocket launcher on the pool approach
     for x,y,n in [(-1400,1260,2046),(-2460,-160,2012),(-1400,-160,2049),(-2420,1060,2012),(-1720,1060,2046),(-2200,-150,2019),(-1680,120,2011)]:obj(x,y,n)
+    # Shortcut through the back of the bath house. Punch two real openings
+    # through the court mesh; the original midway path stays open.
+    box_((-2066,1240,-1954,1350),0,104,224,'WFEBFL','ILBRICK','RFROOF')
+    for x in [-2076,-1954]:box_((x,1280,x+10,1320),0,0,190,'WFSTEP','ILBRICK')
+    box_((-2066,1290,-1954,1314),0,0,212,'WFSTEP','LMSTAFF','RFROOF',id=53)
+    doors[53]=('LMSTAFF',131)
+    path=LineString([(-2010,1340),(-2010,1380),(-2096,1460),(-2096,1740)])
+    layer(path.buffer(64,join_style=2,cap_style=2),0,768,210,'ILCURB',sky,'RFEDGE')
+    box_((-1534,2280,-1406,2488),0,768,210,'ILCURB','RFEDGE')
+    for p in [(-2144,1690),(-1828,2148),(-1516,2368)]:obj(*p,12080,arg0=6)
+    obj(-2080,1792,2008);obj(-1460,2230,2011)
+    mob(-1680,2170,12001,200)
+
+    # Ghost Train. Stagger the mirror flats so there is always room to pass
+    # on the west side. The blue pass opens the east aisle and the racer box.
+    def mirror(r):
+        box_(r,96,146,155,'RFHAUNT','LMMIRROR','RFROOF')
+    for r in [(-1650,3234,-1472,3266),(-1492,3352,-1386,3380),
+              (-1650,3472,-1486,3500),(-810,3360,-672,3390),
+              (-912,3282,-822,3308)]:mirror(r)
+    def partition(r):
+        box_(r,0,0,164,'RFHAUNT','LMMIRROR','RFROOF')
+    for r in [(-1650,3500,-1500,3520),(-1650,3656,-1500,3690),
+              (-1650,3520,-1638,3656),(-912,3440,-896,3492),(-688,3440,-672,3492)]:partition(r)
+    box_((-1638,3520,-1524,3656),0,146,104,'RFSKUL','LMMIRROR','RFROOF')
+    for r in [(-1524,3520,-1500,3656),(-896,3458,-688,3486)]:
+        box_(r,0,0,200,'RFHAUNT','LMMIRROR','RFROOF',id=108)
+    doors[108]=('LMMIRROR',0)
+    obj(-1580,3586,12004,0,ambush=True)
+    obj(-858,3506,12080,arg0=7)
+
+    # The console is a use-switch, facing north. Its shutter reveals the
+    # security monitors and doubles as a persistent flag for the lane cars.
+    for x in (-2012,-1840):box_((x,2448,x+12,2552),0,0,192,'WFSTEP','RFAMP')
+    box_((-2000,2448,-1840,2464),0,0,192,'WFSTEP','RFAMP')
+    box_((-2000,2464,-1840,2530),0,72,226,'WFSTEP','RFAMP','RFROOF')
+    box_((-1992,2464,-1848,2468),0,0,192,'WFSTEP','RFAMP')
+    sign(-1992,2468,-1848,2468,'FSTV')
+    box_((-2000,2530,-1840,2552),0,0,228,'WFSTEP','LMREVR','RFROOF',id=109)
+    box_((-2000,2552,-1840,2566),0,64,232,'WFSTEP','RFAMP','RFROOF')
+    doors[109]=('LMREVR',0)
+    sign(-2000,2552,-1840,2552,None,(11,109,24))
+    for lane,y in enumerate((3078,3294),4):
+        box_((-2270,y-32,-1810,y+32),1,226,164,'LMGRATE','RFAMP','RFROOF',id=110+lane)
+        for dy in (-36,36):box_((-2270,y+dy-4,-1810,y+dy+4),1,226,222,'ILWHITE','RFAMP','RFROOF')
+        for x in (-2260,-1820):obj(x,y,12080,arg0=lane)
+        obj(-2224 if lane==4 else -1856,y,12083,arg0=lane)
     hazards.fest(obj,xy)
     make_finale(layer,sign,obj,doors)

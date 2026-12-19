@@ -108,7 +108,7 @@ def make_drive(layer, obj, sign):
     for k in range(-3, 4):
         obj(x0 + nx * 32 * k, y0 + ny * 32 * k, 2035)
     for k, t in [(-2, 12001), (0, 12001), (2, 12001), (1, 12004)]:
-        foe(x0 + nx * 40 * k + dx * 120, y0 + ny * 40 * k + dy * 120, t, 315)
+        foe(x0 + nx * 56 * k + dx * 120, y0 + ny * 56 * k + dy * 120, t, 315)
     foe(x0 + nx * 190 + dx * 60, y0 + ny * 190 + dy * 60, 12005, 300, True)
     # Town line: the welcome sign, then a last crowd at the barricade.
     obj(200, -1270, 12025)

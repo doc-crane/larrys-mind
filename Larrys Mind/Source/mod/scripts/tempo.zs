@@ -130,7 +130,7 @@ class TempoSeat : Inventory {
   mo.angle=c.angle; mo.pitch=0;
   mo.vel=(0,0,0); mo.player.vel=(0,0);
   mo.A_SetSize(30,52);
-  mo.ViewHeight=32; mo.player.viewheight=32; mo.ViewBob=0;
+  mo.ViewHeight=44; mo.player.viewheight=44; mo.ViewBob=0;
   prevWeapon=mo.player.ReadyWeapon;
   mo.GiveInventory("TempoWheel",1);
   mo.player.PendingWeapon=Weapon(mo.FindInventory("TempoWheel"));
@@ -165,15 +165,17 @@ class TempoSeat : Inventory {
   double spd=abs(speed);
   if(spd<4) return;
   Vector2 dir=Actor.AngleToVector(mo.angle,speed>=0 ? 1 : -1);
-  Vector2 across=(-dir.y,dir.x);
   let it=BlockThingsIterator.Create(mo,80+spd*2);
   while(it.Next()) {
    Actor t=it.thing;
    if(!t || t==mo || t==car || t.health<=0 || !t.bSHOOTABLE || t.player) continue;
    if(!t.bSOLID && !t.bISMONSTER) continue;
    Vector2 d=mo.Vec2To(t);
-   double along=d dot dir, side=abs(d dot across);
-   if(along< -2 || along>mo.radius+t.radius+spd+4 || side>mo.radius+t.radius-4) continue;
+   double along=d dot dir;
+   // Check the swept bumper against Doom's square collision boxes. A near
+   // corner used to stop the car even though the bumper missed the target.
+   Vector2 gap=d-dir*clamp(along,0.,spd+1.);
+   if(along< -2 || max(abs(gap.x),abs(gap.y))>mo.radius+t.radius+1) continue;
    if(t.pos.z>mo.pos.z+mo.height || t.pos.z+t.height<mo.pos.z) continue;
    Smack(mo,t,dir,spd);
   }
@@ -192,8 +194,17 @@ class TempoSeat : Inventory {
    if(spd>9) AddSplat();
   } else mo.A_StartSound("tempo/thump",CHAN_AUTO,CHANF_OVERLAP);
   if(t.health<=0) {
-   t.vel=(dir*spd*0.8,4+spd*0.3);
-   speed*=0.9;
+   // Death animations can wait several tics before A_NoBlocking. Don't
+   // treat a defeated enemy as a wall while the bumper passes through.
+   if(soft) t.bSOLID=false;
+   if(soft) {
+    Vector2 edge=(-dir.y,dir.x);
+    double kick=(mo.Vec2To(t) dot edge)<0 ? -1. : 1.;
+    t.vel=(dir*spd*.58+edge*kick*spd*.64,5+spd*.48);
+    mo.A_StartSound("tempo/thump",CHAN_AUTO,0,.68,ATTN_NONE,.81);
+    if(spd>12) mo.A_QuakeEx(1,1,1,4,0,128,"",QF_SCALEDOWN);
+   } else t.vel=(dir*spd*.8,4+spd*.3);
+   speed*=.9;
   } else {
    t.vel+=(dir*spd*0.9,3);
    speed*=0.4;
@@ -262,7 +273,10 @@ class TempoSeat : Inventory {
   double strafe=clamp(cmd.sidemove/6144.0,-1.0,1.0);
   double grip=clamp(abs(speed)/7.0,0.0,1.0);
   double limit=MaxTurn*(1-0.25*clamp((abs(speed)-18)/9.0,0.0,1.0));
-  double want=clamp(yaw*0.8-strafe*MaxTurn,-limit,limit);
+  // Hold secondary fire for a tighter braking turn on the two doglegs.
+  bool handbrake=(cmd.buttons & BT_ALTATTACK) && abs(speed)>8;
+  if(handbrake) {speed*=.94;limit*=1.55;}
+  double want=clamp((yaw*.8-strafe*MaxTurn)*(handbrake ? 1.55 : 1.),-limit,limit);
   double turn=want*grip*(speed>=0 ? 1 : -1);
   steer+=(clamp(want/MaxTurn,-1.0,1.0)-steer)*0.35;
   if(turn) mo.A_SetAngle(mo.angle+turn,SPF_INTERPOLATE);
@@ -330,7 +344,66 @@ class TempoSeat : Inventory {
 
 class TempoDrive : EventHandler {
  int wreckTic;
- bool started;
+ bool started, radioOn;
+ int radioOffset, nextSong;
+ // One award per player takedown. No points for repeated bumps, props or
+ // ambient hazards. The map handler survives parking and save/load.
+ const ChainTics=88;
+ int points, scoreTic, lastRam, chain, bestChain, roadKills, repairTic, repaired;
+ void TakeDown(Actor driver, Name cause) {
+  let seat=TempoSeat(driver.FindInventory("TempoSeat"));
+  scoreTic=level.time;
+  if(cause!='Tempo' || !seat || !seat.car) {points+=100; return;}
+  points+=200;
+  roadKills++;
+  chain=lastRam && level.time-lastRam<ChainTics ? chain+1 : 1;
+  bestChain=max(chain,bestChain);
+  lastRam=level.time;
+  driver.A_StartSound("lm/coin",CHAN_AUTO,0,.62,ATTN_NONE,min(1.8,1.+.12*chain));
+  if(chain%3==0 && !seat.wreckNow) {
+   repaired=min(45,TempoCar.FullHealth-seat.car.carHealth);
+   seat.car.carHealth+=repaired;
+   repairTic=level.time;
+   driver.A_StartSound("lm/bell",CHAN_AUTO,0,.48,ATTN_NONE,1.6);
+  }
+ }
+ ui void Scoreboard(bool driving) {
+  if(!driving && !automapactive && (!points || level.time-scoreTic>85)) return;
+  int vx,vy,vw,vh;
+  [vx,vy,vw,vh]=Screen.GetViewWindow();
+  double s=min(vw/480.,vh/218.);
+  double left=vx+7*s, top=vy+51*s;
+  Art("LMPTS",0,0,107,23,left,top,s);
+  int value=points;
+  for(int i=5;i>=0;i--) {
+   Art(String.Format("LMPT%d",value%10),38.4+i*9.45,2,10,16,left,top,s,value ? 1. : (i==5 ? 1. : .42));
+   value/=10;
+  }
+  if(automapactive || !driving || !lastRam) return;
+  int age=level.time-lastRam;
+  if(age>=ChainTics) return;
+  double punch=1.+.12*max(0.,1.-age/8.);
+  double alpha=clamp((ChainTics-age)/12.,0.,1.);
+  Art("LM2X",0,23,117*punch,47*punch,left,top,s,alpha);
+  Art("LMCHAIN",0,72,101,18,left,top,s,alpha);
+  bool repair=repairTic>0 && level.time-repairTic<45 && repaired>0;
+  String msg=repair ? String.Format("REPAIR +%d",repaired) : String.Format("%d HIT STREAK",chain);
+  Screen.DrawText(SmallFont,repair ? Font.CR_GREEN : Font.CR_GOLD,
+    left+(49-SmallFont.StringWidth(msg)/2.)*s,top+76*s,msg,DTA_ScaleX,s,DTA_ScaleY,s,DTA_Alpha,alpha);
+  Screen.DrawThickLine(left+s,top+89*s,left+(1.+94.*(ChainTics-age)/ChainTics)*s,top+89*s,
+   max(1.,1.5*s),Color(255,255,122,27));
+ }
+ void TuneIn(Actor mo) {
+  int pick=random[TempoDial](52,238);
+  if(abs(pick-radioOffset)<18) pick=52+(pick-52+89)%187;
+  radioOffset=pick;
+  // The supplied version has a long lead-in and a fade-out. Pick a fresh
+  // section every time the driver gets in, including after parking.
+  nextSong=level.time+(274-pick)*35;
+  if(!radioOn) S_ChangeMusic("",0,false,true);
+  radioOn=true;
+  mo.A_StartSound("tempo/crossroads",CHAN_5,0,.72,ATTN_NONE,1.,pick);
+ }
  override void WorldTick() {
   let mo=players[consoleplayer].mo;
   if(!mo) return;
@@ -345,6 +418,14 @@ class TempoDrive : EventHandler {
      if(car.args[0]==1 && car.Distance2D(mo)<200) {car.Used(mo); break;}
    }
   }
+  bool driving=mo.health>0 && mo.FindInventory("TempoSeat")!=null;
+  if(driving && (!radioOn || level.time>=nextSong) && Wads.FindLumpFullName("sounds/crossroads.mp3")>=0)
+   TuneIn(mo);
+  else if(!driving && radioOn) {
+   mo.A_StopSound(CHAN_5);
+   radioOn=false;
+   S_ChangeMusic(String.Format("LMRUN%d",level.levelnum));
+  }
   // Put the wheel away once the hands are back on a gun.
   if(!mo.FindInventory("TempoSeat")) {
    let w=mo.FindInventory("TempoWheel");
@@ -356,8 +437,8 @@ class TempoDrive : EventHandler {
   Screen.DrawTexture(TexMan.CheckForTexture(name,TexMan.Type_Any),false,ox+x*s,oy+y*s,
    DTA_DestWidthF,w*s,DTA_DestHeightF,h*s,DTA_Alpha,alpha);
  }
- ui void Needle(double cx, double cy, double len, double ang, double ox, double oy, double s, Color c) {
-  Screen.DrawThickLine(ox+cx*s,oy+cy*s,ox+(cx+cos(ang)*len)*s,oy+(cy-sin(ang)*len)*s,max(1.0,1.6*s),c);
+ ui void Needle(double cx, double cy, double len, double ang, double ox, double oy, double s, double sy, Color c) {
+  Screen.DrawThickLine(ox+cx*s,oy+cy*sy,ox+(cx+cos(ang)*len)*s,oy+(cy-sin(ang)*len)*sy,max(1.0,1.6*s),c);
  }
 
  // The view from the driver's seat, under the status bar and messages.
@@ -370,7 +451,11 @@ class TempoDrive : EventHandler {
   int vx,vy,vw,vh;
   [vx,vy,vw,vh]=Screen.GetViewWindow();
   double s=vw/480.0;
-  double ox=vx, oy=vy+vh-270*s;
+  // Scale to the usable view *above* the status bar. At widescreen ratios
+  // the hood stays below 72% of the view instead of climbing toward center.
+  double sy=min(s,vh/240.);
+  double ox=vx, oy=vy+vh-240*sy;
+  double glassY=vy+vh-270*s;
   double hp=seat.Health01();
   int t=level.time;
   // Radiator steam rising off the hood once the car is hurting.
@@ -378,49 +463,56 @@ class TempoDrive : EventHandler {
    int puffs=hp<0.25 ? 5 : 3;
    for(int i=0;i<puffs;i++) {
     double age=((t*1.0+i*23)%60)/60.0;
-    Art("LMSTM",230+i*9+sin(t*3+i*70)*10,178-age*70,48*(0.6+age),36*(0.6+age),ox,oy,s,0.75*(1-age));
+    Art("LMSTM",340+i*9+sin(t*3+i*70)*10,0,44*(0.6+age),30*(0.6+age),ox,oy+(169-age*62)*sy,s,0.60*(1-age));
    }
   }
-  Art("LMDASH",0,0,480,270,ox,oy,s);
+  Screen.DrawTexture(TexMan.CheckForTexture("LMCOCK",TexMan.Type_Any),false,ox,oy,
+    DTA_DestWidthF,480*s,DTA_DestHeightF,240*sy);
+  Screen.DrawTexture(TexMan.CheckForTexture(radioOn ? "LMSONG" : "LMDRIVE",TexMan.Type_Any),false,ox+255*s,oy+200.5*sy,
+    DTA_DestWidthF,76*s,DTA_DestHeightF,22*sy);
+  Screen.DrawTexture(TexMan.CheckForTexture(String.Format("LMEQ%d",(t/3)%8),TexMan.Type_Any),false,ox+333*s,oy+202*sy,
+    DTA_DestWidthF,17*s,DTA_DestHeightF,19*sy);
   // Splats on the glass fade over three seconds.
   for(int i=0;i<3;i++) {
    int age=t-seat.splatTime[i];
-   if(seat.splatCount>i && age<105) Art(String.Format("LMSPL%d",i),seat.splatPos[i].x,seat.splatPos[i].y,64,54,ox,oy,s,age<50 ? 0.9 : 0.9*(105-age)/55.0);
+   if(seat.splatCount>i && age<105) Art(String.Format("LMSPL%d",i),seat.splatPos[i].x,seat.splatPos[i].y,48,40,ox,glassY,s,age<50 ? 0.63 : 0.63*(105-age)/55.0);
   }
-  if(hp<0.66) Art("LMCRK1",0,0,480,270,ox,oy,s,0.85);
-  if(hp<0.33) Art("LMCRK2",0,0,480,270,ox,oy,s,0.85);
+  if(hp<0.66) Art("LMCRK1",0,0,480,270,ox,glassY,s,0.66);
+  if(hp<0.33) Art("LMCRK2",0,0,480,270,ox,glassY,s,0.66);
   // Gauges: speed, engine temperature (rises as the car takes damage), fuel.
   double mph=abs(seat.speed)*2.6;
-  Needle(150,219,20,210-mph/85*240,ox,oy,s,Color(255,255,96,40));
-  Needle(196,226,8.5,150-(1-hp)*120,ox,oy,s,Color(255,255,96,40));
-  Needle(104,226,8.5,60,ox,oy,s,Color(255,255,96,40));
-  if(hp<0.33 && (t/8)%2) Screen.DrawText(SmallFont,Font.CR_RED,ox+170*s,oy+238*s,"HOT",DTA_ScaleX,s*0.5,DTA_ScaleY,s*0.5);
-  // Air freshener on the mirror.
+  Needle(115,205,20,210-mph/85*240,ox,oy,s,sy,Color(255,255,96,40));
+  Needle(157,211,10,150-(1-hp)*120,ox,oy,s,sy,Color(255,255,96,40));
+  Needle(73,211,10,60,ox,oy,s,sy,Color(255,255,96,40));
+  if(hp<0.33 && (t/8)%2) Screen.DrawText(SmallFont,Font.CR_RED,ox+152*s,oy+194*sy,"HOT",DTA_ScaleX,s*0.5,DTA_ScaleY,sy*0.5);
+  // Keep the swaying freshener out of the lane ahead.
   double sw=seat.sway;
-  double fx=290+sin(sw*57.3)*12, fy=52+cos(sw*57.3)*12;
-  Screen.DrawThickLine(ox+290*s,oy+52*s,ox+fx*s,oy+fy*s,max(1.0,s),Color(255,230,230,220));
-  Art("LMFRSH",fx-10,fy,20,32,ox,oy,s);
-  // Steering wheel, seven positions.
+  double fx=421+sin(sw*57.3)*10, fy=6+cos(sw*57.3)*9;
+  Screen.DrawThickLine(ox+421*s,vy,ox+fx*s,vy+fy*sy,max(1.0,s),Color(255,230,230,220));
+  Art("LMFRSH",fx-7,0,14,23,ox,vy+fy*sy,s);
   int frame=clamp(3-int(round(seat.steer*3)),0,6);
-  Art(String.Format("LMWHL%d",frame),40,170,220,220,ox,oy,s);
+  Screen.DrawTexture(TexMan.CheckForTexture(String.Format("LMWHL%d",frame),TexMan.Type_Any),false,ox+22*s,oy+171*sy,
+    DTA_DestWidthF,186*s,DTA_DestHeightF,186*sy);
   if(seat.hitTics>0) Screen.Dim(Color(255,200,40,20),0.018*seat.hitTics,vx,vy,vw,vh);
   // Controls for the first few seconds, then warnings.
   Font f=SmallFont;
   String tip="";
   if(seat.slowWarn>0) tip="SLOW DOWN TO GET OUT";
   else if(seat.slowWarn<0) tip="NO ROOM TO OPEN THE DOOR";
-  else if(t-seat.enterTic<35*5) tip="FORWARD  GAS     BACK  BRAKE     TURN  STEER     FIRE  HORN     USE  GET OUT";
+  else if(t-seat.enterTic<35*5) tip="W GAS   S BRAKE / REV   A D STEER   ALT FIRE HANDBRAKE   FIRE HORN   E OUT";
   if(tip!="") Screen.DrawText(f,Font.CR_WHITE,240-f.StringWidth(tip)/2,26,tip,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
  }
  // The top line on MAP02 while south of town (ShiftRadio draws it).
  static ui String RoadHint(Actor mo) {
-  if(mo.FindInventory("TempoSeat")) return "ARLINGTON HTS RD   /   DRIVE INTO TOWN";
+  if(mo.FindInventory("TempoSeat")) return mo.pos.y> -1270 ? "ROAD CLOSED AHEAD   /   BRAKE AND USE TO PARK" : "ARLINGTON HTS RD   /   DRIVE INTO TOWN";
   if(mo.pos.y> -700) return "ROAD CLOSED AT THE TOWN LINE   /   WALK INTO ELK GROVE";
   let drive=TempoDrive(EventHandler.Find("TempoDrive"));
   if(drive && drive.wreckTic) return "ARLINGTON HTS RD   /   TOWN IS UP THE ROAD";
   return "ARLINGTON HTS RD   /   USE THE TEMPO TO GET BACK IN";
  }
  override void RenderOverlay(RenderEvent e) {
+  let mo=players[consoleplayer].mo;
+  if(mo && mo.health>0) Scoreboard(mo.FindInventory("TempoSeat")!=null);
   if(automapactive || !wreckTic || level.time-wreckTic>105) return;
   Font f=SmallFont;
   String tip="THE TEMPO IS TOTALED   /   GET CLEAR BEFORE IT BLOWS";

@@ -81,9 +81,33 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     deco(0,1719,4)
     for x in [-74,74]:
         for y in [1135,1240,1340]:out(x-6,y-6,x+6,y+6,42,wood,wood)
-    for x,y,k in [(-330,1010,2),(213,1052,1),(-389,1241,1),(411,1416,2),(-337,1797,2),(346,1806,1),(-190,1866,1),(198,1860,2)]:tree(x,y,k)
+    for x,y,k in [(-330,1010,2),(213,1052,1),(-389,1241,1),(411,1620,2),(-337,1797,2),(346,1806,1),(-190,1866,1),(198,1860,2)]:tree(x,y,k)
     obj(0,1562,5);obj(0,1189,82);obj(-186,1428,2049);obj(201,1462,2011)
     smoker(-226,1612,300);runner(180,1431,225);wine(-299,1259,335);foe(308,1645,235)
+    # The blue card drops the hinged section 108 units onto the ship's east
+    # deck. Solid edges keep the pond from becoming a way around the lock.
+    out(242,1396,476,1524,116,wood,'LMPLANK',224,id=101)
+    out(476,1396,710,1524,8,wood,wood,207)
+    out(576,1328,710,1396,8,wood,wood,207)
+    for r in [(244,1382,576,1396),(244,1524,724,1538),(710,1328,724,1524),
+              (562,1328,576,1396)]:
+        out(*r,48,wood,wood,192)
+    for x in (252,464,698):
+        for y in (1391,1528):
+            if y==1391 and x==698:continue
+            out(x-6,y-6,x+6,y+6,62,wood,wood,225)
+    # A roofed shed and a short loading chute open into the *existing* ambush bay.
+    layer(box(466,1008,812,1328),8,160,166,wood,metal,brick)
+    layer(box(576,1280,710,1328),8,118,225,wood,metal,wood)
+    sign(576,1328,710,1328,'LMBOATS')
+    for x in (476,720):
+        for y in (1020,1218):
+            layer(box(x,y,x+80,y+90),60,160,160,wood,metal,'ILCARGO')
+    for y in (1074,1240):
+        layer(box(587,y,697,y+16),8,154,231,wood,'RMLAMP',metal)
+    obj(536,1156,2008);obj(757,1162,2011)
+    out(580,690,708,1008,4,wood,wood,210)
+    for x in (568,708):out(x,690,x+12,1008,46,wood,wood,181)
     # Blue gate spans the full road. Dock truss and covered freight hall.
     slab(878,292,1380,522,0,128,150)
     overhead(878,295,224,'ILPARK')
@@ -172,6 +196,23 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     for y in (322,489):out(2550,y,3460,y+6,0,'ILYELLOW')
     out(2850,305,3134,519,10,metal,'ILCARGO')
     out(2882,337,3102,487,22,metal,'ILCARGO',224)
+    # The original signal switch still opens the west gate. An east shutter
+    # on the same circuit opens onto a freight span which lowers into place.
+    layer(box(2976,1648,3016,1776),0,144,201,metal,metal,brick)
+    for y in (1636,1776):slab(2976,y,3016,y+12,0,0)
+    layer(box(2980,1648,3008,1776),0,0,209,metal,metal,brick,id=66)
+    for i in range(4):
+        out(3016+i*24,1648,3040+i*24,1776,12*(i+1),metal,'ILCARGO',198+i*9)
+    out(3112,1624,3232,1776,48,metal,'ILCARGO',213)
+    out(3060,1568,3232,1648,48,metal,'ILCARGO',208)
+    out(3060,994,3232,1568,192,'LMGRATE','LMRAMP',209,id=102)
+    for x in (3048,3232):
+        out(x,834,x+12,1648,88,metal,'ILCARGO',195)
+    for y in range(992,1570,96):
+        for x in (3048,3232):out(x,y-7,x+12,y+7,104,'ILYELLOW',metal,246)
+    for i in range(4):
+        out(3060,834+i*40,3232,874+i*40,12*i,metal,'ILCARGO',200+i*9)
+    for x in (3080,3200):obj(x,1604,12080,270,arg0=2)
     obj(3020,410,12002,180,False,True)
     wine(3150,703,205);smoker(3074,119,132)
     foe(3353,439,180)
@@ -226,6 +267,23 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     obj(776,-455,2023);obj(837,-455,2008)
     wine(666,-220,55)
     obj(1079,-179,12004,180,True,True)
+    # Open the original wall behind the counter. The kitchen's only outside
+    # door needs the same blue card as the gate on Higgins Road.
+    cafe(1132,-476,1168,-392,4,102,'WFSTEP')
+    cafe(1152,-480,1376,-72,4,146,'WFTILE','RMPIPE',191)
+    for r in [(1160,-310,1206,-122),(1292,-458,1366,-304),(1216,-118,1366,-80)]:
+        cafe(*r,48,146,'RMDECK','LMSTOVE',206)
+    for x in (1300,1336):
+        for y in (-440,-394,-348):cafe(x,y,x+22,y+24,51,146,'LMCOIL','WFBRASS',239)
+    obj(1250,-155,12033);obj(1326,-266,2008)
+    cafe(1320,-270,1536,-146,4,132,'RMDECK','ILBRICK',201)
+    cafe(1376,-270,1404,-146,4,4,'RMDECK','ILBRICK',214,id=18)
+    doors[18]=('ILBLUE',130)
+    sign(1536,-270,1536,-146,'LMDELIV')
+    # A solid north jamb keeps the locked side separate from the parking lot.
+    slab(1376,-146,1404,-122,0,0)
+    slab(1376,-282,1404,-270,0,0)
+    out(1404,-146,1536,-96,0,road,brick,208,164)
     hazards.village(layer,obj,sign)
     # The level opens with the drive in on Arlington Hts Rd (drive.py).
     from drive import make_drive

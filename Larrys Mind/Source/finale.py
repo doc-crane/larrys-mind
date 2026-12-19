@@ -24,7 +24,7 @@ from math import cos, sin, pi
 CX, CY = -2040, 4720          # arena centre
 APOTHEM = 760                 # octagon: flat sides face the compass points
 WHEEL = (CX, CY + 240)        # Giant Wheel hub (GiantWheel actor, 12069)
-BOSS = (CX, CY + 20)          # loading platform
+BOSS = (CX, CY + 6)          # loading platform
 EXIT_TAG = 70                 # exit booth shutter, raised by FinaleBoss
 SKY = 'F_SKY1'
 
