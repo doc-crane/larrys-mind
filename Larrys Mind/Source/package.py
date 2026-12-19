@@ -110,8 +110,9 @@ red key and head to the parking deck. The exit leads to Rotary Fest.
 Start under the beer tent. Walk north past the band and food stands.
 Funnel cakes give 35 health (up to 200) and 12 seconds of extra speed.
 Keep the tennis courts on your left and the diamond on your right.
-Walk through the Ghost Train for the blue pass. Head left to Bumper Cars,
-defeat the Superintendent and take his red pass to the exit gate.
+Walk through the Ghost Train for the blue pass. Clear Bumper Cars and take
+the red pass. The red gate leads to the Giant Wheel and the Superintendent.
+He rides the wheel, then comes down hard. Beat him and clock out behind it.
 The maps are stylized layouts. See Source/BUILD.md for references.
 
 To change difficulty use Esc and Level Select. To reset the video
@@ -148,9 +149,9 @@ for p in Path("Engine").rglob("*"):
  if p.is_file() and (p.parent.name in ('Freedoom','fm_banks','soundfonts') or p.name in ('licenses.zip','uzdoom.exe','updater.exe','libcurl-x64.dll','sndfile.dll','soft_oal.dll','brightmaps.pk3','game_support.pk3','game_widescreen_gfx.pk3','lights.pk3','uzdoom.pk3')):files.append(p)
 files.extend([Path("Sprite Sheet.png"),Path("VERSION.txt"),Path("Check for updates.exe")])
 src=Path("Source")
-source_names=set("""arrivalart.py nightscenes.py Art.ps1 BUILD.md COMBAT_BALANCE.md combat_audit.py build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py surfaceart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 uiart.py Updater.cs village.py voice.ps1 WineVoice.ps1 vibeart.py vibevoice.py playervoice.py goldart.py secret.py propart.py vipvoice.py hazards.py hazardart.py
+source_names=set("""arrivalart.py nightscenes.py Art.ps1 BUILD.md COMBAT_BALANCE.md combat_audit.py build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py surfaceart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 uiart.py Updater.cs village.py voice.ps1 WineVoice.ps1 vibeart.py vibevoice.py playervoice.py goldart.py secret.py propart.py vipvoice.py hazards.py hazardart.py finale.py finaleart.py bossvoice.py
 PlayerFaces.ps1 tempo.png band.png blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png vibe1.png vibe2.png vibe3.png
-cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav vibe0.wav vibe1.wav vibe2.wav lovejeff0.wav lovejeff1.wav""".split())
+cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav vibe0.wav vibe1.wav vibe2.wav lovejeff0.wav lovejeff1.wav boss0.wav boss1.wav boss2.wav boss3.wav boss4.wav""".split())
 source_names.update('ranger%d.wav'%i for i in range(sum(bool(s.strip()) for s in (src/'PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines())))
 for p in src.rglob("*"):
  if not p.is_file() or "__pycache__" in p.parts or p.name in ("wine.png","splash.png"): continue
