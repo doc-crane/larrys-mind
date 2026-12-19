@@ -35,7 +35,8 @@ build.py takes the indexed art, ZScript, audio and map scripts and builds Larrys
 - **prompts.txt** keeps the prompts behind the character sheets.
 - **NewArt.ps1** slices white.png and gold.png (Wine Lady and her wine) and the Illinois landmark atlas, then encodes her three lines and the splash.
 - **mallart.py** draws the mall and café shop windows, signs, props and floors straight into indexed. It needs Pillow plus Impact, Arial and Georgia. Run it with `python -I mallart.py`.
-- **midwayart.py** makes the Rotary Fest scenery and the Ford Tempo graphics, and slices band.png.
+- **midwayart.py** makes the Rotary Fest scenery and the level title cards (LMTAG), and slices band.png.
+- **arrivalart.py** makes the level arrival intro: the white Ford Tempo from **tempo.png** (Jeff's side-profile art, with spinning wheels and a brake-light frame) and the four places it rolls up to (LMROAD1-4), built from the finished sprites and textures in indexed. Run it with `python -I arrivalart.py` after midwayart.py. ShiftRadio.Tempo in mod/ZSCRIPT plays it for 6 seconds at the start of every map.
 - **PlayerFaces.ps1** turns faces.png into the 42 status bar slots from 9 expressions, and **Roster.ps1** adds them to Sprite Sheet.png. faces.png is a private master that only lives on the dev PC, so it isn't in the ZIP or on GitHub. Without it, the script keeps the faces already in indexed/graphics.
 
 To regenerate all the art from the sheets, run this from Source. It needs the Impact font, and it **overwrites anything you hand-edited** in indexed.
@@ -45,6 +46,7 @@ To regenerate all the art from the sheets, run this from Source. It needs the Im
 ./Title.ps1
 ./Compact.ps1
 python midwayart.py
+python -I arrivalart.py
 ./PlayerFaces.ps1
 ./Roster.ps1
 python build.py
