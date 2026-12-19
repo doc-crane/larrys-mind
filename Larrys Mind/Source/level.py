@@ -423,6 +423,8 @@ def compile_map(number):
   for shape,name,special in signs:
    if shape.covers(Point(a)) and shape.covers(Point(b)):
     if special:unused_actions.discard(shape)
+    if name=='RMEXIT' and special==243:
+     assert other is None, (mapname, 'Exit switch needs a solid wall facing the player', a, b)
     if name:
      key='texturemiddle' if other is None else 'texturetop'
      if name in BOTTOM_SIGNS:key='texturebottom'

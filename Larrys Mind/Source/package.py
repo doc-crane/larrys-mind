@@ -57,11 +57,19 @@ crosshair=0
 save("READ ME.txt","""
 LARRY'S MIND   /   WINDOWS x64
 Press a button at the title. NEW GAME starts the campaign after you pick
-a difficulty. LEVEL SELECT lets you start at any stop.
+a difficulty. LEVEL SELECT offers nine starts. Pick O'Hare to start Chapter 2.
 01   Visiting Arizona
 02   Elk Grove Village, IL
 03   Woodfield Mall, 1998
 04   Rotary Fest, June 2002
+
+CHAPTER 2   REGIONAL
+05   O'Hare, Terminal 1
+06   Rosemont
+07   Medieval Times
+08   Busse Woods
+09   Regional Office
+One extra map is hidden in Chapter 2. O'Hare starts you with a pistol.
 
 Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
 Keep the entire folder together. Everything needed to play is included.

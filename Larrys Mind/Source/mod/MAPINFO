@@ -19,15 +19,15 @@ gameinfo {
  dimamount = 0.62
 }
 clearepisodes
-episode MAP01 { name = "01 / Visiting Arizona" key = "v" }
-episode MAP02 { name = "02 / Elk Grove Village" key = "e" }
-episode MAP03 { name = "03 / Woodfield Mall" key = "w" }
-episode MAP04 { name = "04 / Rotary Fest" key = "r" }
-episode MAP05 { name = "05 / O'Hare" key = "o" }
-episode MAP06 { name = "06 / Rosemont" key = "k" }
-episode MAP07 { name = "07 / Medieval Times" key = "t" }
-episode MAP08 { name = "08 / Busse Woods" key = "b" }
-episode MAP09 { name = "09 / Regional Office" key = "g" }
+episode MAP01 { name = "Visiting Arizona" key = "v" }
+episode MAP02 { name = "Elk Grove Village" key = "e" }
+episode MAP03 { name = "Woodfield Mall" key = "w" }
+episode MAP04 { name = "Rotary Fest" key = "r" }
+episode MAP05 { name = "O'Hare" key = "o" }
+episode MAP06 { name = "Rosemont" key = "k" }
+episode MAP07 { name = "Medieval Times" key = "t" }
+episode MAP08 { name = "Busse Woods" key = "b" }
+episode MAP09 { name = "Regional Office" key = "g" }
 map MAP01 "Visiting Arizona" {
  levelnum = 1
  sky1 = "RMSKY", 0
@@ -58,7 +58,7 @@ map MAP04 "Rotary Fest, 2002" {
  levelnum = 4
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
- next = EndSequence, "LMEnding"
+ next = "MAP05"
  par = 270
  nojump
  nocrouch
