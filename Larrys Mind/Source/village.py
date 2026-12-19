@@ -56,12 +56,12 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     out(-665,108,-498,203,4,wood,wood,165,108,special=1024)
     obj(-570,144,2013);obj(-537,161,2008)
     obj(0,0,1,90);obj(-48,-52,2011);obj(88,153,2049);obj(-83,162,2015)
-    wine(-62,472,268);foe(110,709,273,True);runner(-449,407,330);smoker(520,445,180)
+    wine(-62,472,268);foe(110,709,273);foe(-449,407,330);smoker(520,445,180)
     # Return from the boardwalk to an opened maintenance bay on Higgins.
     slab(563,522,730,690,0,130,168)
     slab(563,522,730,550,0,0,195,id=62)
     doors[62]=('ILCARGO',0)
-    obj(619,626,12004,230,False,True);foe(705,586,214,True)
+    obj(619,626,12004,230,False,True);foe(705,586,214)
     obj(677,651,2008)
     obj(-211,465,2035);obj(-255,482,2035);obj(227,328,2008);obj(365,394,2011)
     # Pirates' Cove. A boardwalk crosses a shallow boating pond.
@@ -81,7 +81,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
         for y in [1135,1240,1340]:out(x-6,y-6,x+6,y+6,42,wood,wood)
     for x,y,k in [(-330,1010,2),(213,1052,1),(-389,1241,1),(411,1416,2),(-337,1797,2),(346,1806,1),(-190,1866,1),(198,1860,2)]:tree(x,y,k)
     obj(0,1562,5);obj(0,1189,82);obj(-186,1428,2049);obj(201,1462,2012)
-    smoker(-226,1612,300);runner(180,1431,225);wine(-299,1259,335);foe(308,1645,235,True)
+    smoker(-226,1612,300);runner(180,1431,225);wine(-299,1259,335);foe(308,1645,235)
     # Blue gate spans the full road. Dock truss and covered freight hall.
     slab(878,292,1380,522,0,128,150)
     overhead(878,295,224,'ILPARK')
@@ -112,7 +112,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     obj(2263,603,2018);obj(2234,537,2012);obj(2045,444,2008)
     for x,y in [(1630,333),(1902,593),(2074,53)]:obj(x,y,2035)
     wine(1707,424,180);foe(1520,568,210);runner(1857,142,135);smoker(2038,414,183)
-    wine(2232,842,225);runner(2176,180,150);foe(1936,812,240,True)
+    wine(2232,842,225);obj(2176,180,12004,150,True,True);foe(1936,812,240,True)
     # Final cargo depot. The Superintendent carries the red key.
     slab(2310,295,2550,519,0,128,151)
     overhead(2310,295,224,'ILPORT')
@@ -126,7 +126,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     out(2882,337,3102,487,22,metal,'ILCARGO',224)
     obj(3020,410,12002,180,False,True)
     wine(3150,703,205);smoker(3074,119,132)
-    foe(3353,439,180,True)
+    foe(3353,439,180)
     obj(2621,531,2012);obj(2660,433,2008);obj(2864,762,2049);obj(2883,58,2011)
     slab(3480,295,3820,519,0,128,188)
     overhead(3480,295,224,'ILHOME')
