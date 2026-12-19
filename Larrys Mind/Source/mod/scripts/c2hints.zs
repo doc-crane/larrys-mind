@@ -46,12 +46,14 @@ class C2Hint8 {
 class C2Hint9 {
  static String Get(Actor mo, int age, bool bossDown) {
   if(age<100) return "09   /   REGIONAL OFFICE   /   MONDAY 6 AM";
+  if(bossDown) return "ROOF ACCESS IS OPEN   /   CLOCK OUT";
   return "";
  }
 }
 class C2Hint10 {
  static String Get(Actor mo, int age, bool bossDown) {
   if(age<100) return "??   /   INSIDE LARRY'S MIND";
+  if(bossDown) return "THE BOOTH IS OPEN   /   WAKE UP";
   return "";
  }
 }
