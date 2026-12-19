@@ -327,7 +327,7 @@ def compile_map(number):
     kw.update(texturemiddle='RFCHAIN')
    kw.update(texturebottom=ow,texturetop=ow)
    if oa.get('id') in doors:kw['texturetop']=doors[oa['id']][0]
-   if att['textureceiling']==SKY and oa['textureceiling']!=SKY:kw['texturetop']=ow if number==4 else PIPE
+   if att['textureceiling']==SKY and oa['textureceiling']!=SKY:kw['texturetop']=ow if number==4 or number>=5 else PIPE
   if w in OWN_WALLS:
    kw.update(texturemiddle=w) if other is None else kw.update(texturetop=w,texturebottom=w)
   if other is not None and attrs[other][0].get('id') in HIDDEN:kw['texturetop']=doors[attrs[other][0]['id']][0]
@@ -338,7 +338,8 @@ def compile_map(number):
      lo,bot,hi,top=shape.bounds
      if a[0]==b[0]:kw["offsetx"]=round(a[1]-bot if b[1]>a[1] else top-a[1])
      else:kw["offsetx"]=round(a[0]-lo if b[0]>a[0] else hi-a[0])
-    if isinstance(special,tuple):
+    if isinstance(special,dict):action.update(special)
+    elif isinstance(special,tuple):
      action.update(special=special[0],playeruse=True,**{'arg%d'%i:v for i,v in enumerate(special[1:])})
      if special[0]==62:action['repeatspecial']=True
     elif special:action.update(special=special,playeruse=True)

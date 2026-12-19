@@ -56,6 +56,8 @@ build.py takes the indexed art, ZScript, audio and map scripts and builds Larrys
 - **hazardart.py** draws the hazard art straight into indexed: escalator treads, risers and handrails (LMESC, LMESCR, LMHAND), the lane lights (LMES), the swing ride at full spin (RFTL E-H, cut from frames A-D), the power pole and sparks (LMPW, LMZP), the WET FLOOR sign and wet tile (LMWF, LMWETT) and the baler (LMBALR, LMBALS). It also writes the arc, bell, bump and sizzle sounds with FFmpeg. Run it with `python -I hazardart.py` after propart.py and goldart.py.
 - **arrivalart.py** makes the level arrival intro: the white Ford Tempo from **tempo.png** (Jeff's side-profile art, with spinning wheels and a brake-light frame) and the four places it rolls up to (LMROAD1-4), built from the finished sprites and textures in indexed. Run it with `python -I arrivalart.py` after midwayart.py. The Woodfield and Rotary Fest scenes are painted by **nightscenes.py** (dithered skies, per-panel and per-brick colour, lamp light pools and bloom), which arrivalart.py imports. ShiftRadio.Tempo in mod/ZSCRIPT plays it for 6 seconds at the start of every map.
 - **tempoart.py** cuts the parked Tempo (LMTV, five rotations plus the burnt-out wreck) from Jeff's four-view sheet **tempo4.png** and his side profile tempo.png, paints the driver's seat (LMDASH, the zebra-covered wheel LMWHL0-6, the pine air freshener, windshield cracks, splats and steam) and the road textures (ROAD CLOSED board, barricade stripes, Grove Gas canopy sign, pump face, Food Mart front). Run it with `python -I tempoart.py`. **temposound.py** synthesizes the engine loop, horn, crash, thump, splat, door, hit and fire sounds straight into mod/sounds (`python -I temposound.py`, needs FFmpeg).
+- **castleart.py** paints MAP07 Medieval Times: the castle front and MEDIEVAL TIMES marquee (MTCASTL, MTSIGN), portcullis, banners, arena seating, rail, sand and lanes, dungeon, stables and throne room materials, the key signs and the wall torch and sword-in-the-stone sprites (MTTR, MTSS). Run it with `python -I castleart.py` after surfaceart.py.
+- **busseart.py** paints MAP08 Busse Woods: the sky (BWSKY), tree lines, grove, lake bank, barn, grills, port-a-johns, paintball plywood, the key signs, the chase backdrop and street signs (BWSUBUR, BWHIGG, BWGOLF, BWSCHM) and the Regional office front. It also renders Regional's limo, the parked cars and the pontoon boat as small 3D models (BWLM, BWCR, BWPN). Run it with `python -I busseart.py` after castleart.py.
 - **interart.py** paints the two road maps for the intermission: LMIMAP1, Phoenix to Elk Grove Village on I-17, I-40, I-44 and I-55, and LMIMAP2, the Northwest suburbs with Busse Woods, Woodfield and Lions Park. The US outline comes from usmap.json, a simplified cut of Natural Earth's public domain 1:50m states, countries and lakes. It also rewrites the generated routes and stop labels in mod/scripts/intermission.zs, so run it again after moving a route. It needs Pillow and Shapely. Run it with `python -I interart.py`.
 - **PlayerFaces.ps1** turns faces.png into the 42 status bar slots from 9 expressions, and **Roster.ps1** adds them to Sprite Sheet.png. faces.png is a private master that only lives on the dev PC, so it isn't in the ZIP or on GitHub. Without it, the script keeps the faces already in indexed/graphics.
 
@@ -70,6 +72,8 @@ python -I surfaceart.py
 python -I propart.py
 python -I hazardart.py
 python -I finaleart.py
+python -I castleart.py
+python -I busseart.py
 python -I arrivalart.py
 python -I interart.py
 ./PlayerFaces.ps1

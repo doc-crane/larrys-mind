@@ -86,6 +86,7 @@ map MAP06 "Rosemont, Regional Kickoff 2002" {
 }
 map MAP07 "Medieval Times, Schaumburg" {
  levelnum = 7
+ sky1 = "RFSKY", 0
  music = "LMTEMPO"
  next = "MAP08"
  par = 300
@@ -94,7 +95,7 @@ map MAP07 "Medieval Times, Schaumburg" {
 }
 map MAP08 "Busse Woods, Company Picnic" {
  levelnum = 8
- sky1 = "ILSKY", 0
+ sky1 = "BWSKY", 0
  music = "LMTEMPO"
  next = "MAP09"
  par = 300
@@ -131,6 +132,15 @@ DoomEdNums {
  12110 = JoeDHead
  12111 = NailGun
  12112 = Lance
+ 12120 = RegionalLimo
+ 12121 = ParkedCar
+ 12122 = SwordStone
+ 12123 = LMRelay
+ 12124 = MTTorch
+ 12125 = BussePontoon
+ 12126 = ChaseCue
+ 12127 = SpillwayControl
+ 12128 = LakeWater
  12060 = CoinDancer
  12061 = CoinDancerB
  12062 = CoinDancerC
