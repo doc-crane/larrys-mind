@@ -21,6 +21,7 @@ build.py takes the indexed art, ZScript, audio and map scripts and builds Larrys
 - Every map is a Python script running through the same sector compiler. **level.py** has the compiler and Arizona. **village.py** is Elk Grove, **mall.py** is Woodfield and **fest.py** is Rotary Fest.
 - **mod/MAPINFO** sets the chapter order, Level Select and actor numbers. Enemy IDs are 12001 Shift Lead, 12002 Superintendent, 12003 Smoke Dude, 12004 Foot Racer and 12005 Wine Lady.
 - **mod/ZSCRIPT** covers movement, attacks, captions, cooldowns, hints, escalators and the car radio intro (ShiftRadio). **mod/SNDINFO** maps the sound names.
+- Weapons arrive one tier per map: shotgun and chaingun in Arizona, super shotgun in Elk Grove, rockets at Woodfield, plasma at Rotary Fest. Later maps still place the earlier weapons for Level Select starts. Shift Lead plays Doom's imp, Foot Racer the pinky, and the Superintendent sits between a Hell Knight and a Baron.
 - Smoke Dude shoots a three-cloud spread. Foot Racer has no ranged attack. Wine Lady keeps hold of her glass, and only the wine flies.
 
 ## Voices
@@ -36,6 +37,7 @@ build.py takes the indexed art, ZScript, audio and map scripts and builds Larrys
 - **NewArt.ps1** slices white.png and gold.png (Wine Lady and her wine) and the Illinois landmark atlas, then encodes her three lines and the splash.
 - **mallart.py** draws the mall and café shop windows, signs, props and floors straight into indexed. It needs Pillow plus Impact, Arial and Georgia. Run it with `python -I mallart.py`.
 - **midwayart.py** makes the Rotary Fest scenery and the Ford Tempo graphics, and slices band.png.
+- **uiart.py** draws the menu and HUD look from hand-placed pixel data: the big and small fonts (indexed/fonts), the red selector drop, the gunmetal status bar, its red numbers and the view border. build.py runs it, so it only needs Pillow. The menu layout is in **mod/MENUDEF**, the menu colors in **mod/TEXTCOLO**, and the title plates in the menu classes at the end of mod/ZSCRIPT.
 - **PlayerFaces.ps1** turns faces.png into the 42 status bar slots from 9 expressions, and **Roster.ps1** adds them to Sprite Sheet.png. faces.png is a private master that only lives on the dev PC, so it isn't in the ZIP or on GitHub. Without it, the script keeps the faces already in indexed/graphics.
 
 To regenerate all the art from the sheets, run this from Source. It needs the Impact font, and it **overwrites anything you hand-edited** in indexed.
@@ -53,7 +55,7 @@ python package.py
 
 ## Music
 
-build.py runs score.py, which writes a short MIDI take on Tha Crossroads for the car radio plus four original combat loops. The radio cue is built from [chord references](https://www.cifraclub.com/bone-thugs-n-harmony/tha-crossroads/) and has no recording in it.
+build.py runs score.py, which writes a short MIDI take on Tha Crossroads for the car radio plus four original combat pieces, one per map, each with its own band and groove: desert thrash with a western trumpet for Arizona, night-drive industrial funk for Elk Grove, store muzak that turns into late-90s electro for Woodfield, and a punk carnival waltz for Rotary Fest. The `gain` argument to `song()` keeps them level with each other. The radio cue is built from [chord references](https://www.cifraclub.com/bone-thugs-n-harmony/tha-crossroads/) and has no recording in it.
 
 ## Testing
 
