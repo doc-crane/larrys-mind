@@ -23,6 +23,11 @@ episode MAP01 { name = "01 / Visiting Arizona" key = "v" }
 episode MAP02 { name = "02 / Elk Grove Village" key = "e" }
 episode MAP03 { name = "03 / Woodfield Mall" key = "w" }
 episode MAP04 { name = "04 / Rotary Fest" key = "r" }
+episode MAP05 { name = "05 / O'Hare" key = "o" }
+episode MAP06 { name = "06 / Rosemont" key = "k" }
+episode MAP07 { name = "07 / Medieval Times" key = "t" }
+episode MAP08 { name = "08 / Busse Woods" key = "b" }
+episode MAP09 { name = "09 / Regional Office" key = "g" }
 map MAP01 "Visiting Arizona" {
  levelnum = 1
  sky1 = "RMSKY", 0
@@ -58,7 +63,74 @@ map MAP04 "Rotary Fest, 2002" {
  nojump
  nocrouch
 }
+// Chapter 2: Regional. Pistol start on MAP05 like a new Doom episode. MAP06's
+// secret exit goes to MAP10 (Inside Larry's Mind), which comes back out at MAP07.
+map MAP05 "O'Hare, Terminal 1" {
+ levelnum = 5
+ music = "LMTEMPO"
+ next = "MAP06"
+ par = 240
+ resethealth
+ resetinventory
+ nojump
+ nocrouch
+}
+map MAP06 "Rosemont, Regional Kickoff 2002" {
+ levelnum = 6
+ music = "LMTEMPO"
+ next = "MAP07"
+ secretnext = "MAP10"
+ par = 270
+ nojump
+ nocrouch
+}
+map MAP07 "Medieval Times, Schaumburg" {
+ levelnum = 7
+ music = "LMTEMPO"
+ next = "MAP08"
+ par = 300
+ nojump
+ nocrouch
+}
+map MAP08 "Busse Woods, Company Picnic" {
+ levelnum = 8
+ sky1 = "ILSKY", 0
+ music = "LMTEMPO"
+ next = "MAP09"
+ par = 300
+ nojump
+ nocrouch
+}
+map MAP09 "Regional Office, Schaumburg" {
+ levelnum = 9
+ music = "LMTEMPO"
+ next = EndSequence, "LMEnding2"
+ par = 330
+ nojump
+ nocrouch
+}
+map MAP10 "Inside Larry's Mind" {
+ levelnum = 10
+ music = "LMTEMPO"
+ next = "MAP07"
+ par = 210
+ nojump
+ nocrouch
+}
 DoomEdNums {
+ 12100 = RentACop
+ 12101 = CartGuy
+ 12102 = LanyardBro
+ 12103 = Gull
+ 12104 = Wench
+ 12105 = Falcon
+ 12106 = Knight
+ 12107 = DistrictManager
+ 12108 = RedKnight
+ 12109 = Regional
+ 12110 = JoeDHead
+ 12111 = NailGun
+ 12112 = Lance
  12060 = CoinDancer
  12061 = CoinDancerB
  12062 = CoinDancerC
@@ -114,6 +186,38 @@ DoomEdNums {
  12013 = Yucca
 }
 // Chapter 1 ending: what happened at the wheel, SHIFT OVER, then the Chapter 2 tease.
+// Chapter 2 ending: Regional is down on the helipad. Sets up Chapter 3.
+intermission LMEnding2
+{
+ TextScreen
+ {
+  Background = "LMEND1"
+  Music = "LMTEMPO"
+  TextColor = "LMBone"
+  Position = 16, 14
+  Text = "REGIONAL IS DOWN ON THE HELIPAD.",
+   "THE HELICOPTER LIFTS OFF WITHOUT HIM",
+   "AND BANKS EAST TOWARD THE CITY.",
+   "",
+   "THROUGH THE BROKEN WINDOW HIS DESK",
+   "PHONE KEEPS RINGING. THE LITTLE",
+   "SCREEN SAYS:",
+   "",
+   "   CORPORATE  -  LINE 1",
+   "",
+   "YOU LET IT RING.",
+   "THE TEMPO IS IN THE GARAGE."
+  TextSpeed = 2
+ }
+ Image
+ {
+  Background = "RMDONE"
+  Time = -1
+ }
+ GotoTitle
+ {
+ }
+}
 intermission LMEnding
 {
  TextScreen

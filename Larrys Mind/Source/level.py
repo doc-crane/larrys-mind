@@ -211,7 +211,14 @@ header((972,128,1220,148),(972,128,1220,128),'LMPUMP',128)
 # that total climbs map by map on every skill.
 THREAT={12001:60*13.5,12003:89*40.5+75*9,12004:120*21,12005:70*13.5}
 BOSS={n:(400+150*n)*54 for n in range(1,5)}
+# Chapter 2 regulars (see CHAPTER2.md). Health times average hit, same as above.
+THREAT.update({12100:50*9,12101:110*18,12102:25*6,12103:30*8,12104:30*10,12105:80*14,12106:260*30})
+# Chapter 2 bosses: the District Manager on 05/06/08, the Red Knight on 07,
+# Regional on 09 and Joe D's head on the secret level 10.
+BOSS.update({5:800*40,6:1000*45,7:1400*50,8:1200*50,9:3500*60,10:2500*40})
 EASY_SHARE,HARD_SHARE=0.6,1.5
+CH2_BOSSES=(12107,12108,12109,12110)
+CHAPTER2=[(5,'ohare'),(6,'rosemont'),(7,'castle'),(8,'busse'),(9,'office'),(10,'mind')]
 def threat(things,skill,number):
  return BOSS[number]+sum(THREAT.get(t['type'],0) for t in things if t.get('skill%d'%skill))
 def skill_pass(number,things,faces,attrs):
@@ -262,7 +269,7 @@ def skill_pass(number,things,faces,attrs):
    made+=1
    break
  print('MAP%02d'%number,'threat easy/normal/hard %d/%d/%d'%(threat(things,1,number),threat(things,3,number),threat(things,4,number)),
-  'enemies',[sum(1 for t in things if t['type'] in THREAT or t['type'] in (12002,12007) if t.get('skill%d'%k)) for k in (1,3,4)],'hard extras',made)
+  'enemies',[sum(1 for t in things if t['type'] in THREAT or t['type'] in (12002,12007)+CH2_BOSSES if t.get('skill%d'%k)) for k in (1,3,4)],'hard extras',made)
 def compile_map(number):
  mapname='MAP%02d'%number
  # Cut all polygon boundaries into a planar graph. Assign each face its topmost material.
@@ -298,7 +305,7 @@ def compile_map(number):
  if number==1:layer(box(-2100,-1500,3330,1800),110,110,202,ROCK)
  elif number==2:layer(box(-2600,-5200,4500,3300),30,30,180,"ILBRICK",SKY,"ILBRICK")
  if number==4:layer(box(-2860,-840,1500,5700),38,38,160,'ILGRASS',SKY,'WFBRASS')
- if number!=3:layers.insert(0,layers.pop())
+ if number in (1,2,4):layers.insert(0,layers.pop())
  boundaries=[p.boundary for p,_,_ in layers]
  # Snap intersections before tracing edges. Separate subpixel intersections on
  # the infield chalk used to round to the same UDMF vertex at export.
@@ -385,7 +392,7 @@ def compile_map(number):
   raise ValueError(mapname+' has duplicate vertices after rounding')
  verts=[emit('vertex',{'x':x,'y':y}) for x,y in rounded]
  # Keep routes, bosses and keys identical. Thin out supporting enemies on easy.
- support={1:{(-663,849),(1886,-54),(773,381),(-774,589)},2:{(180,1431),(1520,568),(2176,180),(3074,119)},3:{(-105,-206),(520,1256),(-664,-909),(1696,-229),(3422,792)},4:{((a-610)*6,(650-b)*6) for a,b in [(486,449),(545,201),(488,55),(225,80),(542,351)]}}[number]
+ support={5:set(),6:set(),7:set(),8:set(),9:set(),10:set(),1:{(-663,849),(1886,-54),(773,381),(-774,589)},2:{(180,1431),(1520,568),(2176,180),(3074,119)},3:{(-105,-206),(520,1256),(-664,-909),(1696,-229),(3422,792)},4:{((a-610)*6,(650-b)*6) for a,b in [(486,449),(545,201),(488,55),(225,80),(542,351)]}}[number]
  for t in things:
   if (t["x"],t["y"]) in support and 12001<=t["type"]<=12005:t.update(skill1=False,skill2=False)
  skill_pass(number,things,faces,attrs)
@@ -427,3 +434,13 @@ doors.clear()
 from fest import make_fest
 make_fest(layer,sign,obj,doors)
 compile_map(4)
+
+# Chapter 2. Each map is its own module with build(kit); a map whose module
+# isn't there yet is skipped, so the maps can land one at a time.
+import importlib.util,types
+kit=types.SimpleNamespace(layer=layer,slab=slab,sign=sign,obj=obj,doors=doors,octagon=octagon,rock=rock,box=box,Polygon=Polygon)
+for number,module in CHAPTER2:
+ if not Path(module+'.py').exists():continue
+ layers.clear();things.clear();signs.clear();doors.clear()
+ importlib.import_module(module).build(kit)
+ compile_map(number)
