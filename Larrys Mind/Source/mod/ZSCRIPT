@@ -1,5 +1,5 @@
 version "4.10"
-#include "zscript/tempo.zs"
+#include "scripts/tempo.zs"
 class MesaRanger : DoomPlayer {
  Default {
   Player.StartItem "Shotgun";
@@ -9,7 +9,7 @@ class MesaRanger : DoomPlayer {
   Player.StartItem "Shell",24;
  }
 
- // Behind the wheel of the Tempo the car does the moving (zscript/tempo.zs).
+ // Behind the wheel of the Tempo the car does the moving (scripts/tempo.zs).
  override void MovePlayer() {
   let seat=TempoSeat(FindInventory("TempoSeat"));
   if(seat && seat.Drive()) return;
