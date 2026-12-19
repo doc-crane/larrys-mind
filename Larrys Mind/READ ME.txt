@@ -20,12 +20,12 @@ Extract full ZIPs to a new folder so you can keep the previous one.
 
 WASD    Move and strafe              Mouse     Turn
 LMB     Fire                         E         Doors and switches
-1-7     Change weapon                Tab       Automap
+1-6     Change weapon                Tab       Automap
 F2/F3   Save and load                Esc       Menu and quit
 Alt+Enter    Toggle fullscreen
 E            Skip the white Ford Tempo intro
 
-The ranch pump is ready. Aim left and right. Classic vertical auto-aim is on.
+The shotgun is ready. Aim left and right. Classic vertical auto-aim is on.
 01   VISITING ARIZONA
 Head left into West Mine and take the yellow passcard from the raised deck.
 Return through the mine. Use the yellow door at East Gate. Defeat the
