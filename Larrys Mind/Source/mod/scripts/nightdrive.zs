@@ -70,6 +70,12 @@ class NightRide : EventHandler {
   if(clocks==3) Award(mo,500,"OVERTIME +500");
   else Award(mo,0,String.Format("PUNCHED   %d / 3",clocks));
  }
+ // Move the score and pin counters clear of the dancers on both shoulders.
+ static ui bool GoldRush() {
+  if(level.levelnum!=20) return false;
+  let ride=NightRide(EventHandler.Find("NightRide"));
+  return ride && ride.partyTic && level.time-ride.partyTic<114;
+ }
  override void RenderOverlay(RenderEvent e) {
   if((level.levelnum!=11 && level.levelnum!=20) || automapactive) return;
   let radio=ShiftRadio(EventHandler.Find("ShiftRadio"));
@@ -79,7 +85,9 @@ class NightRide : EventHandler {
   int vx,vy,vw,vh;
   [vx,vy,vw,vh]=Screen.GetViewWindow();
   double s=min(vw/480.,vh/218.);
-  double x=vx+vw-128*s,y=vy+51*s;
+  bool rush=GoldRush();
+  if(rush) s*=.8;
+  double x=vx+vw-128*s,y=vy+(rush ? 6 : 51)*s;
   bool job=level.levelnum==11;
   bool bonus=NightHints.Detour(mo);
   String msg=job ? String.Format("CLOCKS   %d / 3",clocks) : String.Format("PINS %d    /    %d FULL",knocked,strikes);
@@ -109,15 +117,15 @@ class NightRide : EventHandler {
    int age=level.time-partyTic;
    if(partyTic && age<103) {
     double pulse=1.+.09*max(0.,1.-age/10.)+.018*sin(age*18);
-    double w=201*s*pulse;
-    Screen.DrawTexture(TexMan.CheckForTexture("NRRAIN",TexMan.Type_Any),false,vx+(vw-w)/2,vy+51*s,
+    double w=174*s*pulse;
+    Screen.DrawTexture(TexMan.CheckForTexture("NRRAIN",TexMan.Type_Any),false,vx+(vw-w)/2,vy+22*s,
       DTA_DestWidthF,w,DTA_DestHeightF,w*88./624.,DTA_Alpha,clamp((103-age)/14.,0.,1.));
    }
   }
  }
 }
 
-// The three Chapter 2 gold-room dancers use their four original poses.
+// The roadside trio shares the four poses used in the gold rooms.
 // No collision, targeting, item pickups or AI while the parade is active.
 class PinDancer : Actor {
  int endTic, sideSign, lived;

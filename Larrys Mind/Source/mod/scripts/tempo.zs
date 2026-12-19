@@ -389,7 +389,9 @@ class TempoDrive : EventHandler {
   int vx,vy,vw,vh;
   [vx,vy,vw,vh]=Screen.GetViewWindow();
   double s=min(vw/480.,vh/218.);
-  double left=vx+7*s, top=vy+51*s;
+  bool rush=NightRide.GoldRush();
+  if(rush) s*=.8;
+  double left=vx+7*s, top=vy+(rush ? 6 : 51)*s;
   Art("LMPTS",0,0,107,23,left,top,s);
   int value=points;
   for(int i=5;i>=0;i--) {

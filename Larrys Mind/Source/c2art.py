@@ -146,11 +146,7 @@ for letter, (cell, _, _) in zip('ABCDEFGH', cells("joed")):
     save(shrink(cell, (256, 256)), 'C2JD' + letter + '0')
 print('C2JD A-H written')
 
-for i, (cell, cx, cw) in enumerate(cells("dancers", 4, 3)):
-    t, b = bounds(cell)[1::2]
-    save(shrink(cell.crop((0, t, cell.width, b)), (164, round((b-t)*164/cw))),
-         'C2D' + 'ABC'[i//4] + 'ABCD'[i%4] + '0')
-print('Regional gold room cast written')
+# import_dancers.cjs writes C2DA–C2DC along with the rest of the gold-room cast.
 
 # Vehicles. Doom rotations 2, 3, 4 are mirrored for 8, 7, 6. The artists'
 # atlases have variable gutters, and front and rear views have more padding.

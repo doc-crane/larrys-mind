@@ -130,7 +130,7 @@ def build(kit):
     open_(R(29.2, 20, .8, 1.1), 0, floor=PLANK, wall=PLANK)             # island landing
     open_(R(33.6, 22.6, 2.6, 1), 20, floor=PLANK, wall='BWHULL')        # the wrecked ranger boat
     open_(R(33.9, 22.8, 1.8, .6), 4, floor=WATER, wall='BWHULL')
-    for tx, ty in [(31, 17), (36.8, 17.2), (31.2, 23.2), (36.5, 18.5)]:
+    for tx, ty in [(31, 17), (36.8, 17.2), (33, 23.3), (36.5, 18.5)]:
         obj(*T(tx, ty), 12021 + (int(tx) % 2), 270)
 
     # --------------------------------------------- dam, spillway, gatehouse
@@ -152,14 +152,14 @@ def build(kit):
     sign(U * 49.25, -U * 24.5, U * 49.75, -U * 24.5, 'LMSW1', (130, 80))
     p.door('v', 46, 22, 2, 4, 'BWKEYY', 16, key=131, jamb=CONC)
     open_(R(45.6, 21.5, .4, 3), 16, floor=CONC, wall=CONC)              # step down to the door
-    # Floodgates at the top of the spillway; the winch lifts the maintenance gate.
-    p.door('h', 47, 11, 8, 61, 'BWGATE', 0, jamb=CONC)
     obj(*T(51, 15), 12127, 0, id=80, arg0=SPILL)                         # spillway current
     obj(*T(30, 12), 12128, 0, arg0=LAKE)                                 # lake rules
     obj(*T(51, 21), 12123, 0, id=80, special=11, arg0=61, arg1=16)       # winch opens the gate
 
     # ------------------------------------------------------ VIP tent
     p.room(46, 4, 12, 7, 0, 168, 214, GRASS, 'RFCAN', 'RFSTRP')
+    # Cut the winch-operated gate through both the tent and spillway walls.
+    p.door('h', 47, 11, 8, 61, 'BWGATE', 0, jamb=CONC)
     p.arch('h', 47, 4, 3, 0, 168, 214, GRASS, 'RFCAN', 'RFSTRP')
     layer(R(48, 6.5, 4, 1.4), 36, 168, 220, 'BWGRILL', 'RFCAN', 'RFBEEF')   # grill buffet
     layer(R(53, 6.5, 4, 1.4), 44, 168, 220, 'WFOAK', 'RFCAN', 'RFWIN')     # open bar
@@ -218,7 +218,7 @@ def build(kit):
 
     # ------------------------------------------------- trees in the clearings
     for tx, ty, k in [(2.6, 21, 1), (19.4, 21.5, 2), (2.6, 33.2, 2), (13.4, 35, 1), (2.6, 41.3, 1), (13.4, 41.3, 2),
-                      (2.6, 10.4, 1), (11.5, 2.6, 2), (10.6, 12.5, 1), (20.6, 10.6, 2), (21.4, 31.4, 1),
+                      (2.6, 10.4, 1), (11.5, 2.6, 2), (10.6, 12.5, 1), (20.6, 10.6, 2), (19.35, 30.6, 1),
                       (40.6, 41.4, 2), (57.4, 41.4, 1), (57.4, 32.6, 2), (39.4, 37.8, 1), (32.4, 37.8, 2),
                       (14.6, 3.6, 1), (57.4, 1.4, 2), (35, 1.4, 1), (26, 3.6, 2), (16.4, 8.6, 1)]:
         obj(*T(tx, ty), 12020 + k, 270)
@@ -235,7 +235,7 @@ def build(kit):
         ('SL', 32, 18, 3), ('FR', 36.5, 18, 2), ('GU', 31.5, 23, 3),
         ('RC', 45, 15, 2), ('RC', 53, 22, 3), ('FR', 48.5, 16, 2), ('CG', 54, 14.5, 2),
         ('LB', 47, 9.5, 6), ('WL', 56, 9.5, 2), ('SL', 55, 5.5, 3),
-        ('LB', 46, 36, 4), ('LB', 53, 36, 4), ('RC', 56, 40, 3),
+        ('LB', 46, 36, 4), ('LB', 53, 36.5, 4), ('RC', 56, 40, 3),
         ('SD', 8, 8, 1),
         ('CG', 28, 2.6, 3), ('RC', 44, 2.6, 2),
         ('GU', 26, 34, 2),

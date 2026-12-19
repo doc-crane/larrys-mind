@@ -5,6 +5,22 @@ os.chdir(Path(__file__).parent)
 qa="""
  override void NetworkProcess(ConsoleEvent e) {
   Actor p=players[0].mo;
+  if(e.Name=="testshot") {
+   Vector2 from=(e.Args[0],e.Args[1]);
+   Actor ball=Actor.Spawn("DoomImpBall",(from,level.PointInSector(from).floorplane.zatpoint(from)+32),NO_REPLACE);
+   if(ball) ball.vel=(Actor.AngleToVector(ball.AngleTo(p),14),0);
+  }
+  if(e.Name=="hp") Console.printf("SHOT HP %d",p.health);
+  if(e.Name=="sight") {
+   Vector2 at=(e.Args[0],e.Args[1]);
+   Actor shooter=Actor.Spawn("ShiftLead",(at,level.PointInSector(at).floorplane.zatpoint(at)),NO_REPLACE);
+   if(shooter) {
+    FLineTraceData ray;
+    shooter.LineTrace(shooter.AngleTo(p),shooter.Distance2D(p),0,TRF_THRUACTORS|TRF_NOSKY,32,0,0,ray);
+    Console.printf("SIGHT %.0f,%.0f to %.0f,%.0f enemy %d player %d clear shot %d",at.x,at.y,p.pos.x,p.pos.y,shooter.CheckSight(p),p.CheckSight(shooter),ray.HitType==TRACE_HitNone);
+    shooter.Destroy();
+   }
+  }
   if(e.Name=="pier") {
    let game=PierArcade(EventHandler.Find("PierArcade"));
    Console.printf("ARCADE active %d lives %d boss %d points %d result %d x %.0f hp %d shells %d frozen %d",game.active,game.lives,game.boss,game.points,game.result,game.px,p.health,p.CountInv("Shell"),!!(players[0].cheats & CF_TOTALLYFROZEN));
