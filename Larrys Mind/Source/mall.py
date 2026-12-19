@@ -1,6 +1,6 @@
 """Woodfield, 1998. Axes follow the published directory, not compass bearings."""
 from shapely.geometry import box
-from secret import gold_room,hidden_door
+from secret import gold_room,hidden_door,closet,lift
 
 def make_mall(layer,sign,obj,doors,octagon):
     def space(a,b,x,y,h=0,c=272,f='WFTILE',w='WFPLAZA',l=201,t='WFCEIL',**kw):
@@ -239,6 +239,13 @@ def make_mall(layer,sign,obj,doors,octagon):
     # Maintenance panel with gold seams on the lower level's south wall.
     hidden_door(layer,doors,(5700,176,5764,200),0,46,'LMHNT3','LMCONC')
     space(5700,-40,5764,176,0,112,'ILROAD','LMCONC',140,'LMCONC')
-    gold_room(layer,obj,5732,-220,0,facing=270)
+    gold_room(layer,obj,5732,-220,0,facing=270,inner='mega',side='S',doors=doors,tag=47)
+    # Upper deck: one stained concrete panel in the north wall.
+    closet(layer,obj,doors,(4600,1500,4664,1516),(4580,1516,4690,1620),128,48,'LMHS3','LMCONC',
+           [(4620,1580,2046),(4660,1580,2019)],'ILROAD','LMCONC',112,180)
+    # Lower deck: a loading platform with a lift on its west end.
+    space(5900,1300,6100,1440,64,128,'ILROAD','LMCONC',190,'LMCONC',special=1024)
+    lift(layer,sign,(5840,1340,5900,1400),(5840,1340,5840,1400),64,128,68,'ILROAD','LMCONC')
+    obj(6000,1370,2013)
     sign(3728,1128,3936,1128,'WFPARK')
 

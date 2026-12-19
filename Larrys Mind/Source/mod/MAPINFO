@@ -66,6 +66,10 @@ DoomEdNums {
  12062 = CoinDancerC
  12063 = GoldPile
  12064 = GoldCannon
+ 12065 = VIPDancer
+ 12066 = VIPDancerB
+ 12067 = VIPBanner
+ 12068 = VIPChorus
  12040 = FunnelCake
  12041 = BigWheel
  12042 = TiltRide
