@@ -338,7 +338,8 @@ def compile_map(number):
      lo,bot,hi,top=shape.bounds
      if a[0]==b[0]:kw["offsetx"]=round(a[1]-bot if b[1]>a[1] else top-a[1])
      else:kw["offsetx"]=round(a[0]-lo if b[0]>a[0] else hi-a[0])
-    if isinstance(special,tuple):
+    if isinstance(special,dict):action.update(special)
+    elif isinstance(special,tuple):
      action.update(special=special[0],playeruse=True,**{'arg%d'%i:v for i,v in enumerate(special[1:])})
      if special[0]==62:action['repeatspecial']=True
     elif special:action.update(special=special,playeruse=True)
