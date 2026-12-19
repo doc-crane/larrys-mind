@@ -18,10 +18,15 @@ def make_mall(layer,sign,obj,doors,octagon):
     def pool(x,y,r,z=0,c=272):
         k=r+64 if z==0 else r+56
         wet_ring(layer,obj,octagon,x,y,k,z,c,'LMWETT',[(k-14,-30),(-k+14,30)])
-        for size,h,f,w in [(r,10,'WFGOLD','WFPOT'),(r-8,13,'WFMINT','WFGOLD'),(r-15,8,'FWATER1','WFMINT'),
-                           (r//2,33,'FWATER1','WFFALL'),(r//2-6,36,'FWATER1','WFGOLD'),(r//4,58,'FWATER1','WFFALL')]:
+        # Woodfield court: stepped Roman brick, brass coping, a broad pool
+        # and separate illuminated sprays instead of one tall solid cone.
+        for size,h,f,w in [(r+18,5,'WFTILE','WFBRICK'),(r+8,10,'WFBRICK','WFBRICK'),
+                           (r,20,'WFBRICK','WFBRICK'),(r-7,22,'WFGOLD','WFGOLD'),
+                           (r-10,14,'FWATER1','WFBRICK'),(r//4,23,'WFMINT','WFFALL')]:
             layer(octagon(x,y,size),z+h,c,239,f,'WFGLASS',w)
         obj(x,y,12030)
+        if z==0:
+            for dx,dy in ((0,85),(0,-85),(85,0),(-85,0)):obj(x+dx,y+dy,12036)
     def gate(x,y,tag,tex,key):
         # A low lintel controls the open height. Blocking jambs leave no bypass.
         space(x-32,y-104,x+64,y+104,128,256,'WFMINT','WFBRASS',216)
@@ -102,6 +107,9 @@ def make_mall(layer,sign,obj,doors,octagon):
     # KB Toys. Two entrances and parallel shelving for a flanking route.
     space(292,816,950,1360,0,142,'WFTOYFL','WFSHELF',212)
     sign(292,816,292,1360,'WFKB')
+    for y in (816,1328):
+        space(300,y,332,y+32,0,0)
+        space(332,y,510,y+32,52,142,'WFWOOD','WFSHELF',229)
     for y in (930,1088,1246):
         cover(694,y,228,52,69,0,142,'WFSHELF')
     cover(354,1088,124,162,63,0,142,'WFSHELF')
@@ -117,6 +125,9 @@ def make_mall(layer,sign,obj,doors,octagon):
     # EB. Game wall, console displays and a concealed aquarium passage.
     space(-869,-1490,-292,-862,0,142,'WFEBFL','WFBOX',188)
     sign(-292,-1490,-292,-862,'WFEB')
+    for y in (-1490,-894):
+        space(-332,y,-300,y+32,0,0)
+        space(-510,y,-332,y+32,52,142,'WFWOOD','WFCRT',220)
     for y in (-1350,-995):
         cover(-568,y,146,74,78,0,142,'WFCRT')
     cover(-398,-1174,62,172,40,0,142,'WFBOX')
@@ -169,10 +180,22 @@ def make_mall(layer,sign,obj,doors,octagon):
     sign(1216,-208,1360,-208,'WFCD')
     sign(1860,208,2120,208,'WFRADIO')
     sign(336,512,512,512,'WFCD')
-    sign(-512,512,-164,512,'WFBKS')
-    sign(164,-512,512,-512,'WFRADIO')
-    sign(292,512,292,816,'WFBKS')
-    sign(-292,-862,-292,-512,'WFCD')
+    # Shops under the balcony. End the ceiling flush with the underside
+    # of the mezzanine and keep the 2nd-floor sign above the slab.
+    for side,header,stock,mat in [(1,'WFRAD2','WFCRT','WFEBFL'),(-1,'WFBKS','WFBOOK','WFCARP')]:
+        def shop(a,b,u,v,h=0,wall=stock,light=200):
+            space(side*a,-side*b,side*u,-side*v,h,112,mat if not h else 'WFWOOD',wall,light)
+        shop(164,512,512,822)
+        sign(164*side,-512*side,512*side,-512*side,header)
+        for a in (172,464):
+            shop(a,521,a+40,570,112,'WFBRASS')
+            shop(a,582,a+40,796,68)
+        shop(275,625,395,663,42,stock,225)
+        shop(229,776,444,822,52)
+        sign(side*229,-side*822,side*444,-side*822,'WFRADIN' if side==1 else 'WFBKSIN')
+        obj(330*side,-725*side,2008 if side==1 else 2011)
+    sign(292,512,292,816,'WFBKS2')
+    sign(-292,-862,-292,-512,'WFCD2')
     # Pinch point, then the diagonal split to the two 1995 anchors.
     space(2120,-208,2250,208,0,0)
     space(2112,-104,2260,104,128,256,'WFMINT','WFBRASS')

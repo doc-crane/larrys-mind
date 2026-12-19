@@ -391,9 +391,9 @@ class TempoDrive : EventHandler {
   if(hp<0.33) Art("LMCRK2",0,0,480,270,ox,oy,s,0.85);
   // Gauges: speed, engine temperature (rises as the car takes damage), fuel.
   double mph=abs(seat.speed)*2.6;
-  Needle(150,219,20,210-mph/85*240,ox,oy,s,Color(255,255,96,40));
-  Needle(196,226,8.5,150-(1-hp)*120,ox,oy,s,Color(255,255,96,40));
-  Needle(104,226,8.5,60,ox,oy,s,Color(255,255,96,40));
+  Needle(149,237,21,210-mph/85*240,ox,oy,s,Color(255,255,96,40));
+  Needle(196,244,8.5,150-(1-hp)*120,ox,oy,s,Color(255,255,96,40));
+  Needle(105,243,8.5,60,ox,oy,s,Color(255,255,96,40));
   if(hp<0.33 && (t/8)%2) Screen.DrawText(SmallFont,Font.CR_RED,ox+170*s,oy+238*s,"HOT",DTA_ScaleX,s*0.5,DTA_ScaleY,s*0.5);
   // Air freshener on the mirror.
   double sw=seat.sway;
@@ -414,11 +414,15 @@ class TempoDrive : EventHandler {
  }
  // The top line on MAP02 while south of town (ShiftRadio draws it).
  static ui String RoadHint(Actor mo) {
-  if(mo.FindInventory("TempoSeat")) return "ARLINGTON HTS RD   /   DRIVE INTO TOWN";
-  if(mo.pos.y> -700) return "ROAD CLOSED AT THE TOWN LINE   /   WALK INTO ELK GROVE";
+  if(mo.FindInventory("TempoSeat")) {
+   if(mo.pos.y> -900) return "STOP AT THE BARRICADE. PRESS USE TO GET OUT";
+   return "FOLLOW THE ROAD TO ELK GROVE. PARK AT THE BARRICADE";
+  }
+  if(mo.pos.y> -616) return "WALK TO THE HIGGINS ROAD CROSSING";
+  if(mo.pos.y> -900) return "WALK BETWEEN THE STRIPED POSTS INTO TOWN";
   let drive=TempoDrive(EventHandler.Find("TempoDrive"));
-  if(drive && drive.wreckTic) return "ARLINGTON HTS RD   /   TOWN IS UP THE ROAD";
-  return "ARLINGTON HTS RD   /   USE THE TEMPO TO GET BACK IN";
+  if(drive && drive.wreckTic) return "FOLLOW THE ROAD TO ELK GROVE ON FOOT";
+  return "FOLLOW THE ROAD TO TOWN OR USE THE TEMPO TO DRIVE";
  }
  override void RenderOverlay(RenderEvent e) {
   if(automapactive || !wreckTic || level.time-wreckTic>105) return;

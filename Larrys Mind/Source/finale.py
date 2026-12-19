@@ -24,7 +24,7 @@ from math import cos, sin, pi
 CX, CY = -2040, 4720          # arena centre
 APOTHEM = 760                 # octagon: flat sides face the compass points
 WHEEL = (CX, CY + 240)        # Giant Wheel hub (GiantWheel actor, 12069)
-BOSS = (CX, CY + 20)          # loading platform
+BOSS = (CX, CY + 6)          # loading platform
 EXIT_TAG = 70                 # exit booth shutter, raised by FinaleBoss
 SKY = 'F_SKY1'
 
@@ -60,7 +60,7 @@ def make_finale(layer, sign, obj, doors):
     put((wx - 136, wy - 268, wx + 136, wy - 200), 24, 768, 222, 'WFSTEP', SKY, 'RFTIMB')
     put((wx - 136, wy - 284, wx + 136, wy - 268), 12, 768, 214, 'WFSTEP', SKY, 'RFTIMB')
     # Operator booth beside the platform.
-    put((wx + 150, wy - 300, wx + 214, wy - 240), 96, 768, 220, 'RFCAN', SKY, 'RFTIX')
+    put((wx + 150, wy - 300, wx + 214, wy - 240), 96, 768, 220, 'RFCAN', SKY, 'RFSTRP')
 
     # Cover: food trailers and generators, the kind of thing parked behind a midway.
     for x, y, w, h, tex in [(CX - 480, CY - 200, 132, 60, 'RFBEEF'), (CX + 480, CY - 200, 132, 60, 'RFLEMO'),

@@ -50,7 +50,11 @@ class FestBanner : BigWheel {
  States { Spawn: RFBN A -1 Bright; Stop; }
 }
 class Fireworks : BigWheel {
- Default { Scale 1.9; }
+ Default { Scale 1.18; }
+ override void PostBeginPlay() {
+  Super.PostBeginPlay();
+  SetZ(floorz+325);
+ }
  States { Spawn: RFFX ABCDEFGH 4 Bright; TNT1 A 58; Loop; }
 }
 class StageBand : BigWheel {
@@ -222,19 +226,19 @@ class ShiftRadio : EventHandler {
   String hint="";
   int age=level.time-startTic;
   if(level.levelnum==4) {
-   if(age<96) hint="04   /   ROTARY FEST     JUNE 15, 2002";
+   if(age<96) hint="LIONS PARK     JUNE 15, 2002";
    else if(bossDown) hint="CLOCK OUT   /   EXIT BOOTH BEHIND THE GIANT WHEEL";
    else if(players[0].mo.pos.y>3720) hint=players[0].mo.pos.y<3960 ? "THE GIANT WHEEL   /   BACK LOT" : "TAKE DOWN THE SUPERINTENDENT";
    else if(players[0].mo.FindInventory("RedCard")) hint="RED GATE AT THE NORTH FENCE   /   GIANT WHEEL OUT BACK";
    else if(players[0].mo.pos.y>2430 && players[0].mo.pos.x< -1710) hint="CLEAR THE BUMPER CAR ARENA   /   TAKE THE RED PASS";
-   else if(players[0].mo.FindInventory("BlueCard")) hint="BLUE PASS   /   BUMPER CARS LEFT OF THE GHOST TRAIN";
-   else if(!players[0].mo.FindInventory("YellowCard")) hint=(players[0].mo.pos.x< -1320 && players[0].mo.pos.y<1330) ? "LIONS POOL   /   YELLOW PASS IN THE BATH HOUSE" : "GHOST TRAIN IS LOCKED   /   LIONS POOL WEST OF THE BEER TENT";
-   else if(players[0].mo.pos.y>2335) hint="GHOST TRAIN   /   FIND THE BLUE PASS";
+   else if(players[0].mo.FindInventory("BlueCard")) hint="BLUE PASS   /   BUMPER CARS LEFT OF THE HOUSE OF MIRRORS";
+   else if(!players[0].mo.FindInventory("YellowCard")) hint=(players[0].mo.pos.x< -1320 && players[0].mo.pos.y<1330) ? "LIONS POOL   /   YELLOW PASS IN THE BATH HOUSE" : "HOUSE OF MIRRORS LOCKED   /   POOL WEST OF THE BEER TENT";
+   else if(players[0].mo.pos.y>2335) hint="HOUSE OF MIRRORS   /   FIND THE BLUE PASS";
    else hint="PAST THE FOOD TABLES   /   FOLLOW THE PATH TO THE RIDES";
   } else if(level.levelnum==3) {
    bool toy=players[0].mo.FindInventory("YellowCard")!=null;
    bool games=players[0].mo.FindInventory("BlueCard")!=null;
-   if(age<105) hint="CHAPTER 1   /   03   WOODFIELD MALL   /   1998";
+   if(age<105) hint="WOODFIELD MALL     CENTER COURT     1998";
    else if(players[0].mo.pos.x>3990) hint=players[0].mo.pos.z>64 ? "PARKING DECK   /   TAKE THE RAMP DOWN" : "LOWER DECK   /   EXIT AT THE FAR END";
    else if(bossDown) hint=players[0].mo.FindInventory("RedCard") ? "RED GATE   /   PARKING DECK" : "PICK UP THE RED KEY";
    else if(!toy && !games) hint="KB TOYS  /  SEARS WING      +      EB  /  JCPENNEY WING";
@@ -244,8 +248,8 @@ class ShiftRadio : EventHandler {
    else if(players[0].mo.pos.x<2400) hint="OPEN BOTH GATES   /   LORD & TAYLOR";
    else hint="TAKE DOWN THE SUPERINTENDENT";
   } else if(level.levelnum==2) {
-   if(age<104) hint="LARRY'S MIND  /  02  ELK GROVE VILLAGE, IL";
-   else if(players[0].mo.Pos.Y< -330) hint=TempoDrive.RoadHint(players[0].mo);
+   if(age<104) hint="ARLINGTON HEIGHTS ROAD     ELK GROVE VILLAGE";
+   else if(players[0].mo.Pos.Y< -330 && (players[0].mo.Pos.X<408 || players[0].mo.Pos.Y< -508)) hint=TempoDrive.RoadHint(players[0].mo);
    else if(bossDown) hint=players[0].mo.FindInventory("RedCard") ? "USE THE RED DOOR AT DOCK 06" : "PICK UP THE RED KEY";
    else if(players[0].mo.Pos.X>428 && players[0].mo.Pos.X<1132 && players[0].mo.Pos.Y<148) hint="ROSE GARDEN CAFE   /   CHECK BEHIND THE COUNTER";
    else if(players[0].mo.Pos.X>1000 && level.PointInSector((2454,407)).ceilingplane.zatpoint((2454,407))<60) hint=players[0].mo.Pos.Y>959 ? "RAIL YARD   /   THROW THE SWITCH IN THE SIGNAL HOUSE" : "DEPOT GATE IS DOWN   /   RAIL YARD TO THE NORTH";
@@ -254,11 +258,16 @@ class ShiftRadio : EventHandler {
    else if(players[0].mo.FindInventory("BlueCard")) hint="RETURN TO HIGGINS AND HEAD EAST TO BUSSE RD";
    else hint="FIND THE BLUE KEY BY THE PIRATE SHIP";
   }
-  else if(age<91) hint="01  VISITING ARIZONA    /    ESC FOR LEVEL SELECT";
+  else if(age<91) hint="WEST MINE     FIND THE YELLOW KEYCARD";
   else if (bossDown) {
    hint=players[0].mo.FindInventory("RedCard") ? "USE THE RED DOOR AND EXIT SWITCH" : "PICK UP THE RED KEY";
   } else if(players[0].mo.Pos.X>820) {
-   if(level.PointInSector((1474,320)).ceilingplane.zatpoint((1474,320))>60) hint="TAKE DOWN THE SUPERINTENDENT";
+   if(level.PointInSector((1474,320)).ceilingplane.zatpoint((1474,320))>60) {
+    Vector2 here=players[0].mo.Pos.XY;
+    if(here.y< -150 && here.x>1500) hint="SHUTTERS OPEN   /   NORTH SERVICE ROAD TO THE YARD";
+    else if(here.x<1544) hint=here.y<128 ? "HEAD NORTH TO THE REFINERY" : "SHUTTERS OPEN   /   HEAD EAST INTO THE YARD";
+    else hint="TAKE DOWN THE SUPERINTENDENT";
+   }
    else if(players[0].mo.Pos.Y<128) hint="PUMP STATION   /   THROW THE SHUTTER SWITCH";
    else hint="YARD SHUTTER IS DOWN   /   PUMP STATION TO THE SOUTH";
   }
@@ -1185,6 +1194,10 @@ class CourtJet : Actor {
  Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 0.72; }
  States { Spawn: WFJT ABCD 3 Bright; Loop; }
 }
+class CourtSpray : CourtJet {
+ Default { Scale 0.34; }
+ States { Spawn: WFJT CDAB 4 Bright; Loop; }
+}
 class CourtPalm : Actor {
  Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 0.84; }
  States { Spawn: WFPM A -1; Stop; }
@@ -1232,7 +1245,27 @@ class LMMenuDelegate : DoomMenuDelegate {
  }
 }
 class LMListMenu : ListMenu {
+ // Both entries use the engine's player class initialization. For New
+ // Game, activate Arizona through the live episode item once, then let
+ // Back from the skill picker return directly to the main menu.
+ bool campaign;
+ override void Init(Menu parent, ListMenuDescriptor desc) {
+  let prior=LMListMenu(parent);
+  if(desc && desc.mMenuName=='EpisodeMenu' && prior && prior.mDesc.mMenuName=='MainMenu')
+   campaign=(prior.mDesc.mSelectedItem==0);
+  if(desc && desc.mMenuName=='SkillMenu' && prior && prior.campaign)
+   parent=prior.mParentMenu;
+  Super.Init(parent,desc);
+ }
+ override void Ticker() {
+  Super.Ticker();
+  if(campaign && mDesc.mItems.Size()>0) {
+   mDesc.mItems[0].Activate();
+   campaign=false;
+  }
+ }
  override void Drawer() {
+  if(campaign) return; // Suppress the transient episode picker.
   // The engine nudges long level names left to fit; centered text does not need that.
   if (mDesc.mCenterText) for (int i=0;i<mDesc.mItems.Size();i++) { let it=ListMenuItemTextItem(mDesc.mItems[i]); if (it && it.GetX()!=160) it.SetX(160); }
   // Dark plate behind the choices so they read over the title art or the level.

@@ -41,7 +41,7 @@ distance preferences, not invulnerability zones.
 
 ## Art
 Replaced flat sign panels with palette-indexed enamel, recessed shading,
-mounting details and readable raised lettering, including the Ghost Train
+mounting details and readable raised lettering, including the House of Mirrors
 and Bumper Cars marquees. Redrew corrugated shutters and pass doors; redrew
 parking concrete and regenerated both adjacent secret-hint textures from the
 same concrete base. Original texture names and pixel sizes are retained.

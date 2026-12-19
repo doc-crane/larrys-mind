@@ -226,10 +226,12 @@ label(bar, 'AMMO', 25, 25); label(bar, 'HEALTH', 77, 25); label(bar, 'ARMOR', 20
 # Four rows of current / max ammo: bullets, shells, rockets, cells. Little rivets mark each row.
 for yy in (5, 11, 17, 23):
     label(bar, '/', 295, yy)
-    d.point((256, yy + 2), fill=(150, 30, 24)); d.point((257, yy + 2), fill=(90, 12, 10))
+    # Match the four ammo counts to their weapons.
+    label(bar, ('BUL','SHL','RKT','CEL')[(yy-5)//6], 261, yy)
 # Contrast on the key column and short red enamel inlays beside the labels.
-for y in (3,13,23):
-    d.line((238,y,238,y+5), fill=(201,147,77))
+for y, color in zip((3,13,23), ((70,151,240),(244,186,57),(214,52,36))):
+    d.line((238,y,238,y+5), fill=color)
+    d.line((247,y,247,y+5), fill=tuple(c//2 for c in color))
 for left,right in ((4,46),(51,103),(181,233)):
     for x in (left, right-5):
         d.line((x,27,x+5,27),fill=(248,65,28))

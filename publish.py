@@ -69,7 +69,9 @@ def verify(path):
 
 def push(files, tag):
     # Only use the files selected by the game packager and the public project docs.
-    run('git', 'add', '--', *files)
+    # The list goes through stdin: Windows rejects a command line this long.
+    subprocess.run(['git', '--literal-pathspecs', 'add', '--pathspec-from-file=-', '--pathspec-file-nul'],
+                   input='\0'.join(files).encode('utf-8'), check=True)
     staged = set(output('git', 'diff', '--cached', '--name-only').splitlines())
     require(staged <= set(files), 'Unexpected staged files. Review git status before publishing.')
     if staged:
