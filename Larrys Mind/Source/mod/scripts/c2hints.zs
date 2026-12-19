@@ -34,13 +34,19 @@ class C2Hint6 {
 class C2Hint7 {
  static String Get(Actor mo, int age, bool bossDown) {
   if(age<100) return "07   /   MEDIEVAL TIMES   /   SCHAUMBURG";
-  return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   THE KING'S BOX");
+  if(bossDown) return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   THE KING'S BOX");
+  if(mo.FindInventory("YellowCard")) return "YELLOW DOOR   /   TOURNAMENT SEATING";
+  if(mo.FindInventory("BlueCard")) return "BLUE DOOR   /   ARMORY, DOWN IN THE DUNGEON";
+  return "";
  }
 }
 class C2Hint8 {
  static String Get(Actor mo, int age, bool bossDown) {
   if(age<100) return "08   /   BUSSE WOODS   /   COMPANY PICNIC";
-  return C2Hints.RedKey(mo,bossDown,"RED GATE   /   FOREST ROAD");
+  if(bossDown) return C2Hints.RedKey(mo,bossDown,"RED GATE   /   FOREST ROAD");
+  if(mo.FindInventory("YellowCard")) return "YELLOW DOOR   /   DAM GATEHOUSE";
+  if(mo.FindInventory("BlueCard")) return "BLUE GATE   /   PONTOON DOCK";
+  return "";
  }
 }
 class C2Hint9 {

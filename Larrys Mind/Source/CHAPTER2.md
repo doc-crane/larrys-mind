@@ -50,8 +50,22 @@ never touching a 0-height background sector). Each map has its own tag space.
 | 12110 | JoeDHead | MAP10 secret boss: Joe D's giant face in the wall (Icon of Sin style, rockets into the brain). |
 | 12111 | NailGun | Weapon pickup, new (MAP06 contractor booth). |
 | 12112 | Lance | Weapon pickup, new melee with a charge (MAP07 armory). |
+| 12120 | RegionalLimo | MAP08: Regional's limo. Drives a MapSpot route (arg0 first tid, arg1 count); keeps just ahead of the player. |
+| 12121 | ParkedCar | Parked car prop, arg0 = paint (0-3 sedans, 4 police cruiser). |
+| 12122 | SwordStone | MAP07 sword-in-the-stone plinth (use it to open the display case secret). |
+| 12123 | LMRelay | Runs its own thing special when activated (Thing_Activate). Used for boss-death chains. |
+| 12124 | MTTorch | MAP07 wall torch. |
+| 12125 | BussePontoon | MAP08 pontoon boat: a bridge actor that runs a MapSpot route while the hero stands on it. |
+| 12126 | ChaseCue | MAP08: cuts to the Tempo on Higgins Road and starts the limo chase. |
+| 12127 | SpillwayControl | MAP08 spillway current; activating it shuts the floodgates. |
+| 12128 | LakeWater | MAP08 swimming: slows the hero and swaps to bare hands in the lake sector. |
 
 Existing Chapter 1 numbers keep working (12001-12006 enemies, gold room 12060-12064,
 hazards 12070-12076, TempoCar 12077). Smoke Dude still brings Vibe Girl.
 
 Threat values for `skill_pass` are in level.py (THREAT and BOSS).
+
+MAP07/MAP08 code lives in mod/scripts/castlebusse.zs; shared room helpers for both maps are
+in c2rooms.py, the chase road in chase.py (called at the end of busse.py). The chase reuses
+the Chapter 1 TempoCar (12077) and its LMTV sprites, so changes to the Chapter 1 Tempo carry
+over to the chase.
