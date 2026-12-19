@@ -71,6 +71,7 @@ class C2Hint8 {
    if(mo.pos.x>4050) return "BEAR LEFT   /   RAM THE POLICE ROADBLOCK";
    return "HIGGINS ROAD   /   CHASE REGIONAL'S LIMO";
   }
+  if(y<4 && x<20 && x>=18.6) return "WALK TOWARD THE LIMO TO START THE CHASE";
   if(age<100) return "08   /   BUSSE WOODS   /   COMPANY PICNIC";
   if(bossDown) return C2Hints.RedKey(mo,bossDown,"FOREST ROAD   /   WEST THROUGH THE RED GATE");
   if(mo.pos.z<= -28 && x>=22 && x<44) return "SWIM TO THE BOAT OR THE RAMP ON THE WEST BANK";
@@ -82,7 +83,7 @@ class C2Hint8 {
    return "EAST   /   YELLOW DOOR TO THE DAM GATEHOUSE";
   }
   if(mo.FindInventory("BlueCard")) {
-   if(x>=29 && x<39 && y<=24) return "ISLAND   /   YELLOW BADGE AT THE WRECKED BOAT";
+   if(x>=28 && x<39 && y<=24) return "ISLAND   /   YELLOW BADGE AT THE WRECKED BOAT";
    if(x>=24) return "RIDE TO THE ISLAND   /   STEP OFF AT THE FIRST STOP";
    return "SOUTH TO THE BLUE GATE   /   BOARD THE PONTOON";
   }
@@ -95,6 +96,7 @@ class C2Hint9 {
   if(age<100) return "09   /   REGIONAL OFFICE   /   MONDAY 6 AM";
   if(bossDown) return "ROOF ACCESS OPEN   /   USE THE EXIT BY THE HELIPAD";
   double x=mo.pos.x/128., y=-mo.pos.y/128.;
+  if(y<8 && x<10) return mo.FindInventory("BlueCard") ? "TAKE THE GUNS   /   RETURN TO THE LOBBY" : "BLUE BADGE ON THE DESK   /   WEAPONS TO YOUR LEFT";
   if(!mo.FindInventory("BlueCard")) return "NORTH TO SECURITY   /   BLUE BADGE ON THE DESK";
   if(x<23) return "LOBBY   /   BLUE DOOR THEN PRESS FLOOR 12";
   if(!mo.FindInventory("YellowCard")) return "EAST THROUGH CUBICLES   /   YELLOW PASS IN SERVERS";

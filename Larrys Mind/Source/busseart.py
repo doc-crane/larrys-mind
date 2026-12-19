@@ -271,6 +271,17 @@ def plywood():
         save(name, dither_tex(col, seed, 5))
 
 
+def highway_sign(line1, line2, color):
+    cc = pa.Canvas(256, 256)
+    cc.rect(118, 120, 8, 136, (120, 124, 130))
+    cc.rect(40, 40, 176, 86, pa.INK)
+    cc.rect(42, 42, 172, 82, color)
+    cc.line([(46, 46), (210, 46), (210, 120), (46, 120), (46, 46)], '#f0f0f0', 1.4)
+    cc.text(128, 72, line1, 30, '#ffffff', width=150, shadow=None)
+    cc.text(128, 104, line2, 16, '#ffffff', width=150, shadow=None)
+    return cc.im.resize((256, 256), Image.LANCZOS)
+
+
 def signs():
     key_sign('BWKEYB', 'PONTOON', '#58b4ff', 30)
     key_sign('BWKEYY', 'RANGER', '#ffd23a', 34)
@@ -303,15 +314,7 @@ def signs():
                                        ('BWGOLF', 'GOLF RD', 'IL 58  WEST', '#1e6a3a'),
                                        ('BWSCHM', 'SCHAUMBURG', 'OFFICE PARK  >', '#1e4a8a')]:
         base = np.asarray(Image.open(sa.OUT / 'BWSUBUR.png').convert('RGB'), float)
-        cc = pa.Canvas(256, 256)
-        cc.rect(118, 120, 8, 136, (120, 124, 130))
-        cc.rect(40, 40, 176, 86, pa.INK)
-        cc.rect(42, 42, 172, 82, color)
-        cc.rect(46, 46, 164, 74, None) if False else None
-        cc.line([(46, 46), (210, 46), (210, 120), (46, 120), (46, 46)], '#f0f0f0', 1.4)
-        cc.text(128, 72, line1, 30, '#ffffff', width=150, shadow=None)
-        cc.text(128, 104, line2, 16, '#ffffff', width=150, shadow=None)
-        over = cc.im.resize((256, 256), Image.LANCZOS)
+        over = highway_sign(line1, line2, color)
         im = Image.fromarray(np.uint8(base)); im.paste(over, (0, 0), over)
         save(name, np.asarray(im, float))
     # office: blue-green curtain wall with mullions
@@ -501,11 +504,13 @@ def vehicles():
                 pa.save('%s%s%d' % (prefix, frame, rot), col, alpha)
             else:
                 pa.save('%s%s%d%s%d' % (prefix, frame, rot, frame, 10 - rot), col, alpha)
-    write('BWLM', 'A', limo(), 2.0, 540, 140, 980)
-    for k, paint in enumerate(['#8a1a1a', '#c8c8c0', '#1e3a6a', '#3a5a3a']):
-        write('BWCR', 'ABCD'[k], sedan(paint), 2.0, 320, 130, 990 + 10 * k)
-    write('BWCR', 'E', sedan('#101014', police=True), 2.0, 320, 140, 1040)
-    write('BWPN', 'A', pontoon(), 2.0, 480, 200, 1050)
+    # c2art.py owns these rotations when the new atlases are installed.
+    if not (Path(__file__).parent / 'ch2art/chase.png').is_file():
+        write('BWLM', 'A', limo(), 2.0, 540, 140, 980)
+        for k, paint in enumerate(['#8a1a1a', '#c8c8c0', '#1e3a6a', '#3a5a3a']):
+            write('BWCR', 'ABCD'[k], sedan(paint), 2.0, 320, 130, 990 + 10 * k)
+        write('BWCR', 'E', sedan('#101014', police=True), 2.0, 320, 140, 1040)
+        write('BWPN', 'A', pontoon(), 2.0, 480, 200, 1050)
 
 
 def sky():

@@ -427,7 +427,7 @@ class TempoDrive : EventHandler {
   double pct=ChaseFraction(hero);
   bool bonus=blockTic && level.time-blockTic<82;
   Screen.Dim(Color(255,8,11,19),.88,int(x),int(y),int(115*s),int(27*s));
-  String msg=bonus ? "ROADBLOCK +500" : String.Format("LIMO    %d%%",int(pct*100));
+  String msg=bonus ? "ROADBLOCK +500" : String.Format("CHASE   %d%%",int(pct*100));
   Screen.DrawText(SmallFont,bonus ? Font.CR_GOLD : Font.CR_WHITE,x+(115-SmallFont.StringWidth(msg))*.5*s,y+4*s,msg,DTA_ScaleX,s,DTA_ScaleY,s);
   x+=7*s; y+=18*s;
   Screen.DrawThickLine(x,y,x+100*s,y,3*s,Color(255,76,89,113));

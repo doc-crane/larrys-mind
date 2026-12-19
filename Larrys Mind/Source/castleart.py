@@ -471,9 +471,10 @@ def main():
         banner(n)
     seats(); sands(); floors(); hay(); hazards(); iron_maiden(); racks(); throne()
     gold_seams(); display_case(); signs()
-    for f in range(4):
-        torch(f)
-    sword_stone()
+    if not (Path(__file__).parent / 'ch2art/castle.png').exists():
+        for f in range(4):
+            torch(f)
+        sword_stone()
     print('MAP07 castle art painted')
 
 

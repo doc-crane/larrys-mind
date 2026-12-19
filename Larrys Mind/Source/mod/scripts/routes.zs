@@ -162,6 +162,7 @@ class LMWheelChock : Actor {
 // Only the real boss in the back lot counts toward kills and the exit latch.
 class LMArenaBoss : ShiftLead {
  Default {
+  PainSound "cast/suptpain"; DeathSound "cast/suptdown";
   Health 320; Radius 32; Height 108; Mass 10000; Scale .85;
   Tag "Superintendent"; PainChance 32; Speed 0;
   +DONTTHRUST -COUNTKILL

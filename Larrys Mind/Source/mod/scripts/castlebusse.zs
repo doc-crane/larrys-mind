@@ -34,6 +34,16 @@ class SwordStone : Actor {
  States { Spawn: MTSS A -1; Stop; }
 }
 
+class HighwaySign : Actor {
+ Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY Scale 0.7; }
+ override void PostBeginPlay() {
+  Super.PostBeginPlay();
+  frame=clamp(args[0],0,4);
+  if(frame!=2) scale=(0.35,0.35);
+ }
+ States { Spawn: BWSD A -1; Stop; }
+}
+
 class ParkedCar : Actor {
  Default { Radius 40; Height 50; Mass 5000; Scale 0.5; +SOLID +DONTTHRUST +NOBLOOD +NOTAUTOAIMED; }
  override void PostBeginPlay() {
@@ -46,7 +56,7 @@ class ParkedCar : Actor {
   Vector2 edge=(-dir.y,dir.x);
   double side=(driver.Vec2To(self) dot edge)<0 ? -1 : 1;
   bSOLID=false;
-  vel=(dir*speed*.38+edge*side*speed*.68,6);
+  vel=(dir*speed*.70+edge*side*speed*.96,7);
   A_StartSound("tempo/crash",CHAN_BODY,0,.85);
   for(int i=0;i<8;i++) {
    let sparks=Spawn("BulletPuff",pos+(frandom(-30,30),frandom(-30,30),frandom(10,40)));
@@ -158,13 +168,16 @@ class BussePontoon : Actor {
   // Wait at a stop until the hero has been aboard a moment.
   if(waitTics>0 || (p.args[0]==1 && Distance2D(p)<1)) {
    boardTics=hero ? boardTics+1 : 0;
+   // Give the player time to step off and get the badge. Don't
+   // leave the island for the dam until the badge is aboard.
    if(boardTics<65) return;
+   if(spot==3 && (!players[consoleplayer].mo || !players[consoleplayer].mo.FindInventory("YellowCard"))) return;
    waitTics=0; boardTics=0;
    spot=(spot+1)%args[1];
    p=RouteSpot(spot);
    A_StartSound("misc/w_pkup",CHAN_AUTO,0,0.4);
   }
-  if(!hero) return;
+  if(!hero) { A_StopSound(CHAN_6); return; }
   // Gather the riders, move, set them down where they stood.
   Array<Actor> riders;
   let it=BlockThingsIterator.Create(self,radius+64);

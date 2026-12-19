@@ -8,28 +8,28 @@ tempo/hit sounds/tempohit.ogg
 tempo/fire sounds/tempofir.ogg
 $limit tempo/splat 3
 $limit tempo/hit 2
-mesa/bark0 sounds/taunt0.ogg
-mesa/bark1 sounds/taunt1.ogg
-mesa/bark2 sounds/taunt2.ogg
-mesa/bark3 sounds/taunt3.ogg
-mesa/cast0 sounds/cast0.ogg
-mesa/cast1 sounds/cast1.ogg
-mesa/cast2 sounds/cast2.ogg
-mesa/cast3 sounds/cast3.ogg
-mesa/cast4 sounds/cast4.ogg
-mesa/cast5 sounds/cast5.ogg
+mesa/bark0 sounds/vclead0.ogg
+mesa/bark1 sounds/vclead1.ogg
+mesa/bark2 sounds/vclead2.ogg
+mesa/bark3 sounds/vclead3.ogg
+mesa/cast0 sounds/vcsmoke0.ogg
+mesa/cast1 sounds/vcsmoke1.ogg
+mesa/cast2 sounds/vcsmoke2.ogg
+mesa/cast3 sounds/vcracer0.ogg
+mesa/cast4 sounds/vcracer1.ogg
+mesa/cast5 sounds/vcracer2.ogg
 mesa/exhale sounds/exhale.ogg
 mesa/slash sounds/slash.ogg
-mesa/wine0 sounds/wine0.ogg
-mesa/wine1 sounds/wine1.ogg
-mesa/wine2 sounds/wine2.ogg
+mesa/wine0 sounds/vcwine0.ogg
+mesa/wine1 sounds/vcwine1.ogg
+mesa/wine2 sounds/vcwine2.ogg
 mesa/pour sounds/pour.ogg
 mesa/vibe0 sounds/vibe0.ogg
 mesa/vibe1 sounds/vibe1.ogg
 mesa/vibe2 sounds/vibe2.ogg
 lm/coin sounds/coin.ogg
-lm/lovejeff0 sounds/lovejeff0.ogg
-lm/lovejeff1 sounds/lovejeff1.ogg
+lm/lovejeff0 sounds/vcvipred0.ogg
+lm/lovejeff1 sounds/vcvipgold0.ogg
 lm/arc sounds/arc.ogg
 lm/bell sounds/bell.ogg
 lm/bump sounds/bump.ogg
@@ -95,3 +95,47 @@ c2/forkbeep sounds/forkbeep.ogg
 c2/forkhorn sounds/forkhorn.ogg
 c2/bubble sounds/bubble.ogg
 $limit c2/bubble 2
+cast/rangerpain sounds/vcrangerpain.ogg
+cast/rangerdown sounds/vcrangerdown.ogg
+cast/leadpain sounds/vcleadpain.ogg
+cast/leaddown sounds/vcleaddown.ogg
+cast/smokepain sounds/vcsmokepain.ogg
+cast/smokedown sounds/vcsmokedown.ogg
+cast/racerpain sounds/vcracerpain.ogg
+cast/racerdown sounds/vcracerdown.ogg
+cast/winepain sounds/vcwinepain.ogg
+cast/winedown sounds/vcwinedown.ogg
+cast/vibepain sounds/vcvibepain.ogg
+cast/vibedown sounds/vcvibedown.ogg
+cast/supt0 sounds/vcsupt0.ogg
+cast/supt1 sounds/vcsupt1.ogg
+cast/supt2 sounds/vcsupt2.ogg
+cast/suptpain sounds/vcsuptpain.ogg
+cast/suptdown sounds/vcsuptdown.ogg
+cast/coppain sounds/vccoppain.ogg
+cast/copdown sounds/vccopdown.ogg
+cast/cartpain sounds/vccartpain.ogg
+cast/cartdown sounds/vccartdown.ogg
+cast/bropain sounds/vcbropain.ogg
+cast/brodown sounds/vcbrodown.ogg
+cast/wenchpain sounds/vcwenchpain.ogg
+cast/wenchdown sounds/vcwenchdown.ogg
+cast/knightpain sounds/vcknightpain.ogg
+cast/knightdown sounds/vcknightdown.ogg
+cast/dmpain sounds/vcdmpain.ogg
+cast/dmdown sounds/vcdmdown.ogg
+cast/redpain sounds/vcredpain.ogg
+cast/reddown sounds/vcreddown.ogg
+cast/regionalpain sounds/vcregionalpain.ogg
+cast/regionaldown sounds/vcregionaldown.ogg
+cast/joepain sounds/vcjoepain.ogg
+cast/joedown sounds/vcjoedown.ogg
+cast/pink0 sounds/vcpink0.ogg
+cast/black0 sounds/vcblack0.ogg
+cast/aqua0 sounds/vcaqua0.ogg
+$playeralias player male *pain100 cast/rangerpain
+$playeralias player male *pain75 cast/rangerpain
+$playeralias player male *pain50 cast/rangerpain
+$playeralias player male *pain25 cast/rangerpain
+$playeralias player male *death cast/rangerdown
+$playeralias player male *xdeath cast/rangerdown

@@ -43,6 +43,7 @@ class C2Foe : ShiftLead {
 class RentACop : C2Foe {
  override int Speaker() { return 5; }
  Default {
+  PainSound "cast/coppain"; DeathSound "cast/copdown";
   Health 50; Speed 8; Radius 18; Height 64; Scale 0.48;
   PainChance 200; Tag "Rent-a-Cop"; Obituary "%o got tased by a Rent-a-Cop.";
   DropItem "Clip";
@@ -86,6 +87,7 @@ class CartGuy : C2Foe {
  int charging;
  override int Speaker() { return 6; }
  Default {
+  PainSound "cast/cartpain"; DeathSound "cast/cartdown";
   Health 110; Speed 10; Radius 24; Height 60; Scale 0.52; Mass 400;
   MeleeRange 70; PainChance 140; Tag "Cart Guy";
   Obituary "%o got run over by a Cart Guy."; HitObituary "%o got run over by a Cart Guy.";
@@ -140,6 +142,7 @@ class BusinessCard : Actor {
 class LanyardBro : C2Foe {
  override int Speaker() { return 7; }
  Default {
+  PainSound "cast/bropain"; DeathSound "cast/brodown";
   Health 25; Speed 14; Radius 16; Height 62; Scale 0.46;
   PainChance 230; Tag "Lanyard Bro"; Obituary "%o got networked to death.";
  }
@@ -261,6 +264,7 @@ class TurkeyLeg : Actor {
 class Wench : C2Foe {
  override int Speaker() { return 8; }
  Default {
+  PainSound "cast/wenchpain"; DeathSound "cast/wenchdown";
   Health 80; Speed 8; Radius 17; Height 62; Scale 0.48;
   PainChance 150; Tag "Wench"; Obituary "%o choked on a turkey leg.";
  }
@@ -314,6 +318,7 @@ class CastleKnight : C2Foe {
   return Super.DamageMobj(inflictor,source,damage,mod,flags,angle);
  }
  Default {
+  PainSound "cast/knightpain"; DeathSound "cast/knightdown";
   Health 260; Speed 8; Radius 24; Height 72; Scale 0.56; Mass 600;
   MeleeRange 80; PainChance 60; Tag "Knight";
   Obituary "%o was knighted. Hard."; HitObituary "%o was knighted. Hard.";
@@ -389,6 +394,7 @@ class DistrictManager : C2Boss {
  }
  void Talk() { int n=random(0,2); Say(String.Format("c2/dm%d",n),DMCap[n],DMTics[n],10); }
  Default {
+  PainSound "cast/dmpain"; DeathSound "cast/dmdown";
   Health 800; Speed 9; Radius 30; Height 100; Scale 0.65; Mass 800;
   PainChance 40; Tag "District Manager"; Obituary "%o got a final written warning from the District Manager.";
   DropItem "RedCard",255;
@@ -438,6 +444,7 @@ class RedKnight : C2Boss {
  static const String RKCap[]={"FOR REGIONAL!","THE CROWD LOVES ME!","YIELD!"};
  static const int RKTics[]={56,63,50};
  Default {
+  PainSound "cast/redpain"; DeathSound "cast/reddown";
   Health 1600; Speed 12; Radius 40; Height 120; Scale 0.7; Mass 2000;
   MeleeRange 110; PainChance 25; Tag "The Red Knight";
   Obituary "%o was unhorsed by the Red Knight."; HitObituary "%o was skewered by the Red Knight.";
@@ -531,6 +538,7 @@ class Regional : C2Boss {
   Super.Die(source,inflictor,flags,cause);
  }
  Default {
+  PainSound "cast/regionalpain"; DeathSound "cast/regionaldown";
   Health 3500; Speed 10; Radius 30; Height 100; Scale 0.65; Mass 1000;
   PainChance 30; Tag "Regional"; Obituary "%o was let go by Regional.";
  }
@@ -618,7 +626,7 @@ class JoeDHead : Actor {
   bool big=inflictor && (inflictor is "Rocket" || inflictor is "BFGBall" || inflictor is "BFGExtra");
   if(!big || !MouthOpen() || health<=0) return 0;
   hits++; // Hurt or Death immediately closes the mouth, including splash damage.
-  A_StartSound("c2/jdpain",CHAN_VOICE);
+  if(hits<3) A_StartSound("cast/joepain",CHAN_VOICE);
   if(hits>=3) return Super.DamageMobj(inflictor,source,health,mod,flags|DMG_FORCED,angle);
   SetStateLabel("Hurt");
   return 0;
@@ -665,7 +673,7 @@ class JoeDHead : Actor {
   C2JD F 13;
   Goto See;
  Death:
-  C2JD D 30 A_StartSound("c2/jdpain",CHAN_VOICE);
+  C2JD D 30 A_StartSound("cast/joedown",CHAN_VOICE);
   C2JD E -1;
   Stop;
  }

@@ -68,7 +68,7 @@ def make_drive(layer, obj, sign):
         if mass.geom_type == 'MultiPolygon':
             mass = max(mass.geoms, key=lambda p: p.area)
         if mass.area > 1000:
-            layer(mass, 148, CEIL + 64, 170, 'RMDECK', SKY, 'ILCARGO' if rect[0] > 0 else BRICK)
+            layer(mass, 148, CEIL + 64, 170, 'RMDECK', SKY, 'ILCARGO' if rect[0] > 0 else 'EGMART')
 
     # Start: the Tempo idles in the northbound lane with the hero at the wheel.
     obj(-62, -4640, 1, 90)
