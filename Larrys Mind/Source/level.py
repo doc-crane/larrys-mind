@@ -230,7 +230,7 @@ def compile_map(number):
    marks.update([(x,y),(X,Y)])
  if number==1:layer(box(-2100,-1500,3330,1800),110,110,202,ROCK)
  elif number==2:layer(box(-2600,-1600,4500,3300),30,30,180,"ILBRICK",SKY,"ILBRICK")
- if number==4:layer(box(-2860,-840,1500,4220),38,38,160,'ILGRASS',SKY,'WFBRASS')
+ if number==4:layer(box(-2860,-840,1500,5700),38,38,160,'ILGRASS',SKY,'WFBRASS')
  if number!=3:layers.insert(0,layers.pop())
  boundaries=[p.boundary for p,_,_ in layers]
  # Snap intersections before tracing edges. Separate subpixel intersections on

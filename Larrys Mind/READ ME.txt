@@ -53,8 +53,9 @@ red key and head to the parking deck. The exit leads to Rotary Fest.
 Start under the beer tent. Walk north past the band and food stands.
 Funnel cakes give 35 health (up to 200) and 12 seconds of extra speed.
 Keep the tennis courts on your left and the diamond on your right.
-Walk through the Ghost Train for the blue pass. Head left to Bumper Cars,
-defeat the Superintendent and take his red pass to the exit gate.
+Walk through the Ghost Train for the blue pass. Clear Bumper Cars and take
+the red pass. The red gate leads to the Giant Wheel and the Superintendent.
+He rides the wheel, then comes down hard. Beat him and clock out behind it.
 The maps are stylized layouts. See Source/BUILD.md for references.
 
 To change difficulty use Esc and Level Select. To reset the video
