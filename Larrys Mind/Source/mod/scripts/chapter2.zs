@@ -389,7 +389,7 @@ class DistrictManager : C2Boss {
  }
  void Talk() { int n=random(0,2); Say(String.Format("c2/dm%d",n),DMCap[n],DMTics[n],10); }
  Default {
-  Health 800; Speed 9; Radius 30; Height 100; Scale 0.8; Mass 800;
+  Health 800; Speed 9; Radius 30; Height 100; Scale 0.65; Mass 800;
   PainChance 40; Tag "District Manager"; Obituary "%o got a final written warning from the District Manager.";
   DropItem "RedCard",255;
  }
@@ -438,7 +438,7 @@ class RedKnight : C2Boss {
  static const String RKCap[]={"FOR REGIONAL!","THE CROWD LOVES ME!","YIELD!"};
  static const int RKTics[]={56,63,50};
  Default {
-  Health 1600; Speed 12; Radius 40; Height 120; Scale 0.9; Mass 2000;
+  Health 1600; Speed 12; Radius 40; Height 120; Scale 0.7; Mass 2000;
   MeleeRange 110; PainChance 25; Tag "The Red Knight";
   Obituary "%o was unhorsed by the Red Knight."; HitObituary "%o was skewered by the Red Knight.";
   DropItem "RedCard",255; Damage 12;
@@ -494,7 +494,7 @@ class GolfBall : Actor {
  }
 }
 class RegionalChopper : Actor {
- Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION; Scale 1.2; }
+ Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION; Scale 1.0; }
  States {
  Spawn:
   C2HC AB 2 Bright;
@@ -531,7 +531,7 @@ class Regional : C2Boss {
   Super.Die(source,inflictor,flags,cause);
  }
  Default {
-  Health 3500; Speed 10; Radius 30; Height 100; Scale 0.8; Mass 1000;
+  Health 3500; Speed 10; Radius 30; Height 100; Scale 0.65; Mass 1000;
   PainChance 30; Tag "Regional"; Obituary "%o was let go by Regional.";
  }
  States {
