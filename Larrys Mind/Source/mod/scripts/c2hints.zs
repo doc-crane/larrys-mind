@@ -22,13 +22,19 @@ class C2Hints {
 class C2Hint5 {
  static String Get(Actor mo, int age, bool bossDown) {
   if(age<100) return "CHAPTER 2   /   05   O'HARE, TERMINAL 1";
-  return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   SERVICE LANE");
+  if(bossDown) return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   SERVICE LANE");
+  if(!mo.FindInventory("BlueCard")) return "BOARDING PASS   /   TICKETING, UP THE ESCALATORS";
+  if(!mo.FindInventory("YellowCard")) return "SECURITY   /   CONCOURSE C   /   GATE C17";
+  return "JET BRIDGE STAIRS   /   RAMP   /   BAGGAGE MAKEUP";
  }
 }
 class C2Hint6 {
  static String Get(Actor mo, int age, bool bossDown) {
   if(age<100) return "06   /   ROSEMONT   /   REGIONAL KICKOFF 2002";
-  return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   VALET GARAGE");
+  if(bossDown) return C2Hints.RedKey(mo,bossDown,"RED DOOR   /   KITCHEN   /   VALET GARAGE");
+  if(!mo.FindInventory("BlueCard")) return "SKYBRIDGE   /   REGISTRATION OFFICE";
+  if(!mo.FindInventory("YellowCard")) return "EXPO HALL A   /   LOADING DOCK   /   SECURITY";
+  return "YELLOW DOOR   /   GRAND BALLROOM   /   KEYNOTE";
  }
 }
 class C2Hint7 {
