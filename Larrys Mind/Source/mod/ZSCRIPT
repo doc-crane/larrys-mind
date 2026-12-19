@@ -1,5 +1,6 @@
 version "4.10"
 #include "scripts/tempo.zs"
+#include "scripts/intermission.zs"
 class MesaRanger : DoomPlayer {
  Default {
   Player.StartItem "RanchPump";

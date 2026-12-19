@@ -3,6 +3,7 @@ gameinfo {
  creditpage = "LMTITLE"
  PlayerClasses = "MesaRanger"
  AddEventHandlers = "ShiftRadio", "TempoDrive"
+ statscreen_single = "LMStatusScreen"
  menudelegateclass = "LMMenuDelegate"
  menufontcolor_title = "LMWhite"
  menufontcolor_label = "LMBone"
@@ -27,7 +28,6 @@ map MAP01 "Visiting Arizona" {
  sky1 = "RMSKY", 0
  music = "LMTEMPO"
  next = "MAP02"
- nointermission
  par = 180
  nojump
  nocrouch
@@ -37,7 +37,6 @@ map MAP02 "Elk Grove Village, IL" {
  sky1 = "ILSKY", 0
  music = "LMTEMPO"
  next = "MAP03"
- nointermission
  par = 180
  nojump
  nocrouch
@@ -46,7 +45,6 @@ map MAP03 "Woodfield Mall, 1998" {
  levelnum = 3
  music = "LMTEMPO"
  next = "MAP04"
- nointermission
  par = 270
  nojump
  nocrouch
