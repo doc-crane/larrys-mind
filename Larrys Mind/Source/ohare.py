@@ -145,10 +145,12 @@ def build(kit):
     p.wallsign(2 + E, 16, 2 + E + .125, 18, A.SIGN_TICKET, 'e')
     p.hanging(21, 17, 21.1, 19, A.SIGN_SECURITY)
     p.hanging(11.5, 20.5, 14.5, 20.6, A.SIGN_CLAIM_DN)
-    # Back offices behind the counters: they open when the pass is taken.
+    # The pass opens both offices. Their exits flank the departures board
+    # and its lift so that the 120-unit catwalk can't seal the ambush inside.
     amb = p.remote
     p.remote += 1
-    for x in (7, 13):
+    west_office, east_office = 2, 21
+    for x in (west_office, east_office):
         p.area(x, 11.0, x + 2, 12.75, UP, UP + 128, 150, A.CARPET2, A.CEIL, A.WALL2)
         p.area(x + .25, 12.75, x + 1.75, 13 + E, UP, UP + 112, 170, A.CARPET2, 'RMPIPE', 'RMPIPE')
         p.area(x + .25, 12.85, x + 1.75, 12.975, UP, UP, 170, A.CARPET2, 'RMPIPE', A.OFFICEDOOR, id=amb)
@@ -234,7 +236,7 @@ def build(kit):
     for y in (23.0, 24.6):
         p.block(43.6, y, 46.2, y + .6, UP + 32, A.SEAT, A.SEATS)
     p.block(46.6, 26.2, 47.6, 26.8, UP + 44, A.COUNTERTOP, A.PODIUM, light=220)
-    p.thing(47.1, 26.5, 6)
+    p.thing(47.1, 26.24, 6)  # At the near edge, within reach from the aisle.
     p.door('h', 45, 28, 2, UP, A.JETDOOR, 200, frame=A.WALL, width=128)
     p.room(45, 28, 2, 3, LOW, 320, 160, A.STEP, A.CONC, A.AIRSTAIR)
     for i in range(16):
@@ -267,14 +269,15 @@ def build(kit):
     g(13, 36.6, CG, 1, 180); g(24, 35.5, CG, 1, 180); g(19, 36.6, RC, 2, 180)
     g(5, 31, RC, 2, 90); g(18, 31.2, SL, 2, 90); g(21, 25.2, CG, 1, 270)
     g(9, 18.5, RC, 2, 90); g(15, 19, SL, 1, 90)
-    g(8, 11.9, SL, 1, 270); g(14, 11.9, SL, 1, 270); g(13.6, 11.9, FR, 1, 270)
+    g(west_office + 1, 11.9, SL, 1, 270)
+    g(east_office + 1.3, 11.9, SL, 1, 270); g(east_office + .7, 11.9, FR, 1, 270)
     g(21, 16.5, FR, 1, 180)
     g(30.5, 14.3, RC, 3, 270); g(30.5, 20.8, RC, 2, 90)
-    g(34.5, 8, SL, 2, 270); g(36.5, 19, RC, 2, 90); g(40, 7.6, WL, 2, 270)
+    g(33.5, 8, SL, 2, 270); g(36.5, 19, RC, 2, 90); g(40, 7.6, WL, 2, 270)
     g(40, 17.5, SD, 1, 180)
     g(41, 11.5, FR, 2, 180); g(47, 11.5, SL, 1, 180)
-    g(52, 6, RC, 2, 270); g(53.5, 15, SL, 2, 180); g(51, 20.5, CG, 1, 90)
-    g(44.5, 24.2, SL, 3, 0); g(47.8, 27.3, FR, 1, 90)
+    g(50.75, 6, RC, 2, 270); g(53.5, 15, SL, 2, 180); g(51, 20.5, CG, 1, 90)
+    g(44.5, 23.9, SL, 3, 0); g(47.8, 27.3, FR, 1, 90)
     g(39, 33.5, GU, 4, 0, spacing=72); g(51, 32, GU, 2, 180, spacing=72); g(41.5, 31.9, CG, 2, 0); g(55, 32.2, RC, 2, 180)
     g(30, 24.6, CG, 2, 0); g(37, 29.4, SL, 2, 180); g(30, 36.5, RC, 2, 90)
     p.thing(33.5, 27.6, DM, 270, arg0=1)

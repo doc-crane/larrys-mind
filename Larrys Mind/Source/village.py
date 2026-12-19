@@ -8,18 +8,15 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     def out(a,b,x,y,h=0,f=grass,w=brick,light=196,c=640,**kw):
         layer(box(a,b,x,y),h,c,light,f,sky,w,**kw)
     def deco(x,y,i):obj(x,y,12020+i)
-    def tree(x,y,kind=1):
-        deco(x,y,kind)
-        out(x-13,y-13,x+13,y+13,32,grass,wood,153)
     def block(a,b,x,y,h=94,w="ILCARGO"):
         out(a,b,x,y,h,metal,w,175)
     def overhead(x,y,width,name):
         out(x-20,y,x,y+width,0,road,brick,212,176)
         sign(x,y,x,y+width,name)
-    def locked(x,y,tag,tex,key):
+    def locked(x,y,tag,tex,key,trim=0):
         slab(x-48,y,x+80,y+224,0,128,182)
-        slab(x-18,y,x+50,y+48,0,0)
-        slab(x-18,y+176,x+50,y+224,0,0)
+        slab(x-18,y-trim,x+50,y+48,0,0)
+        slab(x-18,y+176,x+50,y+224+trim,0,0)
         slab(x,y+48,x+32,y+176,0,0,195,id=tag)
         doors[tag]=(tex,key)
     for i,(x,y) in enumerate([(-950,-160),(-1140,490),(-860,850),(-1020,1340),
@@ -50,8 +47,8 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     deco(169,797,3);block(137,765,201,830,40,brick)
     deco(-134,251,6);deco(161,249,5);out(130,259,200,284,32,grass,brick)
     for x,y,k in [(-310,133,2),(-420,-156,1),(360,150,1),(322,23,2),
-                  (-615,610,1),(-564,921,2),(-336,936,1),(405,599,2),(389,857,1),
-                  (-182,-133,1),(196,-152,1),(-608,174,1),(-633,32,2)]:tree(x,y,k)
+                  (-615,610,1),(-564,921,2),(-230,962,1),(405,599,2),(389,857,1),
+                  (-182,-133,1),(196,-152,1),(-602,-115,1),(-633,32,2)]:deco(x,y,k)
     # A Busse Woods shelter and concealed supply stop.
     slab(-685,88,-456,275,4,108,142)
     out(-645,275,-485,290,4,grass,brick,208,156)
@@ -65,6 +62,9 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     wine(-62,472,268);foe(110,709,273);foe(-449,407,330);smoker(520,445,180)
     # Return from the boardwalk to an opened maintenance bay on Higgins.
     slab(563,522,730,690,0,130,168)
+    # The sidewalk extends past the shutter. Close both returns so the
+    # guards have no firing slit beside the door before the ship trigger.
+    for x in (551,730):slab(x,522,x+12,690,0,0)
     slab(563,522,730,550,0,0,195,id=62)
     doors[62]=('ILCARGO',0)
     obj(619,626,12004,230,False,True);foe(705,586,214)
@@ -85,7 +85,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     deco(0,1719,4)
     for x in [-74,74]:
         for y in [1135,1240,1340]:out(x-6,y-6,x+6,y+6,42,wood,wood)
-    for x,y,k in [(-330,1010,2),(213,1052,1),(-389,1241,1),(411,1620,2),(-337,1797,2),(346,1806,1),(-190,1866,1),(198,1860,2)]:tree(x,y,k)
+    for x,y,k in [(-330,1010,2),(213,1052,1),(-389,1241,1),(411,1620,2),(-388,1797,2),(410,1806,1),(-190,1881,1),(198,1881,2)]:deco(x,y,k)
     obj(0,1562,5);obj(0,1189,82);obj(-186,1428,2049);obj(201,1462,2011)
     smoker(-226,1612,300);runner(180,1431,225);wine(-299,1259,335);foe(308,1645,235)
     # The blue card drops the hinged section 108 units onto the ship's east
@@ -115,7 +115,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     # Blue gate spans the full road. Dock truss and covered freight hall.
     slab(878,292,1380,522,0,128,150)
     overhead(878,295,224,'ILPARK')
-    locked(960,295,11,'ILBLUE',130)
+    locked(960,295,11,'ILBLUE',130,trim=3)
     for x in (1072,1162,1260,1343):slab(x,292,x+24,522,0,122,219)
     for x in (1086,1218):
         slab(x,292,x+43,342,0,0);slab(x,480,x+43,522,0,0)
@@ -192,7 +192,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     overhead(2310,295,224,'ILPORT')
     slab(2370,295,2412,519,0,123,218)
     slab(2490,295,2522,519,0,123,218)
-    slab(2440,303,2468,511,0,0,170,id=66)
+    slab(2440,295,2468,519,0,0,170,id=66)
     doors[66]=('LMSHUT',0)
     out(2550,10,3480,834,0,road,brick,192)
     for x in (2690,3220):

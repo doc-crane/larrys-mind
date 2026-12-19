@@ -202,7 +202,8 @@ cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.w
 source_names.update("""CHAPTER2.md busse.py busseart.py c2art.py c2rooms.py c2sound.py c2voice.py
 castle.py castleart.py chase.py floorplan.py gridkit.py mind.py office.py officeart.py ohare.py ohareart.py
 regionalscenes.py rosemont.py rosemontart.py routeart.py terminalart.py terminalsound.py voicecast.py
-import_scenery.cjs import_panels.cjs tempo_console.cjs""".split())
+import_scenery.cjs import_panels.cjs import_dancers.cjs tempo_console.cjs
+barrier_audit.py scenery_check.py walk_audit.py""".split())
 source_names.update("""city.py home.py nightdrive.py nightdrive_art.py cityart.cjs homeart.cjs
 afterhours.cjs latevoices.py AFTERHOURS.md""".split())
 source_names.update('ranger%d.wav'%i for i in range(sum(bool(s.strip()) for s in (src/'PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines())))

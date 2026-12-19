@@ -2,8 +2,8 @@
 
 The level starts behind the wheel of the Tempo a mile south of town. The road
 bends past an all-night gas station, through a barrel roadblock and up to the
-town line, where a ROAD CLOSED barricade stops the car. The posts are 40 units
-apart: wide enough to walk through, too narrow for the car, so the hero parks
+town line, where a ROAD CLOSED barricade stops the car. The posts are 51–54 units
+apart, wide enough to walk through, too narrow for the car, so the hero parks
 and walks the last stretch to the Higgins Road crossing where the level always
 began. North is up; everything here sits south of y=-245.
 """
@@ -43,10 +43,6 @@ def make_drive(layer, obj, sign):
     def block(a, b, x, y, h, wall, floor='RMDECK', light=176):
         layer(box(a, b, x, y), h, CEIL, light, floor, SKY, wall)
 
-    def tree(x, y, kind=1):
-        obj(x, y, 12020 + kind)
-        layer(box(x - 13, y - 13, x + 13, y + 13), 32, CEIL, 153, GRASS, SKY, WOOD)
-
     verge = snap(LINE.buffer(HW + VERGE, join_style='round').union(LOT))
     fence = snap(verge.buffer(8, join_style='mitre').difference(verge))
     # A closed sky sector against the fence acts as a solid vertical curtain
@@ -81,10 +77,10 @@ def make_drive(layer, obj, sign):
     obj(0, -4640, 12077, 90, arg0=1)
     for x, y, k in [(-200, -4720, 1), (190, -4560, 2), (-210, -4300, 2), (200, -4050, 1), (-195, -3820, 1),
                     (420, -3500, 2), (-90, -3260, 1), (930, -3150, 2), (590, -2700, 1), (590, -2420, 2),
-                    (930, -2140, 1), (180, -1700, 2), (-200, -1450, 1), (210, -1050, 2), (-205, -880, 1),
+                    (930, -2140, 1), (180, -1700, 2), (-200, -1450, 1), (210, -1050, 2), (-205, -970, 1),
                     (200, -460, 1), (-200, -520, 2)]:
         if verge.contains(Point(x, y).buffer(16)) and LINE.distance(Point(x, y)) > HW + 30:
-            tree(x, y, k)
+            obj(x, y, 12020 + k)
 
     def foe(x, y, t=12001, ang=270, hard=False):
         obj(x, y, t, ang, hard, False)
@@ -122,15 +118,12 @@ def make_drive(layer, obj, sign):
     obj(200, -1270, 12025)
     foe(-40, -1050); foe(60, -930, ang=260); foe(0, -790, 12004); foe(-190, -840, 12005, 330)
     foe(150, -720, ang=250, hard=True)
-    # ROAD CLOSED: a board across the lanes and striped posts 40 apart out to the fences.
+    # Give the 32-unit pedestrian room to steer while stopping the 60-unit car.
     y0, y1 = -640, -616
     block(-64, y0, 64, y1, 68, 'LMBARR', 'RMDECK', 210)
     for y in (y0,y1):sign(-64,y,64,y,'LMCLOSD')
     for sgn in (-1, 1):
-        x = 64
-        while x < HW + VERGE:
-            x += 40
-            a, b = x, min(x + 24, HW + VERGE + 8)
+        for a, b in ((118, 136), (190, 208), (HW + VERGE, HW + VERGE + 8)):
             block(min(sgn * a, sgn * b), y0, max(sgn * a, sgn * b), y1, 48, 'LMBARR', 'RMDECK', 210)
-            x = b
-    obj(70, -560, 2008); obj(-70, -560, 2048)
+    # The two ammo pickups line up with the first openings on either side.
+    obj(91, -560, 2008); obj(-91, -560, 2048)

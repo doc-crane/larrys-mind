@@ -377,7 +377,21 @@ def compile_map(number):
   if x==X==1412 and y>=886 and Y<=1196 and (Y<=1024 or y>=1152):return 3
   return 0
  def scenery(idx):
-  return number in (2,4) and idx is not None and attrs[idx][0] is layers[0][1]
+  if idx is None or number not in (2,4):return False
+  att,w=attrs[idx]
+  # The drive has its own grass backdrop. A '-' on asphalt is a parked
+  # truck instead, already represented by a sprite.
+  return att is layers[0][1] or (number==2 and w=='-' and att['texturefloor']=='ILGRASS')
+ def boundary(front,back,a,b):
+  if back is None or scenery(front)==scenery(back):return None
+  att,w=attrs[back if scenery(front) else front]
+  # Roofed rooms need a complete wall. Outside, leave the skyline above
+  # the fence and don't put a second fence atop existing rails or buildings.
+  if att['textureceiling']!=SKY:
+   return (w if w in OWN_WALLS else 'ILBRICK',True)
+  if att['heightfloor']>=32 or w=='RFMESH':return None
+  industrial=number==2 and min(a[0],b[0])>=870
+  return ('LMYARD' if industrial else 'LMCEDAR',False)
  def attach(idx,other,a,b):
   att,w=attrs[idx]
   kw={'sector':idx}
@@ -385,6 +399,10 @@ def compile_map(number):
    kw["texturemiddle"]=w if number>=3 else ("ILBRICK" if number==2 else PIPE) if att["textureceiling"]!=SKY else w
   else:
    oa,ow=attrs[other]
+   if border:
+    kw['texturemiddle']=border[0]
+    # Continue the grain across segments split by road paint and curbs.
+    kw['offsetx']=round(a[0] if b[0]>a[0] else -a[0]) if a[1]==b[1] else round(a[1] if b[1]>a[1] else -a[1])
    if number==4 and ow=='RFMESH' and w!='RFMESH':
     kw.update(texturemiddle='RFCHAIN')
    if glazing(a,b):kw.update(texturemiddle='LMGLAZE')
@@ -463,9 +481,13 @@ def compile_map(number):
    if fa.get('id') in risers and fa.get('id')==ba.get('id') and fa['heightfloor']!=ba['heightfloor']:
     riser=risers[fa['id']]
     if fa['heightfloor']>ba['heightfloor']:a,b,front,back=b,a,back,front
+  border=boundary(front,back,a,b)
   m=dict(v1=vertex(a),v2=vertex(b),sidefront=attach(front,back,a,b))
   if back is not None:
    m.update(sideback=attach(back,front,b,a),twosided=True)
+   if border:
+    m['dontpegbottom']=True
+    if border[1]:m['wrapmidtex']=True
    tag=attrs[back][0].get('id')
    if tag in HIDDEN:m['secret']=True
    if tag in doors and tag<60 and attrs[front][0]['heightceiling']>0:
@@ -497,6 +519,11 @@ def compile_map(number):
    if pane<3:
     m.update(blockeverything=True,impact=True,id=180+pane)
     action.update(special=49,arg0=0) # GlassBreak
+  # A movement-only line still allows sight, bullets and missiles. Apply
+  # this to permanent blockers in every chapter, including vehicle hulls,
+  # fixed glass and chain link. GlassBreak must clear its own pane completely.
+  if back is not None and m.get('blocking') and action.get('special')!=49:
+   m.update(blockeverything=True,blocksight=True)
   if riser and not action:action.update(riser)
   elif statics and not action and not m.get('blocking'):action.update(statics.pop())
   lines.append(emit('linedef',dict(m,**action)))

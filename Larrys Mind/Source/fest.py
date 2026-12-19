@@ -38,8 +38,8 @@ def make_fest(layer,sign,obj,doors):
         inside(x-11,y-3,x+11,y+3,0,0,tex,id=tag)
         doors[tag]=(tex,key)
 
-    for j,(x,y) in enumerate([(180,220),(195,305),(201,391),(300,436),(372,510),
-                               (390,604),(435,685),(455,742),(556,766),(673,771),
+    for j,(x,y) in enumerate([(180,220),(195,305),(201,391),(175,436),(407,480),
+                               (404,604),(435,685),(455,742),(556,766),(673,771),
                                (754,705),(780,585),(824,500),(788,340),(826,230)]):
         put(x,y,12021+j%2)
     # Continuous grass shoulders keep the left fence and right outfield in view.
@@ -234,7 +234,8 @@ def make_fest(layer,sign,obj,doors):
     box_((-1920,896,-1856,960),64,768,200,'WFWOOD','WFWOOD',special=1024)
     lift(layer,sign,(-1984,896,-1920,960),(-1984,896,-1984,960),64,768,69,'WFWOOD',sky)
     obj(-1888,928,2013)
-    for x,y in [(-2400,40),(-1460,60),(-2420,1180),(-1440,1220),(-1500,-140)]:obj(x,y,12021)
+    # Stay on the grass outside the pool fence, clear of the bath house and deck.
+    for x,y in [(-2600,40),(-1230,60),(-2610,840),(-1210,1190),(-1500,-310)]:obj(x,y,12021)
     # Bath house shell and interior.
     box_((-2500,980,-1680,1320),160,160,180,'RFROOF','ILBRICK')
     box_((-2440,1000,-1700,1300),0,128,166,'WFEBFL','ILBRICK','RFROOF')

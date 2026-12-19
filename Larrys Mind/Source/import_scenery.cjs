@@ -35,6 +35,18 @@ async function atlas(sheet,keys) {
   }
 }
 async function run(){
+  const perimeter=path.join(src,'perimeter.png');
+  if(fs.existsSync(perimeter)){
+    const sheet=sharp(perimeter);
+    const {width,height}=await sheet.metadata();
+    for(const [i,id] of ['LMCEDAR','LMYARD'].entries()){
+      const panel=sheet.clone().extract({left:0,top:Math.floor(i*height/2)+3,width,height:Math.floor(height/2)-6});
+      for(const [folder,w] of [['textures',i?176:144],['hires',i?704:576]]){
+        await panel.clone().resize(w,w/2,{fit:'fill'}).png({palette:true,colours:256,dither:0}).toFile(out(folder,id));
+      }
+      seen.add(id);
+    }
+  }
   await atlas('landmarks',['RFENTRY',['RFSCHOOL',432,226],['EGGAS',250,120],'LMCLOSD',
     'FSTIX',null,['WFENT',208,128],'ILPARK']);
   await wall('RFTRAIN',await tile('landmarks',5),402,184);

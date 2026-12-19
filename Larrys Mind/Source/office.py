@@ -112,10 +112,11 @@ def build(kit):
 
     # ================================================================ FLOOR 12
     g.room(24.5, 1, 30, 7, 0, 128, 200, 'RMDECK', 'LOLITE', 'LOELEV')          # freight car
-    g.door('h', 25.5, 7, 3.5, 'LOYEL', 131)
     car_button(27.25, 1, 'h', 1, 'LOBT30', 30)
     g.put(27.25, 4.5, TELEDEST, 270, id=31)
     g.room(24.5, 7, 30, 13, 0, 128, 196, 'LOCARP', 'LOLITE', 'LOWALL')        # elevator lobby
+    # Cut the yellow door after both the freight car and lobby walls exist.
+    g.door('h', 25.5, 7, 3.5, 'LOYEL', 131)
     car_button(24.5, 10, 'v', 1, 'LOBTL', 12)
     g.put(27.25, 9.6, TELEDEST, 0, id=11)
     plaque('v', 24.5, 7.6, 2, 1, 'LOFL12', 80)
@@ -229,7 +230,8 @@ def build(kit):
     g.wall_sign(11.5, 26, 13.25, 26, 'LOP1', inset=12)
     g.put(5, 32.2, 1, 62)
     g.put(3.2, 30.6, TEMPO, 180)
-    g.put(7, 2.6, BLUE); g.put(56.2, 18.2, YELLOW); g.put(46.5, 29.8, RED)
+    # The blue badge must be within reach from the front of the monitor desk.
+    g.put(7, 3.16, BLUE); g.put(56.2, 18.2, YELLOW); g.put(46.5, 29.8, RED)
     # The boss and his marks.
     g.put(43.5, 40.4, REGIONAL, 90, ambush=True, special=11, arg0=ROOF_KIOSK, arg1=16)
     g.put(51.2, 39.5, MAPSPOT, 0, id=901)
@@ -247,7 +249,7 @@ def build(kit):
                        (38.5, 6.55, SL, 3), (46.5, 15.3, SL, 3), (38.5, 19.4, FR, 2), (34.5, 11.05, SD, 1),
                        (53, 4.8, WL, 3), (57.5, 9.6, SL, 2), (56.2, 16, RC, 3),
                        (37.5, 29.5, RC, 3), (31.5, 29.8, LB, 4), (44, 31, SL, 4), (38, 33.5, FR, 2),
-                       (28, 38.8, WL, 3), (33, 38.8, LB, 4), (57.5, 31.5, GU, 4), (51.2, 31.2, RC, 2)]:
+                       (28, 39.5, WL, 3), (33.5, 39.5, LB, 4), (57.5, 31.5, GU, 4), (51.2, 31.2, RC, 2)]:
         g.group(x, y, t, n)
 
     # Supplies.

@@ -1,0 +1,113 @@
+"""Check campaign spawns and gates in compiled maps. Run python walk_audit.py.
+
+This static test models a 16-radius, 56-high walker taking steps of up to 24.
+It treats tagged shutters as open unless testing a specific lock. Scripted rides,
+teleports and their activation timing need separate in-game checks.
+"""
+from pathlib import Path
+
+from shapely import MultiPoint, Point, box, union_all
+
+from barrier_audit import read_map
+
+
+ENEMIES = {*range(12001, 12008), 12084, *range(12100, 12111), 12113,
+           12202, 12203, 12206, 12302, 12403}
+
+
+def position(thing):
+    return Point(thing['x'], thing['y'])
+
+
+def walk_regions(data, closed=None):
+    # Doom uses square actor bounds. Expand each obstacle by half the
+    # player width, then identify connected regions of valid player centers.
+    r = 15.99  # Keep exactly 32-unit passages open despite floating-point noise.
+    obstacles = []
+    for line in data['linedef']:
+        # Both breakable vinyl shop panes are passable after impact.
+        if line.get('twosided') and (not line.get('blocking') or line.get('special') == 49):
+            sectors = [data['sector'][data['sidedef'][line[key]]['sector']]
+                       for key in ('sidefront', 'sideback')]
+            floors = [s['heightfloor'] for s in sectors]
+            ceilings = [s['heightceiling'] + (128 if s.get('id') and s['id'] != closed
+                        and s['heightceiling'] == s['heightfloor'] else 0) for s in sectors]
+            if max(floors) - min(floors) <= 24 and min(ceilings) - max(floors) >= 56:
+                continue
+        ends = [data['vertex'][line[k]] for k in ('v1', 'v2')]
+        corners = [(v['x']+dx, v['y']+dy) for v in ends for dx in (-r, r) for dy in (-r, r)]
+        obstacles.append(MultiPoint(corners).convex_hull)
+    walls = union_all(obstacles)
+    # The outer component is void, never a valid spawn region.
+    bounds = box(*walls.bounds).buffer(64)
+    return [area for area in bounds.difference(walls).geoms if not area.intersects(bounds.boundary)]
+
+
+def check_map(path):
+    data = read_map(path)
+    regions = walk_regions(data)
+    lines = data['linedef']
+    things = data['thing']
+    destinations = {line.get('arg0') for line in lines if line.get('special') in (70, 71)}
+    starts = [position(t) for t in things if t['type'] == 1 or
+              (t['type'] == 14 and t.get('id') in destinations)]
+    if path.stem == 'MAP08':
+        starts.append(Point(3800, -2630))  # Pontoon landing on the island.
+        starts.extend(position(t) for t in things if t['type'] == 12126)  # Chase cut.
+    reachable = union_all([area for area in regions if any(area.contains(p) for p in starts)])
+    for point in starts:
+        if not reachable.contains(point):
+            yield f'invalid route entry {point}'
+    for t in things:
+        if t['type'] in ENEMIES and not reachable.contains(position(t)):
+            yield f'enemy {t["type"]} outside walkable areas at {position(t)}'
+        # A key can be on a counter if Larry can touch it from the aisle.
+        if t['type'] in (5, 6, 13) and reachable.distance(position(t)) > 32:
+            yield f'key {t["type"]} out of reach at {position(t)}'
+
+    if path.stem == 'MAP05':
+        if not any(line.get('playercross') and line.get('special') == 11
+                   and line.get('arg0') == 60 for line in lines):
+            yield 'missing boarding pass trigger for the ticket offices'
+    if path.stem == 'MAP08':
+        switch = any(line.get('playeruse') and line.get('special') == 130
+                     and line.get('arg0') == 80 for line in lines)
+        relay = any(t['type'] == 12123 and t.get('id') == 80 and t.get('special') == 11
+                    and t.get('arg0') == 61 for t in things)
+        if not (switch and relay):
+            yield 'missing winch switch or relay to the VIP gate'
+
+    # Each pair must be connected after its own gate opens, and separated
+    # with that gate alone closed. This catches bypasses and overwritten doors.
+    gates = {
+        'MAP05': [(60, (384, -1910), (384, -1523)), (60, (384, -1910), (2816, -1523)),
+                  (5, (3025, -2240), (4288, -1024)), (11, (6029, -3336), (4288, -3533))],
+        'MAP08': [(61, (6336, -3170), (6528, -1350))],
+        'MAP09': [(5, (896, -430), (1408, -1357)), (6, (3488, -1229), (3488, -176))],
+    }
+    cards = {('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
+    for tag, a, b in gates.get(path.stem, []):
+        before = next((area for area in walk_regions(data, tag) if area.contains(Point(a))), None)
+        after = next((area for area in regions if area.contains(Point(a))), None)
+        if before is None or before.contains(Point(b)) or after is None or not after.contains(Point(b)):
+            yield f'gate {tag} does not control the path from {a} to {b}'
+            continue
+        card = cards.get((path.stem, tag))
+        if card:
+            lock = 130 if card == 5 else 131
+            if not any(line.get('playeruse') and line.get('special') == 13 and
+                       line.get('arg0') == tag and line.get('arg3') == lock for line in lines):
+                yield f'gate {tag} missing key lock {lock}'
+            if not any(t['type'] == card and before.distance(position(t)) <= 32 for t in things):
+                yield f'key {card} unavailable before gate {tag}'
+
+
+if __name__ == '__main__':
+    maps = Path(__file__).resolve().parent / 'mod' / 'maps'
+    errors = []
+    for number in range(1, 23):
+        path = maps / f'MAP{number:02}.wad'
+        errors.extend(f'{path.stem} {issue}' for issue in check_map(path))
+    if errors:
+        raise SystemExit('\n'.join(errors))
+    print('MAP01-22 passed spawn, pickup and gate checks.')
