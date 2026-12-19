@@ -25,7 +25,7 @@ build.py takes the indexed art, ZScript, audio and map scripts and builds Larrys
 
 ## Voices
 
-- **Player quips.** Put one line per row in PlayerLines.txt, run PlayerVoice.ps1 and encode.ps1, then rebuild. This uses Microsoft Mark. The quip waits for the current taunt to finish and has a nine-second cooldown. Make sure package.py picks up the new ranger WAVs.
+- **Player quips.** Put one line per row in PlayerLines.txt, run playervoice.py (Kokoro voice am_michael, works on any OS, writes the WAVs and Oggs in one go), then rebuild. The older PlayerVoice.ps1 + encode.ps1 route uses Microsoft Mark on Windows; use one route for every line so the hero keeps one voice. The quip waits for the current taunt to finish and has a nine-second cooldown. Make sure package.py picks up the new ranger WAVs.
 - **Enemies.** voice.ps1 does the Shift Lead with Microsoft David Desktop. Cast.ps1 does Smoke Dude (Microsoft David) and Foot Racer (Microsoft Mark). WineVoice.ps1 does Wine Lady with Microsoft Zira Desktop.
 - All the WAV recordings and the Ogg files the game plays are already in here, so you only need the voices to make new lines.
 
