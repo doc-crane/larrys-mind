@@ -91,18 +91,21 @@ class ShiftRadio : EventHandler {
   Screen.DrawTexture(TexMan.CheckForTexture(name,TexMan.Type_Any), false, x*sx,y*sy,
    DTA_DestWidth,int(w*sx),DTA_DestHeight,int(h*sy));
  }
+ // Jeff's white Ford Tempo rolls up to a view of the level ahead, brakes and idles.
+ // Sizes match arrivalart.py: the car graphic is 602x211 and each tyre is 86 square.
+ const ArrivalTics=210;
  void Tempo() const {
-  double t=clamp(level.time/175.0,0.0,1.0);
-  double f=clamp((t-0.035)/0.84,0.0,1.0);
+  double t=level.time/double(ArrivalTics);
+  double f=clamp((t-0.03)/0.72,0.0,1.0);
   double move=1.0-(1.0-f)*(1.0-f);
-  double x=-274+move*392;
-  double y=139+sin(move*1090)*0.65;
+  double x=-310+move*400;
+  double y=126+sin(move*1090)*0.6*(1.0-f);
   ArrivalArt(String.Format("LMROAD%d",level.levelnum),-32*move,0,512,270);
-  ArrivalArt("LMCAR",x,y,264,86);
-  int spoke=int(move*392*4.0/15.71)%4;
-  string tire=String.Format("LMTIRE%d",spoke);
-  ArrivalArt(tire,x+34,192,32,32);
-  ArrivalArt(tire,x+192,192,32,32);
+  bool braking=f>0.7 && level.time<ArrivalTics*0.75+24;
+  ArrivalArt(braking ? "LMCARB" : "LMCAR",x,y,301,105.5);
+  string tire=String.Format("LMTIRE%d",int(move*400*32/135.0)%8);
+  ArrivalArt(tire,x+44.5,y+56.8,43,43);
+  ArrivalArt(tire,x+222.2,y+56.5,43,43);
   ArrivalArt(String.Format("LMTAG%d",level.levelnum),0,0,480,270);
  }
  override void WorldTick() {
@@ -110,7 +113,7 @@ class ShiftRadio : EventHandler {
   if (!hero || hero.health<=0) return;
   if(!arrived) {
    players[0].cheats |= CF_TOTALLYFROZEN;
-   if(level.time<175 && !(level.time>7 && (players[0].original_cmd.buttons & BT_USE))) return;
+   if(level.time<ArrivalTics && !(level.time>7 && (players[0].original_cmd.buttons & BT_USE))) return;
    players[0].cheats &= ~CF_TOTALLYFROZEN;
    arrived=true;
    startTic=level.time;
