@@ -61,6 +61,11 @@ map MAP04 "Rotary Fest, 2002" {
  nocrouch
 }
 DoomEdNums {
+ 12060 = CoinDancer
+ 12061 = CoinDancerB
+ 12062 = CoinDancerC
+ 12063 = GoldPile
+ 12064 = GoldCannon
  12040 = FunnelCake
  12041 = BigWheel
  12042 = TiltRide
