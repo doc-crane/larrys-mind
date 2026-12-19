@@ -1,0 +1,56 @@
+name: Package Larry's Mind v1.0.5 (one-time)
+on:
+  push:
+    branches: [chatgpt/release-v1.0.5]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install shapely==2.1.2 numpy pillow
+      - name: Build and audit
+        run: |
+          cd "Larrys Mind/Source"
+          python combat_audit.py
+          python build.py
+      - name: Assemble Windows package
+        run: |
+          mkdir -p .build
+          curl -fsSL https://github.com/doc-crane/larrys-mind/releases/download/v1.0.4/LarrysMind-Windows.zip -o .build/previous.zip
+          echo 'c8b81c8b3326d7f8d10dcc79f8b1602b4feb8856ad816b95f6d7ec3e1fe846b5  .build/previous.zip' | sha256sum -c -
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import subprocess
+          tracked = set(subprocess.check_output(['git','ls-files','-z','Larrys Mind']).decode().split('\0')) - {''}
+          root = 'Larrys Mind/'
+          pk3 = root + 'LarrysMind.pk3'
+          stamp = root + 'VERSION.txt'
+          with ZipFile('.build/previous.zip') as old, ZipFile('.build/LarrysMind-Windows.zip', 'w', ZIP_DEFLATED, compresslevel=8) as new:
+              assert old.testzip() is None
+              names = set(old.namelist())
+              copy_old = {n for n in names if n.startswith(root+'Engine/') or n == root+'Check for updates.exe'}
+              for n in sorted(copy_old - tracked):
+                  new.writestr(n, old.read(n))
+              for n in sorted(tracked | {pk3, stamp}):
+                  new.writestr(n, b'1.0.5\r\n' if n == stamp else Path(n).read_bytes())
+          with ZipFile('.build/LarrysMind-Windows.zip') as z, ZipFile('.build/previous.zip') as old:
+              assert z.testzip() is None
+              assert z.read(pk3) == Path(pk3).read_bytes()
+              assert z.read(stamp) == b'1.0.5\r\n'
+              for n in [root+'Engine/uzdoom.exe',root+'Engine/freedoom2.wad',root+'Check for updates.exe']:
+                  assert z.read(n) == old.read(n)
+          PY
+          cp 'Larrys Mind/LarrysMind.pk3' .build/LarrysMind.pk3
+          sha256sum .build/LarrysMind-Windows.zip .build/LarrysMind.pk3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LarrysMind-v1.0.5-candidate
+          path: |
+            .build/LarrysMind-Windows.zip
+            .build/LarrysMind.pk3
