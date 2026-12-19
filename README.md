@@ -2,13 +2,13 @@
 
 [**Download for Windows x64**](https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip) · [Release notes](https://github.com/doc-crane/larrys-mind/releases/latest)
 
-Grab a shotgun in Arizona. Dodge a katana, clouds of smoke and a flying glassful of white wine on the way to Woodfield Mall in 1998.
+Grab a shotgun in Arizona. Dodge a katana, clouds of smoke and a flying glassful of white wine all the way to Rotary Fest in 2002.
 
 ![Woodfield Mall and its Center Court fountain](Woodfield%20Mall.png)
 
 ## Play
 
-1. Download **LarrysMind-Windows.zip** above. The engine and all three maps are included.
+1. Download **LarrysMind-Windows.zip** above. The engine and all four maps are included.
 2. Right-click the ZIP and choose **Extract All**.
 3. Open the **Larrys Mind** folder and double-click **PLAY LARRYS MIND.cmd**.
 
@@ -24,7 +24,7 @@ No installation, GitHub account or commercial game is required. Play offline. Wi
 
 ## Chapter 1
 
-Play straight through or press **Esc → Level Select** to choose any map and difficulty.
+Play straight through or press **Esc → Level Select** to choose any map and difficulty. Press **E** to skip the white Ford Tempo arrival.
 
 **01 · Visiting Arizona** — Find the yellow key in the mine and take the red card from the Superintendent. The exit leads straight to Illinois.
 
@@ -37,6 +37,10 @@ Play straight through or press **Esc → Level Select** to choose any map and di
 ![Inside Rose Garden Café on Higgins](Rose%20Garden%20Cafe.png)
 
 **03 · Woodfield Mall, 1998** — Hunt for keys in KB Toys and Electronics Boutique in either order. Ride the escalator up from Center Court. Decide if the Nordstrom detour is worth it before you enter Lord & Taylor. This is a fictionalized mall with compressed distances and an imagined shop directory.
+
+**04 · Rotary Fest, 2002** — Leave the band in the open beer tent and cut through the food stands. Grab a funnel cake for health and speed. Keep the tennis courts to your left and the ball field to your right. Walk through the Ghost Train for the pass to Bumper Cars.
+
+![The band plays under the open Rotary Fest tent](Rotary%20Fest.png)
 
 Single player. Contains cartoon violence, strong language, alcohol and drug references. Characters are fictionalized sprites with synthesized voices.
 

@@ -33,9 +33,9 @@ foreach ($obj in @(@('LMSME0',-13,136,228),@('LMKTA0',426,133,225),@('RMFOD0',11
  $im.Dispose()
 }
 $g.FillRectangle([Drawing.Brushes]::Black,0,357,640,43)
-$font=[Drawing.Font]::new('Impact',20,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
+$font=[Drawing.Font]::new('Impact',18,[Drawing.FontStyle]::Regular,[Drawing.GraphicsUnit]::Pixel)
 $f=[Drawing.StringFormat]::new()
 $f.Alignment='Center'
-$g.DrawString('CH. 1    /    ARIZONA    /    ELK GROVE VILLAGE    /    WOODFIELD MALL',$font,[Drawing.Brushes]::Cornsilk,320,361,$f)
+$g.DrawString('CH. 1   /   ARIZONA   /   ELK GROVE VILLAGE   /   WOODFIELD MALL   /   ROTARY FEST',$font,[Drawing.Brushes]::Cornsilk,320,361,$f)
 $g.Dispose()
 $title.Save("$PSScriptRoot/mod/graphics/LMTITLE.png",[Drawing.Imaging.ImageFormat]::Png)

@@ -1,7 +1,7 @@
 """Larry's Mind / Visiting Arizona. UDMF layer compiler and map. Positive Y is north."""
 from shapely.geometry import box, Polygon,Point
 from shapely.ops import unary_union, polygonize
-from shapely import get_parts
+from shapely import union_all
 from pathlib import Path
 from struct import pack
 from math import pi,cos,sin
@@ -176,13 +176,18 @@ def compile_map(number):
   faces.append((geom,idx))
  marks=set()
  for shape,name,_ in signs:
-  if number==3 or name.startswith("RG"):
+  if number>=3 or name.startswith("RG"):
    x,y,X,Y=map(round,shape.bounds)
    marks.update([(x,y),(X,Y)])
  if number==1:layer(box(-2100,-600,3330,1800),110,110,202,ROCK)
  elif number==2:layer(box(-2600,-1600,4500,3300),30,30,180,"ILBRICK",SKY,"ILBRICK")
+ if number==4:layer(box(-2860,-840,1500,4220),38,38,160,'ILGRASS',SKY,'WFBRASS')
  if number!=3:layers.insert(0,layers.pop())
- for shape in polygonize(unary_union([p.boundary for p,_,_ in layers])):
+ boundaries=[p.boundary for p,_,_ in layers]
+ # Snap intersections before tracing edges. Separate subpixel intersections on
+ # the infield chalk used to round to the same UDMF vertex at export.
+ graph=union_all(boundaries,grid_size=.01) if number==4 else unary_union(boundaries)
+ for shape in polygonize(graph):
   pt=shape.representative_point()
   item=next(((att,w) for p,att,w in reversed(layers) if p.contains(pt)),None)
   if item and not (item[0]["heightceiling"]==0 and "id" not in item[0]):
@@ -192,16 +197,18 @@ def compile_map(number):
   att,w=attrs[idx]
   kw={'sector':idx}
   if other is None:
-   kw["texturemiddle"]=w if number==3 else ("ILBRICK" if number==2 else PIPE) if att["textureceiling"]!=SKY else w
+   kw["texturemiddle"]=w if number>=3 else ("ILBRICK" if number==2 else PIPE) if att["textureceiling"]!=SKY else w
   else:
    oa,ow=attrs[other]
+   if number==4 and ow=='RFMESH' and w!='RFMESH':
+    kw.update(texturemiddle='RFCHAIN')
    kw.update(texturebottom=ow,texturetop=ow)
    if oa.get('id') in doors:kw['texturetop']=doors[oa['id']][0]
-   if att['textureceiling']==SKY and oa['textureceiling']!=SKY:kw['texturetop']=PIPE
+   if att['textureceiling']==SKY and oa['textureceiling']!=SKY:kw['texturetop']=ow if number==4 else PIPE
   for shape,name,special in signs:
    if shape.covers(Point(a)) and shape.covers(Point(b)):
     kw['texturemiddle' if other is None else 'texturetop']=name
-    if number==3 or name.startswith('RG'):
+    if number>=3 or name.startswith('RG'):
      lo,bot,hi,top=shape.bounds
      if a[0]==b[0]:kw["offsetx"]=round(a[1]-bot if b[1]>a[1] else top-a[1])
      else:kw["offsetx"]=round(a[0]-lo if b[0]>a[0] else hi-a[0])
@@ -235,11 +242,16 @@ def compile_map(number):
    if number==2 and 27 in heights and min(a[1],b[1])>=1524:trap=62
    if number==3 and heights=={0,12}:trap=63 if a[0]>0 else 64
    if trap:action.update(special=11,arg0=trap,arg1=16,playercross=True)
+  if number==4 and back!=None and 'RFMESH' in (attrs[front][1],attrs[back][1]):
+   m.update(dontpegbottom=True,blocking=True)
   lines.append(emit('linedef',dict(m,**action)))
  sections=[emit('sector',att) for att,w in attrs]
- verts=[emit('vertex',{'x':round(x,5),'y':round(y,5)}) for x,y in points]
+ rounded=[(round(x,5),round(y,5)) for x,y in points]
+ if len(set(rounded))!=len(points):
+  raise ValueError(mapname+' has duplicate vertices after rounding')
+ verts=[emit('vertex',{'x':x,'y':y}) for x,y in rounded]
  # Keep routes, bosses and keys identical. Thin out supporting enemies on easy.
- support={1:{(-663,849),(1886,-54),(773,381),(-774,589)},2:{(180,1431),(1520,568),(2176,180),(3074,119)},3:{(-105,-206),(520,1256),(-664,-909),(1696,-229),(3422,792)}}[number]
+ support={1:{(-663,849),(1886,-54),(773,381),(-774,589)},2:{(180,1431),(1520,568),(2176,180),(3074,119)},3:{(-105,-206),(520,1256),(-664,-909),(1696,-229),(3422,792)},4:{((a-610)*6,(650-b)*6) for a,b in [(486,449),(545,201),(488,55),(225,80),(542,351)]}}[number]
  for t in things:
   if (t["x"],t["y"]) in support and 12001<=t["type"]<=12005:t.update(skill1=False,skill2=False)
   xy=Point(t['x'],t['y'])
@@ -270,3 +282,10 @@ doors.clear()
 from mall import make_mall
 make_mall(layer,sign,obj,doors,octagon)
 compile_map(3)
+layers.clear()
+things.clear()
+signs.clear()
+doors.clear()
+from fest import make_fest
+make_fest(layer,sign,obj,doors)
+compile_map(4)

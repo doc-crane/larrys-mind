@@ -60,7 +60,7 @@ internal static class Updater
         if(Hash(payload)!=digest) throw new InvalidDataException("The download failed its SHA-256 check.");
         using(var z=new ZipArchive(new MemoryStream(payload),ZipArchiveMode.Read)) {
             if(z.GetEntry("MAPINFO")==null || z.GetEntry("maps/MAP01.wad")==null || z.GetEntry("ZSCRIPT")==null ||
-                z.GetEntry("maps/MAP02.wad")==null || z.GetEntry("maps/MAP03.wad")==null)
+                z.GetEntry("maps/MAP02.wad")==null || z.GetEntry("maps/MAP03.wad")==null || z.GetEntry("maps/MAP04.wad")==null)
                 throw new InvalidDataException("The downloaded game data is incomplete.");
         }
         string dir=Path.Combine("Backups", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,6));

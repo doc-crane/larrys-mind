@@ -24,6 +24,7 @@ def sprite(data,stem):
     if stem=='LMSMH0' or stem=='LMKTH0':anchor=h-10
     off=b"grAb"+struct.pack(">ii",w//2,anchor)
     return data[:33]+struct.pack(">I",8)+off+struct.pack(">I",zlib.crc32(off))+data[33:]
+runpy.run_path("score.py")
 if Path("level.py").exists(): runpy.run_path("level.py")
 with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED) as pk:
     files=[f for f in P.rglob("*") if f.is_file() and f.suffix!='.png']
@@ -43,7 +44,7 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED) as pk:
         if file.parent.name=="sprites":data=sprite(data,file.stem)
         key=file.relative_to(P).as_posix()
         if not (key in ('MAPINFO','ZSCRIPT','GAMEINFO','SNDINFO') or (key.startswith('maps/') and key.endswith('.wad')) or
-                (key.startswith('sounds/') and key.endswith('.ogg')) or (key.startswith(('textures/','graphics/','sprites/')) and key.endswith('.png'))):
+                (key.startswith('music/') and key.endswith('.mid')) or (key.startswith('sounds/') and key.endswith('.ogg')) or (key.startswith(('textures/','graphics/','sprites/')) and key.endswith('.png'))):
             raise ValueError('Unexpected game asset '+key)
         pk.writestr(zipfile.ZipInfo(key),data,compress_type=zipfile.ZIP_DEFLATED)
 Path("../LarrysMind.building").replace("../LarrysMind.pk3")

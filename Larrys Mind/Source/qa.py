@@ -5,6 +5,19 @@ os.chdir(Path(__file__).parent)
 qa="""
  override void NetworkProcess(ConsoleEvent e) {
   Actor p=players[0].mo;
+  if(e.Name=="arrive") {arrived=true;players[0].cheats &= ~CF_TOTALLYFROZEN; startTic=-350;}
+  if(e.Name=="meal") {p.setorigin((36,780,0),false);p.angle=90;}
+  if(e.Name=="path") {p.setorigin((-351,1692,0),false);p.angle=118;}
+  if(e.Name=="ball") {p.setorigin((-198,1848,0),false);p.angle=33;}
+  if(e.Name=="rides") {p.setorigin((-756,2400,0),false);p.angle=102;}
+  if(e.Name=="train") {p.setorigin((-960,2730,0),false);p.angle=92;}
+  if(e.Name=="pass") {p.setorigin((-1158,3504,0),false);p.angle=90;}
+  if(e.Name=="bump") {p.setorigin((-1644,2838,0),false);p.angle=180;}
+  if(e.Name=="cars") {p.setorigin((-1860,2850,0),false);p.angle=122;}
+  if(e.Name=="kiosk") {p.setorigin((-2040,3518,0),false);p.angle=90;}
+  if(e.Name=="last") {p.setorigin((-2040,3654,0),false);p.angle=90;}
+  if(e.Name=="cake") {p.setorigin((222,-155,0),false);p.angle=90;}
+  if(e.Name=="status") Console.printf("STATUS HP %d RUSH %d GATE %.1f RED %.1f",p.health,p.FindInventory("SugarRush")!=null?1:0,level.PointInSector((-1698,2840)).ceilingplane.zatpoint((-1698,2840)),level.PointInSector((-2040,3576)).ceilingplane.zatpoint((-2040,3576)));
   if(e.Name=="quiet") {
    ThinkerIterator team=ThinkerIterator.Create("ShiftLead");
    Actor mob;

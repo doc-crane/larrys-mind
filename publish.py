@@ -23,7 +23,7 @@ HOME = 'https://github.com/' + REPO
 LINK = HOME + '/releases/latest/download/' + ZIP.name
 PUBLIC = ['README.md', 'PUBLISHING.md', 'PUBLISH UPDATE.cmd', 'publish.py',
           '.gitignore', 'Elk Grove Village.png', 'Visiting Arizona.png',
-          'Woodfield Mall.png', 'Rose Garden Cafe.png']
+          'Woodfield Mall.png', 'Rose Garden Cafe.png', 'Rotary Fest.png']
 
 
 def require(condition, message):

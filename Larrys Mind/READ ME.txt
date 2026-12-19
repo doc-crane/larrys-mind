@@ -3,6 +3,7 @@ CHAPTER 1    Press Esc, then LEVEL SELECT to start on any map.
 01   Visiting Arizona
 02   Elk Grove Village, IL
 03   Woodfield Mall, 1998
+04   Rotary Fest, June 2002
 
 Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
 Keep the entire folder together. Everything needed to play is included.
@@ -22,6 +23,7 @@ LMB     Fire                         E         Doors and switches
 1-6     Change weapon                Tab       Automap
 F2/F3   Save and load                Esc       Menu and quit
 Alt+Enter    Toggle fullscreen
+E            Skip the white Ford Tempo intro
 
 The shotgun is ready. Aim left and right. Classic vertical auto-aim is on.
 01   VISITING ARIZONA
@@ -45,7 +47,14 @@ from Electronics Boutique in the JCPenney wing. Either order works.
 Return to the fountain. Face the escalators and ride the left lane up.
 Open the yellow shutter, then take the blue gate to Lord & Taylor.
 The diagonal Nordstrom branch has a weapon. Take the Superintendent's
-red key and head to the parking deck. The exit ends Chapter 1.
+red key and head to the parking deck. The exit leads to Rotary Fest.
+
+04   ROTARY FEST, 2002
+Start under the beer tent. Walk north past the band and food stands.
+Funnel cakes give 35 health (up to 200) and 12 seconds of extra speed.
+Keep the tennis courts on your left and the diamond on your right.
+Walk through the Ghost Train for the blue pass. Head left to Bumper Cars,
+defeat the Superintendent and take his red pass to the exit gate.
 The maps are stylized layouts. See Source/BUILD.md for references.
 
 To change difficulty use Esc and Level Select. To reset the video

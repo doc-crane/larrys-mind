@@ -8,6 +8,61 @@ class MesaRanger : DoomPlayer {
   Player.StartItem "Shell",24;
  }
 }
+class SugarRush : PowerSpeed {
+ Default { Powerup.Duration -12; Speed 1.30; +POWERSPEED.NOTRAIL }
+}
+class FunnelCake : CustomInventory {
+ Default {
+  Inventory.PickupMessage "FUNNEL CAKE!  +35 health and 12 seconds of speed";
+  Inventory.PickupSound "misc/p_pkup"; +COUNTITEM +INVENTORY.ALWAYSPICKUP
+  Scale 0.65; Radius 17; Height 22;
+ }
+ States {
+ Spawn:
+  RFCK AB 6 Bright;
+  Loop;
+ Pickup:
+  TNT1 A 0 A_GiveInventory("HealthBonus",35);
+  TNT1 A 0 A_GiveInventory("SugarRush");
+  Stop;
+ }
+}
+class BigWheel : Actor {
+ Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 2.0; }
+ States { Spawn: RFWL ABCDEFGH 5 Bright; Loop; }
+}
+class TiltRide : BigWheel {
+ Default { Scale 1.4; }
+ States { Spawn: RFTL ABCD 6 Bright; Loop; }
+}
+class LightStrand : BigWheel {
+ Default { Scale 1.0; }
+ States { Spawn: RFST AB 7 Bright; Loop; }
+}
+class FestBanner : BigWheel {
+ Default { Scale 1.0; }
+ States { Spawn: RFBN A -1 Bright; Stop; }
+}
+class Fireworks : BigWheel {
+ Default { Scale 1.9; }
+ States { Spawn: RFFX ABCDEFGH 4 Bright; TNT1 A 58; Loop; }
+}
+class StageBand : BigWheel {
+ Default { Scale 0.90; }
+ States { Spawn: RFBG ABCD 5 Bright; Loop; }
+}
+class BeerSign : BigWheel {
+ Default { Scale 0.75; }
+ States { Spawn: RFBR A -1 Bright; Stop; }
+}
+class StageLights : BigWheel {
+ Default { Scale 1.0; }
+ States { Spawn: RFSP A -1 Bright; Stop; }
+}
+class BumperCar : BigWheel {
+ Default { Scale 0.78; }
+ States { Spawn: RFBC A -1; Stop; }
+}
 class DinerLight : Actor {
  Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION +SPAWNCEILING Height 66; Scale 0.46; }
  States { Spawn: RGLT A -1 Bright; Stop; }
@@ -29,9 +84,38 @@ class ShiftRadio : EventHandler {
  int nextTime, lineNo, subtitleEnd, smokeLine, raceLine, speaker, rotation, wineLine;
  String caption;
  bool bossDown;
+ bool arrived;
+ int startTic;
+ void ArrivalArt(string name, double x, double y, double w, double h) const {
+  double sx=Screen.GetWidth()/480.0, sy=Screen.GetHeight()/270.0;
+  Screen.DrawTexture(TexMan.CheckForTexture(name,TexMan.Type_Any), false, x*sx,y*sy,
+   DTA_DestWidth,int(w*sx),DTA_DestHeight,int(h*sy));
+ }
+ void Tempo() const {
+  double t=clamp(level.time/175.0,0.0,1.0);
+  double f=clamp((t-0.035)/0.84,0.0,1.0);
+  double move=1.0-(1.0-f)*(1.0-f);
+  double x=-274+move*392;
+  double y=139+sin(move*1090)*0.65;
+  ArrivalArt(String.Format("LMROAD%d",level.levelnum),-32*move,0,512,270);
+  ArrivalArt("LMCAR",x,y,264,86);
+  int spoke=int(move*392*4.0/15.71)%4;
+  string tire=String.Format("LMTIRE%d",spoke);
+  ArrivalArt(tire,x+34,192,32,32);
+  ArrivalArt(tire,x+192,192,32,32);
+  ArrivalArt(String.Format("LMTAG%d",level.levelnum),0,0,480,270);
+ }
  override void WorldTick() {
   Actor hero = players[0].mo;
   if (!hero || hero.health<=0) return;
+  if(!arrived) {
+   players[0].cheats |= CF_TOTALLYFROZEN;
+   if(level.time<175 && !(level.time>7 && (players[0].original_cmd.buttons & BT_USE))) return;
+   players[0].cheats &= ~CF_TOTALLYFROZEN;
+   arrived=true;
+   startTic=level.time;
+   S_ChangeMusic(String.Format("LMRUN%d",level.levelnum));
+  }
   // Opposing belts on the paired Center Court escalators.
   if(level.levelnum==3 && abs(hero.pos.y)>8 && abs(hero.pos.y)<136 &&
      hero.pos.x>=391 && hero.pos.x<790 && hero.pos.z<=hero.floorz+1) {
@@ -48,7 +132,7 @@ class ShiftRadio : EventHandler {
    nextTime=max(nextTime,subtitleEnd+65);
    return;
   }
-  if (level.time<nextTime || level.time<26) return;
+  if (level.time<nextTime || level.time<startTic+26) return;
   // Rotate between active speakers. Do not let a crowd talk over itself.
   ThinkerIterator iter=ThinkerIterator.Create("ShiftLead");
   ShiftLead who;
@@ -105,6 +189,7 @@ class ShiftRadio : EventHandler {
   if(e.Thing is "Superintendent") {bossDown=true;}
  }
  override void RenderOverlay(RenderEvent e) {
+  if(!arrived) {Tempo();return;}
   if (automapactive) return;
   Font f=SmallFont;
   String label="";
@@ -112,10 +197,18 @@ class ShiftRadio : EventHandler {
   if (label!="") Screen.DrawText(f,isRanger ? Font.CR_LIGHTBLUE : (speaker==0 ? Font.CR_CREAM : (speaker==1 ? Font.CR_GREEN : (speaker==2 ? Font.CR_ORANGE : Font.CR_GOLD))),240-f.StringWidth(label)/2,193,label,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
   if (!players[0].mo) return;
   String hint="";
-  if(level.levelnum==3) {
+  int age=level.time-startTic;
+  if(level.levelnum==4) {
+   if(age<96) hint="04   /   ROTARY FEST     JUNE 15, 2002";
+   else if(bossDown) hint=players[0].mo.FindInventory("RedCard") ? "OPEN THE RED EXIT GATE" : "TAKE THE RED PASS";
+   else if(players[0].mo.pos.y>2430 && players[0].mo.pos.x< -1710) hint="CLEAR THE BUMPER CAR ARENA";
+   else if(players[0].mo.FindInventory("BlueCard")) hint="BLUE PASS   /   BUMPER CARS LEFT OF THE GHOST TRAIN";
+   else if(players[0].mo.pos.y>2335) hint="GHOST TRAIN   /   FIND THE BLUE PASS";
+   else hint="PAST THE FOOD TABLES   /   FOLLOW THE PATH TO THE RIDES";
+  } else if(level.levelnum==3) {
    bool toy=players[0].mo.FindInventory("YellowCard")!=null;
    bool games=players[0].mo.FindInventory("BlueCard")!=null;
-   if(level.time<105) hint="CHAPTER 1   /   03   WOODFIELD MALL   /   1998";
+   if(age<105) hint="CHAPTER 1   /   03   WOODFIELD MALL   /   1998";
    else if(bossDown) hint=players[0].mo.FindInventory("RedCard") ? "RED GATE   /   PARKING DECK" : "PICK UP THE RED KEY";
    else if(!toy && !games) hint="KB TOYS  /  SEARS WING      +      EB  /  JCPENNEY WING";
    else if(!toy) hint="YELLOW KEY   /   KB TOYS   /   SEARS WING";
@@ -124,7 +217,7 @@ class ShiftRadio : EventHandler {
    else if(players[0].mo.pos.x<2400) hint="OPEN BOTH GATES   /   LORD & TAYLOR";
    else hint="TAKE DOWN THE SUPERINTENDENT";
   } else if(level.levelnum==2) {
-   if(level.time<104) hint="LARRY'S MIND  /  02  ELK GROVE VILLAGE, IL";
+   if(age<104) hint="LARRY'S MIND  /  02  ELK GROVE VILLAGE, IL";
    else if(bossDown) hint=players[0].mo.FindInventory("RedCard") ? "USE THE RED DOOR AT DOCK 06" : "PICK UP THE RED KEY";
    else if(players[0].mo.Pos.X>428 && players[0].mo.Pos.X<1132 && players[0].mo.Pos.Y<148) hint="ROSE GARDEN CAFE   /   CHECK BEHIND THE COUNTER";
    else if(players[0].mo.Pos.X>1000) hint="CLEAR THE LOADING DOCKS";
@@ -132,16 +225,20 @@ class ShiftRadio : EventHandler {
    else if(players[0].mo.FindInventory("BlueCard")) hint="RETURN TO HIGGINS AND HEAD EAST TO BUSSE RD";
    else hint="FIND THE BLUE KEY BY THE PIRATE SHIP";
   }
-  else if(level.time<91) hint="01  VISITING ARIZONA    /    ESC FOR LEVEL SELECT";
+  else if(age<91) hint="01  VISITING ARIZONA    /    ESC FOR LEVEL SELECT";
   else if (bossDown) {
    hint=players[0].mo.FindInventory("RedCard") ? "USE THE RED DOOR AND EXIT SWITCH" : "PICK UP THE RED KEY";
   } else if(players[0].mo.Pos.X>820) hint="TAKE DOWN THE SUPERINTENDENT";
   else if(players[0].mo.FindInventory("YellowCard")) hint="OPEN THE EAST GATE";
-  else if(level.time<245) hint="FIND THE YELLOW KEY IN THE WEST MINE";
+  else if(age<245) hint="FIND THE YELLOW KEY IN THE WEST MINE";
   if (hint!="") Screen.DrawText(f,Font.CR_WHITE,240-f.StringWidth(hint)/2,12,hint,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
  }
 }
 class ShiftLead : DoomImp {
+ void ArrivalLook() {
+  let radio=ShiftRadio(EventHandler.Find("ShiftRadio"));
+  if(radio==null || radio.arrived) A_Look();
+ }
  override void Die(Actor source, Actor inflictor, int flags, Name cause) {
   if (source && source==players[0].mo) {
     ShiftRadio radio=ShiftRadio(EventHandler.Find("ShiftRadio"));
@@ -159,7 +256,7 @@ class ShiftLead : DoomImp {
  }
  States {
  Spawn:
-  RMFO A 5 A_Look;
+  RMFO A 5 ArrivalLook;
   Loop;
  See:
   RMFO BBACCA 3 A_Chase;
@@ -258,7 +355,7 @@ class SmokeDude : ShiftLead {
  }
  States {
  Spawn:
-  LMSM A 5 A_Look;
+  LMSM A 5 ArrivalLook;
   Loop;
  See:
   LMSM BBAACCAA 3 A_Chase;
@@ -295,7 +392,7 @@ class FootRacer : ShiftLead {
  }
  States {
  Spawn:
-  LMKT A 5 A_Look;
+  LMKT A 5 ArrivalLook;
   Loop;
  See:
   LMKT BBCC 3 A_Chase;
@@ -344,11 +441,11 @@ class WineLady : ShiftLead {
  }
  States {
  Spawn:
-  LMWN A 9 A_Look;
+  LMWN A 9 ArrivalLook;
   LMWN A 0 A_Jump(30,"Frown");
   Loop;
  Frown:
-  LMWN D 10 A_Look;
+  LMWN D 10 ArrivalLook;
   Goto Spawn;
  See:
   LMWN BBACCA 3 A_Chase;

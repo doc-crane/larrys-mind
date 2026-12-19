@@ -4,7 +4,7 @@ The game starts in **01 / Visiting Arizona**. Double-click PLAY LARRYS MIND.cmd 
 
 ## Update and share
 
-Chapter 1 runs from Arizona to Elk Grove Village to Woodfield Mall, 1998. Esc opens Level Select through the main menu. All three levels use all four enemy types and the Superintendent. Work in this Source folder. Python 3.13, Shapely 2.1.2, NumPy, PowerShell 7 and FFmpeg with Vorbis are for rebuilding only.
+Chapter 1 runs from Arizona to Elk Grove Village to Woodfield Mall, 1998 and Rotary Fest, 2002. Esc opens Level Select through the main menu. All four levels use all four enemy types and the Superintendent. Work in this Source folder. Python 3.13, Shapely 2.1.2, NumPy, PowerShell 7 and FFmpeg with Vorbis are for rebuilding only.
 
 ```powershell
 python -m pip install shapely==2.1.2 numpy pillow
@@ -16,7 +16,7 @@ The first build step reads the indexed PNG assets, the ZScript actors, audio and
 
 ## Edit the game
 
-- Edit Arizona in level.py and Elk Grove in village.py and Woodfield in mall.py. All use the same sector compiler. Enemy IDs are 12001 for the Shift Lead, 12002 for the Superintendent, 12003 for Smoke Dude, 12004 for Foot Racer and 12005 for Wine Lady.
+- Edit Arizona in level.py and Elk Grove in village.py and Woodfield in mall.py and Rotary Fest in fest.py. All use the same sector compiler. Enemy IDs are 12001 for the Shift Lead, 12002 for the Superintendent, 12003 for Smoke Dude, 12004 for Foot Racer and 12005 for Wine Lady.
 - mod/ZSCRIPT defines movement, attacks, captions and cooldowns. mod/MAPINFO names the game and map. mod/SNDINFO maps the sound names. Smoke Dude fires a three-cloud spread. Foot Racer has no ranged attack.
 - To add player quips, put one line per row in PlayerLines.txt, run PlayerVoice.ps1 and encode.ps1, then rebuild. PlayerVoice.ps1 needs Microsoft Mark. The player voice waits for the current taunt to finish and has a nine-second cooldown.
 - Cast.ps1 synthesizes the two new voices via Microsoft David and Microsoft Mark. The original voice.ps1 uses Microsoft David Desktop. All WAV recordings and playable Ogg files are supplied.
@@ -26,6 +26,8 @@ The first build step reads the indexed PNG assets, the ZScript actors, audio and
 ./NewArt.ps1
 ./Title.ps1
 ./Compact.ps1
+python midwayart.py
+./PlayerFaces.ps1
 ./Roster.ps1
 python build.py
 python package.py
@@ -36,7 +38,7 @@ python package.py
 Run python qa.py after building. From the parent of the game folder run the test below. It creates a separate test-only copy inside Engine with position and combat shortcuts. Neither the shortcuts nor test saves are included in the game.
 
 ```powershell
-& './Larrys Mind/Source/test.ps1' -mod qa.pk3 -commands '+wait 34 +netevent smoke +wait 55 +netevent health +netevent sword +wait 23 +netevent health'
+& './Larrys Mind/Source/test.ps1' -mod qa.pk3 -commands '+wait 34 +netevent arrive +netevent smoke +wait 55 +netevent health +netevent sword +wait 23 +netevent health'
 ```
 
 WineVoice.ps1 uses Microsoft Zira Desktop for Wine Lady. Her sprites and projectile are white.png and gold.png. NewArt.ps1 slices those files and the Illinois landmark atlas, then encodes the three lines and splash. The projectile deals damage and the glass stays in her hand.
@@ -68,3 +70,10 @@ MAP03 follows the orientation of the directory on page 12 below. The short Marsh
 ## Play checks
 
 Create the QA pack using qa.py and run test.ps1 from the project root with `-mod qa.pk3`. In MAP02 use events cafe and dining. In MAP03 use court, kb, eb, up, down, loft, upper, yellow, ld, perfume, garage and end. The where, keys and check events report positions, key inventory and door heights. Events t1 through t4 place the player just short of each map's key pickup. Walking forward crosses the actual ambush trigger. The quiet event removes active enemies for geometry inspection. These shortcuts are excluded from the playable PK3.
+## Rotary Fest and Chapter 1 art
+
+MAP04 in fest.py follows the supplied sketch from south to north. The player starts under a pole tent facing the concessions. The path curves past tennis courts on the left and the diamond in front of the school on the right, up into the ride lot. The layout, shops, walk-through Ghost Train and Bumper Cars arena are a gameplay interpretation. See the [June 2002 calendar](https://www.festfinderfor60srock.com/web%20pages/150m/sumr02p1.html) and [school photos](https://www.homes.com/school/elk-grove-village-il/elk-grove-high-school/cv4mysrsv1jbv/).
+
+midwayart.py generates the scenery and Ford Tempo graphics and slices band.png. PlayerFaces.ps1 compiles faces.png into the status bar portraits. Roster.ps1 includes those faces in Sprite Sheet.png. build.py runs score.py to produce a short MIDI interpretation of Tha Crossroads for the car radio and four original combat loops. The radio cue uses [chord references](https://www.cifraclub.com/bone-thugs-n-harmony/tha-crossroads/) and contains no recording.
+
+Press E after the first quarter second to skip the five-second intro. In the QA build only, use netevent meal, path, ball, rides, train, pass, bump, cars, kiosk or last for MAP04. Use cake to approach a funnel cake, then walk forward. Use status to inspect health, rush and door heights.

@@ -60,6 +60,7 @@ CHAPTER 1    Press Esc, then LEVEL SELECT to start on any map.
 01   Visiting Arizona
 02   Elk Grove Village, IL
 03   Woodfield Mall, 1998
+04   Rotary Fest, June 2002
 
 Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
 Keep the entire folder together. Everything needed to play is included.
@@ -79,6 +80,7 @@ LMB     Fire                         E         Doors and switches
 1-6     Change weapon                Tab       Automap
 F2/F3   Save and load                Esc       Menu and quit
 Alt+Enter    Toggle fullscreen
+E            Skip the white Ford Tempo intro
 
 The shotgun is ready. Aim left and right. Classic vertical auto-aim is on.
 01   VISITING ARIZONA
@@ -102,7 +104,14 @@ from Electronics Boutique in the JCPenney wing. Either order works.
 Return to the fountain. Face the escalators and ride the left lane up.
 Open the yellow shutter, then take the blue gate to Lord & Taylor.
 The diagonal Nordstrom branch has a weapon. Take the Superintendent's
-red key and head to the parking deck. The exit ends Chapter 1.
+red key and head to the parking deck. The exit leads to Rotary Fest.
+
+04   ROTARY FEST, 2002
+Start under the beer tent. Walk north past the band and food stands.
+Funnel cakes give 35 health (up to 200) and 12 seconds of extra speed.
+Keep the tennis courts on your left and the diamond on your right.
+Walk through the Ghost Train for the blue pass. Head left to Bumper Cars,
+defeat the Superintendent and take his red pass to the exit gate.
 The maps are stylized layouts. See Source/BUILD.md for references.
 
 To change difficulty use Esc and Level Select. To reset the video
@@ -136,8 +145,8 @@ for p in Path("Engine").rglob("*"):
  if p.is_file() and (p.parent.name in ('Freedoom','fm_banks','soundfonts') or p.name in ('licenses.zip','uzdoom.exe','updater.exe','libcurl-x64.dll','sndfile.dll','soft_oal.dll','brightmaps.pk3','game_support.pk3','game_widescreen_gfx.pk3','lights.pk3','uzdoom.pk3')):files.append(p)
 files.extend([Path("Sprite Sheet.png"),Path("VERSION.txt"),Path("Check for updates.exe")])
 src=Path("Source")
-source_names=set("""Art.ps1 BUILD.md build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 Updater.cs village.py voice.ps1 WineVoice.ps1
-blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png
+source_names=set("""Art.ps1 BUILD.md build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 Updater.cs village.py voice.ps1 WineVoice.ps1
+PlayerFaces.ps1 faces.png band.png blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png
 cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav""".split())
 source_names.update('ranger%d.wav'%i for i in range(sum(bool(s.strip()) for s in (src/'PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines())))
 for p in src.rglob("*"):
@@ -146,6 +155,7 @@ for p in src.rglob("*"):
  if p.parent==src and p.name in source_names: files.append(p)
  elif p.parent==src/'mod' and p.name in ('GAMEINFO','ZSCRIPT','MAPINFO','SNDINFO'): files.append(p)
  elif p.parent==src/'mod'/'maps' and p.suffix=='.wad': files.append(p)
+ elif p.parent==src/'mod'/'music' and p.suffix=='.mid': files.append(p)
  elif p.parent==src/'mod'/'sounds' and p.suffix=='.ogg': files.append(p)
  elif p.parent.parent==src/'indexed' and p.suffix=='.png': files.append(p)
 target=Path('../Larrys Mind.zip')

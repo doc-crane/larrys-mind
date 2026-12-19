@@ -14,7 +14,7 @@ function Draw-Pose($name,$x,$y,$size) {
  $g.DrawImage($im,[int]$x,[int]$y,[int]$size,[int]$size)
  $im.Dispose()
 }
-$sheet=[Drawing.Bitmap]::new(1536,1464)
+$sheet=[Drawing.Bitmap]::new(1536,1740)
 $g=[Drawing.Graphics]::FromImage($sheet)
 $g.TextRenderingHint='AntiAliasGridFit'
 $g.InterpolationMode='NearestNeighbor'
@@ -22,7 +22,7 @@ $g.PixelOffsetMode='Half'
 $g.Clear([Drawing.ColorTranslator]::FromHtml('#111316'))
 $cream='#fff1cf';$muted='#c0bdb6';$orange='#ff8542'
 Print-Label "LARRY'S MIND" 34 9 71 $cream
-Print-Label 'CHAPTER 1   /   THREE MAPS' 1496 29 34 $orange 'Impact' 'Far'
+Print-Label 'CHAPTER 1   /   FOUR MAPS' 1496 29 34 $orange 'Impact' 'Far'
 Print-Label 'ENEMY SPRITES     /     24 POSES  +  8 EFFECT FRAMES' 1494 77 17 $muted 'Consolas' 'Far'
 foreach($row in 0,1,2) {
  $top=123+315*$row
@@ -56,6 +56,18 @@ foreach($i in 0..3){
  $x=532+250*$i
  Draw-Pose ('LMRS'+'ABCD'[$i]+'0') ($x-64) 1278 128
  Print-Label @('FORM','FLY','SPLASH','DROPS')[$i] $x 1407 19 $cream 'Consolas' 'Center'
+}
+$g.FillRectangle((Ink '#ff8550'),42,1464,1452,3)
+Print-Label 'PLAYER   /   STATUS BAR' 38 1472 40 $orange
+Print-Label '9 EXPRESSIONS' 1495 1488 22 $muted 'Consolas' 'Far'
+$faces='STFST00','STFST01','STFST02','STFEVL0','STFOUCH0','STFKILL0','STFST20','STFST40','STFDEAD0'
+foreach($i in 0..8) {
+ $x=42+162*$i
+ $g.FillRectangle((Ink '#22262a'),$x,1533,156,142)
+ $img=[Drawing.Bitmap]::new("$PSScriptRoot/indexed/graphics/"+$faces[$i]+".png")
+ $g.DrawImage($img,($x+10),1540,136,128)
+ $img.Dispose()
+ Print-Label @('READY','LEFT','RIGHT','GRIN','HIT','FIRE','HURT','CRITICAL','DOWN')[$i] ($x+78) 1683 19 $cream 'Consolas' 'Center'
 }
 $g.Dispose()
 $sheet.Save("$PSScriptRoot/../Sprite Sheet.png",[Drawing.Imaging.ImageFormat]::Png)

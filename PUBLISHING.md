@@ -6,7 +6,7 @@ For the maintainer of doc-crane/larrys-mind on the development PC
 2. Double-click **PUBLISH UPDATE.cmd** in the project root. Enter a short note for players, or press Enter to use the default.
 3. Check the proposed version and type **Y** to publish. Leave the window open until it shows the download link.
 
-The shortcut rebuilds all three maps, commits the packaged project files, pushes main, creates a draft, checks the two uploaded files against the local hashes and publishes the release. Patch versions advance automatically. If the upload fails, the last public version remains available. Retry the same shortcut. A draft that already contains conflicting files is left alone.
+The shortcut rebuilds all four maps, commits the packaged project files, pushes main, creates a draft, checks the two uploaded files against the local hashes and publishes the release. Patch versions advance automatically. If the upload fails, the last public version remains available. Retry the same shortcut. A draft that already contains conflicting files is left alone.
 
 Players keep using [the same download](https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip). The new launcher checks published releases automatically at startup. Players with the original v1.0.0 launcher need the new ZIP once. A regular Git push does not update players. The update replaces LarrysMind.pk3 and VERSION.txt. Tell players in the release notes if a change also requires the full engine or launcher. To restore a previous version, close the game and copy both files from the desired Backups subfolder into the game folder.
 

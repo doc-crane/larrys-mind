@@ -1,0 +1,189 @@
+"""Lions Park, June 2002. Coordinates follow the revised 829 x 727 drawing.
+Y decreases on the walk up the page. Only xy() converts into map space.
+"""
+from math import sin,cos,pi
+from shapely.geometry import LineString,Point,Polygon
+
+def xy(x,y): return round(6*(x-610)),round(6*(650-y))
+
+def make_fest(layer,sign,obj,doors):
+    sky,grass,road='F_SKY1','ILGRASS','ILROAD'
+    def shape(points,z=0,f=grass,w='RFEDGE',l=185,c=768,t=sky,**kw):
+        layer(Polygon([xy(*p) for p in points]),z,c,l,f,t,w,**kw)
+    def area(a,b,x,y,*args,**kw):
+        shape([(a,b),(x,b),(x,y),(a,y)],*args,**kw)
+    def put(x,y,n,angle=270,hard=False):
+        obj(*xy(x,y),n,angle,hard,12001<=n<=12005)
+    def label(x,y,X,Y,name,s=0): sign(*xy(x,y),*xy(X,Y),name,s)
+    def inside(a,b,x,y,z=0,c=152,w='RFHAUNT',f='WFEBFL',l=185,**kw):
+        area(a,b,x,y,z,f,w,l,c,'RFROOF',**kw)
+    def trim(a,b,x,y,z=12,w='RFTIMB'): area(a,b,x,y,z,'WFWOOD',w)
+    def tent(a,b,x,y,z=0,w='RFSTRP',f=grass,l=210):
+        for left,right,slope in [(a,min(x,611),55/354),(max(a,611),x,-55/360)]:
+            if left>=right:continue
+            area(left,b,right,y,z,f,w,l,184,'RFCAN',ceilingplane_a=slope,
+                 ceilingplane_b=0.,ceilingplane_c=-1.,ceilingplane_d=239-6*slope)
+    def table(x,y,roof=False):
+        def top(a,b,u,v,z):
+            if roof:tent(a,b,u,v,z,'RFTIMB','WFOAK')
+            else:area(a,b,u,v,z,'WFOAK','RFTIMB',208)
+        top(x-13,y-3,x+13,y+3,36)
+        for j in [-7,7]:top(x-12,y+j-1,x+12,y+j+1,17)
+    def gate(x,y,tag,key,tex):
+        inside(x-18,y-9,x+18,y+9,0,130,'WFBRASS','WFSTEP',208)
+        for j in [-18,11]:inside(x+j,y-4,x+j+7,y+4,0,0)
+        inside(x-11,y-3,x+11,y+3,0,0,tex,id=tag)
+        doors[tag]=(tex,key)
+
+    # Continuous grass shoulders keep the left fence and right outfield in view.
+    area(431,239,746,413)
+    area(555,205,614,296)
+    area(558,240,762,296)
+    # South end. The front of the beer tent opens onto the oval picnic lawn.
+    shape([(417,474),(426,445),(466,411),(508,393),(558,383),(647,384),
+           (702,406),(751,463),(759,506),(744,557),(705,594),(650,609),
+           (535,613),(488,596),(448,576),(424,551)])
+    # A peaked canvas roof with a walkable grass apron on all four sides.
+    # The compiler sets each plane so counters and stage share the same canopy.
+    shape([(510,578),(703,573),(724,658),(696,725),(523,725),(495,669)])
+    tent(552,606,671,696)
+    tent(554,608,603,641,28,'RFAMP','WFWOOD')
+    tent(562,608,595,641,40,'RFAMP','WFWOOD')
+    put(580,624,12047)
+    for x in [558,599]:tent(x-3,631,x+3,639,95,'RFAMP','WFRAIL')
+    tent(657,612,666,673,46,'RFBEER','WFOAK')
+    table(577,668,True)
+    for x in [553,670]:
+        for y in (607,650,695):
+            area(x-1,y-1,x+1,y+1,184,'WFBRASS','RFPOLE',218,184,'RFCAN')
+    for y in [607,695]:
+        area(610,y-1,612,y+1,239,'WFBRASS','RFPOLE',217,239,'RFCAN')
+    for x,y in [(511,655),(521,699),(706,654),(679,711),(539,619),(709,630)]:
+        put(x,y,12021)
+    put(649,653,12048)
+    put(613,684,1,90);put(616,684,2018);put(631,663,2049)
+    put(647,665,12040);put(589,686,2012)
+    put(638,610,12043)
+    put(581,610,12043)
+    put(580,634,12049)
+    # Concession counters ring the lawn and leave a winding central lane.
+    for x,y,tex in [(484,560,'RFBEEF'),(462,479,'RFWIN'),(545,420,'RFCAKE'),
+                    (655,431,'RFBEEF'),(708,487,'RFLEMO'),(683,563,'RFCAKE')]:
+        area(x-21,y-10,x+21,y+10,117,'RFCAN',tex,233)
+        put(x,y+12,12043)
+    for x,y in [(553,566),(572,509),(510,480),(643,534),(618,472),(685,521),(485,522)]:
+        table(x,y)
+    for x,y in [(683,584),(541,442),(493,500)]:put(x,y,12040)
+    put(536,540,12005,304);put(663,503,12003,241)
+    put(486,449,12004,328);put(604,415,12001)
+    put(720,464,12004,207,True);put(451,543,12001,0,True)
+    put(596,557,82);put(592,541,2008);put(609,448,2049)
+    put(716,536,2012);put(733,519,2002);put(736,529,2048)
+    for x,y in [(475,576),(435,501),(522,600),(727,548),(663,407),(480,428)]:put(x,y,12021)
+
+    # Right of the path. The open playing field separates food row and school.
+    area(562,256,762,403)
+    shape([(558,373),(610,368),(703,385),(738,432),(705,418),(664,399),(566,392)])
+    for x in range(580,748,28):area(x,259,x+14,382,0,'RFGRASS')
+    def stripe(p,q,width=1,tex='ILWHITE'):
+        layer(LineString([xy(*p),xy(*q)]).buffer(width*3,cap_style=2),1,768,232,tex,sky,tex)
+    # Dirt infield, grass cutout, chalk baselines, mound, plates and dugouts.
+    diamond=[(640,365),(596,321),(640,277),(684,321)]
+    shape([(640,377),(580,318),(591,290),(616,272),(640,266),(664,272),(689,290),(700,318)],1,'RFDIRT')
+    shape([(640,356),(605,321),(640,286),(675,321)],1,'RFGRASS')
+    for j,p in enumerate(diamond):
+        stripe(p,diamond[(j+1)%4])
+        area(p[0]-2,p[1]-2,p[0]+2,p[1]+2,3,'ILWHITE')
+    stripe((684,321),(741,264));stripe((596,321),(584,309))
+    layer(Point(*xy(640,321)).buffer(48,quad_segs=4),5,768,204,'RFDIRT',sky,'RFDIRT')
+    area(638,320,642,322,6,'ILWHITE')
+    for x,y in [(596,362),(693,358)]:
+        for i in range(3):trim(x-12,y+3*i,x+12,y+3*i+3,12+12*i)
+    area(626,377,654,379,14,'WFGREEN','RFMESH')
+    area(706,298,731,301,126,'WFRAIL','RFSCORE',224)
+    put(714,316,2019);put(722,327,2049)
+    # The school is a background landmark across the outfield.
+    area(606,29,774,251,226,'WFRAIL','RFSCHOOL',213)
+    area(634,244,722,254,213,'WFRAIL','RFENTRY',222)
+    for x in [608,738,752]:put(x,265,12021)
+    # Tennis courts are on the left when going up from the beer tent.
+    area(237,262,504,371,0,'RFCOURT')
+    for x in (240,306,372,438):
+        area(x+4,267,x+60,366,1,'RFTENN')
+        for xx in [x+8,x+14,x+50,x+56]:area(xx,272,xx+1,361,2,'ILWHITE')
+        for y in [272,292,340,360]:area(x+8,y,x+57,y+1,2,'ILWHITE')
+        area(x+32,292,x+33,341,2,'ILWHITE')
+        area(x+4,315,x+60,317,32,'ILWHITE','RFNET')
+    for rect in [(237,260,505,262),(237,371,505,373),(237,262,239,371),(503,262,505,371)]:
+        area(*rect,14,'WFGREEN','RFMESH')
+    # S-bend follows the fence, then turns left around its north end.
+    # The court corner is cut back where the sketch overlaps the walking path.
+    pts=[(491,413),(516,381),(521,364),(520,333),(507,310),(472,279),
+         (442,259),(439,240),(503,239),(521,268),(555,293),(572,318),
+         (577,367),(568,394),(557,415)]
+    shape(pts,0,'ILCURB','RFTIMB',196)
+    for x,y in [(549,390),(540,317),(477,259)]:put(x,y,12043)
+    put(542,351,12004,280);put(527,307,2008);put(561,387,2012)
+    put(620,336,12005,198,True)
+    # North parking lot. White bays, prize booths and rides on the asphalt.
+    shape([(213,28),(567,28),(571,102),(589,163),(578,218),(566,256),
+           (552,268),(500,266),(424,258),(340,244),(216,244)],0,road,'RFEDGE',175)
+    for x in range(232,550,30):
+        area(x,173,x+1,211,0,'ILWHITE')
+    for x,y in [(344,223),(526,220),(533,68)]:put(x,y,12045)
+    put(480,237,12044)
+    area(511,80,564,128,43,'WFSTEP','RFSTRP',209);put(538,107,12041)
+    area(375,167,418,207,37,'WFSTEP','RFSTRP',211);put(397,187,12042)
+    area(502,171,544,187,117,'RFCAN','RFTIX',227)
+    area(326,199,368,216,117,'RFCAN','RFWIN',215)
+    put(441,208,12001,315);put(545,201,12004,213)
+    put(355,166,12003,325);put(542,151,12005,220,True)
+    put(500,143,2049);put(388,223,12040);put(462,149,2012)
+    put(535,232,2004);put(549,232,17)
+    # Ghost Train. A lit marquee over two ways around the central scenery.
+    area(331,31,502,138,184,'RFROOF','RFSTRP',220,184)
+    inside(335,35,498,134,0,146)
+    inside(398,132,472,138,0,104)
+    area(398,138,472,148,0,'WFSTEP','RFSTRP',242,188)
+    label(398,138,472,138,'RFGHOST')
+    inside(379,68,458,105,0,0)
+    for x in [352,474]:inside(x,46,x+9,121,1,146,'RFHAUNT','RFRAIL',210)
+    for y in [47,115]:inside(352,y,482,y+8,1,146,'RFHAUNT','RFTRACK',216)
+    for x in [356,478]:
+        inside(x-7,81,x+7,90,18,146,'RFSKUL','WFRAIL')
+        put(x,86,12046)
+    inside(401,40,433,61,12,146,'RFHAUNT','WFMINT',239)
+    put(417,51,5);put(370,103,12004,342);put(488,55,12005,229)
+    put(362,50,12003,359);put(451,54,12001,180,True)
+    put(350,62,2012);put(484,108,2049)
+    inside(397,72,438,100,0,126,'RFSKUL','WFEBFL',217,special=1024)
+    inside(407,100,428,105,0,0,'RFSKUL',id=52)
+    doors[52]=('RFSKUL',0)
+    put(416,81,2013);put(431,91,2046)
+    # Bumper-car arena in the western end of the lot. Only one entrance.
+    area(213,28,331,237,232,'RFROOF','RFSTRP',210,232)
+    inside(213,237,326,244,0,0)
+    # Tall outer walls carry the pavilion's painted sides.
+    area(214,29,326,195,0,'WFSTEP','RFSTRP',199,226,'RFROOF')
+    inside(214,195,326,242,0,148,'RFSTRP','WFSTEP',218)
+    area(322,192,333,232,128,'RFROOF','RFBLUE',233,128)
+    inside(322,155,335,199,0,142,'RFAMP','WFSTEP',220)
+    inside(324,155,330,166,0,0)
+    inside(324,188,330,199,0,0)
+    inside(324,166,330,188,0,0,'WFBLUE',id=51)
+    doors[51]=('WFBLUE',130)
+    label(333,199,333,232,'RFBLUE')
+    for x,y in [(239,165),(297,137),(244,101),(298,80)]:
+        area(x-8,y-5,x+8,y+5,22,'WFRAIL','RFRAIL',228,226,'RFROOF')
+        put(x,y,12046)
+    for x in [232,305]:area(x-4,110,x+4,119,226,'WFRAIL','RFAMP',202,226,'RFROOF')
+    put(270,104,12002,270);put(225,80,12005,290)
+    put(267,205,12003,38);put(307,62,12004,222,True)
+    put(307,212,2003);put(294,212,2046);put(235,198,12040);put(244,67,2049)
+    # Exit kiosk by the north fence, sealed to the sides of the red gate.
+    inside(214,28,326,61,0,0)
+    inside(252,30,288,63,0,130,'RFSTRP','WFRAIL')
+    gate(270,54,54,129,'WFRED')
+    inside(265,28,275,34,0,0)
+    label(265,34,275,34,'RMEXIT',243)
+
