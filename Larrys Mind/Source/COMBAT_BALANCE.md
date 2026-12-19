@@ -60,6 +60,12 @@ Scripts regenerate the updated textures.
 - Revisit UV and low difficulty after normal is good, and start new levels
   instead of loading an old save when map actors have changed.
 
-Static geometry tests and a full package build succeeded. Real gameplay
-testing is still required: UZDoom 5.0.4 could not start in the headless
-Linux environment, including with an unmodified Freedoom control.
+Static geometry tests and a full package build succeeded. On UZDoom 5.0.4
+with Freedoom 0.13.0, all four production maps started, rendered, accepted
+movement and weapon fire, and exited without VM errors. Targeted QA-only
+probes confirmed distinct enemy movement, attacks, dropped red cards, and
+red doors opening on every map. The headless Linux startup crash was caused
+by a missing joystick manager; `+use_joystick 0` and an explicit path to the
+bundled SoundFont resolved the environment issues. No engine changes were
+needed for Windows. Audio was sent to a dummy sink. Full ordinary-player
+campaign balance and all secrets remain to be verified by a human playthrough.
