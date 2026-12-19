@@ -1,3 +1,13 @@
+tempo/engine sounds/tempoeng.ogg
+tempo/horn sounds/tempohrn.ogg
+tempo/crash sounds/tempocrs.ogg
+tempo/thump sounds/tempothm.ogg
+tempo/splat sounds/tempospl.ogg
+tempo/door sounds/tempodor.ogg
+tempo/hit sounds/tempohit.ogg
+tempo/fire sounds/tempofir.ogg
+$limit tempo/splat 3
+$limit tempo/hit 2
 mesa/bark0 sounds/taunt0.ogg
 mesa/bark1 sounds/taunt1.ogg
 mesa/bark2 sounds/taunt2.ogg
