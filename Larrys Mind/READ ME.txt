@@ -65,8 +65,11 @@ Smoke Dude raises a green bong and blows three drifting clouds. Strafe away.
 Foot Racer wears a white cap and red track pants. Back away when he raises
 the katana. The Shift Lead fires plasma. The Superintendent drops the key.
 Wine Lady scowls before flinging white wine. Dodge when the glass goes up.
-She has cream captions. Smoke Dude has green, Foot Racer orange, the Shift
-Lead gold and the player blue.
+Vibe Girl rolls with Smoke Dude. She sways in slow, grabs on and squeezes,
+so keep your distance. If she gets his bong for a hit, both of them glow
+green and hit harder. Shoot her while she smokes to stop it.
+Wine Lady has cream captions. Smoke Dude has green, Foot Racer orange, Vibe
+Girl cyan, the Shift Lead gold and the player blue.
 All voices are synthetic. The original photos are excluded.
 See Sprite Sheet.png for the animation frames and Source/BUILD.md for edits.
 
