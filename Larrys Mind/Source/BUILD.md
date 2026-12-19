@@ -19,20 +19,22 @@ build.py takes the indexed art, ZScript, audio and map scripts and builds Larrys
 ## Maps and enemies
 
 - Every map is a Python script running through the same sector compiler. **level.py** has the compiler and Arizona. **village.py** is Elk Grove, **mall.py** is Woodfield and **fest.py** is Rotary Fest.
-- **mod/MAPINFO** sets the chapter order, Level Select and actor numbers. Enemy IDs are 12001 Shift Lead, 12002 Superintendent, 12003 Smoke Dude, 12004 Foot Racer and 12005 Wine Lady.
+- **mod/MAPINFO** sets the chapter order, Level Select and actor numbers. Enemy IDs are 12001 Shift Lead, 12002 Superintendent, 12003 Smoke Dude, 12004 Foot Racer, 12005 Wine Lady and 12006 Vibe Girl.
 - **mod/ZSCRIPT** covers movement, attacks, captions, cooldowns, hints, escalators and the car radio intro (ShiftRadio). **mod/SNDINFO** maps the sound names.
 - Weapons arrive one tier per map: shotgun and chaingun in Arizona, super shotgun in Elk Grove, rockets at Woodfield, plasma at Rotary Fest. Later maps still place the earlier weapons for Level Select starts. Shift Lead plays Doom's imp, Foot Racer the pinky, and the Superintendent sits between a Hell Knight and a Baron.
 - Smoke Dude shoots a three-cloud spread. Foot Racer has no ranged attack. Wine Lady keeps hold of her glass, and only the wine flies.
+- Every Smoke Dude brings Vibe Girl along. She spawns beside him (SmokeDude.PostBeginPlay), so the map scripts don't place her. She walks slow and swaying, grabs, holds the player at 30% speed while she squeezes, then needs a moment before she can grab again. A few seconds after spotting the player she walks over and takes his bong for a hit. Pain cancels it and she tries again later. When she finishes, both power up: she gets the green sprites, more speed and health and a palm blast, and he fires five green clouds. A 12006 placed on its own looks for the nearest free Smoke Dude.
 
 ## Voices
 
 - **Player quips.** Put one line per row in PlayerLines.txt, run PlayerVoice.ps1 and encode.ps1, then rebuild. This uses Microsoft Mark. The quip waits for the current taunt to finish and has a nine-second cooldown. Make sure package.py picks up the new ranger WAVs.
-- **Enemies.** voice.ps1 does the Shift Lead with Microsoft David Desktop. Cast.ps1 does Smoke Dude (Microsoft David) and Foot Racer (Microsoft Mark). WineVoice.ps1 does Wine Lady with Microsoft Zira Desktop.
+- **Enemies.** voice.ps1 does the Shift Lead with Microsoft David Desktop. Cast.ps1 does Smoke Dude (Microsoft David) and Foot Racer (Microsoft Mark). WineVoice.ps1 does Wine Lady with Microsoft Zira Desktop. vibevoice.py does Vibe Girl with the open Kokoro TTS model (af_bella). Her lines are written as phonemes for the Minnesota vowels, and the script lists what it needs.
 - All the WAV recordings and the Ogg files the game plays are already in here, so you only need the voices to make new lines.
 
 ## Art
 
 - **indexed/** is the game-ready art. For small fixes, just edit those sprites directly.
+- **vibeart.py** slices vibe1-3.png (Vibe Girl, calm, bong and powered-up sheets) into LMVGA0 to LMVGR0. It keys out the flat grey backdrop. Run it with `python -I vibeart.py`.
 - **prompts.txt** keeps the prompts behind the character sheets.
 - **NewArt.ps1** slices white.png and gold.png (Wine Lady and her wine) and the Illinois landmark atlas, then encodes her three lines and the splash.
 - **mallart.py** draws the mall and café shop windows, signs, props and floors straight into indexed. It needs Pillow plus Impact, Arial and Georgia. Run it with `python -I mallart.py`.

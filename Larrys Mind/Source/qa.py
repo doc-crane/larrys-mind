@@ -67,6 +67,28 @@ qa="""
    else test.SetState(test.FindState("Melee"));
    nextTime=0;subtitleEnd=0;
   }
+  if(e.Name=="vibe" || e.Name=="grab") {
+   ThinkerIterator all=ThinkerIterator.Create("ShiftLead");
+   Actor ent;
+   while((ent=Actor(all.Next()))) {if(ent.Distance2D(p)<900)ent.Destroy();}
+   p.health=players[0].health=100;
+   Actor test=Actor.Spawn(e.Name=="vibe" ? "SmokeDude" : "VibeGirl",p.Vec3Angle(e.Name=="vibe" ? 260 : 90,p.angle));
+   test.angle=p.angle+180; test.target=p; test.SetState(test.FindState("See"));
+   nextTime=0;subtitleEnd=0;
+  }
+  if(e.Name=="vibeup") {
+   ThinkerIterator ups=ThinkerIterator.Create("VibeGirl");
+   VibeGirl up;
+   while((up=VibeGirl(ups.Next()))) {up.PowerUp();up.SetState(up.FindState("PSee"));}
+  }
+  if(e.Name=="vibestat") {
+   ThinkerIterator girls=ThinkerIterator.Create("VibeGirl");
+   VibeGirl g;
+   while((g=VibeGirl(girls.Next()))) Console.printf("VIBE hp %d powered %d frame %s buddy %d dist %d player %d",g.health,g.powered,g.curstate.DistanceTo(g.FindState("Spawn"))>=0 ? String.Format("%c",65+g.frame) : "?",g.buddy!=null,int(g.Distance2D(p)),p.health);
+   ThinkerIterator dudes=ThinkerIterator.Create("SmokeDude");
+   SmokeDude d;
+   while((d=SmokeDude(dudes.Next()))) if(d.Distance2D(p)<900) Console.printf("DUDE hp %d boosted %d",d.health,d.boosted);
+  }
   if(e.Name=="pasture"){p.setorigin((37,691,0),false);p.angle=180;}
   if(e.Name=="pirate"){p.setorigin((0,1079,4),false);p.angle=90;}
   if(e.Name=="blue"){p.setorigin((0,1556,27),false);p.angle=90;}
