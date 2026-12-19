@@ -8,6 +8,7 @@ drawing itself in red while a small Tempo drives it:
 
   LMIMAP1  Phoenix, AZ to Elk Grove Village, IL on I-17, I-40, I-44 and I-55
   LMIMAP2  the Northwest suburbs: Elk Grove, Busse Woods, Woodfield, Lions Park
+  LMIMAP3  Chapter 2: O'Hare, Rosemont, Medieval Times, Busse Woods, Golf Road
 
 The maps are painted at twice the 480x270 virtual screen (800x352 for a 400x176
 panel) in the dark steel and blood-red look of the menus. The routes, stop
@@ -375,6 +376,153 @@ def suburbs_map():
     save(im, 'LMIMAP2')
 
 
+# ======================================================= the Chapter 2 map
+# Regional's weekend: O'Hare, Rosemont, Medieval Times, Busse Woods and Golf Road.
+# Same squeezed street plan as LMIMAP2 (Higgins and Arlington Heights Road at 0,0,
+# Golf Road at 3.0), zoomed out and carried east to O'Hare and Rosemont. Busse Woods
+# runs from Higgins up to Golf between Route 53 and Arlington Heights Road, with the
+# elk pasture on Arlington Heights Road just north of Higgins, as the forest preserve
+# lists its entrances.
+PX2 = 44.0
+
+
+def reg(x, y):
+    return ((x + 8.6) * PX2, (4.6 - y) * PX2)
+
+
+I90 = [(-8.6, 3.75), (-3.5, 3.62), (0.0, 3.55), (2.2, 3.4), (3.6, 2.2), (5.5, 0.4), (7.4, -0.8), (8.4, -1.2), (9.6, -1.3)]
+I190 = [(8.4, -1.2), (7.4, -1.45), (6.2, -1.7), (5.6, -1.9)]
+I294 = [(7.6, 4.6), (7.6, -3.4)]
+OHARE = [(3.6, -0.6), (7.3, -0.6), (7.3, -3.4), (3.6, -3.4)]
+RUNWAYS = [((3.9, -0.9), (6.9, -1.0)), ((4.0, -2.6), (7.0, -2.7)), ((4.2, -1.2), (6.4, -3.2)), ((4.5, -3.3), (6.8, -1.1))]
+STOPS2 = {'O\'HARE': (5.6, -1.9), 'ROSEMONT': (8.3, -1.6), 'MEDIEVAL TIMES': (-7.6, 3.4),
+          'BUSSE WOODS': (-1.4, 1.5), 'REGIONAL OFFICE': (-5.9, 3.25)}
+ROUTE_5_6 = [(5.6, -1.9), (6.2, -1.7), (7.4, -1.45), (8.3, -1.25), (8.3, -1.6)]
+ROUTE_6_7 = [(8.3, -1.6), (8.3, -1.25), (8.4, -1.2), (7.4, -0.8), (5.5, 0.4), (3.6, 2.2), (2.2, 3.4),
+             (0.0, 3.55), (-3.5, 3.62), (-7.6, 3.73), (-7.6, 3.4)]
+ROUTE_7_8 = [(-7.6, 3.4), (-7.6, 3.0), (-3.5, 3.0), (-3.5, 0.75), (-2.0, 0.45), (-1.4, 0.33), (-1.4, 1.5)]
+ROUTE_8_9 = [(-1.4, 1.5), (-2.4, 2.2), (-2.4, 3.0), (-5.9, 3.0), (-5.9, 3.25)]
+
+
+def regional_map():
+    im = Image.new('RGBA', (W, H), hexc('#1c1a19') + (255,))
+    d = ImageDraw.Draw(im)
+    q = PX2 / 4    # a quarter-mile block
+    # neighbourhood blocks with houses as dots
+    for gy in range(-4, 5):
+        for gx in range(-9, 10):
+            for sx in range(4):
+                for sy in range(4):
+                    x0, y0 = reg(gx + sx * .25, gy + sy * .25)
+                    d.rectangle((x0 + 1, y0 + 1, x0 + q - 1, y0 + q - 1), fill=hexc('#22201e'))
+                    if rng.random() < .7:
+                        d.rectangle((x0 + 3, y0 + 3, x0 + 4, y0 + 4), fill=hexc('#2c2926'))
+                    if rng.random() < .7:
+                        d.rectangle((x0 + q - 4, y0 + q - 4, x0 + q - 3, y0 + q - 3), fill=hexc('#2c2926'))
+    # Elk Grove business park, Schaumburg and Rosemont office blocks
+    for (ax, ay, nx, ny) in ((2.35, -0.7, 3, 5), (-8.2, 4.4, 4, 2), (7.9, -0.9, 2, 3)):
+        for gx in range(nx):
+            for gy in range(ny):
+                x0, y0 = reg(ax + gx * .45, ay - gy * .4)
+                w = rng.randint(10, 17)
+                d.rectangle((x0, y0, x0 + w, y0 + 8), fill=hexc('#34312e'), outline=hexc('#26231f'))
+                d.line((x0 + 1, y0 + 1, x0 + w - 1, y0 + 1), fill=hexc('#45413c'))
+    # O'Hare: the airfield, runways with their numbers' worth of stripes, the terminal core
+    dither_fill(d, [reg(*p) for p in OHARE], hexc('#262624'), hexc('#2a2a27'))
+    for a, b in RUNWAYS:
+        d.line([reg(*a), reg(*b)], fill=hexc('#55524c'), width=6)
+        d.line([reg(*a), reg(*b)], fill=hexc('#7a766e'), width=1)
+    cx, cy = reg(5.9, -1.95)
+    for ang in range(0, 360, 60):
+        r = math.radians(ang)
+        d.line((cx, cy, cx + 18 * math.cos(r), cy + 18 * math.sin(r)), fill=hexc('#8a857c'), width=3)
+    d.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), fill=hexc('#a29c92'), outline=hexc('#3a3632'))
+    tx, ty = reg(5.0, -2.4)
+    d.rectangle((tx - 2, ty - 8, tx + 2, ty), fill=hexc('#a29c92'))
+    d.rectangle((tx - 4, ty - 11, tx + 4, ty - 8), fill=hexc('#c8c2b8'))
+    # Busse Woods and Busse Lake, Route 53 to Arlington Heights Road, Higgins to Golf
+    woods = [(-3.38, 0.92), (-2.0, 0.62), (-0.12, 0.2), (-0.12, 2.86), (-3.38, 2.86)]
+    dither_fill(d, [reg(*p) for p in woods], hexc('#1d2e1d'), hexc('#24381f'))
+    for _ in range(700):
+        x, y = rng.uniform(-3.35, -0.15), rng.uniform(0.25, 2.84)
+        if Polygon(woods).contains(Polygon([(x, y), (x + .01, y), (x, y + .01)])):
+            px, py = reg(x, y)
+            d.ellipse((px - 2, py - 2, px + 2, py + 1), fill=hexc(rng.choice(['#2c4626', '#26401f', '#335230'])))
+    from PIL import ImageFilter
+    mask = Image.new('L', (W, H))
+    md = ImageDraw.Draw(mask)
+    for lake in LAKE:
+        pts = [reg(*p) for p in lake]
+        lx = sum(p[0] for p in pts) / len(pts)
+        ly = sum(p[1] for p in pts) / len(pts)
+        for x, y in pts:
+            r = rng.uniform(7, 10)
+            md.ellipse(((x + lx) / 2 - r, (y + ly) / 2 - r * .7, (x + lx) / 2 + r, (y + ly) / 2 + r * .7), fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(2)).point(lambda v: 255 if v > 110 else 0)
+    im.paste(hexc('#2a4560') + (255,), mask=mask.filter(ImageFilter.MaxFilter(3)))
+    im.paste(hexc('#13253a') + (255,), mask=mask)
+    ex, ey = reg(-0.5, 0.45)          # elk pasture fence
+    d.rectangle((ex - 7, ey - 5, ex + 7, ey + 5), outline=hexc('#8a7a5a'))
+    # Woodfield and Lions Park from Chapter 1, quiet
+    mx, my = reg(-4.6, 2.45)
+    d.rectangle((mx - 40, my - 16, mx + 40, my + 18), fill=hexc('#27272a'))
+    for box in ((mx - 30, my - 3, mx + 30, my + 3), (mx - 3, my - 12, mx + 3, my + 12)):
+        d.rectangle(box, fill=hexc('#5c5850'), outline=hexc('#3b3834'))
+    lx, ly = reg(-1.05, -1.05)
+    dither_fill(d, [(lx, ly), (lx + 40, ly), (lx + 40, ly + 18), (lx, ly + 18)], hexc('#22381f'), hexc('#2a4326'))
+    # Rosemont: the convention center's long roof and the hotel tower
+    rx, ry = reg(8.3, -1.6)
+    d.rectangle((rx - 26, ry + 6, rx + 12, ry + 20), fill=hexc('#7d776d'), outline=hexc('#3b3834'))
+    d.rectangle((rx + 16, ry - 8, rx + 26, ry + 20), fill=hexc('#8a857c'), outline=hexc('#3b3834'))
+    # Medieval Times: a little castle by the tollway at Roselle Road
+    kx, ky = reg(-7.6, 3.4)
+    d.rectangle((kx - 14, ky - 2, kx + 14, ky + 12), fill=hexc('#a89a7c'), outline=hexc('#3a3226'))
+    for t in (-14, -2, 10):
+        d.rectangle((kx + t, ky - 8, kx + t + 4, ky - 2), fill=hexc('#a89a7c'), outline=hexc('#3a3226'))
+    d.line((kx - 2, ky - 8, kx - 2, ky - 16), fill=hexc('#3a3226'))
+    d.polygon([(kx - 2, ky - 16), (kx + 6, ky - 13), (kx - 2, ky - 11)], fill=hexc('#c22237'))
+    # Regional's tower off Golf Road
+    ox_, oy_ = reg(-5.9, 3.25)
+    d.rectangle((ox_ - 6, oy_ - 26, ox_ + 6, oy_), fill=hexc('#3a5070'), outline=hexc('#14202e'))
+    for yy in range(int(oy_ - 24), int(oy_), 3):
+        d.line((ox_ - 5, yy, ox_ + 5, yy), fill=hexc('#5a7aa0'))
+    grain(im, 4, 13)
+    d = ImageDraw.Draw(im)
+    roads = [('street', [(-7.6, -3.4), (-7.6, 4.6)]), ('street', [(-5.6, -3.4), (-5.6, 4.6)]),
+             ('street', [(2.2, -3.4), (2.2, 4.6)]), ('street', [(3.2, -0.6), (3.2, 4.6)]),
+             ('street', [(-3.5, -0.85), (2.2, -0.85)]), ('street', [(8.3, -3.4), (8.3, 4.6)]),
+             ('arterial', [(-8.6, 3.0), (3.2, 3.0)]), ('arterial', HIGGINS + [(7.3, -1.25)]),
+             ('arterial', [(0.0, -3.4), (0.0, 4.6)]),
+             ('freeway', [(-3.5, -3.4), (-3.5, 4.6)]), ('freeway', I90), ('freeway', I190), ('freeway', I294)]
+    style = {'street': (2, '#5a5550', None), 'arterial': (4, '#8f8a82', '#3a3633'),
+             'freeway': (7, '#b5b0a7', '#2b2826')}
+    for kind in ('street', 'arterial', 'freeway'):
+        width, fill, case = style[kind]
+        for k, pts in roads:
+            if k != kind:
+                continue
+            path = [reg(*p) for p in pts]
+            if case:
+                d.line(path, fill=hexc(case), width=width + 2, joint='curve')
+            d.line(path, fill=hexc(fill), width=width, joint='curve')
+            if kind == 'freeway':
+                d.line(path, fill=hexc('#2b2826'), width=1)
+    text(im, 'GOLF RD', *reg(-4.9, 3.36), '#bab4aa')
+    text(im, 'HIGGINS RD', *reg(-8.4, 1.55), '#bab4aa')
+    text(im, 'ROSELLE', *reg(-7.45, 2.2), '#8c867d')
+    text(im, 'ARLINGTON HTS RD', *reg(0.14, -2.4), '#8c867d')
+    text(im, 'BUSSE WOODS', *reg(-3.1, 2.6), '#5f8c57')
+    text(im, "O'HARE INTL", *reg(4.0, -2.95), '#8c867d')
+    text(im, 'SCHAUMBURG', *reg(-8.4, 0.6), '#6a645d')
+    text(im, 'ELK GROVE VILLAGE', *reg(0.3, -0.55), '#6a645d')
+    shield(im, '90', *reg(-1.2, 3.95))
+    shield(im, '290', *reg(-3.5, -1.9))
+    shield(im, '294', *reg(7.6, 2.6))
+    shield(im, '190', *reg(6.0, -1.25))
+    frame(im)
+    save(im, 'LMIMAP3')
+
+
 # ============================================================ ZScript routes
 def virt(p):
     return (round(PANEL_X + p[0] / 2, 1), round(PANEL_Y + p[1] / 2, 1))
@@ -403,6 +551,21 @@ def zs_block(us_path):
          [('ELK GROVE VILLAGE', sub(*STOPS['ELK GROVE']), 0, 0),
           ('WOODFIELD MALL', sub(*STOPS['WOODFIELD']), 1, 1),
           ('ROTARY FEST / LIONS PARK', sub(*STOPS['LIONS PARK']), 2, 1)])
+    # Chapter 2. Beat 10 is the drive nobody remembers: out of the secret level
+    # (MAP10) and back to Medieval Times.
+    R = lambda name: reg(*STOPS2[name])
+    emit(5, 'LMIMAP3', [reg(*p) for p in ROUTE_5_6],
+         [("O'HARE TERMINAL 1", R("O'HARE"), 1, 3), ('ROSEMONT', R('ROSEMONT'), 2, 1)])
+    emit(6, 'LMIMAP3', [reg(*p) for p in ROUTE_6_7],
+         [("O'HARE", R("O'HARE"), 0, 3), ('ROSEMONT', R('ROSEMONT'), 1, 3),
+          ('MEDIEVAL TIMES', R('MEDIEVAL TIMES'), 2, 3)])
+    emit(7, 'LMIMAP3', [reg(*p) for p in ROUTE_7_8],
+         [('ROSEMONT', R('ROSEMONT'), 0, 3), ('MEDIEVAL TIMES', R('MEDIEVAL TIMES'), 1, 3),
+          ('BUSSE WOODS', R('BUSSE WOODS'), 2, 0)])
+    emit(8, 'LMIMAP3', [reg(*p) for p in ROUTE_8_9],
+         [('BUSSE WOODS', R('BUSSE WOODS'), 1, 0), ('REGIONAL OFFICE', R('REGIONAL OFFICE'), 2, 2)])
+    emit(10, 'LMIMAP3', [reg(*p) for p in ROUTE_6_7],
+         [('ROSEMONT', R('ROSEMONT'), 1, 3), ('MEDIEVAL TIMES', R('MEDIEVAL TIMES'), 2, 3)])
     zs = Path('mod/scripts/intermission.zs')
     src = zs.read_text(encoding='utf-8')
     block = '\n'.join(out)
@@ -414,5 +577,6 @@ def zs_block(us_path):
 if __name__ == '__main__':
     path = us_map()
     suburbs_map()
+    regional_map()
     zs_block(path)
-    print('LMIMAP1, LMIMAP2 and the intermission routes written')
+    print('LMIMAP1, LMIMAP2, LMIMAP3 and the intermission routes written')

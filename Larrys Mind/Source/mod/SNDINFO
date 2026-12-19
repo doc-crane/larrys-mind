@@ -90,3 +90,8 @@ $limit c2/gull 2
 $limit c2/falcon 2
 $limit c2/flick 3
 $limit c2/nail 2
+c2/jetspool sounds/jetspool.ogg
+c2/forkbeep sounds/forkbeep.ogg
+c2/forkhorn sounds/forkhorn.ogg
+c2/bubble sounds/bubble.ogg
+$limit c2/bubble 2

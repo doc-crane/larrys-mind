@@ -67,6 +67,7 @@ map MAP04 "Rotary Fest, 2002" {
 // secret exit goes to MAP10 (Inside Larry's Mind), which comes back out at MAP07.
 map MAP05 "O'Hare, Terminal 1" {
  levelnum = 5
+ sky1 = "ILSKY", 0
  music = "LMTEMPO"
  next = "MAP06"
  par = 240
@@ -77,6 +78,7 @@ map MAP05 "O'Hare, Terminal 1" {
 }
 map MAP06 "Rosemont, Regional Kickoff 2002" {
  levelnum = 6
+ sky1 = "ILSKY", 0
  music = "LMTEMPO"
  next = "MAP07"
  secretnext = "MAP10"
@@ -104,6 +106,7 @@ map MAP08 "Busse Woods, Company Picnic" {
 }
 map MAP09 "Regional Office, Schaumburg" {
  levelnum = 9
+ sky1 = "ILSKY", 0
  music = "LMTEMPO"
  next = EndSequence, "LMEnding2"
  par = 330
@@ -112,6 +115,7 @@ map MAP09 "Regional Office, Schaumburg" {
 }
 map MAP10 "Inside Larry's Mind" {
  levelnum = 10
+ sky1 = "RFSKY", 0
  music = "LMTEMPO"
  next = "MAP07"
  par = 210
@@ -141,6 +145,10 @@ DoomEdNums {
  12126 = ChaseCue
  12127 = SpillwayControl
  12128 = LakeWater
+ // MAP05/06 hazards (mod/scripts/terminals.zs)
+ 12130 = JetEngine
+ 12131 = Forklift
+ 12132 = BongBubbles
  12060 = CoinDancer
  12061 = CoinDancerB
  12062 = CoinDancerC
