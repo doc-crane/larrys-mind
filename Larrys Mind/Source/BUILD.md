@@ -36,6 +36,7 @@ build.py takes the indexed art, ZScript, audio and map scripts and builds Larrys
 - **NewArt.ps1** slices white.png and gold.png (Wine Lady and her wine) and the Illinois landmark atlas, then encodes her three lines and the splash.
 - **mallart.py** draws the mall and café shop windows, signs, props and floors straight into indexed. It needs Pillow plus Impact, Arial and Georgia. Run it with `python -I mallart.py`.
 - **midwayart.py** makes the Rotary Fest scenery and the Ford Tempo graphics, and slices band.png.
+- **surfaceart.py** runs after mallart.py and midwayart.py and repaints the Woodfield and Rotary Fest walls, floors and signs so they match the shaded, gritty look of Arizona and Elk Grove. Sizes stay the same, so nothing moves in the maps. Signs use the same black band, dashed rails and Impact lettering as Art.ps1, and key doors sit on the RMPIPE steel. Without Impact it falls back to fonts/Anton-Regular.ttf (SIL Open Font License). Run it with `python -I surfaceart.py`.
 - **PlayerFaces.ps1** turns faces.png into the 42 status bar slots from 9 expressions, and **Roster.ps1** adds them to Sprite Sheet.png. faces.png is a private master that only lives on the dev PC, so it isn't in the ZIP or on GitHub. Without it, the script keeps the faces already in indexed/graphics.
 
 To regenerate all the art from the sheets, run this from Source. It needs the Impact font, and it **overwrites anything you hand-edited** in indexed.
@@ -45,6 +46,7 @@ To regenerate all the art from the sheets, run this from Source. It needs the Im
 ./Title.ps1
 ./Compact.ps1
 python midwayart.py
+python -I surfaceart.py
 ./PlayerFaces.ps1
 ./Roster.ps1
 python build.py
