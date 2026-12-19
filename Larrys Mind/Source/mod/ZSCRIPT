@@ -253,6 +253,73 @@ class ShiftRadio : EventHandler {
  }
 }
 class ShiftLead : DoomImp {
+ // Tactical enemies keep a readable fighting distance instead of constantly
+ // running into the player. Use native movement for navigation out of sight.
+ int tacticNextShot, tacticTurnAt, tacticSide;
+ double tacticHomeX, tacticHomeY;
+ override void PostBeginPlay() {
+  Super.PostBeginPlay();
+  tacticHomeX=pos.x; tacticHomeY=pos.y;
+ }
+ double TacticHomeDistance(double px, double py) {
+  return sqrt((px-tacticHomeX)*(px-tacticHomeX)+(py-tacticHomeY)*(py-tacticHomeY));
+ }
+ bool TacticalStep(double amount, double heading, double guard) {
+  Vector2 where=Vec2Angle(amount,heading);
+  double current=TacticHomeDistance(pos.x,pos.y);
+  double proposed=TacticHomeDistance(where.x,where.y);
+  if(proposed>guard && proposed>current) return false;
+  return TryMove(where,0);
+ }
+ void RangeFight(double nearDist, double farDist, double advance, double retreat, double sidestep, int minDelay, int maxDelay, double guard) {
+  if(!target || target.health<=0) { A_Chase(); return; }
+  if(!tacticSide) {
+   tacticSide=random(0,1)==0 ? -1 : 1;
+   tacticNextShot=level.time+random(8,30);
+   tacticTurnAt=level.time+random(35,75);
+  }
+  double dist=Distance2D(target);
+  bool guardEdge=TacticHomeDistance(pos.x,pos.y)>=guard-Speed*2;
+  if(!CheckSight(target) || (dist>farDist+220 && !guardEdge)) {
+   if(TacticHomeDistance(pos.x,pos.y)<guard) A_DoChase(null,null);
+   else A_FaceTarget();
+   return;
+  }
+  A_FaceTarget();
+  double facing=angle;
+  // Take the shot even when cornered; backing off is a preference, not immunity.
+  if(level.time>=tacticNextShot && (dist<=farDist+120 || (guardEdge && dist<1100))) {
+   tacticNextShot=level.time+random(minDelay,maxDelay)+(dist>farDist+120 ? 28 : 0);
+   SetStateLabel("Missile");
+   return;
+  }
+  if(level.time>=tacticTurnAt) {
+   tacticSide=-tacticSide;
+   tacticTurnAt=level.time+random(45,95);
+  }
+  double step=Speed;
+  if(dist<nearDist && retreat>0) {
+   if(TacticalStep(step*retreat,facing+180,guard)) return;
+   if(TacticalStep(step*retreat,facing+135*tacticSide,guard)) return;
+  }
+  if(dist>farDist && advance>0) {
+   if(TacticalStep(step*advance,facing,guard)) return;
+   if(TacticalStep(step*advance,facing+45*tacticSide,guard)) return;
+   if(TacticHomeDistance(pos.x,pos.y)<guard) A_DoChase(null,null);
+   else A_FaceTarget();
+   return;
+  }
+  if(sidestep>0) {
+   if(!TacticalStep(step*sidestep,facing+90*tacticSide,guard)) {
+    tacticSide=-tacticSide;
+    TacticalStep(step*sidestep,facing+90*tacticSide,guard);
+   }
+  }
+ }
+ void LeadFight() {
+  if(self is "Superintendent") RangeFight(120,390,.65,.25,.35,60,90,620);
+  else RangeFight(175,340,.8,.8,.85,36,62,460);
+ }
  void ArrivalLook() {
   let radio=ShiftRadio(EventHandler.Find("ShiftRadio"));
   if(radio==null || radio.arrived) A_Look();
@@ -277,13 +344,15 @@ class ShiftLead : DoomImp {
   RMFO A 5 ArrivalLook;
   Loop;
  See:
-  RMFO BBACCA 3 A_Chase;
+  RMFO BBACCA 3 LeadFight;
   Loop;
  Melee:
  Missile:
   RMFO A 8 A_FaceTarget;
   RMFO D 6 Bright A_FaceTarget;
-  RMFO D 6 Bright A_TroopAttack;
+  RMFO D 6 Bright {
+   if(target && target.health>0 && CheckSight(target)) A_TroopAttack();
+  }
   Goto See;
  Pain:
   RMFO E 6 A_Pain;
@@ -432,14 +501,10 @@ class SmokeDude : ShiftLead {
   LMSM A 5 ArrivalLook;
   Loop;
  See:
-  LMSM B 3 A_Chase;
-  LMSM B 3 { A_Chase(); Glow(); }
-  LMSM A 3 A_Chase;
-  LMSM A 3 { A_Chase(); Glow(); }
-  LMSM C 3 A_Chase;
-  LMSM C 3 { A_Chase(); Glow(); }
-  LMSM A 3 A_Chase;
-  LMSM A 3 { A_Chase(); Glow(); }
+  LMSM BBAACCAA 3 {
+   RangeFight(285,540,.65,.9,.40,66,96,300);
+   Glow();
+  }
   Loop;
  Melee:
  Missile:
@@ -543,7 +608,7 @@ class WineLady : ShiftLead {
   LMWN D 10 ArrivalLook;
   Goto Spawn;
  See:
-  LMWN BBACCA 3 A_Chase;
+  LMWN BBACCA 3 RangeFight(230,440,.75,1.0,.75,54,84,350);
   LMWN A 0 A_Jump(42,"Scowl");
   Loop;
  Scowl:
@@ -670,7 +735,7 @@ class VibeGirl : ShiftLead {
   return (powered ? ResolveState('PHold') : ResolveState('Hold'));
  }
  state Squeeze() {
-  if(!target || target.health<=0 || --holdLeft<0 || Distance2D(target)>MeleeRange+target.radius+24) {
+  if(!target || target.health<=0 || !CheckSight(target) || abs(target.pos.z-pos.z)>40 || --holdLeft<0 || Distance2D(target)>MeleeRange+target.radius+24) {
    grabReady=level.time+(powered ? 50 : 70);
    return (powered ? ResolveState('PRelease') : ResolveState('Release'));
   }
@@ -722,7 +787,12 @@ class VibeGirl : ShiftLead {
   LMVG J 0 TakeBong;
   LMVG J 22 A_Stop;
   LMVG K 34;
-  LMVG L 0 PowerUp;
+  LMVG L 0 {
+   if(!buddy || buddy.health<=0 || buddy.boosted || Distance2D(buddy)>radius+buddy.radius+64 || !CheckSight(buddy)) {
+    bongAt=level.time+105;
+    SetStateLabel("See");
+   } else PowerUp();
+  }
   LMVG L 22 Bright;
   Goto PSee;
  PSee:

@@ -110,15 +110,27 @@ def switch(on):
     return im
 
 def shutter():
-    im=Image.new('RGBA',(128,128),(90,96,104,255));d=ImageDraw.Draw(im)
-    for y in range(0,104,8):
-        d.rectangle((0,y,127,y+7),fill=(112,118,126));d.line((0,y,127,y),fill=(150,156,164))
-        d.line((0,y+6,127,y+6),fill=(58,62,70));d.line((0,y+7,127,y+7),fill=(36,38,44))
+    rr=random.Random(51)
+    im=Image.new('RGBA',(128,128),(90,96,104,255));px=im.load()
+    # Rib profiles are rendered per pixel, so the shutter reads as corrugated
+    # steel rather than repeated flat stripes. Dirt is heavier at the foot.
+    shades=(44,119,151,124,100,79,54,32)
+    for y in range(104):
+        for x in range(128):
+            v=shades[y%8]+round(10*math.sin(x*math.tau/128))-y//13+rr.randint(-6,6)
+            px[x,y]=(max(0,v),max(0,v+3),max(0,v+8),255)
+    d=ImageDraw.Draw(im)
+    for x in (3,124):
+        d.rectangle((x,0,x+2,103),fill=(49,50,55));d.line((x+1,0,x+1,103),fill=(130,134,139))
     for i in range(-2,20):
         d.polygon([(i*16,104),(i*16+8,104),(i*16-4,124),(i*16-12,124)],fill=(240,190,30))
     d.rectangle((0,104,127,124),outline=(24,24,28));d.rectangle((0,125,127,127),fill=(24,24,28))
     for x in (8,120):
-        for y in range(4,100,16):d.point((x,y),fill=(200,204,210))
+        for y in range(4,100,16):
+            d.ellipse((x-1,y-1,x+1,y+1),fill=(42,43,47));d.point((x-1,y-1),fill=(206,208,211))
+    for _ in range(180):
+        x,y=rr.randrange(128),rr.randrange(108,124)
+        if rr.random()<.55:d.point((x,y),fill=(99,79,40))
     return im
 
 def gravel(rails):
@@ -138,16 +150,30 @@ def gravel(rails):
     return im
 
 def concrete():
+    """Seamless, pitted parking-deck concrete with aggregate and formwork."""
     rr=random.Random(13)
-    im=Image.new('RGBA',(64,64),(128,126,120,255));d=ImageDraw.Draw(im)
-    for _ in range(700):
-        x,y=rr.randrange(64),rr.randrange(64);v=rr.randint(-18,14)
-        d.point((x,y),fill=(128+v,126+v,120+v))
-    for _ in range(5):
-        x=rr.randrange(64)
-        for y in range(rr.randrange(20),64):
-            if rr.random()<.7:d.point((x+rr.randint(-1,1),y),fill=(96,92,86))
-    d.line((0,63,63,63),fill=(84,82,78));d.line((63,0,63,63),fill=(96,94,90))
+    im=Image.new('RGBA',(64,64));px=im.load()
+    # Tileable bands and low-frequency mottling; coarse aggregate carries the
+    # same warm-grey palette as the previous slab for reliable secret hints.
+    for y in range(64):
+        for x in range(64):
+            cloud=7*math.sin(x*math.tau/64+y*math.tau/64)+5*math.sin((x*2-y*3)*math.tau/64)
+            v=round(123+cloud+rr.randrange(-10,11))
+            px[x,y]=(v+3,v+1,v-5,255)
+    d=ImageDraw.Draw(im)
+    for _ in range(125):
+        x,y=rr.randrange(64),rr.randrange(64)
+        v=rr.randint(74,114)
+        d.point((x,y),fill=(v,v-2,v-6))
+        d.point(((x+1)%64,(y+1)%64),fill=(155,151,139))
+    for x in (14,46):
+        for y in (15,47):
+            d.ellipse((x-2,y-2,x+2,y+2),fill=(80,78,74))
+            d.line((x-1,y+2,x+1,y+2),fill=(151,147,139))
+    d.line([(6,28),(9,32),(8,37),(11,40)],fill=(81,79,73))
+    d.line([(7,28),(10,32),(9,37)],fill=(150,146,137))
+    d.line((0,0,63,0),fill=(148,145,137));d.line((0,63,63,63),fill=(76,73,69))
+    d.line((0,1,0,62),fill=(139,135,128));d.line((63,1,63,62),fill=(94,91,85))
     return im
 
 def hint(base,name,seed):
@@ -480,16 +506,17 @@ def main():
     save_texture(coin_floor(),'LMGOLDF')
     save_texture(gold_wall(),'LMGOLDW')
     save_texture(velvet(),'LMVELV',48)
-    save_texture(shutter(),'LMSHUT',48)
+    save_texture(shutter(),'LMSHUT',96)
     pass_door('LMYPASS','YELLOW PASS','f8d040',448)
     pass_door('LMBPASS','BLUE','80b0ff',136)
     header('LMSIGNL','SIGNALS','8fd0f0')
     save_texture(ruby_wall(),'LMGOLDX')
     save_texture(lift_face(),'LMLIFTF',48)
-    for base,name in [('RMPIPE','LMHS1'),('ILBRICK','LMHS2'),('LMCONC','LMHS3')]:doom_hint(base,name)
+    for base,name in [('RMPIPE','LMHS1'),('ILBRICK','LMHS2')]:doom_hint(base,name)
     banner();fireworks()
     save_texture(gravel(False),'LMGRAVL',48)
-    save_texture(concrete(),'LMCONC',48)
+    save_texture(concrete(),'LMCONC',96)
+    doom_hint('LMCONC','LMHS3')
     save_texture(gravel(True),'LMRAILS',48)
     save_texture(switch(False),'LMSW1',48)
     save_texture(switch(True),'LMSW2',48)

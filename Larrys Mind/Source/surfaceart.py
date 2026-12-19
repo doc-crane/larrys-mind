@@ -231,11 +231,66 @@ def dashed_sign(base, label, accent, size, y, band, rails='both'):
     return np.asarray(im, float)
 
 
+def detailed_sign(name, w, h, lines, face, rim, carnival=False):
+    """A real mounted sign, not a black rectangle: worn enamel, lit bevels,
+    raised lettering, visible screws and (for the midway) incandescent bulbs.
+    Native texture dimensions and the original wayfinding colors are preserved."""
+    seed = zlib.crc32(name.encode())
+    yy, xx = np.mgrid[:h, :w]
+    coarse = noise(w, h, (max(3, w // 35), 4), seed, 4)
+    fine = grain(w, h, seed + 9)
+    base = rgb(face)[None, None, :] * (1.08 - .38 * yy[..., None] / h)
+    base = np.clip(base + (coarse[..., None] - .5) * 21 + (fine[..., None] - .5) * 10, 0, 255)
+    im = Image.fromarray(np.uint8(base), 'RGB')
+    d = ImageDraw.Draw(im)
+    trim = rgb(rim)
+    def shade(c, v):
+        return tuple(np.uint8(np.clip(c*v,0,255)))
+    border = max(2, min(5, h//14))
+    d.rectangle((0,0,w-1,h-1), outline=shade(trim,.38), width=border)
+    d.line((1,1,w-2,1),fill=shade(trim,1.28),width=1)
+    d.line((1,1,1,h-2),fill=shade(trim,.94),width=1)
+    d.line((0,h-2,w-1,h-2),fill=shade(trim,.22),width=2)
+    d.line((border+1,border+1,w-border-2,border+1),fill=shade(trim,.72))
+    d.line((border+1,h-border-2,w-border-2,h-border-2),fill=shade(trim,.85))
+    for x in (border+4,w-border-5):
+        for y in (border+4,h-border-5):
+            d.ellipse((x-2,y-2,x+2,y+2),fill=shade(trim,.38))
+            d.point((x-1,y-1),fill=shade(trim,1.22))
+            d.line((x-1,y,x+1,y),fill=shade(trim,.16))
+    if carnival and w>180:
+        for x in range(15,w-10,14):
+            for y in (8,h-9):
+                d.ellipse((x-3,y-3,x+3,y+3),fill=shade(trim,.55))
+                d.ellipse((x-1,y-1,x+1,y+1),fill='#ffdf9e')
+                d.point((x-1,y-1),fill='#fff8d6')
+    else:
+        for x in range(14,w-10,12):
+            d.line((x,border+2,x+5,border+2),fill=shade(trim,.85))
+            d.line((x,h-border-3,x+5,h-border-3),fill=shade(trim,.60))
+    for label,accent,size,cy,max_width in lines:
+        f=fit(label,size,max_width)
+        mask=Image.new('L',(w,h),0)
+        ImageDraw.Draw(mask).text((w/2,cy),label,font=f,fill=255,anchor='mm')
+        mask=mask.point(lambda v:255 if v>110 else 0)
+        shadow=Image.new('L',(w,h),0);shadow.paste(mask,(2,3))
+        im.paste('#07070b',(0,0,w,h),shadow)
+        edge=Image.new('L',(w,h),0);edge.paste(mask,(0,1))
+        im.paste(shade(rgb(accent),.48),(0,0,w,h),edge)
+        fill = np.empty((h,w,3),dtype=np.uint8)
+        strength=np.clip(1.10-.25*(yy-cy+size/2)/max(1,size)+(fine-.5)*.055,.72,1.12)
+        fill[:]=np.uint8(np.clip(rgb(accent)*strength[...,None],0,255))
+        im.paste(Image.fromarray(fill),mask=mask)
+    save(name,np.asarray(im,float))
+
+
 def band_sign(name, w, h, label, accent, size):
-    """Free-standing lintel sign like ILPARK, ILHOME and RMEAST."""
-    base = np.zeros((h, w, 3))
-    band = h - 16
-    save(name, dashed_sign(base, label, accent, size, 8, band, rails='inner'))
+    face = {'RFGHOST':'#221d32','RFBEER':'#3e1f19','WFKB':'#27263e',
+            'WFEB':'#172d43','WFLORD':'#292720'}.get(name,'#252733')
+    rim = {'RFGHOST':'#658850','RFBEER':'#ae7e40','WFKB':'#b68c49',
+           'WFEB':'#547a91','WFLORD':'#b4a064'}.get(name,'#78727a')
+    detailed_sign(name,w,h,[(label,accent,min(size,h-16),h/2,w-24)],
+                  face,rim,carnival=name=='RFGHOST')
 
 
 def key_sign(name, label, accent, size, w=128, h=128):
@@ -837,10 +892,9 @@ def fest():
     rails('RFTRACK', True, 55)
     band_sign('RFGHOST', 444, 84, 'GHOST  TRAIN', '#9aff7c', 56)
     band_sign('RFBEER', 96, 44, 'COLD BEER', '#ffd888', 22)
-    blue = np.zeros((128, 198, 3))
-    blue = dashed_sign(blue, 'BUMPER CARS', '#44f6fc', 34, 18, 38)
-    blue = dashed_sign(blue, 'BLUE PASS', '#ffefc2', 30, 74, 34, rails='inner')
-    save('RFBLUE', blue)
+    detailed_sign('RFBLUE',198,128,[
+        ('BUMPER CARS','#44f6fc',34,36,174),
+        ('BLUE PASS','#ffefc2',30,91,174)],'#19283e','#438caa',True)
     for n in ['RFBEEF', 'RFCAKE', 'RFLEMO', 'RFTIX', 'RFWIN', 'RFCURT', 'RFSCORE',
               'RFSCHOOL', 'RFENTRY', 'RFHAUNT', 'RFSKUL']:
         weather(n, zlib.crc32(n.encode()) % 1000, .9, brick=n in ('RFSCHOOL', 'RFENTRY', 'RFHAUNT', 'RFSKUL'))
