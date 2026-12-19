@@ -2,7 +2,7 @@ gameinfo {
  titlepage = "LMTITLE"
  creditpage = "LMTITLE"
  PlayerClasses = "MesaRanger"
- AddEventHandlers = "ShiftRadio"
+ AddEventHandlers = "ShiftRadio", "TempoDrive"
  menudelegateclass = "LMMenuDelegate"
  menufontcolor_title = "LMWhite"
  menufontcolor_label = "LMBone"
@@ -100,6 +100,7 @@ DoomEdNums {
  12025 = GroveSign
  12026 = HigginsSign
  12027 = SemiTruck
+ 12069 = TempoCar
  12010 = Saguaro
  12011 = Blossom
  12012 = Pear
