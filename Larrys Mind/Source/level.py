@@ -212,7 +212,7 @@ header((972,128,1220,148),(972,128,1220,128),'LMPUMP',128)
 THREAT={12001:60*13.5,12003:89*40.5+75*9,12004:120*21,12005:70*13.5}
 BOSS={n:(400+150*n)*54 for n in range(1,5)}
 # Chapter 2 regulars (see CHAPTER2.md). Health times average hit, same as above.
-THREAT.update({12100:50*9,12101:110*18,12102:25*6,12103:30*8,12104:30*10,12105:80*14,12106:260*30})
+THREAT.update({12100:50*9,12101:110*18,12102:25*6,12103:30*8,12104:80*12,12105:30*14,12106:260*30})
 # Chapter 2 bosses: the District Manager on 05/06/08, the Red Knight on 07,
 # Regional on 09 and Joe D's head on the secret level 10.
 BOSS.update({5:800*40,6:1000*45,7:1400*50,8:1200*50,9:3500*60,10:2500*40})
