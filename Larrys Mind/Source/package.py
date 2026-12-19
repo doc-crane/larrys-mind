@@ -145,7 +145,7 @@ for p in Path("Engine").rglob("*"):
  if p.is_file() and (p.parent.name in ('Freedoom','fm_banks','soundfonts') or p.name in ('licenses.zip','uzdoom.exe','updater.exe','libcurl-x64.dll','sndfile.dll','soft_oal.dll','brightmaps.pk3','game_support.pk3','game_widescreen_gfx.pk3','lights.pk3','uzdoom.pk3')):files.append(p)
 files.extend([Path("Sprite Sheet.png"),Path("VERSION.txt"),Path("Check for updates.exe")])
 src=Path("Source")
-source_names=set("""Art.ps1 BUILD.md build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 Updater.cs village.py voice.ps1 WineVoice.ps1
+source_names=set("""Art.ps1 BUILD.md build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py surfaceart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 Updater.cs village.py voice.ps1 WineVoice.ps1
 PlayerFaces.ps1 band.png blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png
 cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav""".split())
 source_names.update('ranger%d.wav'%i for i in range(sum(bool(s.strip()) for s in (src/'PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines())))
@@ -158,6 +158,7 @@ for p in src.rglob("*"):
  elif p.parent==src/'mod'/'music' and p.suffix=='.mid': files.append(p)
  elif p.parent==src/'mod'/'sounds' and p.suffix=='.ogg': files.append(p)
  elif p.parent.parent==src/'indexed' and p.suffix=='.png': files.append(p)
+ elif p.parent==src/'fonts' and p.name in ('Anton-Regular.ttf','Anton-OFL.txt'): files.append(p)
 target=Path('../Larrys Mind.zip')
 staged=target.with_suffix('.building')
 with ZipFile(staged,'w',ZIP_DEFLATED,compresslevel=8) as pkg:
