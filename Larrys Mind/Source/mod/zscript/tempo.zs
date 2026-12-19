@@ -403,13 +403,13 @@ class TempoDrive : EventHandler {
   // Steering wheel, seven positions.
   int frame=clamp(3-int(round(seat.steer*3)),0,6);
   Art(String.Format("LMWHL%d",frame),40,170,220,220,ox,oy,s);
-  if(seat.hitTics>0) Screen.Dim(Color(255,170,20,10),0.04*seat.hitTics,vx,vy,vw,vh);
+  if(seat.hitTics>0) Screen.Dim(Color(255,200,40,20),0.018*seat.hitTics,vx,vy,vw,vh);
   // Controls for the first few seconds, then warnings.
   Font f=SmallFont;
   String tip="";
   if(seat.slowWarn>0) tip="SLOW DOWN TO GET OUT";
   else if(seat.slowWarn<0) tip="NO ROOM TO OPEN THE DOOR";
-  else if(t-seat.enterTic<35*7) tip="FORWARD  GAS     BACK  BRAKE     TURN  STEER     FIRE  HORN     USE  GET OUT";
+  else if(t-seat.enterTic<35*5) tip="FORWARD  GAS     BACK  BRAKE     TURN  STEER     FIRE  HORN     USE  GET OUT";
   if(tip!="") Screen.DrawText(f,Font.CR_WHITE,240-f.StringWidth(tip)/2,26,tip,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
  }
  // The top line on MAP02 while south of town (ShiftRadio draws it).
