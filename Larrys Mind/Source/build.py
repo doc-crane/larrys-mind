@@ -26,7 +26,7 @@ def sprite(data,stem):
     # Doom graphic anchor metadata
     w,h=struct.unpack(">II",data[16:24])
     anchor=h-(1 if stem.startswith("RMPL") else 2)
-    if stem.startswith(('LMPF','LMRS','DKRK')):anchor=h//2
+    if stem.startswith(('LMPF','LMRS','DKRK','TXFX')):anchor=h//2
     if stem=='LMILH0':anchor=h-16
     if stem=='LMSMH0' or stem=='LMKTH0':anchor=h-10
     off=b"grAb"+struct.pack(">ii",w//2,anchor)

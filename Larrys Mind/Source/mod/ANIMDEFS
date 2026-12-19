@@ -1,1 +1,6 @@
 switch LMSW1 on sound switches/normbutn pic LMSW2 tics 0
+switch TXMIX on sound switches/normbutn pic TXMIXON tics 0
+switch TXHOR on sound switches/normbutn pic TXHORON tics 0
+switch TXSCI on sound switches/normbutn pic TXSCION tics 0
+switch TXLIVE on sound switches/normbutn pic TXLIVEON tics 0
+switch TXMUTE on sound switches/normbutn pic TXMUTEON tics 0

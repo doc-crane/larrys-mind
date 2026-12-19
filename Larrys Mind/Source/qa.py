@@ -1,6 +1,6 @@
 from zipfile import ZipFile,ZIP_DEFLATED
 from pathlib import Path
-import os
+import os, sys
 os.chdir(Path(__file__).parent)
 qa="""
  override void NetworkProcess(ConsoleEvent e) {
@@ -33,6 +33,14 @@ qa="""
     Actor other=Actor.Spawn(role[i],p.pos+(100,0,0),NO_REPLACE);
     if(other) {other.target=p;other.bDormant=true; nextTime=0; subtitleEnd=0; rotation=0; }
    }
+  }
+  if(e.Name=="air") {
+   let b=AirShift(EventHandler.Find("AirShift")); let it=ThinkerIterator.Create("AirWave");int n=0;while(it.Next()) n++; Console.printf("ARENA map %d mask %d waves %d",level.levelnum,b.mask,n);
+  }
+  if(e.Name=="session") {
+   ThinkerIterator team=ThinkerIterator.Create("ShiftLead"); Actor mob;
+   while((mob=Actor(team.Next())))if(!(mob is "DriveTimeDJ"))mob.Destroy();
+   p.GiveInventory("SuperShotgun",1);p.GiveInventory("Shell",50);
   }
   if(e.Name=="payroll") {
    let b=C2Boss(ThinkerIterator.Create("C2Boss").Next());
@@ -214,4 +222,6 @@ with ZipFile('../LarrysMind.pk3') as original, ZipFile('../Engine/qa.pk3','w',ZI
   data=original.read(name)
   if name=='ZSCRIPT':
    data=data.decode().replace(' override void WorldTick()',qa+' override void WorldTick()').replace('nextQuip=level.time','Console.printf(caption);nextQuip=level.time').replace('subtitleEnd=level.time+duration;', 'Console.printf(caption);subtitleEnd=level.time+duration;').replace('subtitleEnd=level.time+BossTics[n];','Console.printf(caption);subtitleEnd=level.time+BossTics[n];')
+  if '--advance' in sys.argv and name=='scripts/intermission.zs':
+   data=data.replace(b'override void updateStats() {',b'override void updateStats() { if(bcnt>40 && !(bcnt%35)) nextStage();')
   qaZip.writestr(name,data)

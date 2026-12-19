@@ -12,6 +12,10 @@ Larry's Mind is a single-player retro shooter with nine campaign levels and a se
 | --- | --- |
 | ![The Shift Lead fires plasma across a desert canyon at sunset](Visiting%20Arizona.png) | ![The Foot Racer charges past the fountain in Center Court](Woodfield%20Mall.png) |
 
+## Current source build
+
+The source tree includes 23 campaign stages and four secret maps. Start a fresh level for the [O’Hare changes](Larrys%20Mind/Source/OHARE.md) and new encounters. The story continues after Regional in [Chapters 3 and 4](Larrys%20Mind/Source/AFTERHOURS.md) and [Chapter 5, Dead Air](Larrys%20Mind/Source/DEADAIR.md). The public download above follows the latest published release.
+
 ## Patch history
 
 - **1.0.10** — Added Chapter 2, Regional, with five campaign levels, a secret map, new weapons and bosses, and a limo chase through Busse Woods.

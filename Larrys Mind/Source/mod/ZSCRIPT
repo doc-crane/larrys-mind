@@ -11,6 +11,7 @@ version "4.10"
 #include "scripts/nightdrive.zs"
 #include "scripts/pierarcade.zs"
 #include "scripts/automation.zs"
+#include "scripts/deadair.zs"
 class MesaRanger : DoomPlayer {
  // An arcade burst must never fire Larry's shotgun on the way back.
  override bool CheckFrozen() {
@@ -153,7 +154,7 @@ class ShiftRadio : EventHandler {
    arrived=true;
    startTic=level.time;
    S_ChangeMusic(String.Format("LMRUN%d",level.levelnum));
-   if(level.levelnum>=11 && level.levelnum<=22) {
+   if(level.levelnum>=11 && level.levelnum<=27) {
     static const String hello[]={"EXACT CHANGE, ASSHOLE. THAT GATE COSTS MORE THAN YOUR CAR.",
      "I WAXED THIS FLOOR TWICE. YOU'RE EATING THE NEXT FUCKING GUY.",
      "NEXT STOP, THE LOOP. AND THE STOP AFTER THAT? THE LOOP.",
@@ -165,8 +166,13 @@ class ShiftRadio : EventHandler {
      "I CUT THE ENDING. YOU KEPT ASKING ME TO.",
      "DUDE. YOUR DRIVEWAY'S LIKE SIX MILES LONG.",
      "HEY, LARRY. YOU'RE LATE. AGAIN.",
-     "YOU OWE US ELEVEN GRAND IN LATE FEES. CASH OR CHECK?"};
-    static const int duration[]={125,153,123,122,108,98,162,119,113,121,96,125};
+     "YOU OWE US ELEVEN GRAND IN LATE FEES. CASH OR CHECK?",
+    "LARRY, ORDER 69. GRAB YOUR TICKET AND GET THE HELL OUT OF MY KITCHEN.",
+    "RETURN BOTH TAPES, ASSHOLE. THE LATE FEES ARE STARTING TO BREED.",
+    "YOU WANT AN ENCORE? TURN BOTH MIXERS ON, YOU CHEAP BASTARD.",
+    "YOU'RE LIVE ON 101.9. TELL CHICAGO WHY YOU QUIT.",
+    "THREE DATES, ONE WINNER. CHECK YOUR BAGGAGE FOR EMOTIONAL DAMAGE."};
+    static const int duration[]={125,153,123,122,108,98,162,119,113,121,96,125,162,133,134,163,154};
     int n=level.levelnum-11;
     hero.A_StartSound(String.Format("future/%d",level.levelnum),CHAN_7,0,1.,ATTN_NONE);
     caption=hello[n]; speaker=4; subtitleEnd=level.time+duration[n]; nextTime=subtitleEnd+42;
@@ -287,6 +293,7 @@ class ShiftRadio : EventHandler {
   String hint="";
   int age=level.time-startTic;
   if(level.levelnum==11 || level.levelnum==20) hint=NightHints.Get(players[0].mo,age,bossDown);
+  else if(level.levelnum>=23) hint=AirShift.Hint(players[0].mo);
   else if(level.levelnum>=17) hint=HomeHints.Get(players[0].mo,age,bossDown);
   else if(level.levelnum>=12) hint=CityHints.Get(players[0].mo,age,bossDown);
   else if(level.levelnum>=5) hint=C2Hints.Get(players[0].mo,age,bossDown);
@@ -1332,17 +1339,17 @@ class LMMenuDelegate : DoomMenuDelegate {
  }
 }
 class LMListMenu : ListMenu {
- // Two columns of episode cards. Draw and hit-test the same virtual rows.
- bool Picker() const {return mDesc && mDesc.mMenuName=='EpisodeMenu' && mDesc.mItems.Size()==19;}
- int Chapter(int i) const {return i<4 ? 0 : i<9 ? 1 : i<14 ? 2 : 3;}
- int Slot(int i) const {return i-(i<4 ? 0 : i<9 ? 4 : i<14 ? 9 : 14);}
- int Top(int i) const {return 54+112*(Chapter(i)/2)+15*Slot(i);}
- int Left(int i) const {return 28+218*(Chapter(i)%2);}
+ // Three columns of episode cards. Draw and hit-test the same virtual rows.
+ bool Picker() const {return mDesc && mDesc.mMenuName=='EpisodeMenu' && mDesc.mItems.Size()==23;}
+ int Chapter(int i) const {return i<4 ? 0 : i<9 ? 1 : i<14 ? 2 : i<19 ? 3 : 4;}
+ int Slot(int i) const {return i-(i<4 ? 0 : i<9 ? 4 : i<14 ? 9 : i<19 ? 14 : 19);}
+ int Top(int i) const {return 54+112*(Chapter(i)/3)+15*Slot(i);}
+ int Left(int i) const {return 14+218*(Chapter(i)%3)+(Chapter(i)>2 ? 109 : 0);}
  override bool MouseEvent(int type,int x,int y) {
   if(!Picker()) return Super.MouseEvent(type,x,y);
-  double s=min(Screen.GetWidth()/480.,Screen.GetHeight()/270.);
-  double u=(x-Screen.GetWidth()*.5)/s+240, v=(y-Screen.GetHeight()*.5)/s+135;
-  for(int i=0;i<19;i++) {
+  double s=min(Screen.GetWidth()/670.,Screen.GetHeight()/270.);
+  double u=(x-Screen.GetWidth()*.5)/s+335, v=(y-Screen.GetHeight()*.5)/s+135;
+  for(int i=0;i<23;i++) {
    if(u>=Left(i) && u<Left(i)+206 && v>=Top(i) && v<Top(i)+16) {
     mDesc.mSelectedItem=i;
     mDesc.mItems[i].MouseEvent(type,160,int(mDesc.mItems[i].GetY()+2));
@@ -1353,21 +1360,21 @@ class LMListMenu : ListMenu {
  }
  override bool MenuEvent(int key,bool fromcontroller) {
   if(Picker() && (key==MKEY_Left || key==MKEY_Right)) {
-   int i=max(0,mDesc.mSelectedItem), c=Chapter(i)^1;
-   mDesc.mSelectedItem=(c==0 ? 0 : c==1 ? 4 : c==2 ? 9 : 14)+min(Slot(i),c==0 ? 3 : 4);
+   int i=max(0,mDesc.mSelectedItem), c=(Chapter(i)+(key==MKEY_Right ? 1 : 4))%5;
+   mDesc.mSelectedItem=(c==0 ? 0 : c==1 ? 4 : c==2 ? 9 : c==3 ? 14 : 19)+min(Slot(i),c==0 || c==4 ? 3 : 4);
    MenuSound("menu/cursor");
    return true;
   }
   return Super.MenuEvent(key,fromcontroller);
  }
  void Chapters() {
-  static const String chapters[]={"01   THE NEW GUY","02   REGIONAL","03   CORPORATE","04   OFF THE CLOCK"};
-  double s=min(Screen.GetWidth()/480.,Screen.GetHeight()/270.);
-  double x=Screen.GetWidth()*.5-240*s,y=Screen.GetHeight()*.5-135*s;
+  static const String chapters[]={"01   THE NEW GUY","02   REGIONAL","03   CORPORATE","04   OFF THE CLOCK","05   DEAD AIR"};
+  double s=min(Screen.GetWidth()/670.,Screen.GetHeight()/270.);
+  double x=Screen.GetWidth()*.5-335*s,y=Screen.GetHeight()*.5-135*s;
   int white=Font.FindFontColor('LMWhite'),bone=Font.FindFontColor('LMBone');
   Screen.Dim(Color(0,0,0),.65,0,0,Screen.GetWidth(),Screen.GetHeight());
-  Screen.DrawText(BigFont,white,x+(240-BigFont.StringWidth("LEVEL SELECT")*.5)*s,y+7*s,"LEVEL SELECT",DTA_ScaleX,s,DTA_ScaleY,s);
-  for(int i=0;i<19;i++) {
+  Screen.DrawText(BigFont,white,x+(335-BigFont.StringWidth("LEVEL SELECT")*.5)*s,y+7*s,"LEVEL SELECT",DTA_ScaleX,s,DTA_ScaleY,s);
+  for(int i=0;i<23;i++) {
    int l=Left(i),t=Top(i);
    bool on=mDesc.mSelectedItem==i;
    if(Slot(i)==0) {

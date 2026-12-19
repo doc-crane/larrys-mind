@@ -11,8 +11,7 @@ from shapely import MultiPoint, Point, box, union_all
 from barrier_audit import read_map
 
 
-ENEMIES = {*range(12001, 12008), 12084, *range(12100, 12111), 12113,
-           12202, 12203, 12206, 12302, 12403}
+from encounters import ENEMIES
 
 
 def position(thing):
@@ -105,9 +104,9 @@ def check_map(path):
 if __name__ == '__main__':
     maps = Path(__file__).resolve().parent / 'mod' / 'maps'
     errors = []
-    for number in range(1, 23):
+    for number in range(1, 28):
         path = maps / f'MAP{number:02}.wad'
         errors.extend(f'{path.stem} {issue}' for issue in check_map(path))
     if errors:
         raise SystemExit('\n'.join(errors))
-    print('MAP01-22 passed spawn, pickup and gate checks.')
+    print('MAP01-27 passed spawn, pickup and gate checks.')

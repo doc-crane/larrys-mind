@@ -1,6 +1,6 @@
 LARRY'S MIND   /   WINDOWS x64
 Press a button at the title. NEW GAME starts the campaign after you pick
-a difficulty. LEVEL SELECT offers 19 starts across four chapters.
+a difficulty. LEVEL SELECT offers 23 starts across five chapters.
 01   Visiting Arizona
 02   Elk Grove Village, IL
 03   Woodfield Mall, 1998
@@ -28,8 +28,19 @@ CHAPTER 4   OFF THE CLOCK
 20   Arlington Heights
 21   One More Song
 
-Chapters connect automatically. Each chapter starts fresh. Try the copier
-at the Mart and the arcade at Gutterball to find two more secret levels.
+CHAPTER 5   DEAD AIR
+23   Midnight Grill
+24   Video Hell
+25   The Empty Bottle
+26   Dead Air
+
+Chapters connect automatically. Each chapter starts fresh. Try the service
+lift in Rosemont, the copier at the Mart, the arcade at Gutterball and the
+east stockroom wall in Video Hell for hidden levels.
+
+At O'Hare go through the middle security arch. Take the yellow pass from
+the C17 podium. On the ramp follow the yellow stripe to Baggage Makeup.
+Take the red pass from the manager and use the exit by the white car.
 
 Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
 Keep the entire folder together. Everything needed to play is included.

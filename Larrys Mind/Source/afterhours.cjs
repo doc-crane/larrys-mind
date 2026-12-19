@@ -8,12 +8,12 @@ const dest=(k,name)=>'indexed/'+k+'/'+name+'.png'
 const cards=[["Lower Wacker","Under the city"],["Merchandise Mart","Freight entrance"],["Last Train","The Loop"],["Navy Pier","After dark"],["Corporate","Line one"],["Please Hold","Secret exchange"],["After the Bell","Elk Grove High"],["Gutterball","Lane thirteen"],["The Last Drive-In","Feature presentation"],["Arlington Heights","The long way home"],["One More Song","Off the clock"],["Channel 3","Secret tape"]]
 const gfx=(n,img)=>img.png().toFile(dest('graphics',n))
 const canvas=(w,h)=>{const c=createCanvas(w,h);return c.getContext('2d')}
-function title(n){
+function title(n,card=cards[n-11]){
  const g=canvas(960,540)
- const [name,where]=cards[n-11]
+ const [name,where]=card
  g.fillStyle='#0c0c19';g.fillRect(0,0,960,54);g.fillRect(0,484,960,56)
  g.textAlign='center';g.textBaseline='middle';g.font='bold 25px Arial'
- g.fillStyle='#faba51';g.fillText(('CHAPTER  '+(n<17?3:4)+'      /      '+n+'      /      '+where).toUpperCase(),480,28)
+ g.fillStyle='#faba51';g.fillText(('CHAPTER  '+(n<17?3:n<23?4:5)+'      /      '+n+'      /      '+where).toUpperCase(),480,28)
  g.font='bold 23px Arial'; g.fillText(n===11||n===20?'DRIVE   /   FOLLOW THE LIGHTS':'LARRY\'S MIND',172,512,324)
  g.fillStyle='#fff3c4';g.fillText('[ E ]  SKIP',858,512)
  g.font='56px Impact'; g.strokeStyle='#0a0500';g.lineWidth=11;g.lineJoin='round';g.strokeText(name.toUpperCase(),480,100);g.fillText(name.toUpperCase(),480,100)
@@ -97,4 +97,5 @@ async function run(){
  await gfx('LMPIER',sharp(source(9)).resize(1512,504))
  await gateway()
 }
-run().catch(e=>{console.error(e);process.exitCode=1})
+module.exports={title,gfx,canvas,dest}
+if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1})

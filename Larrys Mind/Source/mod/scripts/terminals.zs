@@ -27,6 +27,9 @@ class JetEngine : Hazard {
    if(!a || a.health<=0) continue;
    double dx=pos.x-a.pos.x, dy=a.pos.y-pos.y;
    if(dx<0 || dx>Reach || abs(dy)>Half+a.radius || a.pos.z>pos.z+96) continue;
+   // At C17 the blast volume overlaps the bottom of the stairs, even
+   // with the yellow door shut. Only the marked outdoor apron is live.
+   if(!a.CurSector.CountTags() || a.CurSector.GetTag(0)!=80 || !CheckSight(a,SF_IGNOREVISIBILITY)) continue;
    double k=1-dx/Reach;
    Hit(self,a,int(2+4*k),'JetBlast',0);
    a.vel.x-=(a.player ? 4.0 : 2.5)*(.4+k);

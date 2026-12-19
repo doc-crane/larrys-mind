@@ -1,0 +1,125 @@
+// Dead Air. Keep the switches on the map so they survive an ordinary save.
+class AirSwitch : Actor {
+ Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY RenderStyle "None"; }
+ override void Activate(Actor activator) {
+  let show=AirShift(EventHandler.Find("AirShift"));
+  if(show) show.Press(args[0]);
+ }
+ States { Spawn: TNT1 A -1; Stop; }
+}
+
+class AirShift : EventHandler {
+ int mask;
+ bool done;
+ void Open(int tag) {
+  level.ExecuteSpecial(11,players[0].mo,null,false,tag,32,0);
+ }
+ void Press(int index) {
+  int bit=1<<index;
+  if(mask & bit) return;
+  mask|=bit;
+  let hero=players[0].mo;
+  if(level.levelnum==26) {
+   if(index==0) Open(70);
+   // Either side booth can take the DJ's second speaker out of the mix.
+  } else if(mask==3) {
+   done=true;
+   Open(70);
+  }
+  hero.A_StartSound(done || level.levelnum==26 ? "lm/bell" : "lm/coin",CHAN_AUTO,0,.86,ATTN_NONE);
+ }
+ static ui String Hint(Actor hero) {
+  let show=AirShift(EventHandler.Find("AirShift"));
+  if(!show || !hero) return "";
+  int n=level.levelnum;
+  double x=hero.pos.x/128.,y=-hero.pos.y/128.;
+  if(n==23) {
+   if(y>17) return "MIDNIGHT GRILL   /   ENTER EITHER SIDE OF THE NEON";
+   if(!hero.FindInventory("BlueCard")) return "ORDER 69   /   BLUE TICKET IN THE CENTER AISLE";
+   if(y>10) return "E ON BLUE KITCHEN DOOR   /   BETWEEN THE MENUS";
+   if(y>6) return "THROUGH EITHER SIDE OF THE GRILL   /   NORTH";
+   return "E AT EXIT   /   BACK ALLEY BETWEEN THE LIGHTS";
+  }
+  if(n==24) {
+   if(show.done) return y>4 ? "BOTH TAPES IN   /   NORTH THROUGH THE CENTER SHUTTER" : "E AT EXIT   /   OR TRY THE EAST WALL FOR A SECRET TAPE";
+   if(y>15) return "VIDEO HELL   /   ENTER EITHER SIDE OF THE SIGN";
+   if(show.mask==1) return "1 OF 2   /   E AT THE BLUE SCI-FI RETURN ON THE RIGHT";
+   if(show.mask==2) return "1 OF 2   /   E AT THE RED HORROR RETURN ON THE LEFT";
+   return "E AT BOTH NORTH RETURNS   /   RED LEFT   BLUE RIGHT";
+  }
+  if(n==25) {
+   if(show.done) return "SHOWTIME   /   EXIT BEHIND CENTER STAGE";
+   if(y>11) return "THROUGH THE BAR   /   TAKE THE SIDE AISLES TO THE STAGE";
+   if(show.mask==1) return "LEFT MIXER LIVE   /   E AT THE RIGHT MIXER";
+   if(show.mask==2) return "RIGHT MIXER LIVE   /   E AT THE LEFT MIXER";
+   return "FOLLOW GOLD   /   E AT BOTH ENDS OF THE STAGE";
+  }
+  if(n==26) {
+   if(show.done) return "OFF THE AIR   /   USE EXIT BEHIND CENTER STAGE";
+   if(y>16) return "GET INTO WLM   /   BOTH SIDE LOBBIES ARE OPEN";
+   if(!(show.mask&1)) return "E ON THE RED ON AIR SWITCH   /   CENTER OF NORTH WALL";
+   if(y>10) return "STUDIO OPEN   /   GO IN BESIDE THE SWITCH";
+   return show.mask&2 ? "MONO   /   FINISH THE DJ AND HEAD NORTH" : "KILL THE DJ   /   E AT EITHER SIDE WALL CUTS HIS SPREAD";
+  }
+  return y>9 ? "PICK YOUR DATE   /   E AT ANY NUMBERED DOOR" : "TAKE THE GOLD   /   EXIT STRAIGHT AHEAD UP THE STEPS";
+ }
+}
+
+class AirWave : Actor {
+ Default {
+  Projectile; Speed 16; Radius 7; Height 8; Damage 3;
+  Scale .34; RenderStyle "Add"; DeathSound "c2/glass";
+  Obituary "%o got a shout-out on WLM.";
+ }
+ States {
+  Spawn: TXFX AB 3 Bright; Loop;
+  Death: TXFX C 4 Bright; Stop;
+ }
+}
+
+class DriveTimeDJ : C2Boss {
+ bool spoke;
+ Default {
+  Health 1150; Speed 9; Radius 30; Height 96; Scale .58; Mass 900;
+  PainChance 28; Tag "Drive Time Dick"; Obituary "%o called the request line.";
+ }
+ override void Die(Actor source, Actor inflictor, int flags, Name cause) {
+  let show=AirShift(EventHandler.Find("AirShift"));
+  if(show && !show.done) {
+   show.done=true; show.Open(71);
+   players[0].mo.A_StartSound("lm/bell",CHAN_AUTO,0,1.,ATTN_NONE);
+  }
+  Super.Die(source,inflictor,flags,cause);
+ }
+ States {
+  Spawn: TXDJ A 5 ArrivalLook; Loop;
+  See: TXDJ BBACCA 3 RangeFight(155,370,.75,.5,.42,48,67,1100); Loop;
+  Melee:
+  Missile:
+   TXDJ D 18 Bright {
+    A_FaceTarget();
+    if(!spoke) {
+     Say("future/host","DON'T TOUCH THAT FUCKING DIAL!",75,10);
+     spoke=true;
+    }
+    A_StartSound("c2/taser",CHAN_BODY,0,.75,ATTN_NORM,.62);
+   }
+   TXDJ E 9 Bright {
+    if(target && target.health>0 && CheckSight(target)) {
+     let show=AirShift(EventHandler.Find("AirShift"));
+     if(!show || !(show.mask&2)) {
+      A_SpawnProjectile("AirWave",48,0,-13);
+      A_SpawnProjectile("AirWave",48,0,13);
+     }
+     A_SpawnProjectile("AirWave",48);
+    }
+   }
+   TXDJ A 11; Goto See;
+  Pain: TXDJ F 5; Goto See;
+  Death:
+  XDeath:
+   TXDJ F 5 A_Scream;
+   TXDJ G 7 A_NoBlocking;
+   TXDJ H -1; Stop;
+ }
+}
