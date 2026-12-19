@@ -56,7 +56,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     for x in (-683,-481):slab(x,244,x+24,275,0,0)
     out(-665,108,-498,203,4,wood,wood,165,108,special=1024)
     obj(-570,144,2013);obj(-537,161,2008)
-    obj(0,0,1,90);obj(-48,-52,2011);obj(88,153,2049);obj(-83,162,2015)
+    obj(0,0,1,90);obj(-48,-52,2011);obj(88,153,2008);obj(-83,162,2015)
     wine(-62,472,268);foe(110,709,273);foe(-449,407,330);smoker(520,445,180)
     # Return from the boardwalk to an opened maintenance bay on Higgins.
     slab(563,522,730,690,0,130,168)
@@ -81,7 +81,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     for x in [-74,74]:
         for y in [1135,1240,1340]:out(x-6,y-6,x+6,y+6,42,wood,wood)
     for x,y,k in [(-330,1010,2),(213,1052,1),(-389,1241,1),(411,1416,2),(-337,1797,2),(346,1806,1),(-190,1866,1),(198,1860,2)]:tree(x,y,k)
-    obj(0,1562,5);obj(0,1189,82);obj(-186,1428,2049);obj(201,1462,2012)
+    obj(0,1562,5);obj(0,1189,82);obj(-186,1428,2049);obj(201,1462,2011)
     smoker(-226,1612,300);runner(180,1431,225);wine(-299,1259,335);foe(308,1645,235)
     # Blue gate spans the full road. Dock truss and covered freight hall.
     slab(878,292,1380,522,0,128,150)
@@ -108,9 +108,9 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     out(1575,829,1735,845,0,road,brick,200,170)
     slab(1575,845,1735,959,0,128,154)
     slab(1575,924,1735,959,0,0);sign(1575,924,1735,924,'ILDOCK')
-    obj(1650,886,2049);obj(1614,904,2048)
+    obj(1650,886,2018);obj(1614,904,2008)
     obj(1582,410,2048);obj(1634,403,2008);obj(2109,98,2008);obj(1752,748,2012)
-    obj(2263,603,2018);obj(2234,537,2012);obj(2045,444,2008)
+    obj(2263,603,2012);obj(2234,537,2011);obj(2045,444,2008)
     for x,y in [(1630,333),(1902,593),(2074,53)]:obj(x,y,2035)
     wine(1707,424,180);foe(1520,568,210);runner(1857,142,135);smoker(2038,414,183)
     wine(2232,842,225);obj(2176,180,12004,150,True,True);foe(1936,812,240,True)
@@ -139,11 +139,11 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     layer(box(2820,1876,2884,1896),0,144,240,'ILPLANK','RMDECK','ILBRICK')
     out(2820,1896,2884,1912,c=0)
     sign(2820,1896,2884,1896,'LMSW1',(11,66,16))
-    foe(2100,1040,270);foe(2180,1060,250)
-    smoker(1760,1310,300);foe(1820,1300,290)
+    foe(2100,1040,270);foe(2180,1060,250,True)
+    smoker(1760,1280,300);foe(1820,1300,290,True)
     wine(2420,1500,230);runner(2300,1510,210)
-    foe(2000,1700,250);foe(2780,1300,200);foe(1560,1760,330)
-    smoker(2850,1740,270);foe(2780,1650,300);foe(2920,1820,250)
+    foe(2000,1700,250);foe(2780,1300,200);foe(1560,1760,330,True)
+    smoker(2850,1740,270);foe(2800,1650,300,True);foe(2920,1820,250)
     obj(2160,1500,12004,200,True,True);obj(1700,1500,12004,330,True,True);foe(2600,1760,240,True)
     obj(1440,1160,2049);obj(1440,1820,2012);obj(2700,1150,2008);obj(2950,1640,2011);obj(2940,1840,2018);obj(2060,1160,2008)
     # One cargo box against the north fence hides the gold room.
@@ -222,6 +222,6 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     for x in [454,672,889,1102]:
         out(x-22,164,x+22,212,27,'WFGREEN',brick)
         obj(x,187,12035)
-    obj(776,-455,2013);obj(837,-455,2049)
+    obj(776,-455,2023);obj(837,-455,2008)
     wine(666,-220,55)
     obj(1079,-179,12004,180,True,True)
