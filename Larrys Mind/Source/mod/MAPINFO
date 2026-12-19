@@ -105,6 +105,7 @@ map MAP08 "Busse Woods, Company Picnic" {
 }
 map MAP09 "Regional Office, Schaumburg" {
  levelnum = 9
+ sky1 = "ILSKY", 0
  music = "LMTEMPO"
  next = EndSequence, "LMEnding2"
  par = 330
@@ -113,6 +114,7 @@ map MAP09 "Regional Office, Schaumburg" {
 }
 map MAP10 "Inside Larry's Mind" {
  levelnum = 10
+ sky1 = "RFSKY", 0
  music = "LMTEMPO"
  next = "MAP07"
  par = 210
