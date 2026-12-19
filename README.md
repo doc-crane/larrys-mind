@@ -30,6 +30,8 @@ Every level opens with the white Ford Tempo rolling up to wherever you're headed
 
 ![The Ford Tempo pulling up to Elk Grove Village](Ford%20Tempo.png)
 
+Between levels you get a shift report (kills, items, secrets and your time against par, plus a performance review), then the Tempo drives the road map to the next stop. Any key skips ahead.
+
 It starts easy and gets meaner every map. You pick up one new gun per level, the crowds get bigger, and the Superintendent gets tougher each time you see him.
 
 **01 · Visiting Arizona.** Get the yellow key in the mine, then head down the slot canyon to the Pump Station and throw the switch to open the yard. Take the red card off the Superintendent and the exit drops you straight into Illinois.

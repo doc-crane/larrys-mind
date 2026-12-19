@@ -45,6 +45,7 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED) as pk:
         if file.parent.name=="sprites":data=sprite(data,file.stem)
         key=file.relative_to(P).as_posix()
         if not (key in ('MAPINFO','ZSCRIPT','GAMEINFO','SNDINFO','MENUDEF','TEXTCOLO','ANIMDEFS') or
+                (key.startswith('zscript/') and key.endswith('.zs')) or
                 (key.startswith('fonts/') and (key.endswith('.png') or key.endswith('/font.inf'))) or (key.startswith('maps/') and key.endswith('.wad')) or
                 (key.startswith('music/') and key.endswith('.mid')) or (key.startswith('sounds/') and key.endswith('.ogg')) or (key.startswith(('textures/','graphics/','sprites/','flats/')) and key.endswith('.png'))):
             raise ValueError('Unexpected game asset '+key)
