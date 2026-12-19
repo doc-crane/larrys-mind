@@ -1257,6 +1257,7 @@ class LMMenuDelegate : DoomMenuDelegate {
   if (!desc.mCenterText || desc.mSelectedItem<0) return false;
   let item=ListMenuItemTextItem(desc.mItems[desc.mSelectedItem]);
   if (!item) return false;
+  if (desc.mMenuName=="MainMenu" || desc.mMenuName=="EpisodeMenu" || desc.mMenuName=="SkillMenu") return true;
   TextureID drop=TexMan.CheckForTexture("LMDROP",TexMan.Type_Any);
   double half=PickFont(item.mFont).StringWidth(StringTable.Localize(item.mText))/2.0;
   double cx=Screen.GetWidth()/2.0+(item.GetX()-160)*CleanXfac, cy=Screen.GetHeight()/2.0+(item.GetY()+3-100)*CleanYfac;
@@ -1279,11 +1280,18 @@ class LMListMenu : ListMenu {
   }
   if (bottom>top) {
    double cx=Screen.GetWidth()/2.0, cy=Screen.GetHeight()/2.0;
-   int x0=int(cx+(-half-30)*CleanXfac), x1=int(cx+(half+30)*CleanXfac);
+   int x0=int(cx+(-half-35)*CleanXfac), x1=int(cx+(half+35)*CleanXfac);
    int y0=int(cy+(top-108)*CleanYfac), y1=int(cy+(bottom-96)*CleanYfac);
-   Screen.Dim(Color(0,0,0),0.72,x0,y0,x1-x0,y1-y0);
-   Screen.Clear(x0,y0,x1,y0+CleanYfac,Color(255,120,116,110));
-   Screen.Clear(x0,y1-CleanYfac,x1,y1,Color(255,40,38,36));
+   // Keep the art behind the engine's live labels and extend it for long lists.
+   int pad=5*CleanYfac;
+   Screen.DrawTexture(TexMan.CheckForTexture("LMFRAME",TexMan.Type_Any),false,x0,y0-pad,
+    DTA_DestWidth,x1-x0,DTA_DestHeight,y1-y0+2*pad);
+   if (mDesc.mSelectedItem>=0 && mDesc.mSelectedItem<mDesc.mItems.Size()) {
+    let current=mDesc.mItems[mDesc.mSelectedItem];
+    int rowY=int(cy+(current.GetY()-102)*CleanYfac);
+    Screen.DrawTexture(TexMan.CheckForTexture("LMSEL",TexMan.Type_Any),false,x0+8*CleanXfac,rowY,
+     DTA_DestWidth,x1-x0-16*CleanXfac,DTA_DestHeight,mDesc.mLinespacing*CleanYfac);
+   }
   }
   String title;
   if (mDesc.mMenuName=='EpisodeMenu') title="LEVEL SELECT";

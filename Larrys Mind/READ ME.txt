@@ -1,5 +1,5 @@
 LARRY'S MIND   /   WINDOWS x64
-CHAPTER 1    Press Esc, then LEVEL SELECT to start on any map.
+CHAPTER 1    The game opens on the title screen. Press Esc, then LEVEL SELECT.
 01   Visiting Arizona
 02   Elk Grove Village, IL
 03   Woodfield Mall, 1998
