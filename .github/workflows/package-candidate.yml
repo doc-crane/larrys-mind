@@ -1,18 +1,20 @@
-name: Package Larry's Mind v1.0.5 (one-time)
+name: Publish verified Larry's Mind v1.0.5 (one-time)
 on:
   push:
     branches: [chatgpt/release-v1.0.5]
 permissions:
-  contents: read
+  contents: write
 jobs:
   package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: c892db4073b3d6459e5545a4f3410d177863509d
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: pip install shapely==2.1.2 numpy pillow
+      - run: pip install shapely==2.1.2 numpy==2.5.5 pillow==13.0.0
       - name: Build and audit
         run: |
           cd "Larrys Mind/Source"
@@ -48,9 +50,55 @@ jobs:
           PY
           cp 'Larrys Mind/LarrysMind.pk3' .build/LarrysMind.pk3
           sha256sum .build/LarrysMind-Windows.zip .build/LarrysMind.pk3
+      - name: Verify the game data exactly matches the tested PK3
+        run: echo '1bc2c2d2688fee9651196333957e3b890c3fa31e0fd6d3482ad4671896c528b0  .build/LarrysMind.pk3' | sha256sum -c -
       - uses: actions/upload-artifact@v4
         with:
           name: LarrysMind-v1.0.5-candidate
           path: |
             .build/LarrysMind-Windows.zip
             .build/LarrysMind.pk3
+      - name: Publish after verifying both release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: c892db4073b3d6459e5545a4f3410d177863509d
+          GH_REPO: doc-crane/larrys-mind
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/git/ref/heads/main --jq .object.sha)" = "$TARGET"
+          test "$(gh api repos/$GH_REPO/releases/latest --jq .tag_name)" = v1.0.4
+          test "$(gh api 'repos/doc-crane/larrys-mind/releases?per_page=100' --jq '[.[]|select(.tag_name=="v1.0.5")]|length')" = 0
+          cat > .build/notes.md <<'EOF'
+          Combat and environment update: tactical ranged and midrange enemies, staggered encounter layouts across all four maps, rebalanced weapon, ammunition, health and power-up placements, and improved retro signage and surfaces.
+
+          [**Download for Windows x64**](https://github.com/doc-crane/larrys-mind/releases/download/v1.0.5/LarrysMind-Windows.zip)
+
+          Extract the entire ZIP and double-click **PLAY LARRYS MIND.cmd**. Existing automatic-launcher users can start the game to update. Start a fresh level rather than reusing a save from a changed map.
+          EOF
+          gh release create v1.0.5 .build/LarrysMind-Windows.zip .build/LarrysMind.pk3 --draft --target "$TARGET" --title "Larry's Mind v1.0.5" --notes-file .build/notes.md
+          release_id="$(gh api 'repos/doc-crane/larrys-mind/releases?per_page=100' --jq '.[] | select(.tag_name=="v1.0.5" and .draft==true) | .id')"
+          test -n "$release_id"
+          for attempt in {1..8}; do
+            gh api "repos/$GH_REPO/releases/$release_id" > .build/draft.json
+            if python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          draft=json.load(open('.build/draft.json'))
+          assert draft['draft']
+          expected={name:(p.stat().st_size,'sha256:'+hashlib.sha256(p.read_bytes()).hexdigest()) for name in ('LarrysMind-Windows.zip','LarrysMind.pk3') for p in [Path('.build')/name]}
+          assert {a['name']:(a['size'],a['digest']) for a in draft['assets']}==expected
+          PY
+            then
+              gh api "repos/$GH_REPO/releases/$release_id" --method PATCH -F draft=false -f make_latest=true > .build/published.json
+              python - <<'PY'
+          import json
+          r=json.load(open('.build/published.json'))
+          assert not r['draft'] and r['tag_name']=='v1.0.5'
+          print(r['html_url'])
+          PY
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Release draft retained because asset hash checks failed" >&2
+          exit 1
