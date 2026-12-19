@@ -1,6 +1,8 @@
 version "4.10"
 #include "scripts/tempo.zs"
 #include "scripts/intermission.zs"
+#include "scripts/chapter2.zs"
+#include "scripts/c2hints.zs"
 class MesaRanger : DoomPlayer {
  Default {
   Player.StartItem "Shotgun";
@@ -88,6 +90,7 @@ class ShiftRadio : EventHandler {
   if(level.time>=nextQuip) pendingQuip=true;
  }
  int nextTime, lineNo, subtitleEnd, smokeLine, raceLine, speaker, rotation, wineLine, vibeLine;
+ int c2Line[5];
  String caption;
  bool bossDown;
  bool arrived;
@@ -143,12 +146,13 @@ class ShiftRadio : EventHandler {
   int chosen=-1, best=5;
   while ((who=ShiftLead(iter.Next()))) {
    if (who.health<=0 || !who.target || who.Distance2D(hero)>850 || !who.CheckSight(hero)) continue;
-   int kind=(who is "VibeGirl") ? 4 : ((who is "WineLady") ? 0 : ((who is "SmokeDude") ? 1 : ((who is "FootRacer") ? 2 : 3)));
-   int rank=(kind+5-rotation)%5;
+   if(who is "Gull" || who is "C2Boss") continue;
+   int kind=(who is "C2Foe") ? C2Foe(who).Speaker() : ((who is "VibeGirl") ? 4 : ((who is "WineLady") ? 0 : ((who is "SmokeDude") ? 1 : ((who is "FootRacer") ? 2 : 3))));
+   int rank=(kind+10-rotation)%10;
    if(rank<best) {chosen=kind;best=rank;}
   }
   if(chosen<0) return;
-  isRanger=false; speaker=chosen; rotation=(chosen+1)%5;
+  isRanger=false; speaker=chosen; rotation=(chosen+1)%10;
   String clip;
   int duration=77;
   if(chosen==0) {
@@ -175,6 +179,11 @@ class ShiftRadio : EventHandler {
    }
    clip=String.Format("mesa/cast%d",raceLine+3);
    raceLine=(raceLine+1)%3;
+  } else if(chosen>=5) {
+   int n=(chosen-5)*3+c2Line[chosen-5];
+   caption=C2Lines.Caption[n]; duration=C2Lines.Tics[n];
+   clip=String.Format("c2/line%d",n);
+   c2Line[chosen-5]=(c2Line[chosen-5]+1)%3;
   } else if(chosen==4) {
    switch(vibeLine) {
     case 0: caption="WHAT'S UP THOUGH"; duration=63; break;
@@ -198,7 +207,7 @@ class ShiftRadio : EventHandler {
   nextTime=subtitleEnd+52;
  }
  override void WorldThingDied(WorldEvent e) {
-  if(e.Thing is "Superintendent" || e.Thing is "FinaleBoss") {bossDown=true;}
+  if(e.Thing is "Superintendent" || e.Thing is "FinaleBoss" || e.Thing is "C2Boss" || e.Thing is "JoeDHead") {bossDown=true;}
  }
  // The Superintendent's finale lines (bossvoice.py). They cut in over the crowd.
  static const String BossCaption[]={"YOU'RE LATE. PUNCH IN.","ALL HANDS ON DECK!","I CAN SEE THE WHOLE FLOOR FROM UP HERE!","THAT'S IT. YOU'RE FIRED!","THIS... ISN'T... EFFICIENT..."};
@@ -217,11 +226,12 @@ class ShiftRadio : EventHandler {
   Font f=SmallFont;
   String label="";
   if (level.time<subtitleEnd) label=caption;
-  if (label!="") Screen.DrawText(f,isRanger ? Font.CR_LIGHTBLUE : (speaker==0 ? Font.CR_CREAM : (speaker==1 ? Font.CR_GREEN : (speaker==2 ? Font.CR_ORANGE : (speaker==4 ? Font.CR_CYAN : Font.CR_GOLD)))),240-f.StringWidth(label)/2,193,label,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
+  if (label!="") Screen.DrawText(f,isRanger ? Font.CR_LIGHTBLUE : (speaker==0 ? Font.CR_CREAM : (speaker==1 ? Font.CR_GREEN : (speaker==2 ? Font.CR_ORANGE : (speaker==4 ? Font.CR_CYAN : C2Lines.Color(speaker))))),240-f.StringWidth(label)/2,193,label,DTA_VirtualWidth,480,DTA_VirtualHeight,270);
   if (!players[0].mo) return;
   String hint="";
   int age=level.time-startTic;
-  if(level.levelnum==4) {
+  if(level.levelnum>=5) hint=C2Hints.Get(players[0].mo,age,bossDown);
+  else if(level.levelnum==4) {
    if(age<96) hint="04   /   ROTARY FEST     JUNE 15, 2002";
    else if(bossDown) hint="CLOCK OUT   /   EXIT BOOTH BEHIND THE GIANT WHEEL";
    else if(players[0].mo.pos.y>3720) hint=players[0].mo.pos.y<3960 ? "THE GIANT WHEEL   /   BACK LOT" : "TAKE DOWN THE SUPERINTENDENT";
@@ -1287,7 +1297,10 @@ class LMListMenu : ListMenu {
 // Gold rooms. Every map hides one behind a panel with gold seams in it.
 class CoinDancer : Actor {
  Default { +SOLID +NOBLOOD +DONTTHRUST +NOTAUTOAIMED Radius 13; Height 60; Scale 0.345; }
+ // Jeff: they jump up and down while they throw. A little hop on the beat.
+ void Hop() { if(pos.z<=floorz+0.5) vel.z=frandom(4.2,5.4); }
  void Toss() {
+  Hop();
   if(random(0,3)==0) return;
   int n=random(1,3);
   for(int i=0;i<n;i++)
@@ -1299,7 +1312,7 @@ class CoinDancer : Actor {
  Dance:
   LMDA A 7 Toss();
   LMDA B 7;
-  LMDA C 7;
+  LMDA C 7 Hop();
   LMDA D 7 Toss();
   Loop;
  }
@@ -1311,7 +1324,7 @@ class CoinDancerB : CoinDancer {
  Dance:
   LMDB A 7 Toss();
   LMDB B 7;
-  LMDB C 7;
+  LMDB C 7 Hop();
   LMDB D 7 Toss();
   Loop;
  }
@@ -1323,7 +1336,7 @@ class CoinDancerC : CoinDancer {
  Dance:
   LMDC A 7 Toss();
   LMDC B 7;
-  LMDC C 7;
+  LMDC C 7 Hop();
   LMDC D 7 Toss();
   Loop;
  }

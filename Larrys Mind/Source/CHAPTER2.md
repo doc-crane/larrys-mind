@@ -43,7 +43,7 @@ never touching a 0-height background sector). Each map has its own tag space.
 | 12103 | Gull | Flyer, swoops and pecks. 30 HP. O'Hare apron, Busse Lake. |
 | 12104 | Wench | Lobs turkey legs in an arc. 80 HP. Medieval Times. |
 | 12105 | Falcon | Gull's castle twin (falconry show). 30 HP. |
-| 12106 | Knight | Heavy, mace, shield blocks shots from the front (Hell Knight). 260 HP. |
+| 12106 | CastleKnight | Heavy, mace, shield blocks shots from the front (Hell Knight). 260 HP. |
 | 12107 | DistrictManager | Red-key holder on MAP05/06/08; first arg = round 1, 2 or 3. Drops the red key. |
 | 12108 | RedKnight | MAP07 mounted champion. Drops the red key. |
 | 12109 | Regional | MAP09 final boss, 3 phases (desk, window/roof, helicopter door). |
