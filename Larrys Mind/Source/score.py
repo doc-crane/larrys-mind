@@ -540,3 +540,47 @@ higgins_after_dark()
 closing_time()
 last_ride()
 chapter_two()
+
+
+def after_hours():
+    # Title, tempo, lead/backing/bass instruments, tonic, minor-mode
+    # progression, rhythmic hook, percussion pattern. One theme per stop.
+    tunes = [
+        ('Wacker at 3 AM',148,30,81,38,38,[0,0,1,7], '0 0 . 12 . 7 0 - 0 . 3 - 1 . 0 .',0),
+        ('Marked Down',108,11,4,36,41,[0,5,10,7], '3 - . 7 12 . 10 - . 7 . 3 5 - - .',1),
+        ('Last Transfer',164,56,27,33,36,[0,3,5,1], '0 . 0 7 . 3 - . 0 . 0 7 . 5 - .',2),
+        ('Pier Pressure',128,17,12,35,40,[0,8,3,10], '12 - 7 . 8 - 7 . 5 7 10 . 7 - - .',1),
+        ('Your Call Is Important',117,61,48,38,37,[0,1,0,8], '7 - 7 - . . 8 . 7 - 7 - . . 3 .',0),
+        ('Xerox Limbo',92,98,7,39,43,[0,0,5,3], '7 . 5 . 3 2 . . 0 - - . 1 . 2 .',3),
+        ('The Alumni Fund',137,29,18,34,38,[0,10,8,5], '0 - 7 12 . 10 - . 7 - . 5 3 5 7 .',2),
+        ('Lane Thirteen',118,66,26,36,40,[0,0,5,10], '. 3 5 . 6 7 - . 10 . 7 5 . 3 - .',1),
+        ('Intermission in Hell',102,54,49,43,36,[0,6,1,8], '0 - - 1 . 7 - - 6 - 3 - 1 - - .',3),
+        ('The Long Cut',158,29,62,38,41,[0,5,3,10], '0 12 0 . 7 . 5 . 0 12 0 . 3 5 7 .',0),
+        ('Covering Sunday',84,4,89,32,38,[0,8,3,5], '12 - . 10 7 - - . 3 - 5 - 2 - - .',3),
+        ('Tracking',134,80,10,39,37,[0,3,8,7], '0 3 7 12 15 . 10 . 0 3 7 12 14 . 12 .',1),
+        ('Quarter Eater',170,80,81,38,40,[0,8,10,3], '0 0 12 . 7 10 . 12 0 0 15 . 14 12 7 .',2)
+    ]
+    for i,(title,bpm,lead,pad,low,key,changes,riff,style) in enumerate(tunes,11):
+        song(title,bpm,[(lead,91,55),(pad,68,82),(low,104,65),(80 if i==23 else 11,66,36),(48,58,100)])
+        for bar in range(32):
+            block,b=divmod(bar,8)
+            t=16*bar
+            r=key+changes[(b+(1 if block==2 else 0))%4]
+            sparse=block==2 and b<4
+            if bar%8==0:crash(t)
+            if not sparse:
+                drums(t,1,kick=('x..x..x.x.x...x.','x.....x..x...x..','x.x...x.x..x..x.','xx......x.x.....')[style],
+                      snare='....x.......x...' if style!=3 else '........x.......',
+                      hat='x.x.x.x.x.x.x.x.' if style!=1 else 'x..xx..xx..xx..x',open_hat='......x.......x.' if b%2 else '')
+            else: note(9,t,36,1,93)
+            if b==7:fill(t)
+            seq(2,t,('0 0 . 0 7 0 . 0 0 . 12 0 7 . 0 .','0 - . 12 . 7 0 . . 3 - . 5 7 . 12','0 . 7 . 0 7 12 . 0 . 7 . 0 7 12 .','0 - - . . 12 . . 0 - - . 7 - . .')[style],r,97)
+            seq(1,t,'0 - - - . . 0 . . . 0 - . . 0 .' if style!=3 else '0 - - - - - - - - - - - - - - -',r+12,72,chord=(0,3,7))
+            if block==1 or block==3:
+                note(4,t,r+19,15,62)
+                seq(3,t,'. . . . 3 . 7 . 12 - . . 10 . 7 .',r+24,70)
+            phrase=riff if b%4!=3 else '7 . 10 . 7 5 3 . 0 - - - . . . .'
+            seq(0,t,phrase,r+(12 if sparse else 24),83 if sparse else 99)
+        finish('LMPIERST' if i==23 else 'LMRUN%d'%i,32*16)
+
+after_hours()

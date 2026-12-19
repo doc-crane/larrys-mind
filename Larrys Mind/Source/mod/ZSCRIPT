@@ -6,7 +6,24 @@ version "4.10"
 #include "scripts/castlebusse.zs"
 #include "scripts/terminals.zs"
 #include "scripts/routes.zs"
+#include "scripts/city.zs"
+#include "scripts/home.zs"
+#include "scripts/nightdrive.zs"
+#include "scripts/pierarcade.zs"
+#include "scripts/automation.zs"
 class MesaRanger : DoomPlayer {
+ // An arcade burst must never fire Larry's shotgun on the way back.
+ override bool CheckFrozen() {
+  if(level.levelnum==14) {
+   let a=PierArcade(EventHandler.Find("PierArcade"));
+   if(a && a.releaseMask) {
+    UserCmd cmd=player.cmd;
+    a.releaseMask &= cmd.buttons;
+    cmd.buttons &= ~a.releaseMask;
+   }
+  }
+  return Super.CheckFrozen();
+ }
  Default {
   PainSound "cast/rangerpain"; DeathSound "cast/rangerdown";
   Player.StartItem "Shotgun";
@@ -136,6 +153,24 @@ class ShiftRadio : EventHandler {
    arrived=true;
    startTic=level.time;
    S_ChangeMusic(String.Format("LMRUN%d",level.levelnum));
+   if(level.levelnum>=11 && level.levelnum<=22) {
+    static const String hello[]={"EXACT CHANGE, ASSHOLE. THAT GATE COSTS MORE THAN YOUR CAR.",
+     "I WAXED THIS FLOOR TWICE. YOU'RE EATING THE NEXT FUCKING GUY.",
+     "NEXT STOP, THE LOOP. AND THE STOP AFTER THAT? THE LOOP.",
+     "IF YOU CAN STILL HEAR ME, THE FINALE WAS A WASTE OF MONEY.",
+     "PLEASE HOLD. YOUR LIFE IS IMPORTANT TO US.",
+     "SOMEBODY MADE EIGHTY COPIES OF THIS PRICK.",
+     "CLASS OF '02, YOUR CARS ARE BEING TOWED IN ALPHABETICAL ORDER.",
+     "THAT'S A RENTAL SHOE, LARRY. KEEP THE BLOOD ON THE INSIDE.",
+     "I CUT THE ENDING. YOU KEPT ASKING ME TO.",
+     "DUDE. YOUR DRIVEWAY'S LIKE SIX MILES LONG.",
+     "HEY, LARRY. YOU'RE LATE. AGAIN.",
+     "YOU OWE US ELEVEN GRAND IN LATE FEES. CASH OR CHECK?"};
+    static const int duration[]={125,153,123,122,108,98,162,119,113,121,96,125};
+    int n=level.levelnum-11;
+    hero.A_StartSound(String.Format("future/%d",level.levelnum),CHAN_7,0,1.,ATTN_NONE);
+    caption=hello[n]; speaker=4; subtitleEnd=level.time+duration[n]; nextTime=subtitleEnd+42;
+   }
   }
   // The Center Court escalators are Boom conveyors in the map (hazards.py).
   if (pendingQuip && level.time>=subtitleEnd+3) {
@@ -251,7 +286,10 @@ class ShiftRadio : EventHandler {
   if (!players[0].mo) return;
   String hint="";
   int age=level.time-startTic;
-  if(level.levelnum>=5) hint=C2Hints.Get(players[0].mo,age,bossDown);
+  if(level.levelnum==11 || level.levelnum==20) hint=NightHints.Get(players[0].mo,age,bossDown);
+  else if(level.levelnum>=17) hint=HomeHints.Get(players[0].mo,age,bossDown);
+  else if(level.levelnum>=12) hint=CityHints.Get(players[0].mo,age,bossDown);
+  else if(level.levelnum>=5) hint=C2Hints.Get(players[0].mo,age,bossDown);
   else if(level.levelnum==4) {
    if(age<96) hint="04   /   ROTARY FEST     JUNE 15, 2002";
    else if(bossDown) hint="CLOCK OUT   /   EXIT BOOTH BEHIND THE GIANT WHEEL";
@@ -1294,6 +1332,57 @@ class LMMenuDelegate : DoomMenuDelegate {
  }
 }
 class LMListMenu : ListMenu {
+ // Two columns of episode cards. Draw and hit-test the same virtual rows.
+ bool Picker() const {return mDesc && mDesc.mMenuName=='EpisodeMenu' && mDesc.mItems.Size()==19;}
+ int Chapter(int i) const {return i<4 ? 0 : i<9 ? 1 : i<14 ? 2 : 3;}
+ int Slot(int i) const {return i-(i<4 ? 0 : i<9 ? 4 : i<14 ? 9 : 14);}
+ int Top(int i) const {return 54+112*(Chapter(i)/2)+15*Slot(i);}
+ int Left(int i) const {return 28+218*(Chapter(i)%2);}
+ override bool MouseEvent(int type,int x,int y) {
+  if(!Picker()) return Super.MouseEvent(type,x,y);
+  double s=min(Screen.GetWidth()/480.,Screen.GetHeight()/270.);
+  double u=(x-Screen.GetWidth()*.5)/s+240, v=(y-Screen.GetHeight()*.5)/s+135;
+  for(int i=0;i<19;i++) {
+   if(u>=Left(i) && u<Left(i)+206 && v>=Top(i) && v<Top(i)+16) {
+    mDesc.mSelectedItem=i;
+    mDesc.mItems[i].MouseEvent(type,160,int(mDesc.mItems[i].GetY()+2));
+    return true;
+   }
+  }
+  return false;
+ }
+ override bool MenuEvent(int key,bool fromcontroller) {
+  if(Picker() && (key==MKEY_Left || key==MKEY_Right)) {
+   int i=max(0,mDesc.mSelectedItem), c=Chapter(i)^1;
+   mDesc.mSelectedItem=(c==0 ? 0 : c==1 ? 4 : c==2 ? 9 : 14)+min(Slot(i),c==0 ? 3 : 4);
+   MenuSound("menu/cursor");
+   return true;
+  }
+  return Super.MenuEvent(key,fromcontroller);
+ }
+ void Chapters() {
+  static const String chapters[]={"01   THE NEW GUY","02   REGIONAL","03   CORPORATE","04   OFF THE CLOCK"};
+  double s=min(Screen.GetWidth()/480.,Screen.GetHeight()/270.);
+  double x=Screen.GetWidth()*.5-240*s,y=Screen.GetHeight()*.5-135*s;
+  int white=Font.FindFontColor('LMWhite'),bone=Font.FindFontColor('LMBone');
+  Screen.Dim(Color(0,0,0),.65,0,0,Screen.GetWidth(),Screen.GetHeight());
+  Screen.DrawText(BigFont,white,x+(240-BigFont.StringWidth("LEVEL SELECT")*.5)*s,y+7*s,"LEVEL SELECT",DTA_ScaleX,s,DTA_ScaleY,s);
+  for(int i=0;i<19;i++) {
+   int l=Left(i),t=Top(i);
+   bool on=mDesc.mSelectedItem==i;
+   if(Slot(i)==0) {
+    Screen.DrawTexture(TexMan.CheckForTexture("LMFRAME",TexMan.Type_Any),false,x+(l-3)*s,y+(t-22)*s,DTA_DestWidthF,212*s,DTA_DestHeightF,108*s);
+    Screen.DrawText(SmallFont,Font.CR_GOLD,x+(l+10)*s,y+(t-14)*s,chapters[Chapter(i)],DTA_ScaleX,s,DTA_ScaleY,s);
+   }
+   if(on) Screen.DrawTexture(TexMan.CheckForTexture("LMSEL",TexMan.Type_Any),false,x+l*s,y+t*s,DTA_DestWidthF,206*s,DTA_DestHeightF,16*s);
+   let it=ListMenuItemTextItem(mDesc.mItems[i]);
+   if(it) {
+    String line=StringTable.Localize(it.mText).MakeUpper();
+    double z=min(.85,180./max(BigFont.StringWidth(line),1))*s;
+    Screen.DrawText(BigFont,on ? white : bone,x+(l+11)*s,y+(t+8)*s-BigFont.GetHeight()*.5*z,line,DTA_ScaleX,z,DTA_ScaleY,z);
+   }
+  }
+ }
  // Both entries use the engine's player class initialization. For New
  // Game, activate Arizona through the live episode item once, then let
  // Back from the skill picker return directly to the main menu.
@@ -1314,7 +1403,8 @@ class LMListMenu : ListMenu {
   }
  }
  override void Drawer() {
-  if(campaign) return; // Suppress the transient episode picker.
+  if(campaign) return;
+  if(Picker()) { Chapters(); return; }
   // The engine nudges long level names left to fit; centered text does not need that.
   if (mDesc.mCenterText) for (int i=0;i<mDesc.mItems.Size();i++) { let it=ListMenuItemTextItem(mDesc.mItems[i]); if (it && it.GetX()!=160) it.SetX(160); }
   // Dark plate behind the choices so they read over the title art or the level.

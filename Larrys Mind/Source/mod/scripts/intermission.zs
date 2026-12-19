@@ -258,7 +258,7 @@ class LMStatusScreen : DoomStatusScreen
  }
  void Backdrop(int n, double dim) {
   Screen.Clear(0,0,Screen.GetWidth(),Screen.GetHeight(),Color(255,0,0,0));
-  if(n>=1 && n<=10) Pic(String.Format("LMROAD%d",n),-16,0,512,270);
+  if(n>=1 && n<=22) Pic(String.Format("LMROAD%d",n),-16,0,512,270);
   Shade(0,0,480,270,dim);
  }
  static String Clock(int t) {
@@ -296,7 +296,10 @@ class LMStatusScreen : DoomStatusScreen
   Pic("LMFRAME",95,42,290,180);
   Pic("LMSEL",105,48,270,18);
   Print(SmallFont,white,119,54,"SHIFT REPORT");
-  Print(SmallFont,bone,361,54,mapNo==10 ? "CH 2  /  SECRET" : (mapNo>4 ? String.Format("CH 2  /  %d OF 5",mapNo-4) : String.Format("CH 1  /  %d OF 4",mapNo)),2);
+  int ch=mapNo<=4 ? 1 : mapNo<=10 ? 2 : mapNo<=16 ? 3 : 4;
+  int step=mapNo-(ch==1 ? 0 : ch==2 ? 4 : ch==3 ? 10 : 16);
+  String progress=step==6 ? "SECRET" : String.Format("%d OF %d",step,ch==1 ? 4 : 5);
+  Print(SmallFont,bone,361,54,String.Format("CH %d  /  %s",ch,progress),2);
   Shade(111,88,369,108,0.29);
   Box(124,165,356,166,Color(255,104,69,42));
   StatRow("KILLS",70,cnt_kills[0],wbs.maxkills);

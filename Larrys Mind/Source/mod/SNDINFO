@@ -139,3 +139,19 @@ $playeralias player male *pain50 cast/rangerpain
 $playeralias player male *pain25 cast/rangerpain
 $playeralias player male *death cast/rangerdown
 $playeralias player male *xdeath cast/rangerdown
+future/11 sounds/future11.ogg
+future/12 sounds/future12.ogg
+future/13 sounds/future13.ogg
+future/14 sounds/future14.ogg
+future/15 sounds/future15.ogg
+future/16 sounds/future16.ogg
+future/17 sounds/future17.ogg
+future/18 sounds/future18.ogg
+future/19 sounds/future19.ogg
+future/20 sounds/future20.ogg
+future/21 sounds/future21.ogg
+future/22 sounds/future22.ogg
+future/fare sounds/futurefare.ogg
+future/hr sounds/futurehr.ogg
+future/echo sounds/futureecho.ogg
+future/bot sounds/futurebot.ogg

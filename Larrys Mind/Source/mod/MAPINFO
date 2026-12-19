@@ -2,7 +2,7 @@ gameinfo {
  titlepage = "LMTITLE"
  creditpage = "LMTITLE"
  PlayerClasses = "MesaRanger"
- AddEventHandlers = "ShiftRadio", "TempoDrive", "LMRouteLogic"
+ AddEventHandlers = "ShiftRadio", "TempoDrive", "LMRouteLogic", "CityShift", "HomeShow", "NightRide", "PierArcade"
  statscreen_single = "LMStatusScreen"
  menudelegateclass = "LMMenuDelegate"
  menufontcolor_title = "LMWhite"
@@ -28,6 +28,16 @@ episode MAP06 { name = "06 / Rosemont" key = "k" }
 episode MAP07 { name = "07 / Medieval Times" key = "t" }
 episode MAP08 { name = "08 / Busse Woods" key = "b" }
 episode MAP09 { name = "09 / Regional Office" key = "g" }
+episode MAP11 { name = "11 / Lower Wacker" key = "l" }
+episode MAP12 { name = "12 / Merchandise Mart" key = "m" }
+episode MAP13 { name = "13 / Last Train" key = "a" }
+episode MAP14 { name = "14 / Navy Pier" key = "p" }
+episode MAP15 { name = "15 / Corporate" key = "c" }
+episode MAP17 { name = "17 / After the Bell" key = "h" }
+episode MAP18 { name = "18 / Gutterball" key = "u" }
+episode MAP19 { name = "19 / The Last Drive-In" key = "d" }
+episode MAP20 { name = "20 / Arlington Heights" key = "i" }
+episode MAP21 { name = "21 / One More Song" key = "s" }
 map MAP01 "Visiting Arizona" {
  levelnum = 1
  sky1 = "RMSKY", 0
@@ -122,7 +132,138 @@ map MAP10 "Inside Larry's Mind" {
  nojump
  nocrouch
 }
+map MAP11 "Lower Wacker" {
+ levelnum = 11
+ sky1 = "RFSKY", 0
+ music = "LMTEMPO"
+ next = "MAP12"
+ par = 100
+ resethealth
+ resetinventory
+ nojump
+ nocrouch
+}
+map MAP12 "Merchandise Mart" {
+ levelnum = 12
+ sky1 = "ILSKY", 0
+ music = "LMTEMPO"
+ next = "MAP13"
+ secretnext = "MAP16"
+ par = 240
+ nojump
+ nocrouch
+}
+map MAP13 "Last Train" {
+ levelnum = 13
+ sky1 = "RFSKY", 0
+ music = "LMTEMPO"
+ next = "MAP14"
+ par = 240
+ nojump
+ nocrouch
+}
+map MAP14 "Navy Pier" {
+ levelnum = 14
+ sky1 = "RFSKY", 0
+ music = "LMTEMPO"
+ next = "MAP15"
+ par = 240
+ nojump
+ nocrouch
+}
+map MAP15 "Corporate" {
+ levelnum = 15
+ sky1 = "ILSKY", 0
+ music = "LMTEMPO"
+ next = EndSequence, "LMEnding3"
+ par = 240
+ nojump
+ nocrouch
+}
+map MAP16 "Please Hold" {
+ levelnum = 16
+ sky1 = "ILSKY", 0
+ music = "LMTEMPO"
+ next = "MAP13"
+ par = 240
+ nojump
+ nocrouch
+}
+map MAP17 "After the Bell" {
+ levelnum = 17
+ sky1 = "ILSKY", 0
+ music = "LMTEMPO"
+ next = "MAP18"
+ par = 240
+ resethealth
+ resetinventory
+ nojump
+ nocrouch
+}
+map MAP18 "Gutterball" {
+ levelnum = 18
+ sky1 = "ILSKY", 0
+ music = "LMTEMPO"
+ next = "MAP19"
+ secretnext = "MAP22"
+ par = 240
+ nojump
+ nocrouch
+}
+map MAP19 "The Last Drive-In" {
+ levelnum = 19
+ sky1 = "RFSKY", 0
+ music = "LMTEMPO"
+ next = "MAP20"
+ par = 240
+ nojump
+ nocrouch
+}
+map MAP20 "Arlington Heights" {
+ levelnum = 20
+ sky1 = "RFSKY", 0
+ music = "LMTEMPO"
+ next = "MAP21"
+ par = 100
+ nojump
+ nocrouch
+}
+map MAP21 "One More Song" {
+ levelnum = 21
+ sky1 = "ILSKY", 0
+ music = "LMTEMPO"
+ next = EndSequence, "LMEnding4"
+ par = 240
+ nojump
+ nocrouch
+}
+map MAP22 "Channel 3" {
+ levelnum = 22
+ sky1 = "RFSKY", 0
+ music = "LMTEMPO"
+ next = "MAP19"
+ par = 240
+ nojump
+ nocrouch
+}
 DoomEdNums {
+ 12200 = PriceGun
+ 12201 = CitySafe
+ 12202 = FareInspector
+ 12203 = SwitchboardHR
+ 12204 = CityControl
+ 12205 = StrapHazard
+ 12206 = OfficeBot
+ 12240 = PierPortal
+ 12300 = HomeTarget
+ 12301 = HomePin
+ 12302 = HomeEcho
+ 12400 = PunchClock
+ 12401 = RoadPin
+ 12402 = NightLamp
+ 12403 = WackerHawk
+ 12404 = TollArm
+ 12405 = HotlinePhone
  12100 = RentACop
  12101 = CartGuy
  12102 = LanyardBro
@@ -334,4 +475,59 @@ skill nightmare
  Name = "Yo What The Fuck"
  MustConfirm = "Yo, what the fuck are you doin? They're fast, they get back up, and there's no cheating. Clock in anyway?"
  Key = "y"
+}
+
+intermission LMEnding3
+{
+ TextScreen
+ {
+  Background = "LMEND1"
+  Music = "LMRUN16"
+  TextColor = "LMBone"
+  Position = 16, 14
+  Text = "THE PHONE STOPS RINGING.",
+   "A PRINTER COUGHS OUT SEVENTEEN",
+   "YEARS OF OVERTIME. EVERY SHIFT",
+   "HAS YOUR NAME ON IT.",
+   "",
+   "EXCEPT SUNDAY.",
+   "",
+   "SOME POOR BASTARD HAS BEEN",
+   "COVERING FOR YOU AT HOME.",
+   "",
+   "CHAPTER 4 STARTS AT ELK GROVE HIGH.",
+   "LEVEL SELECT  /  17  AFTER THE BELL"
+  TextSpeed = 2
+ }
+ GotoTitle
+ {
+ }
+}
+intermission LMEnding4
+{
+ TextScreen
+ {
+  Background = "LMEND1"
+  Music = "LMRUN21"
+  TextColor = "LMBone"
+  Position = 16, 14
+  Text = "YOU TURN THE RADIO OFF.",
+   "THE OTHER GUY TAKES OFF HIS BADGE.",
+   "",
+   "THANK FUCK, HE SAYS. I THOUGHT",
+   "YOU WERE NEVER COMING BACK.",
+   "",
+   "OUTSIDE, THE TEMPO STARTS ON",
+   "THE SECOND TRY. YOU BACK OUT",
+   "WITHOUT CHECKING THE CLOCK.",
+   "",
+   "FOR THE FIRST TIME IN SEVENTEEN",
+   "YEARS, NOBODY COVERS SUNDAY.",
+   "",
+   "LARRY'S MIND   /   OFF THE CLOCK"
+  TextSpeed = 2
+ }
+ GotoTitle
+ {
+ }
 }

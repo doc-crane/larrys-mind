@@ -5,6 +5,10 @@ os.chdir(Path(__file__).parent)
 qa="""
  override void NetworkProcess(ConsoleEvent e) {
   Actor p=players[0].mo;
+  if(e.Name=="pier") {
+   let game=PierArcade(EventHandler.Find("PierArcade"));
+   Console.printf("ARCADE active %d lives %d boss %d points %d result %d x %.0f hp %d shells %d frozen %d",game.active,game.lives,game.boss,game.points,game.result,game.px,p.health,p.CountInv("Shell"),!!(players[0].cheats & CF_TOTALLYFROZEN));
+  }
   if(e.Name=="arrive") {arrived=true;players[0].cheats &= ~CF_TOTALLYFROZEN; startTic=-350;}
   if(e.Name=="voiceproof") {
    int i=e.Args[0];

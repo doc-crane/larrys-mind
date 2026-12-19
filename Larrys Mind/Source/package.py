@@ -63,6 +63,8 @@ a difficulty. LEVEL SELECT lets you start at any stop.
 03   Woodfield Mall, 1998
 04   Rotary Fest, June 2002
 
+Each chapter has its own ending. Use Level Select for the next chapter.
+
 Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
 Keep the entire folder together. Everything needed to play is included.
 
@@ -114,6 +116,26 @@ Keep the tennis courts on your left and the diamond on your right.
 Walk through the House of Mirrors for the blue pass. Clear Bumper Cars and take
 the red pass. The red gate leads to the Giant Wheel and the Superintendent.
 He rides the wheel, then comes down hard. Beat him and clock out behind it.
+05-09   REGIONAL
+From O'Hare go to Rosemont, Medieval Times, Busse Woods and Regional's office.
+The service lift behind the Rosemont bar leads to a secret in Suite 1420.
+Stand still on the pontoon. At the island, step east to the wreck and take
+the yellow pass back. Tap E on the winch control and head to the limo.
+
+11-15   CORPORATE
+Use the headlights and amber markers on Lower Wacker. At the Mart, shoot
+the safe. Watch for OfficeBot's red beacon and step sideways. In the train
+use both red handles. At Navy Pier cut both feeds and use FOCUS on the north
+pier. A gold star west of the wheel hides an arcade portal. In Pier Panic,
+hold fire, use A/D to move and W or right click to jump. Hold S to leave.
+At Corporate disconnect all three lines and hang up on HR.
+
+17-21   OFF THE CLOCK
+Shoot the hoops. On lane 13 use the gold arrows and roll the ball. Light
+the three projectors at the drive-in. On the road 1,500 pin points start
+Gold Rush. The detour pays double. In the basement stand by each amp
+and fire to bait your double. Once all three break, use the radio.
+
 The maps are stylized layouts. See Source/BUILD.md for references.
 
 To change difficulty use Esc and Level Select. To reset the video
@@ -153,11 +175,13 @@ src=Path("Source")
 source_names=set("""arrivalart.py nightscenes.py Art.ps1 BUILD.md COMBAT_BALANCE.md combat_audit.py build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py surfaceart.py NewArt.ps1 package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 uiart.py Updater.cs village.py voice.ps1 WineVoice.ps1 vibeart.py vibevoice.py playervoice.py goldart.py secret.py propart.py vipvoice.py hazards.py hazardart.py finale.py finaleart.py bossvoice.py drive.py tempoart.py temposound.py interart.py usmap.json
 PlayerFaces.ps1 tempo.png tempo4.png band.png blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png vibe1.png vibe2.png vibe3.png
 cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav ranger0.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav vibe0.wav vibe1.wav vibe2.wav lovejeff0.wav lovejeff1.wav boss0.wav boss1.wav boss2.wav boss3.wav boss4.wav""".split())
-# Both chapters must be rebuildable from an unpacked source distribution.
+# All four chapters must be rebuildable from an unpacked source distribution.
 source_names.update("""CHAPTER2.md busse.py busseart.py c2art.py c2rooms.py c2sound.py c2voice.py
 castle.py castleart.py chase.py floorplan.py gridkit.py mind.py office.py officeart.py ohare.py ohareart.py
 regionalscenes.py rosemont.py rosemontart.py routeart.py terminalart.py terminalsound.py voicecast.py
 import_scenery.cjs import_panels.cjs tempo_console.cjs""".split())
+source_names.update("""city.py home.py nightdrive.py nightdrive_art.py cityart.cjs homeart.cjs
+afterhours.cjs latevoices.py AFTERHOURS.md""".split())
 source_names.update('ranger%d.wav'%i for i in range(sum(bool(s.strip()) for s in (src/'PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines())))
 for p in src.rglob("*"):
  if not p.is_file() or "__pycache__" in p.parts or p.name in ("wine.png","splash.png"): continue

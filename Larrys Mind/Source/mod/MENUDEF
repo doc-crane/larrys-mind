@@ -25,9 +25,9 @@ ListMenu "EpisodeMenu"
 {
 	Class "LMListMenu"
 	NetgameMessage "$NEWGAME"
-	Position 160, 42
+	Position 160, 18
 	CenterText
-	LineSpacing 15
+	LineSpacing 8
 }
 
 ListMenu "SkillMenu"
