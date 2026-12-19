@@ -86,9 +86,17 @@ def upload(tag, head, note, draft):
                  'Already playing? Close the game and run **Check for updates.exe**. '
                  'If your copy has no updater, get the Windows ZIP once. '
                  'The PK3 below is game data for the updater.')
-        run('gh', 'release', 'create', tag, '--draft', '--repo', REPO,
-            '--target', head, '--title', "Larry's Mind " + tag, '--notes', notes)
-        draft = next(r for r in api('') if r['tag_name'] == tag and r['draft'])
+        draft = api('', '--method', 'POST', '-f', 'tag_name=' + tag,
+                    '-f', 'target_commitish=' + head, '-F', 'draft=true',
+                    '-f', "name=Larry's Mind " + tag, '-f', 'body=' + notes)
+        # The GitHub CLI finds draft uploads via the release list, which can lag.
+        for attempt in range(10):
+            if any(r['id'] == draft['id'] for r in api('')):
+                break
+            time.sleep(2)
+        else:
+            raise ValueError('GitHub is still indexing the draft. Retry in a minute.')
+    require(draft['draft'] and draft['tag_name'] == tag, 'Unexpected draft. Check GitHub.')
     require(draft['target_commitish'] == head, 'Existing draft has a different commit. Review it on GitHub.')
     path = '/' + str(draft['id'])
     expected = {p.name: (p.stat().st_size, digest(p)) for p in (ZIP, PK3)}
