@@ -77,12 +77,12 @@ Extract full ZIPs to a new folder so you can keep the previous one.
 
 WASD    Move and strafe              Mouse     Turn
 LMB     Fire                         E         Doors and switches
-1-6     Change weapon                Tab       Automap
+1-7     Change weapon                Tab       Automap
 F2/F3   Save and load                Esc       Menu and quit
 Alt+Enter    Toggle fullscreen
 E            Skip the white Ford Tempo intro
 
-The shotgun is ready. Aim left and right. Classic vertical auto-aim is on.
+The ranch pump is ready. Aim left and right. Classic vertical auto-aim is on.
 01   VISITING ARIZONA
 Head left into West Mine and take the yellow passcard from the raised deck.
 Return through the mine. Use the yellow door at East Gate. Defeat the
@@ -90,7 +90,7 @@ Superintendent, take his red passcard and use the red door under CLOCK OUT.
 Press E at the green EXIT panel. The exit takes you straight to level 2.
 
 02   ELK GROVE VILLAGE, IL
-Go straight past the elk pasture. Cross the Pirates' Cove boardwalk and
+Drive the Tempo into town. On foot, go straight past the elk pasture. Cross the Pirates' Cove boardwalk and
 take the blue key from the platform in front of the ship. Head back to
 the intersection and turn left toward Busse Road. Open the blue door
 and cross the business park to the depot. Defeat the Superintendent,
@@ -158,7 +158,6 @@ for p in src.rglob("*"):
  if p.suffix==".png" and "mod" in p.parts: continue
  if p.parent==src and p.name in source_names: files.append(p)
  elif p.parent==src/'mod' and p.name in ('GAMEINFO','ZSCRIPT','MAPINFO','SNDINFO','MENUDEF','TEXTCOLO','ANIMDEFS'): files.append(p)
- elif p.parent==src/'mod'/'zscript' and p.suffix=='.zs': files.append(p)
  elif p.parent.parent==src/'mod'/'fonts' and p.name=='font.inf': files.append(p)
  elif p.parent==src/'mod'/'maps' and p.suffix=='.wad': files.append(p)
  elif p.parent==src/'mod'/'scripts' and p.suffix=='.zs': files.append(p)

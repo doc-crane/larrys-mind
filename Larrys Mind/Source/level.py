@@ -262,7 +262,7 @@ def skill_pass(number,things,faces,attrs):
    made+=1
    break
  print('MAP%02d'%number,'threat easy/normal/hard %d/%d/%d'%(threat(things,1,number),threat(things,3,number),threat(things,4,number)),
-  'enemies',[sum(1 for t in things if t['type'] in THREAT or t['type']==12002 if t.get('skill%d'%k)) for k in (1,3,4)],'hard extras',made)
+  'enemies',[sum(1 for t in things if t['type'] in THREAT or t['type'] in (12002,12007) if t.get('skill%d'%k)) for k in (1,3,4)],'hard extras',made)
 def compile_map(number):
  mapname='MAP%02d'%number
  # Cut all polygon boundaries into a planar graph. Assign each face its topmost material.
