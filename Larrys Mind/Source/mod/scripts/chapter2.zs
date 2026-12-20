@@ -3,30 +3,11 @@
 // the build contract for the maps is Source/CHAPTER2.md. Every sheet uses the Chapter 1
 // layout: A ready, B/C walk, D wind-up, E attack, F pain, G falling, H down.
 
-// Lines the new crowd shouts. ShiftRadio rotates speakers the same way as Chapter 1.
+// Costumes use the original cast's subtitle colors and recordings.
 class C2Lines {
- static const String Caption[]={
-  // 5 Rent-a-Cop
-  "SIR! SIR!","STOP RESISTING!","I'M CALLING IT IN!",
-  // 6 Cart Guy
-  "COMING THROUGH!","BEHIND! BEHIND!","WATCH YOUR ANKLES!",
-  // 7 Lanyard Bro
-  "LET'S CIRCLE BACK!","SYNERGY, BRO!","CAN I GET YOUR CARD?",
-  // 8 Wench
-  "HUZZAH, ASSHOLE!","EAT YOUR FUCKING CHICKEN!","NO FORKS, PEASANT!",
-  // 9 Knight
-  "FOR THE KING!","YIELD, KNAVE!","GET OFF MY HORSE!"
- };
- static const int Tics[]={56,60,62, 56,56,56, 58,62,64, 58,71,64, 56,59,66};
  static int Color(int speaker) {
-  if(speaker==5) return Font.CR_SAPPHIRE;
-  if(speaker==6) return Font.CR_BROWN;
-  if(speaker==7) return Font.CR_GREEN;
-  if(speaker==8) return Font.CR_PURPLE;
-  if(speaker==9) return Font.CR_GRAY;
-  if(speaker==10) return Font.CR_RED;      // District Manager
-  if(speaker==11) return Font.CR_YELLOW;   // Regional
-  if(speaker==12) return Font.CR_ORANGE;   // Joe D
+  if(speaker==10) return Font.CR_RED;
+  if(speaker==12) return Font.CR_ORANGE;
   return Font.CR_GOLD;
  }
 }
@@ -41,9 +22,9 @@ class C2Foe : ShiftLead {
 // ---------------------------------------------------------------- Rent-a-Cop (12100)
 // Doom's zombieman: a hitscan taser at mid range, drops a clip.
 class RentACop : C2Foe {
- override int Speaker() { return 5; }
+ override int Speaker() { return 3; }
  Default {
-  PainSound "cast/coppain"; DeathSound "cast/copdown";
+  PainSound "cast/leadpain"; DeathSound "cast/leaddown";
   Health 50; Speed 8; Radius 18; Height 64; Scale 0.48;
   PainChance 200; Tag "Rent-a-Cop"; Obituary "%o got tased by a Rent-a-Cop.";
   DropItem "Clip";
@@ -85,9 +66,9 @@ class TaserPuff : BulletPuff {
 // straight line. Sidestep and he slams into whatever is behind you.
 class CartGuy : C2Foe {
  int charging;
- override int Speaker() { return 6; }
+ override int Speaker() { return 2; }
  Default {
-  PainSound "cast/cartpain"; DeathSound "cast/cartdown";
+  PainSound "cast/racerpain"; DeathSound "cast/racerdown";
   Health 110; Speed 10; Radius 24; Height 60; Scale 0.52; Mass 400;
   MeleeRange 70; PainChance 140; Tag "Cart Guy";
   Obituary "%o got run over by a Cart Guy."; HitObituary "%o got run over by a Cart Guy.";
@@ -140,9 +121,9 @@ class BusinessCard : Actor {
  }
 }
 class LanyardBro : C2Foe {
- override int Speaker() { return 7; }
+ override int Speaker() { return 1; }
  Default {
-  PainSound "cast/bropain"; DeathSound "cast/brodown";
+  PainSound "cast/smokepain"; DeathSound "cast/smokedown";
   Health 25; Speed 14; Radius 16; Height 62; Scale 0.46;
   PainChance 230; Tag "Lanyard Bro"; Obituary "%o got networked to death.";
  }
@@ -262,9 +243,9 @@ class TurkeyLeg : Actor {
  }
 }
 class Wench : C2Foe {
- override int Speaker() { return 8; }
+ override int Speaker() { return 0; }
  Default {
-  PainSound "cast/wenchpain"; DeathSound "cast/wenchdown";
+  PainSound "cast/winepain"; DeathSound "cast/winedown";
   Health 80; Speed 8; Radius 17; Height 62; Scale 0.48;
   PainChance 150; Tag "Wench"; Obituary "%o choked on a turkey leg.";
  }
@@ -305,7 +286,7 @@ class Wench : C2Foe {
 // what hits him from the front while he isn't swinging.
 class CastleKnight : C2Foe {
  bool swinging;
- override int Speaker() { return 9; }
+ override int Speaker() { return 1; }
  override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle) {
   Actor from=inflictor ? inflictor : source;
   if(from && !swinging && health>0 && !(flags&DMG_FORCED)) {
@@ -318,7 +299,7 @@ class CastleKnight : C2Foe {
   return Super.DamageMobj(inflictor,source,damage,mod,flags,angle);
  }
  Default {
-  PainSound "cast/knightpain"; DeathSound "cast/knightdown";
+  PainSound "cast/smokepain"; DeathSound "cast/smokedown";
   Health 260; Speed 8; Radius 24; Height 72; Scale 0.56; Mass 600;
   MeleeRange 80; PainChance 60; Tag "Knight";
   Obituary "%o was knighted. Hard."; HitObituary "%o was knighted. Hard.";
@@ -356,15 +337,13 @@ class CastleKnight : C2Foe {
 // A boss line cuts in over the crowd, same as the Superintendent's finale.
 class C2Boss : C2Foe {
  int lineAt;
- void Say(String clip, String text, int tics, int who) {
+ void Talk(bool urgent=false) {
   let radio=ShiftRadio(EventHandler.Find("ShiftRadio"));
-  Actor hero=players[0].mo;
-  if(!radio || !hero || level.time<lineAt) return;
-  hero.A_StartSound(clip,CHAN_7,0,1.0,ATTN_NONE);
-  radio.caption=text; radio.isRanger=false; radio.speaker=who;
-  radio.subtitleEnd=level.time+tics; radio.nextTime=radio.subtitleEnd+40;
-  lineAt=level.time+tics+70;
+  if(!radio || !players[0].mo || (!urgent && level.time<lineAt)) return;
+  radio.SpeakAs(Speaker());
+  lineAt=radio.subtitleEnd+70;
  }
+ override int Speaker() { return 10; }
  Default { +BOSS +NOINFIGHTING +DONTRIP; }
 }
 
@@ -384,17 +363,14 @@ class Binder : Actor {
 // are left free for the map's own death special.
 class DistrictManager : C2Boss {
  int round;
- static const String DMCap[]={"YOU'RE NOT ON MY SCHEDULE.","LET'S TALK ABOUT YOUR ATTITUDE.","CLOCK OUT. PERMANENTLY."};
- static const int DMTics[]={62,75,70};
  override void PostBeginPlay() {
   Super.PostBeginPlay();
   round=level.levelnum>=8 ? 3 : (level.levelnum>=6 ? 2 : 1);
   int hp=600+200*clamp(round,1,3);
   health=hp; StartHealth=hp;
  }
- void Talk() { int n=random(0,2); Say(String.Format("c2/dm%d",n),DMCap[n],DMTics[n],10); }
  Default {
-  PainSound "cast/dmpain"; DeathSound "cast/dmdown";
+  PainSound "cast/suptpain"; DeathSound "cast/suptdown";
   Health 800; Speed 9; Radius 30; Height 100; Scale 0.65; Mass 800;
   PainChance 40; Tag "District Manager"; Obituary "%o got a final written warning from the District Manager.";
   DropItem "RedCard",255;
@@ -441,10 +417,8 @@ class DistrictManager : C2Boss {
 class Lancefire : DoomImpBall { Default { Speed 14; Damage 5; } }
 class RedKnight : C2Boss {
  int charges;
- static const String RKCap[]={"FOR REGIONAL!","THE CROWD LOVES ME!","YIELD!"};
- static const int RKTics[]={56,63,50};
  Default {
-  PainSound "cast/redpain"; DeathSound "cast/reddown";
+  PainSound "cast/suptpain"; DeathSound "cast/suptdown";
   Health 1600; Speed 12; Radius 40; Height 120; Scale 0.7; Mass 2000;
   MeleeRange 110; PainChance 25; Tag "The Red Knight";
   Obituary "%o was unhorsed by the Red Knight."; HitObituary "%o was skewered by the Red Knight.";
@@ -464,7 +438,7 @@ class RedKnight : C2Boss {
   C2RK E 8 A_SpawnProjectile("Lancefire",90,0,8);
   Goto See;
  Charge:
-  C2RK D 14 { A_FaceTarget(); int n=random(0,2); Say(String.Format("c2/rk%d",n),RKCap[n],RKTics[n],9); A_StartSound("c2/horse",CHAN_BODY); }
+  C2RK D 14 { A_FaceTarget(); Talk(); A_StartSound("c2/horse",CHAN_BODY); }
   C2RK E 3 A_SkullAttack(24);
   C2RK EEEEEEEEEE 3;
   C2RK A 6 { vel=(0,0,0); bSKULLFLY=false; }
@@ -511,9 +485,6 @@ class RegionalChopper : Actor {
 class Regional : C2Boss {
  int phase;
  Actor chopper;
- static const String RGCap[]={"LET'S TAKE THIS OFFLINE.","YOU'RE BEING LET GO.","I FLEW IN FOR THIS?","CORPORATE WILL HEAR ABOUT THIS."};
- static const int RGTics[]={62,57,56,73};
- void Talk(int n) { lineAt=0; Say(String.Format("c2/rg%d",n),RGCap[n],RGTics[n],11); }
  override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle) {
   // A big hit can't skip a phase.
   if(phase==0 && health-damage<2300) damage=max(0,health-2300);
@@ -533,12 +504,12 @@ class Regional : C2Boss {
   }
  }
  override void Die(Actor source, Actor inflictor, int flags, Name cause) {
-  Talk(3);
+  Talk(true);
   if(chopper) { chopper.Destroy(); chopper=null; }
   Super.Die(source,inflictor,flags,cause);
  }
  Default {
-  PainSound "cast/regionalpain"; DeathSound "cast/regionaldown";
+  PainSound "cast/suptpain"; DeathSound "cast/suptdown";
   Health 3500; Speed 10; Radius 30; Height 100; Scale 0.65; Mass 1000;
   PainChance 30; Tag "Regional"; Obituary "%o was let go by Regional.";
  }
@@ -551,7 +522,7 @@ class Regional : C2Boss {
   Loop;
  Melee:
  Missile:
-  C2RG D 9 { A_FaceTarget(); if(random(0,4)==0) Talk(random(0,2)); }
+  C2RG D 9 { A_FaceTarget(); if(random(0,4)==0) Talk(); }
   C2RG E 0 A_SpawnProjectile("GolfBall",62,0,-12);
   C2RG E 0 A_SpawnProjectile("GolfBall",62,0,12);
   C2RG E 6 A_SpawnProjectile("GolfBall",62);
@@ -559,7 +530,7 @@ class Regional : C2Boss {
   C2RG E 6 { if(phase>=2) for(int i=0;i<8;i++) A_SpawnProjectile("DoomImpBall",62,0,i*45,CMF_AIMDIRECTION); }
   Goto See;
  Window:
-  C2RG F 20 { Talk(1); bNOPAIN=true; A_StartSound("c2/glass",CHAN_AUTO); Door_Open(71,64); }
+  C2RG F 20 { Talk(true); bNOPAIN=true; A_StartSound("c2/glass",CHAN_AUTO); Door_Open(71,64); }
   C2RG F 10 {
    {
     let it=level.CreateActorIterator(901);
@@ -571,7 +542,7 @@ class Regional : C2Boss {
   Goto See;
  Chopper:
   C2RG F 20 {
-   Talk(2); bNOPAIN=true; A_StartSound("c2/rotor",CHAN_6,CHANF_LOOPING);
+   Talk(true); bNOPAIN=true; A_StartSound("c2/rotor",CHAN_6,CHANF_LOOPING);
    {
     let it=level.CreateActorIterator(902);
     Actor spot=it.Next();

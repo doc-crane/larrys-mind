@@ -4,7 +4,7 @@
 
 Your shift lead is yelling about productivity and firing plasma at you. You've got a shotgun and a white Ford Tempo.
 
-The v1.0.13 release of Larry's Mind is a single-player retro shooter with 19 campaign levels and three secret maps across four chapters. Fight your way from the Arizona desert through Woodfield Mall, chase Regional across the Chicago suburbs, and take the last train downtown. Expect hidden rooms, loud taunts, and a lot of flying white wine.
+Larry's Mind is a single-player retro shooter with 23 campaign levels and four secret maps across five chapters. Fight your way from the Arizona desert through Woodfield Mall, chase Regional across the Chicago suburbs, and take the last train downtown. Expect hidden rooms, loud taunts, and a lot of flying white wine.
 
 **Play offline.** Extract the ZIP and double-click **PLAY LARRYS MIND.cmd**. No installer or account required.
 
@@ -12,12 +12,13 @@ The v1.0.13 release of Larry's Mind is a single-player retro shooter with 19 cam
 | --- | --- |
 | ![The Shift Lead fires plasma across a desert canyon at sunset](Visiting%20Arizona.png) | ![The Foot Racer charges past the fountain in Center Court](Woodfield%20Mall.png) |
 
-## Current source build
+## Playing the campaign
 
-The source tree includes 23 campaign stages and four secret maps. Start a fresh level for the [O’Hare changes](Larrys%20Mind/Source/OHARE.md) and new encounters. The story continues after Regional in [Chapters 3 and 4](Larrys%20Mind/Source/AFTERHOURS.md) and [Chapter 5, Dead Air](Larrys%20Mind/Source/DEADAIR.md). The public download above follows the latest published release.
+Start a fresh level for the [O’Hare changes](Larrys%20Mind/Source/OHARE.md) and new encounters. The story continues after Regional in [Chapters 3 and 4](Larrys%20Mind/Source/AFTERHOURS.md) and [Chapter 5, Dead Air](Larrys%20Mind/Source/DEADAIR.md).
 
 ## Patch history
 
+- **1.0.14** — Added Dead Air, four campaign stops and a secret game show. Revised O'Hare and enemy placements throughout the campaign. Updated the menus, HUD, Shift Report and Road Trip, character outfits and voices, Woodfield storefronts, Rotary Fest rides and Rainbow Falls. The Tempo now plays the full radio track. Start the affected level from Level Select if an old save won't load.
 - **1.0.13** — Kept the Superintendent on the ground at Rotary Fest, moved the Ferris wheel out of the fight, and cleared the path to the exit. Made the yellow card at O’Hare’s Gate C17 easier to reach and sharpened the HUD and original portraits. If an older save won’t load, restart the affected level from Level Select.
 - **1.0.12** — Restored automatic updates by packing the artwork more efficiently. All 22 maps, artwork, and gameplay are unchanged from 1.0.11.
 - **1.0.11** — Added Corporate and Off the Clock, with ten campaign levels, two secret maps, OfficeBot, Pier Panic, and Gold Rush. Fixed blocked routes and one-way barriers.

@@ -207,8 +207,8 @@ slab(1880,-544,2000,-150,0,128,164)
 slab(1880,-400,2000,-372,0,0,170,id=65)
 slab(1460,244,1488,396,0,0,170,id=65)
 doors[65]=('LMSHUT',0)
-for y in (-800,-602,-490):
- for x in (1894,1980):obj(x,y,12080,90,arg0=1)
+# One pair on the pump side of the shutter. Both report circuit 65.
+for x in (1896,1984):obj(x,-424,12080,90,arg0=1)
 # Optional stepped firing platform on the right side of the service entrance.
 for i in range(8):
  layer(box(1980+i*32,-111,2012+i*32,-7),8*(i+1),512,185+i*6,STEEL,SKY,PIPE)
@@ -346,7 +346,7 @@ def compile_map(number):
      edges[edge]=idx
   faces.append((geom,idx))
  def align(name):
-  return number>=3 or name in BOTTOM_SIGNS or name in {"LMGASS","LMBPSIDE","ILPARK","RMYARD"} or (name or "").startswith("RG")
+  return number>=3 or name in BOTTOM_SIGNS or name in {"LMGASS","LMBPSIDE","ILPARK","ILPORT","LMRAIL","LMSIGNL","LMBOATS","RMYARD","RMAZ"} or (name or "").startswith("RG")
  marks=set()
  unused_actions={shape for shape,_,action in signs if action}
  for shape,name,_ in signs:
@@ -360,6 +360,15 @@ def compile_map(number):
  if number==4:layer(box(-3800,-1800,2300,6600),0,768,160,'ILGRASS',SKY,'RFEDGE')
  if number in (1,2,4):layers.insert(0,layers.pop())
  boundaries=[p.boundary for p,_,_ in layers]
+ # A sky-to-indoor wall runs up to the outdoor ceiling. Give the village
+ # roofs a narrow sky apron so exposed jambs end at the local roofline.
+ # Keep the tall sky over the drive, trees, playable roofs and open yards.
+ if number==2:
+  roofs=unary_union([p for p,att,w in layers if att['textureceiling']!=SKY])
+  apron=roofs.buffer(8,join_style='mitre')
+  boundaries.append(apron.boundary)
+  yard=layers[0][1]
+  low_yard=dict(yard,heightceiling=176)
  # Snap intersections before tracing edges. Separate subpixel intersections on
  # the infield chalk used to round to the same UDMF vertex at export.
  graph=union_all(boundaries,grid_size=.01) if number==4 else unary_union(boundaries)
@@ -367,6 +376,10 @@ def compile_map(number):
   pt=shape.representative_point()
   item=next(((att,w) for p,att,w in reversed(layers) if p.contains(pt)),None)
   if item and not (item[0]["heightceiling"]==0 and "id" not in item[0]):
+   if number==2 and apron.contains(pt):
+    att,w=item
+    if att['textureceiling']==SKY and att['heightceiling']==640 and att['heightfloor']<=165 and 'id' not in att:
+     item=(low_yard if att is yard else dict(att,heightceiling=max(176,att['heightfloor']+64)),w)
    if item not in attrs:attrs.append(item)
    addface(shape,attrs.index(item))
  def glazing(a,b):
@@ -384,7 +397,7 @@ def compile_map(number):
   att,w=attrs[idx]
   # The drive has its own grass backdrop. A '-' on asphalt is a parked
   # truck instead, already represented by a sprite.
-  return att is layers[0][1] or (number==2 and w=='-' and att['texturefloor']=='ILGRASS')
+  return att is layers[0][1] or (number==2 and (att is low_yard or (w=='-' and att['texturefloor']=='ILGRASS')))
  def boundary(front,back,a,b):
   if back is None or scenery(front)==scenery(back):return None
   att,w=attrs[back if scenery(front) else front]
@@ -410,6 +423,33 @@ def compile_map(number):
     kw.update(texturemiddle='RFCHAIN')
    if glazing(a,b):kw.update(texturemiddle='LMGLAZE')
    kw.update(texturebottom=ow,texturetop=ow)
+   if number==4 and ow=='RFSCORE':
+    if a[0]==b[0]:kw['texturebottom']='WFBRASS'
+    else:kw['offsetx']=round(a[0]-576 if b[0]>a[0] else 726-a[0])
+   if number==4 and ow=='RFSOUND':
+    if a[0]==b[0]:kw['texturebottom']='RMDECK'
+    else:kw['scaley_bottom']=round(55/67,6)
+   if number==3 and ow=='WMCOVER':
+    if a[0]==b[0]:kw['texturebottom']='WFWOOD'
+    else:kw['scalex_bottom']=round(178/120,6)
+   if number==3 and ow.startswith('WMCAB'):
+    # CRTs face the aisle. The ends get the game's wrap and backs stay quiet.
+    if a[0]==b[0]:kw['texturebottom']='WMSIDE'+ow[-1]
+    elif a[1] not in (965,1215):kw['texturebottom']='WFWOOD'
+   if number in (2,3) and ow=='LMSTOVE':
+    # Fit an integer number of ovens to each run. Short sides are steel.
+    length=abs(a[0]-b[0])+abs(a[1]-b[1])
+    if length<85:kw['texturebottom']='RMDECK'
+    else:kw['scalex_bottom']=round(64*round(length/64)/length,6)
+   if number==2 and ow in ('LMPLANK','LMRAMP'):
+    # Continuous timber and steel along the spans, including split rail faces.
+    kw['offsetx']=round(a[0] if b[0]>a[0] else -a[0]) if a[1]==b[1] else round(a[1] if b[1]>a[1] else -a[1])
+    if ow=='LMPLANK' and a[0]==b[0]:
+     kw['offsetx']=round(a[1]-1396 if b[1]>a[1] else 1524-a[1])
+   if ow=='LMDRUM':
+    # The stepped pit splits the long pallet faces. Centre the flame on
+    # each end and keep a continuous 104-unit fascia across each side.
+    kw['offsetx']=round((a[0]-2174 if b[0]>a[0] else 2278-a[0]) if a[1]==b[1] else 15)
    if number==4 and ow in ('RFBEEF','RFCAKE','RFLEMO','RFWIN','RFTIX'):
     # Use the long sides for each booth's marquee. Prize cases wrap the ends
     # instead of repeating half a title around the corner.
@@ -433,6 +473,28 @@ def compile_map(number):
     else:kw['offsetx']=round(a[1]+120 if b[1]>a[1] else 210-a[1])
    if oa.get('id') in doors:kw['texturetop']=doors[oa['id']][0]
    if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8) else PIPE
+   if number==2 and att['textureceiling']==SKY and oa['textureceiling']!=SKY and oa.get('id') not in doors:
+    kw['texturetop']='ILBRICK'
+  if number==3 and other is None and w in ('WFPLAZA','WMCAFE','WMBOOK'):
+   # Reserve full displays for selected bays. Fit complete panels between
+   # corners, avoiding partial mannequins on the narrow window returns.
+   length=((a[0]-b[0])**2+(a[1]-b[1])**2)**.5
+   height=att['heightceiling']-att['heightfloor']
+   if length<60:kw['texturemiddle']='WFBRASS'
+   else:
+    if w=='WFPLAZA' and a[1]==b[1] and (a[1],min(a[0],b[0])) in ((332,1708),(-512,-512),(-332,1360)):
+     width,high=256,136
+     if height<200:kw['offsety']=136
+    else:
+     if w=='WFPLAZA':kw['texturemiddle']='WMGLASS'
+     width,high={'WFPLAZA':(178,136),'WMCAFE':(196,156),'WMBOOK':(124,112)}[w]
+    kw.update(scalex_mid=round(width*max(1,round(length/width))/length,6),
+              scaley_mid=round(high*max(1,round(height/high))/height,6))
+  if number==3 and other is None and w=='LMCONC' and a[0]>=4200:
+   # Only the 40-square island supports, never the ramp or secret panels.
+   for xs,ys,tex in [((4240,4496,4752),(744,1336),'WMCOLU'),((5600,5856,6112),(600,1100),'WMCOLL')]:
+    if any(abs(a[0]-x)==abs(b[0]-x)==20 and abs(a[1]-y)==abs(b[1]-y)==20 for x in xs for y in ys):
+     kw['texturemiddle']=tex
   # Align each section of the roadside panorama even when posts and turns
   # split it into short linedefs. Distance along the road is the UV origin.
   if number==8 and other is None and w=='BWSUBUR':
@@ -451,6 +513,8 @@ def compile_map(number):
     if name:
      key='texturemiddle' if other is None else 'texturetop'
      if name in BOTTOM_SIGNS:key='texturebottom'
+     if key=='texturemiddle' and 'scalex_mid' in kw:
+      kw.pop('scalex_mid');kw.pop('scaley_mid');kw.pop('offsety',None)
      kw[key]=name
     if align(name):
      lo,bot,hi,top=shape.bounds
@@ -460,6 +524,7 @@ def compile_map(number):
     if number==1 and name=="RMMINE":kw["offsetx"]=14
     # The middle of the yard sign hangs under a lower ceiling; lift it to match its neighbours.
     if number==1 and name=="RMYARD" and att["heightceiling"]<128:kw["offsety"]=128-att["heightceiling"]
+    if name=="RMAZ":kw["offsety"]=152-att["heightceiling"]
     if isinstance(special,dict):action.update(special)
     elif isinstance(special,tuple):
      action.update(special=special[0],playeruse=True,**{'arg%d'%i:v for i,v in enumerate(special[1:])})

@@ -100,6 +100,8 @@ def source_files():
     files = set(tracked.rstrip('\0').split('\0'))
     with ZipFile(PK3) as pack:
         for key in pack.namelist():
+            if key.endswith(('.webp', '.jpg')):
+                key = Path(key).with_suffix('.png').as_posix()
             folder = SRC / ('indexed' if key.endswith('.png') else 'mod')
             source = folder / key
             if source.is_file() and source.resolve().is_relative_to(folder.resolve()):

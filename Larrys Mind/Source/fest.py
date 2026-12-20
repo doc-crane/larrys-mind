@@ -54,10 +54,10 @@ def make_fest(layer,sign,obj,doors):
     # The compiler sets each plane so counters and stage share the same canopy.
     shape([(510,578),(703,573),(724,658),(696,725),(523,725),(495,669)])
     tent(552,606,671,696)
-    tent(554,608,603,641,28,'RFAMP','WFWOOD')
-    tent(562,608,595,641,40,'RFAMP','WFWOOD')
+    tent(554,608,603,641,28,'RFTIMB','WFWOOD')
+    tent(562,608,595,641,40,'RFTIMB','WFWOOD')
     put(580,624,12047)
-    for x in [558,599]:tent(x-3,631,x+3,639,95,'RFAMP','WFRAIL')
+    for x in [558,599]:tent(x-3,631,x+3,639,95,'RFSOUND','WFRAIL')
     tent(657,612,666,673,34,'RFSTRP','WFOAK')
     # The tall, lighted vendor front sits behind the low counter.
     tent(666,615,670,670,188,'FSBEER','WFOAK',225)
@@ -134,7 +134,7 @@ def make_fest(layer,sign,obj,doors):
          (442,259),(439,240),(503,239),(521,268),(555,293),(572,318),
          (577,367),(568,394),(557,415)]
     shape(pts,0,'ILCURB','RFTIMB',196)
-    for x,y in [(549,390),(540,317),(477,259)]:put(x,y,12043)
+    for x,y in [(549,390),(540,317)]:put(x,y,12043)
     put(542,351,12004,280);put(527,307,2008);put(561,387,2011)
     put(620,336,12005,198);put(556,330,12003,250)
     put(585,300,12001,230);put(600,378,12004,200,True)
@@ -163,6 +163,7 @@ def make_fest(layer,sign,obj,doors):
     inside(335,35,498,134,0,146)
     inside(398,132,472,138,0,104)
     area(398,138,472,148,0,'WFSTEP','RFSTRP',242,188)
+    label(398,132,472,132,'RFOUT')
     label(398,138,472,138,'RFGHOST')
     inside(379,68,458,105,0,0)
     # Separate the mirrors with bulb-lined mullions. Stagger reflected
@@ -186,7 +187,7 @@ def make_fest(layer,sign,obj,doors):
     inside(407,100,428,105,0,0,'RFMIRROR',id=52)
     doors[52]=('RFMIRROR',0)
     put(416,81,2013);put(431,91,2046)
-    # The House of Mirrors now needs the yellow pass from the Lions Park pool.
+    # The House of Mirrors now needs the yellow pass from the Rainbow Falls.
     inside(398,133,472,137,0,0,'LMYPASS',id=55)
     doors[55]=('LMYPASS',131)
     # Bumper-car arena in the western end of the lot. Only one entrance.
@@ -218,7 +219,7 @@ def make_fest(layer,sign,obj,doors):
     gate(270,54,54,129,'RFEXIT')
     # The red gate opens the lane north to the Giant Wheel lot (finale.py).
 
-    # Lions Park pool, west of the beer tent lawn. The yellow pass is in the
+    # Rainbow Falls, west of the beer tent lawn. The yellow pass is in the
     # bath house; a pump shed on the south deck hides the gold room.
     def box_(r,z,c,l,f,w,t=sky,**kw):layer(box(*r),z,c,l,f,t,w,**kw)
     box_((-1330,700,-1060,920),0,768,196,'ILCURB','RFEDGE')
@@ -230,6 +231,7 @@ def make_fest(layer,sign,obj,doors):
     box_((-1660,200,-1600,840),-24,768,214,'WFTILE','WFTILE')
     for x in (-2080,-1920,-1760):box_((x-3,170,x+3,870),-47,768,220,'ILWHITE','WFTILE')
     box_((-2330,500,-2180,540),20,768,206,'WFWOOD','WFWOOD')
+    obj(-2232,316,12502,height=48)
     # Lifeguard tower with a lift beside it and a soulsphere on top.
     box_((-1920,896,-1856,960),64,768,200,'WFWOOD','WFWOOD',special=1024)
     lift(layer,sign,(-1984,896,-1920,960),(-1984,896,-1984,960),64,768,69,'WFWOOD',sky)
@@ -243,7 +245,7 @@ def make_fest(layer,sign,obj,doors):
            [(-2472,1070,2019),(-2472,1110,2046)],'WFEBFL','RFROOF',112,180)
     box_((-2194,980,-1986,1000),0,112,176,'WFEBFL','ILBRICK','RFROOF')
     box_((-2194,960,-1986,980),0,160,200,'LMCONC','ILBRICK')
-    sign(-2194,980,-1986,980,'LMPOOL')
+    sign(-2194,980,-1986,980,'RFPOOL')
     for x in range(-2440,-2240,48):box_((x,1250,x+40,1300),72,128,150,'WFSTEP','WFCASE','RFROOF')
     for x in range(-1940,-1740,48):box_((x,1250,x+40,1300),72,128,150,'WFSTEP','WFCASE','RFROOF')
     box_((-2140,1160,-2040,1220),40,128,190,'WFOAK','WFBOOTH','RFROOF')
@@ -268,12 +270,14 @@ def make_fest(layer,sign,obj,doors):
     # through the court mesh; the original midway path stays open.
     box_((-2066,1240,-1954,1350),0,104,224,'WFEBFL','ILBRICK','RFROOF')
     for x in [-2076,-1954]:box_((x,1280,x+10,1320),0,0,190,'WFSTEP','ILBRICK')
-    box_((-2066,1290,-1954,1314),0,0,212,'WFSTEP','LMSTAFF','RFROOF',id=53)
+    # Use the surrounding masonry on the jambs exposed by the raised gate.
+    box_((-2066,1290,-1954,1314),0,0,212,'WFSTEP','ILBRICK','RFROOF',id=53)
     doors[53]=('LMSTAFF',131)
     path=LineString([(-2010,1340),(-2010,1380),(-2096,1460),(-2096,1740)])
     layer(path.buffer(64,join_style=2,cap_style=2),0,768,210,'ILCURB',sky,'RFEDGE')
     box_((-1534,2280,-1406,2488),0,768,210,'ILCURB','RFEDGE')
-    for p in [(-2144,1690),(-1828,2148),(-1516,2368)]:obj(*p,12080,arg0=6)
+    # Mark the yellow shortcut at its two approaches.
+    for y in (1262,1334):obj(-2050,y,12080,arg0=6)
     obj(-2080,1792,2008);obj(-1460,2230,2011)
     mob(-1680,2170,12001,200)
 
@@ -297,7 +301,7 @@ def make_fest(layer,sign,obj,doors):
     box_((-2000,2464,-1840,2530),0,72,226,'WFSTEP','RFAMP','RFROOF')
     box_((-1992,2464,-1848,2468),0,0,192,'WFSTEP','RFAMP')
     sign(-1992,2468,-1848,2468,'FSTV')
-    box_((-2000,2530,-1840,2552),0,0,228,'WFSTEP','LMREVR','RFROOF',id=109)
+    box_((-2000,2530,-1840,2552),0,0,228,'WFSTEP','RFAMP','RFROOF',id=109)
     box_((-2000,2552,-1840,2566),0,64,232,'WFSTEP','RFAMP','RFROOF')
     doors[109]=('LMREVR',0)
     sign(-2000,2552,-1840,2552,None,(11,109,24))

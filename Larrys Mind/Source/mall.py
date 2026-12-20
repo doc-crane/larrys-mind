@@ -184,23 +184,22 @@ def make_mall(layer,sign,obj,doors,octagon):
     sign(336,512,512,512,'WFCD')
     # Shops under the balcony. End the ceiling flush with the underside
     # of the mezzanine and keep the 2nd-floor sign above the slab.
-    for side,header,stock,mat in [(1,'WFRAD2','WFCRT','WFEBFL'),(-1,'WFBKS','WFBOOK','WFCARP')]:
+    for side,header,stock,mat in [(1,'WFRAD2','WFCRT','WFEBFL'),(-1,'WFBKS','WMSPINE','WFCARP')]:
         # RadioShack faces EB farther south. Its previous bay is now the
         # record store's second window. Waldenbooks keeps the original bay.
         def place(x,y):
             return (y-348,-968-x) if side==1 else (-x,y)
         def shop(a,b,u,v,h=0,wall=stock,light=200):
             space(*place(a,b),*place(u,v),h,112,mat if not h else 'WFWOOD',wall,light)
-        shop(164,512,512,822)
+        shop(164,512,512,822,wall=stock if side==1 else 'WMBOOK')
         sign(*place(164,512),*place(512,512),header)
         for a in (172,464):
             shop(a,521,a+40,570,112,'WFBRASS')
             shop(a,582,a+40,796,68)
-        shop(275,625,395,663,42,stock,225)
+        shop(275,625,395,663,42,stock if side==1 else "WMCOVER",225)
         shop(229,776,444,822,52)
-        sign(*place(229,822),*place(444,822),'WFRADIN' if side==1 else 'WFBKSIN')
+        if side==1:sign(*place(229,822),*place(444,822),'WFRADIN')
         obj(*place(330,725),2008 if side==1 else 2011)
-    sign(292,512,292,816,'WFBKS2')
     sign(-292,-862,-292,-512,'WFCD2')
     # Pinch point, then the diagonal split to the two 1995 anchors.
     space(2120,-208,2250,208,0,0)
@@ -256,7 +255,10 @@ def make_mall(layer,sign,obj,doors,octagon):
         for y in ((1336,) if x==4752 else (744,1336)):space(x-20,y-20,x+20,y+20,0,0)
     deck(4650,644,4870,736,128,240,212)
     deck(4200,560,4224,1500,128,192,176)
-    sign(4200,920,4200,1160,'LMDECK')
+    sign(4200,920,4200,1160,'WMDECK')
+    # Light the turn towards the ramp. Fixtures follow the 128 x 32 ceiling grid.
+    for x,y in [(4352,992),(4608,768)]:
+        space(x,y,x+128,y+32,128,240,'ILROAD','LMCONC',223,'WMLIGHT')
     for i in range(16):
         deck(4880+32*i,560,4912+32*i,800,120-8*i,240,168-3*i)
     deck(5392,200,6200,1500,0,128,150)
@@ -267,7 +269,8 @@ def make_mall(layer,sign,obj,doors,octagon):
     deck(6100,800,6200,864,0,128,200)
     space(6200,800,6232,864,0,0)
     sign(6200,800,6200,864,'RMEXIT',243)
-    sign(5392,1500,5632,1500,'LMDECK')
+    for x,y in [(5504,768),(5760,800)]:
+        space(x,y,x+128,y+32,0,128,'ILROAD','LMCONC',215,'WMLIGHT')
     enemy(4400,1000,1,180);enemy(4600,800,3,160);enemy(4600,1300,5,200);enemy(4750,1050,4,180)
     enemy(4350,700,1,150,True);enemy(4640,600,1,180,True)
     enemy(5200,680,4,180)
@@ -294,13 +297,13 @@ def make_mall(layer,sign,obj,doors,octagon):
     doors[44]=('WFYELL',131)
     space(1014,866,1412,1328,0,164,'WFEBFL','WFBRASS',158)
     space(1014,1024,1050,1152,0,110,'WFEBFL','WFBRASS',208)
-    sign(1014,1024,1014,1152,'LMARCADE')
+    sign(1014,1024,1014,1152,'WMARCADE')
     for i in range(5):
         x=1038+i*72
         for y in (934,1246):
             # The raised cabinet faces, bright screens and overhanging valance
             # sit above solid kick plates, with an open aisle down the middle.
-            space(x,y-31,x+64,y+31,96,164,'WFBRASS','LMGAME'+str((i+int(y>1000))%3),231)
+            space(x,y-31,x+64,y+31,96,164,'WFBRASS','WMCAB'+str((i+int(y>1000))%3),231)
     space(1086,1042,1340,1134,0,170,'WFCARP','WFBRASS',208,'WFGLASS')
     obj(1100,1170,2011);obj(1280,1012,2008)
     enemy(1328,1160,1,195)
@@ -312,17 +315,20 @@ def make_mall(layer,sign,obj,doors,octagon):
     space(1692,924,1730,1196,128,300,'WFGREEN','WFCASE',180,'WFGLASS')
     # The food court is on the same floor as the second fountain. Leave a
     # full-width clear strip between the two rows of dining booths.
-    space(1266,434,2066,862,128,284,'WFCAFE','WFPLAZA',223)
+    space(1266,434,2066,862,128,284,'WFCAFE','WMCAFE',223)
     space(1412,858,1612,886,128,284,'WFBRASS','WFBRASS',212)
     space(1524,332,1708,466,128,256,'WFMINT','WFBRASS',211)
-    sign(1524,434,1708,434,'LMFOOD')
+    # The north passage extends past the room boundary. Mount the sign on
+    # the visible concourse lintel and keep 96 units of headroom below it.
+    space(1524,332,1708,348,128,224,'WFMINT','WFBRASS',221)
+    sign(1524,332,1708,332,'LMFOOD')
     for x in (1400,1820):
         for y in (556,744):
             layer(octagon(x,y,47),164,284,225,'WFOAK','WFBOOTH', 'WFBOOTH')
             for dy in (-67,67):
                 cover(x,y+dy,84,26,22,128,284,'WFBOOTH','WFBOOTH')
             obj(x,y,12034);obj(x,y,12033)
-    cover(1992,642,82,352,44,128,284,'LMSTOVE','WFWOOD')
+    cover(1992,642,82,352,44,128,284,'WFWOOD','WFWOOD')
     obj(1314,500,2012);obj(1910,802,2008)
     enemy(1306,698,5,30);enemy(1880,514,1,150)
     # Vinyl shop. A shutter on the existing EB trap circuit covers the west
@@ -333,7 +339,9 @@ def make_mall(layer,sign,obj,doors,octagon):
     space(192,-1024,208,-896,0,112,'WFSTEP','WFBRASS',222)
     space(208,-650,336,-512,0,112,'WFSTEP','WFBRASS',223)
     space(208,-562,336,-536,0,112,'WFSTEP','WFBRASS',222)
-    sign(208,-621,336,-621,'LMVINYL')
+    # Hang the sign beneath the mezzanine, just in front of the glass.
+    space(208,-534,336,-520,0,80,'WFSTEP','WFBRASS',216)
+    sign(208,-520,336,-520,'WMVINYL')
     for x,y in [(303,-798),(670,-936),(666,-736)]:
         cover(x,y,152,72,42,0,152,'WFCD','WFOAK')
     for x in (334,444,554,664):
@@ -344,7 +352,7 @@ def make_mall(layer,sign,obj,doors,octagon):
 
     # The chock is shootable. Its car waits for the warning before rolling.
     obj(4734,672,12081,0)
-    obj(4824,688,12082,0)
-    for x in (4888,5112,5336,5560,5784):
-        for y in (570,786):obj(x,y,12080,180,arg0=3)
+    obj(4794,688,12082,0)
+    # One warning at each entrance to the rolling car's path.
+    for x,y in ((4896,780),(5412,780)):obj(x,y,12080,180,arg0=3)
 

@@ -85,17 +85,7 @@ for(let k=0;k<8;k++){
  for(let i=0;i<6;i++)for(let j=0;j<1+Math.floor(7*Math.abs(Math.sin(k*.82+i*.73)));j++)box(i*2.9,17-j*2.1,2,1.52,j>5?'#ffeea1':'#3deaff');
  save('LMEQ'+k);
 }
-// Dash score and impact award. Displayed only at the left edge of the view.
-begin(107,23);
-pathFill('M1 1H106L99 22H1Z','#070919dc');
-pathFill('M1 1H7L2 18H1Z','#ff5326');
-pathFill('M1 21H100L99 22H1Z','#ffc245');
-text('SCORE',22,10.6,9,'#ffe080','LMCondensed',29);
-for(let i=0;i<6;i++)box(39+9.45*i,3,8.8,15,'#060911');
-save('LMPTS');
-for(let i=0;i<10;i++){
- begin(10,16);text(String(i),5,8.7,13,'#066e83');text(String(i),5,7.7,13,'#edffff');save('LMPT'+i);
-}
+// Impact award. The score is generated with the cabinet in uiart.py.
 begin(117,47);
 pathFill('M2 10L113 1L104 18L115 16L97 38L75 37L67 44L13 43L17 36L0 37L7 24L2 24Z','#0c0615');
 pathFill('M6 11L109 3L95 27L5 34L17 19L8 19Z',band(3,31,'#ffdf38','#ff6413','#cb1833'));

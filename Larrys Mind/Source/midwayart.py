@@ -113,11 +113,6 @@ save('RFBEER')
 new(180,196)
 for x in range(0,180,15):grad(x,0,15,196,'a51b44','370c2e');r(x,0,5,196,'#590e29')
 bulbs(8);save('RFCURT')
-new(150,126,'#194945')
-tx(75,24,'GRENADIERS',22,gold)
-for x,t,v in [(40,'HOME','02'),(110,'GUEST','00')]:
-    tx(x,49,t,15);r(x-24,60,48,41,ink);tx(x,79,v,33,orange)
-tx(75,111,'ELK GROVE',13);save('RFSCORE')
 def brick():
     for y in range(0,H,7):
         for x in range(-(y//7%2)*10,W,20):r(x,y,19,6,pick(['#944938','#955343','#9f5945','#763c39']))
@@ -185,7 +180,6 @@ def wheel(cx,cy,size,f):
         r(x-q,y,q*2,q*2,ink);r(x-q,y,q*2,2,cream);r(x-q,y+q,q*2,q,lights[j%4]);bulb(x,y,cream,1)
     dot(cx,cy,size*.17,red);dot(cx,cy,size*.1,gold)
 for i in range(8):
-    new(256,272);wheel(128,126,116,i/8);spr('RFWL'+'ABCDEFGH'[i]+'0')
     new(224,328)
     for x,y,v,c in [(77,74,67,gold),(155,117,51,aqua),(117,52,34,pink)]:burst(x,y,v,(i+1)/8,c)
     spr('RFFX'+'ABCDEFGH'[i]+'0')
@@ -212,11 +206,6 @@ for i in range(2):
         r(x,y,2,2,ink)
         if x%16==6:bulb(x,y+6,lights[(x//16+i)%4],3)
     spr('RFST'+'AB'[i]+'0')
-new(366,204)
-for x in [3,354]:r(x,9,8,195,ink);r(x+2,9,3,195,gold)
-r(3,3,360,76,red);r(7,7,352,68,ink)
-tx(183,30,'ROTARY FEST',38,gold);tx(183,58,'LIONS PARK    /    MIDWAY    /    2002',14,aqua)
-bulbs(8);bulbs(73);spr('RFBNA0')
 # Ford Tempo GL. The wheel sprites use the axle positions in ShiftRadio.Tempo.
 new(264,86)
 oval(131,75,128,8,'#15101e')

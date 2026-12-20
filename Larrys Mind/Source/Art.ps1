@@ -24,6 +24,13 @@ $x=@(0,421,818,1312,$flora.Width)
 foreach ($n in 0..3){
  $w=$x[$n+1]-$x[$n]
  $t=Get-AtlasRegion $flora $x[$n] 0 $w 810 ([int]($w/5)) 162
+ # The neighbouring saguaro leans into the empty space above the pear.
+ if ($n -eq 2) {
+  $cut=[Drawing.Graphics]::FromImage($t)
+  $cut.CompositingMode='SourceCopy'
+  $cut.FillRectangle([Drawing.Brushes]::Transparent,0,0,10,94)
+  $cut.Dispose()
+ }
  Export-Texture $t ("sprites/RMPL"+'ABCD'[$n]+'0')
 }
 $atlas=[Drawing.Bitmap]::new("$PSScriptRoot/tiles.png")
@@ -36,12 +43,17 @@ $sky=[Drawing.Bitmap]::new("$PSScriptRoot/sky.png")
 $s=[Drawing.Bitmap]::new(1024,256)
 $g=[Drawing.Graphics]::FromImage($s)
 $g.InterpolationMode='HighQualityBicubic'
-$g.Clear([Drawing.Color]::FromArgb(68,13,19))
-foreach($i in -49,463,975){
- $g.DrawImage($sky,[Drawing.Rectangle]::new($i,0,512,64),0,0,2172,40,[Drawing.GraphicsUnit]::Pixel)
- $g.DrawImage($sky,$i,63,512,174)
- $g.DrawImage($sky,[Drawing.Rectangle]::new($i,236,512,20),0,704,2172,20,[Drawing.GraphicsUnit]::Pixel)
+# Wrap the bicubic filter at the panorama edges. Sampling transparent
+# pixels just outside the bitmap darkened a whole column at each join.
+$g.PixelOffsetMode='Half'
+$wrap=[Drawing.Imaging.ImageAttributes]::new()
+$wrap.SetWrapMode('Tile')
+# One sun across the full wrap, including the 1024px arrival strip.
+foreach($i in -64,960){
+ $g.DrawImage($sky,[Drawing.Rectangle]::new($i,0,1024,256),0,128,$sky.Width,543,[Drawing.GraphicsUnit]::Pixel,$wrap)
 }
+$wrap.Dispose()
+$sky.Dispose()
 $g.Dispose()
 Export-Texture $s 'textures/RMSKY'
 function Add-Sign($name,$label,$accent,$size,$w=128,$h=128,$y=48,$band=34) {
@@ -66,7 +78,6 @@ Add-Sign RMEXIT 'EXIT' '#91ff72' 28 64 128 51 36
 Add-Sign RMLIFT 'RED KEY' '#ff3920' 28
 Add-Sign RMGATE 'YELLOW KEY' '#ffce17' 22
 Add-Sign RMMINE '<  MINE' '#ffdb66' 29
-Add-Sign RMAZ 'ARIZONA' '#ffd888' 26
 Add-Sign RMYARD 'YARD  >' '#ffdc7a' 28
 Add-Sign RMBOSS 'CLOCK OUT' '#ff6337' 23
 Add-Sign RMKEY 'KEY' '#ffdf20' 27 64
@@ -94,4 +105,3 @@ Add-Sign RMHEAD 'WEST MINE' '#ffcf45' 28 224 48 8 32
 Add-Sign RMEAST 'EAST GATE' '#ffcf45' 28 256 48 8 32
 Add-Sign RMOUT 'CLOCK OUT' '#ff6747' 28 256 48 8 32
 Add-Sign RMRETN 'TO EAST GATE' '#ffcf45' 26 224 48 8 32
-Add-Sign RMSEC 'REFINERY' '#ffcf45' 21 152 48 8 32

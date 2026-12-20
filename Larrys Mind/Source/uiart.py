@@ -1,4 +1,4 @@
-"""Menu and HUD art: the two pixel fonts, the status bar and the menu selector.
+"""Menu and HUD art: pixel fonts, status bar numbers and menu selectors.
 
 Inspired by the clean, tall silver lettering in Blood's menus, drawn from scratch here.
 Every glyph is hand-placed pixel art, so this needs only Pillow. Run with: python -I uiart.py
@@ -151,6 +151,100 @@ font('bigfont', BIG)
 font('bigupper', BIG)
 font('smallfont', SMALL, steel=False)
 
+# Arcade cabinet face. Five-bit scanlines, three pixels per row with
+# overlapping strokes. Use a dedicated font so hints and subtitles stay legible.
+ARCADE = {
+    '%':'19190204081313', ':':'00040400040400', ',':'00000000000408',
+    '.':'00000000000004', '/':'01010204081010', '!':'04040404040004',
+    'A':'0e1111111f1111', 'B':'1e11111e11111e', 'C':'0f10101010100f',
+    'D':'1e11111111111e', 'E':'1f10101e10101f', 'F':'1f10101e101010',
+    'G':'0f10101311110f', 'H':'1111111f111111', 'I':'0e04040404040e',
+    'J':'0702020212120c', 'K':'11121418141211', 'L':'1010101010101f',
+    'M':'111b1515111111', 'N':'11191513111111', 'O':'0e11111111110e',
+    'P':'1e11111e101010', 'Q':'0e11111115120d', 'R':'1e11111e141211',
+    'S':'0f10100e01011e', 'T':'1f040404040404', 'U':'1111111111110e',
+    'V':'11111111110a04', 'W':'1111111515150a', 'X':'11110a040a1111',
+    'Y':'11110a04040404', 'Z':'1f01020408101f', "'":'04040800000000',
+    '-':'0000000e000000', '0':'0e11111111110e', '1':'040c040404040e',
+    '2':'1e01010e10101f', '3':'1e01010e01011e', '4':'1111111f010101',
+    '5':'1f10101e01011e', '6':'0e10101e11110e', '7':'1f010204080808',
+    '8':'0e11110e11110e', '9':'0e11110f01010e', '?':'0e110102040004',
+}
+
+def arcade_glyph(bits):
+    cells = [(3*x, 3*y) for y,row in enumerate(bytes.fromhex(bits))
+             for x in range(5) if row & (16 >> x)]
+    left = min(x for x,y in cells)
+    face = {(x-left+i, y+j) for x,y in cells for i in range(5) for j in range(5)}
+    # Chamfer outside corners, leaving the inside corners square.
+    face -= {(x,y) for x,y in face if ((x-1,y) not in face or (x+1,y) not in face)
+             and ((x,y-1) not in face or (x,y+1) not in face)}
+    img = Image.new('RGBA', (max(x for x,y in face)+3,25))
+    px = img.load()
+    for off, color in [(2,(9,18,87,255)), (1,(44,79,255,255))]:
+        for x,y in face:
+            px[x+off,y+off] = color
+    for x,y in face:
+        dot = (x + y%2) % 3 == 0
+        hot = (y>=5 and dot) if y<12 else (y>=18 or not dot)
+        if y == 0: color = (255,250,157)
+        elif hot: color = (255,max(20,104-5*y),14)
+        else: color = (255,240-4*y,24)
+        px[x,y] = color+(255,)
+    return img
+
+for char, bits in ARCADE.items():
+    save(arcade_glyph(bits), OUT / 'fonts' / 'lmcoin' / ('%04X.png' % ord(char)))
+
+# Cabinet bezel and paired selection arrows share one virtual pixel grid.
+def cabinet(w,h,selected):
+    panel = Image.new('RGBA',(w,h))
+    pen = ImageDraw.Draw(panel)
+    colors = (['#731329','#fd392a','#ffbc36','#560f1d'] if selected else
+              ['#08051a','#243e9f','#7191f2','#0e153e','#080b20'])
+    for i,ink in enumerate(colors):
+        pen.rounded_rectangle((i,i,w-i-1,h-i-1),max(1,7-i),ink)
+    for y in range(5,h-5,2):
+        pen.line((5,y,w-6,y),'#410d18' if selected else '#0c1029')
+    for x,step in [(9,1),(w-10,-1)]:
+        if selected:
+            for i in range(7):
+                pen.line((x+i*step,h//2-6+i,x+i*step,h//2+6-i),'#ffed68' if i<3 else '#ff8320')
+        else:
+            for y in (8,h-10):
+                pen.rectangle((x-1,y,x+1,y+1),'#6783db')
+    return panel
+
+save(cabinet(300,178,False), OUT/'graphics'/'LMCAB.png')
+save(cabinet(278,25,True), OUT/'graphics'/'LMPICK.png')
+
+# Score panel and fixed-width digits use the same face as the menu. Keep
+# their original lump names so the HUD needs no additional font registration.
+def cabinet_word(word):
+    label = Image.new('RGBA', (20*len(word)-1,25))
+    for i,ch in enumerate(word):
+        label.alpha_composite(arcade_glyph(ARCADE[ch]), (20*i,0))
+    return label
+
+score = cabinet(232,46,False)
+score.alpha_composite(cabinet_word('SCORE').resize((73,20),Image.Resampling.NEAREST),(16,13))
+save(score, OUT/'graphics'/'LMPTS.png')
+for digit in '0123456789':
+    tile = Image.new('RGBA',(20,25))
+    number = arcade_glyph(ARCADE[digit])
+    for y in range(25):
+        for x in range(number.width):
+            if number.getpixel((x,y))[0]==255:
+                number.putpixel((x,y),(255-4*y,250-3*y,255-y,255))
+    tile.alpha_composite(number,((20-number.width)//2,0))
+    save(tile, OUT/'graphics'/('LMPT'+digit+'.png'))
+
+# Leave location, driving controls and subtitle lines clear when the engine pauses the game.
+paused = Image.new('RGBA',(76,100))
+paused.alpha_composite(cabinet(76,24,False),(0,76))
+paused.alpha_composite(cabinet_word('PAUSED').resize((56,12),Image.Resampling.NEAREST),(10,82))
+save(paused, OUT/'graphics'/'M_PAUSE.png')
+
 # Blood-red drop used as the menu selector.
 DROP = ['..#..', '..#..', '.###.', '.###.', '#####', '#####', '#####', '.###.']
 im = Image.new('RGBA', (6, 9), (0, 0, 0, 0)); px = im.load()
@@ -197,27 +291,17 @@ for name, lip in [('BRDR_T', 'b'), ('BRDR_B', 't'), ('BRDR_L', 'r'), ('BRDR_R', 
     if edge: d.line(edge, fill=(14, 12, 12))
     save(im, OUT / 'graphics' / (name + '.png'))
 
-# Big red readouts: tall Blood-style digits, red hot at the top and darker at the base.
-def red_digit(spec, name):
-    rows = expand(spec)
-    w, h = len(rows[0]), len(rows)
-    im = Image.new('RGBA', (w + 1, 16), (0, 0, 0, 0)); px = im.load()
-    oy = 16 - h - 1
-    for y, row in enumerate(rows):
-        for x, c in enumerate(row):
-            if c == '#': px[x + 1, y + oy + 1] = (40, 0, 0, 255)
-    for y, row in enumerate(rows):
-        t = y / (h - 1)
-        col = (round(255 - 80 * t), round(52 - 40 * t), round(36 - 26 * t), 255)
-        for x, c in enumerate(row):
-            if c == '#': px[x, y + oy] = col
-    save(im, OUT / 'graphics' / (name + '.png'))
-    return im
-
-for n in range(10):
-    red_digit(BIG[str(n)], 'STTNUM%d' % n)
-red_digit('##....##/##...##./.....##.*2/....##..*2/...##...*2/..##....*2/.##...##/##....##*2', 'STTPRCNT')
-red_digit('.......*6/#######/.......*6', 'STTMINUS')
+# Keep the status bar's native advances, including its narrow 1. Both
+# graphic resolutions come from the same face, independent of the portraits.
+for ch in '0123456789%-':
+    name = {'%':'STTPRCNT', '-':'STTMINUS'}.get(ch, 'STTNUM'+ch)
+    width = {'1':5, '%':9}.get(ch, 8)
+    bits = ARCADE[ch]
+    glyph = arcade_glyph(bits)
+    for folder,scale in [('graphics',1),('hires',4)]:
+        counter = Image.new('RGBA',(width*scale,16*scale))
+        counter.paste(glyph.resize(((width-1)*scale,14*scale),Image.Resampling.NEAREST),(0,scale))
+        save(counter, OUT / folder / (name+'.png'))
 
 # Small yellow and gray numbers in the ammo table and arms panel.
 def tiny(spec, name, top, bottom):

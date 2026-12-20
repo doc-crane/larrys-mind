@@ -4,6 +4,8 @@ gameinfo {
  PlayerClasses = "MesaRanger"
  AddEventHandlers = "ShiftRadio", "TempoDrive", "LMRouteLogic", "CityShift", "HomeShow", "NightRide", "PierArcade", "AirShift"
  statscreen_single = "LMStatusScreen"
+ quitmessages = "CLOCK OUT?"
+ messageboxclass = "LMConfirm"
  menudelegateclass = "LMMenuDelegate"
  menufontcolor_title = "LMWhite"
  menufontcolor_label = "LMBone"
@@ -301,6 +303,7 @@ map MAP27 "Tracking Error" {
 DoomEdNums {
  12500 = AirSwitch
  12501 = DriveTimeDJ
+ 12502 = RainbowSlide
  12200 = PriceGun
  12201 = CitySafe
  12202 = FareInspector

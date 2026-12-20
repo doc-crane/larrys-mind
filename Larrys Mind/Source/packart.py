@@ -26,17 +26,33 @@ def compact_art(data):
     return output.getvalue() if output.tell() < len(data) else data
 
 
-def pack_panorama(key, data):
-    """Fit the updater limit without resizing wall art or touching the source PNGs."""
+def pack_art(key, data):
+    """Use lossless WebP for large opaque artwork when it saves space.
+    The bundled engine looks up these textures by stem. Keep offsets,
+    transparency, palettes and special PNG chunks in their original format.
+    """
+    if len(data) < MIN_IMAGE_BYTES:
+        return key, data
     with Image.open(BytesIO(data)) as image:
-        if (image.width < 600 or image.width <= image.height or
-                image.mode != 'RGB' or image.info.keys() - {'dpi'}):
-            return key, data
         image.load()
-        if image.private_chunks:
+        if image.info.keys() - {'dpi'} or image.private_chunks:
             return key, data
-        output = BytesIO()
-        image.save(output, 'JPEG', quality=96, subsampling=0, optimize=True)
-        if output.tell() < len(data):
-            return key[:-4] + '.jpg', output.getvalue()
-    return key, data
+        # Keep the full-resolution, 4:4:4 panorama encoding used on main.
+        # This budget leaves room for the complete radio track and new maps.
+        if (key.startswith('hires/') and image.mode == 'RGB' and
+                image.width >= 600 and image.width > image.height):
+            jpg = BytesIO()
+            image.save(jpg, 'JPEG', quality=96, subsampling=0, optimize=True)
+            if jpg.tell() < len(data):
+                return key[:-4] + '.jpg', jpg.getvalue()
+        if image.mode == 'RGBA' and image.getextrema()[3] == (255, 255):
+            image = image.convert('RGB')
+        if image.mode == 'RGB':
+            output = BytesIO()
+            image.save(output, 'WEBP', lossless=True, method=4, exact=True)
+            if output.tell() < len(data):
+                with Image.open(output) as decoded:
+                    if decoded.size != image.size or decoded.convert('RGB').tobytes() != image.tobytes():
+                        raise ValueError('Lossless round trip failed for ' + key)
+                return key[:-4] + '.webp', output.getvalue()
+    return key, compact_art(data)

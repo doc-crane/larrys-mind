@@ -4,7 +4,7 @@ os.chdir(Path(__file__).parent)
 import sys
 sys.path.insert(0,str(Path.cwd()))
 sys.path.append(str(Path.cwd().parents[1]/'.build'/'deps'))
-from packart import ART_FOLDERS, compact_art, pack_panorama
+from packart import ART_FOLDERS, pack_art
 
 P=Path("mod")
 options=argparse.ArgumentParser(description="Build Larry's Mind.")
@@ -43,7 +43,15 @@ if Path("level.py").exists(): runpy.run_path("level.py")
 with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compresslevel=9) as pk:
     if radio:
         pk.writestr(zipfile.ZipInfo('sounds/crossroads.mp3'),radio.read_bytes(),compress_type=zipfile.ZIP_STORED)
-    files=[f for f in P.rglob("*") if f.is_file() and f.suffix!='.png']
+    # Keep the retired performances editable on disk. Their roles now
+    # use the original cast, including damage and death sounds.
+    import re
+    retired = re.compile(r"^(?:c2/(?:line|dm|rg|rk)[0-9]+|cast/(?:cop|cart|bro|wench|knight|dm|red|regional)(?:pain|down)|future/(?:fare|hr))$")
+    soundinfo=(P/'SNDINFO').read_text(encoding='utf8').splitlines(keepends=True)
+    def old_voice(row):
+        return row.strip() and retired.fullmatch(row.split()[0])
+    omit={P/row.split()[1] for row in soundinfo if old_voice(row)}
+    files=[f for f in P.rglob("*") if f.is_file() and f.suffix!='.png' and f not in omit]
     files.extend(P/f.relative_to('indexed') for f in Path('indexed').rglob('*.png'))
     assert len(files)>50, "Run NewArt.ps1, Title.ps1 and Compact.ps1"
     # Keep the same archive order as 1.0.11 on both Windows and Unix.
@@ -63,19 +71,17 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
         if file.name=="ZSCRIPT":
             data=data.decode().replace('// PLAYER_LINES',switch).replace('RangerCount',str(len(quips))).encode()
         if file.name=="SNDINFO":
+            data="".join(row for row in soundinfo if not old_voice(row)).encode()
             if radio:data+=b"\ntempo/crossroads sounds/crossroads.mp3\n"
             data+=bytes([10])+bytes([10]).join(f'mesa/ranger{i} sounds/ranger{i}.ogg'.encode() for i in range(len(quips)))+bytes([10])
         if file.parent.name=="sprites":data=sprite(data,file.stem)
         key=file.relative_to(P).as_posix()
-        if not (key in ('MAPINFO','ZSCRIPT','GAMEINFO','SNDINFO','MENUDEF','TEXTCOLO','ANIMDEFS') or
+        if not (key in ('TEXTURES','MAPINFO','ZSCRIPT','GAMEINFO','SNDINFO','MENUDEF','TEXTCOLO','ANIMDEFS') or
                 (key.startswith('fonts/') and (key.endswith('.png') or key.endswith('/font.inf'))) or (key.startswith('maps/') and key.endswith('.wad')) or (key.startswith('scripts/') and key.endswith('.zs')) or
                 (key.startswith('music/') and key.endswith('.mid')) or (key.startswith('sounds/') and key.endswith('.ogg')) or (key.startswith(('textures/','graphics/','sprites/','flats/','hires/')) and key.endswith('.png'))):
             raise ValueError('Unexpected game asset '+key)
         if file.suffix=='.png' and file.parent.name in ART_FOLDERS:
-            if file.parent.name=='hires':
-                key,data=pack_panorama(key,data)
-            if key.endswith('.png'):
-                data=compact_art(data)
+            key,data=pack_art(key,data)
         pk.writestr(zipfile.ZipInfo(key),data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
 Path("../LarrysMind.building").replace("../LarrysMind.pk3")
 print("LarrysMind.pk3",Path("../LarrysMind.pk3").stat().st_size)

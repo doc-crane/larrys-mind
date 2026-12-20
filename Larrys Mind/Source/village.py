@@ -127,7 +127,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     for y in (48,722):
         out(1404,y,2280,y+7,0,'ILYELLOW')
         for x in range(1430,2270,113):out(x,y-65,x+4,y,0,'ILWHITE')
-    for x,y in [(1535,102),(1972,615),(1840,-53)]:
+    for x,y in [(1535,102),(1840,-53)]:
         deco(x,y,7);out(x-52,y-22,x+56,y+20,0,road,'-')
     for a,b,x,y in [(1550,227,1810,315),(1640,487,1880,572),(1932,113,2034,357),(2093,480,2187,717)]:
         block(a,b,x,y,112)
@@ -157,14 +157,12 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     for y in (1216,1408,1600):out(1488,y-30,3000,y+30,1,'LMRAILS','LMRAILS',190)
     for a,b,y,h in [(1560,1840,1216,112),(2280,2620,1216,112),(1880,2200,1408,112),(2680,2960,1408,112),(1600,1960,1600,112),(2380,2560,1600,112)]:
         block(a,y-36,b,y+36,h)
-    for x,y in [(1700,1330),(2500,1520),(2250,1740)]:
-        deco(x,y,7);out(x-52,y-22,x+56,y+20,0,road,'-')
     # Signal house in the north east corner.
     out(2700,1580,3000,1900,170,'RMDECK',brick,170,170)
     layer(box(2764,1604,2976,1876),0,144,176,'ILPLANK','RMDECK','ILBRICK')
     layer(box(2766,1576,2934,1604),0,112,214,'ILPLANK','RMDECK','ILBRICK')
     out(2766,1556,2934,1576,0,'LMGRAVL',brick,226,160)
-    sign(2766,1576,2934,1576,'LMSIGNL')
+    sign(2770,1576,2930,1576,'LMSIGNL')
     layer(box(2820,1876,2884,1896),0,144,240,'ILPLANK','RMDECK','ILBRICK')
     out(2820,1896,2884,1912,c=0)
     sign(2820,1896,2884,1896,'LMSW1',(11,66,16))
@@ -281,12 +279,13 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     for r in [(1160,-310,1206,-122),(1292,-458,1366,-304),(1216,-118,1366,-80)]:
         cafe(*r,48,146,'RMDECK','LMSTOVE',206)
     for x in (1300,1336):
-        for y in (-440,-394,-348):cafe(x,y,x+22,y+24,51,146,'LMCOIL','WFBRASS',239)
+        for y in (-440,-394,-348):
+            cafe(x,y,x+22,y+24,51,146,'LMCOIL','WFBRASS',239,
+                  xpanningfloor=(-x)%22,ypanningfloor=y%24)
     obj(1250,-155,12033);obj(1326,-266,2008)
     cafe(1320,-270,1536,-146,4,132,'RMDECK','ILBRICK',201)
     cafe(1376,-270,1404,-146,4,4,'RMDECK','ILBRICK',214,id=18)
-    doors[18]=('ILBLUE',130)
-    sign(1536,-270,1536,-146,'LMDELIV')
+    doors[18]=('LMDELIV',130)
     # A solid north jamb keeps the locked side separate from the parking lot.
     slab(1376,-146,1404,-122,0,0)
     slab(1376,-282,1404,-270,0,0)

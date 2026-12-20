@@ -11,7 +11,7 @@ drawing itself in red while a small Tempo drives it:
   LMIMAP3  Chapter 2: O'Hare, Rosemont, Medieval Times, Busse Woods, Golf Road
 
 The maps are painted at twice the 480x270 virtual screen (800x352 for a 400x176
-panel) in the dark steel and blood-red look of the menus. The routes, stop
+panel) in the midnight blue and gold palette of the menus. The routes, stop
 markers and labels that animate are drawn by the ZScript, so this script also
 rewrites the generated block between ROUTES BEGIN and ROUTES END in
 intermission.zs. Run it again after changing a route here.
@@ -23,13 +23,12 @@ The suburb map is a squeezed, hand-placed version of the real roads.
 from pathlib import Path
 from PIL import Image, ImageDraw
 import json, math, os, random, re
-
 from shapely.geometry import Polygon
 
 os.chdir(Path(__file__).resolve().parent)
 IDX = Path('indexed')
 W, H = 800, 352                 # 2x of the 400x176 map panel
-PANEL_X, PANEL_Y = 40, 38       # panel top left on the 480x270 virtual screen
+PANEL_X, PANEL_Y = 14, 42       # panel top left on the 480x270 virtual screen
 rng = random.Random(20021506)
 
 
@@ -107,14 +106,6 @@ def dither_fill(d, poly, a, b, step=2):
                 d.point((x, y), fill=b)
 
 
-def frame(im):
-    """Thin steel rule round the map, like the menu plates."""
-    d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, W - 1, H - 1), outline=hexc('#9e9a94'))
-    d.rectangle((1, 1, W - 2, H - 2), outline=hexc('#1a1817'))
-    d.rectangle((2, 2, W - 3, H - 3), outline=hexc('#625e5a'))
-
-
 def shield(im, label, cx, cy):
     """Interstate shield: red crown, blue body, white rim, number in the game font."""
     w = max(30, text_width(label) + 12)
@@ -128,10 +119,6 @@ def shield(im, label, cx, cy):
     d.polygon(inner, fill=hexc('#1d3f8a'))
     d.rectangle((x0 + 3, y0 + 5, x0 + w - 3, y0 + 8), fill=hexc('#b3202a'))
     text(im, label, cx, y0 + 11, '#ffffff', center=True)
-
-
-def route_marks(path, color='#d7d2c8', width=3):
-    return dict(path=path, color=color, width=width)
 
 
 # ================================================================ US road map
@@ -152,90 +139,26 @@ US_ROUTE = [  # Phoenix to Elk Grove Village: I-17, I-40, I-44, I-55, I-355
     ('', 37.95, -91.77), ('ST. LOUIS', 38.63, -90.20), ('SPRINGFIELD', 39.80, -89.65),
     ('', 40.48, -88.99), ('', 41.53, -88.08), ('', 41.86, -88.04), ('ELK GROVE', 42.00, -87.97),
 ]
-MISSISSIPPI = [(45.0, -93.2), (44.5, -92.3), (43.4, -91.2), (42.5, -90.6), (41.6, -90.4), (40.6, -91.1),
-               (39.7, -91.3), (38.9, -90.3), (38.3, -90.3), (37.6, -89.6), (37.0, -89.2), (36.4, -89.5),
-               (35.1, -90.1), (34.0, -90.9), (33.0, -91.1), (31.5, -91.5)]
-MISSOURI = [(38.82, -90.12), (38.7, -91.4), (38.6, -92.2), (38.9, -92.9), (39.2, -93.8), (39.1, -94.6),
-            (40.0, -95.2), (41.3, -95.9), (42.5, -96.4), (42.8, -97.6), (42.9, -99.0), (44.4, -100.3),
-            (45.5, -100.6)]
-DESERT = {'AZ': '#3b2a22', 'NM': '#382a23', 'NV': '#352a25', 'UT': '#352924', 'TX': '#322824'}
-
-
 def us_map():
     data = json.loads(Path('usmap.json').read_text())
-    im = Image.new('RGBA', (W, H), hexc('#0c141e') + (255,))
+    im = Image.new('RGBA', (W, H), '#080e28')
     d = ImageDraw.Draw(im)
-    # ocean swell lines
-    for y in range(0, H, 6):
-        for x in range((y // 6) % 2 * 3, W, 12):
-            d.point((x, y), fill=hexc('#101a26'))
     for poly in data['land']:
-        pts = [us(*p) for p in poly]
-        dither_fill(d, pts, hexc('#1b1918'), hexc('#1f1c1b'))
-    for code, polys in sorted(data['states'].items()):
-        base = hexc(DESERT.get(code, '#2a2624'))
-        if code in ('IL',):
-            base = hexc('#2b2a27')
-        shade = tuple(min(255, c + 6) for c in base)
+        d.polygon([us(*p) for p in poly], fill='#131734')
+    for i, (code, polys) in enumerate(sorted(data['states'].items())):
+        color = {'AZ':'#803e35', 'IL':'#2a5380', 'NM':'#543343',
+                 'OK':'#392a42', 'MO':'#2d2c4b'}.get(code, ('#191e3d','#1d2143','#161c3b')[i%3])
         for poly in polys:
-            dither_fill(d, [us(*p) for p in poly], base, shade)
+            d.polygon([us(*p) for p in poly], fill=color, outline='#4b527e')
     for poly in data['lakes']:
-        d.polygon([us(*p) for p in poly], fill=hexc('#0e1824'))
-    # the Rockies as rows of little peaks
-    for lat in [x / 4 for x in range(142, 178)]:
-        for lon in [x / 3 for x in range(-330, -312)]:
-            jlat, jlon = lat + rng.uniform(-.12, .12), lon + rng.uniform(-.15, .15)
-            edge = abs(jlon + 106.3) / 3.2 + abs(jlat - 39.6) / 6.0
-            if rng.random() > edge:
-                x, y = us(jlon, jlat)
-                d.line((x - 3, y + 2, x, y - 2, x + 3, y + 2), fill=hexc('#76675a'))
-                d.line((x, y - 2, x + 3, y + 2), fill=hexc('#1c1816'))
-    grain(im, 4, 7)
-    d = ImageDraw.Draw(im)
-    # the Mississippi and the Missouri
-    for river in (MISSISSIPPI, MISSOURI):
-        d.line([us(lon, lat) for lat, lon in river], fill=hexc('#2a4a6a'), width=2, joint='curve')
-    # borders: states thin, the national edge a brighter rule
-    for code, polys in data['states'].items():
-        for poly in polys:
-            d.line([us(*p) for p in poly] + [us(*poly[0])], fill=hexc('#48423d'), width=1)
-    for poly in data['land']:
-        d.line([us(*p) for p in poly] + [us(*poly[0])], fill=hexc('#3a3532'), width=1)
-    for poly in data['lakes']:
-        d.line([us(*p) for p in poly] + [us(*poly[0])], fill=hexc('#2a3f55'), width=1)
-    # state codes, very quiet
-    for code, polys in data['states'].items():
-        if code in ('DC', 'RI', 'WV', 'IN', 'KY', 'OH', 'DE', 'CT', 'NJ', 'MD', 'VT', 'NH', 'MA'):
-            continue
-        big = max((Polygon(p) for p in polys), key=lambda p: p.area)
-        c = big.representative_point()
-        x, y = us(c.x, c.y)
-        if 20 < x < W - 20 and 12 < y < H - 16 and code not in ('MI', 'IL', 'AZ'):
-            text(im, code, x, y - 7, '#5e5751', center=True)
-    # the interstates the Tempo takes, silver under the red route
-    path = [us(lon, lat) for _, lat, lon in US_ROUTE]
-    d.line(path, fill=hexc('#121010'), width=5, joint='curve')
-    d.line(path, fill=hexc('#a8a39b'), width=3, joint='curve')
-    # towns along the way
-    # label offsets in px from the town dot (left edge or centre, top)
-    place = {'FLAGSTAFF': (8, -20, False), 'ALBUQUERQUE': (0, 10, True), 'AMARILLO': (0, -24, True),
-             'OKLAHOMA CITY': (0, 10, True), 'TULSA': (-8, -24, True), 'ST. LOUIS': (8, 4, False),
-             'SPRINGFIELD': (10, -8, False)}
-    for name, lat, lon in US_ROUTE[1:-1]:
-        if not name:
-            continue
-        x, y = us(lon, lat)
-        d.rectangle((x - 2, y - 2, x + 2, y + 2), fill=hexc('#e2ddd4'), outline=hexc('#100606'))
-        dx, dy, centre = place[name]
-        text(im, name, x + dx, y + dy, '#b9b3aa', center=centre)
-    shield(im, '17', *us(-113.4, 34.4))
-    shield(im, '40', *us(-104.9, 36.4))
-    shield(im, '44', *us(-94.0, 38.1))
-    shield(im, '55', *us(-91.0, 40.9))
-    text(im, 'CHICAGO', *us(-87.5, 41.75), '#8c867d')
-    frame(im)
+        d.polygon([us(*p) for p in poly], fill='#090f2a', outline='#30385f')
+    stripes = ImageDraw.Draw(im)
+    for y in range(1, H, 3):
+        for x in range(W):
+            r,g,b,_ = im.getpixel((x,y))
+            stripes.point((x,y),(r-6,g-6,b-6))
     save(im, 'LMIMAP1')
-    return [p for p in path]
+    return [us(lon, lat) for _, lat, lon in US_ROUTE]
 
 
 # ========================================================== the NW suburbs map
@@ -269,7 +192,7 @@ ROUTE_3_4 = [(-4.6, 2.62), (-4.6, 3.0), (0.0, 3.0), (0.0, -1.5), (-0.5, -1.5), (
 
 
 def suburbs_map():
-    im = Image.new('RGBA', (W, H), hexc('#1c1a19') + (255,))
+    im = Image.new('RGBA', (W, H), hexc('#141932') + (255,))
     d = ImageDraw.Draw(im)
     # neighbourhood street grid everywhere, houses as dots
     for gy in range(-3, 5):
@@ -277,27 +200,27 @@ def suburbs_map():
             for sx in range(4):
                 for sy in range(4):
                     x0, y0 = sub(gx + sx * 0.25, gy + sy * 0.25)
-                    d.rectangle((x0 + 2, y0 + 2, x0 + 13, y0 + 13), fill=hexc('#22201e'))
+                    d.rectangle((x0 + 2, y0 + 2, x0 + 13, y0 + 13), fill=hexc('#191f40'))
                     for hx in range(0, 10, 4):
                         if rng.random() < 0.8:
-                            d.rectangle((x0 + 3 + hx, y0 + 3, x0 + 4 + hx, y0 + 4), fill=hexc('#2c2926'))
+                            d.rectangle((x0 + 3 + hx, y0 + 3, x0 + 4 + hx, y0 + 4), fill=hexc('#22294d'))
                         if rng.random() < 0.8:
-                            d.rectangle((x0 + 3 + hx, y0 + 11, x0 + 4 + hx, y0 + 12), fill=hexc('#2c2926'))
+                            d.rectangle((x0 + 3 + hx, y0 + 11, x0 + 4 + hx, y0 + 12), fill=hexc('#22294d'))
     # Elk Grove business park: big low roofs east of Busse Road
     for gx in range(0, 6):
         for gy in range(0, 7):
             x0, y0 = sub(2.35 + gx * 0.5, -0.6 - gy * 0.32)
             w = rng.randint(14, 26)
-            d.rectangle((x0, y0, x0 + w, y0 + 12), fill=hexc('#34312e'), outline=hexc('#26231f'))
-            d.line((x0 + 1, y0 + 1, x0 + w - 1, y0 + 1), fill=hexc('#45413c'))
+            d.rectangle((x0, y0, x0 + w, y0 + 12), fill=hexc('#303865'), outline=hexc('#26231f'))
+            d.line((x0 + 1, y0 + 1, x0 + w - 1, y0 + 1), fill=hexc('#464e7b'))
     # Busse Woods and the lake
-    dither_fill(d, [sub(*p) for p in BUSSE_WOODS], hexc('#1d2e1d'), hexc('#24381f'))
+    dither_fill(d, [sub(*p) for p in BUSSE_WOODS], hexc('#123432'), hexc('#183e40'))
     for _ in range(900):
         x = rng.uniform(-3.35, -0.15)
         y = rng.uniform(0.25, 2.84)
         if Polygon(BUSSE_WOODS).contains(Polygon([(x, y), (x + .01, y), (x, y + .01)])):
             px, py = sub(x, y)
-            d.ellipse((px - 2, py - 2, px + 2, py + 1), fill=hexc(rng.choice(['#2c4626', '#26401f', '#335230'])))
+            d.ellipse((px - 2, py - 2, px + 2, py + 1), fill=hexc(rng.choice(['#195047', '#184640', '#255a50'])))
     # Busse Lake: overlapping blobs with a soft shore line
     from PIL import ImageFilter
     mask = Image.new('L', (W, H))
@@ -312,7 +235,7 @@ def suburbs_map():
     mask = mask.filter(ImageFilter.GaussianBlur(3)).point(lambda v: 255 if v > 110 else 0)
     shore = mask.filter(ImageFilter.MaxFilter(3))
     im.paste(hexc('#2a4560') + (255,), mask=shore)
-    im.paste(hexc('#13253a') + (255,), mask=mask)
+    im.paste(hexc('#14265a') + (255,), mask=mask)
     ripple = Image.new('RGBA', (W, H))
     rd = ImageDraw.Draw(ripple)
     for y in range(0, H, 5):
@@ -356,23 +279,22 @@ def suburbs_map():
             if kind == 'freeway':
                 d.line(path, fill=hexc('#2b2826'), width=1)
     # road names
-    text(im, 'GOLF RD', *sub(-7.6, 3.32), '#bab4aa')
-    text(im, 'GOLF RD', *sub(1.0, 3.32), '#bab4aa')
-    text(im, 'HIGGINS RD', *sub(-7.8, 1.32), '#bab4aa')
-    text(im, 'BIESTERFIELD', *sub(0.25, -0.6), '#8c867d')
-    text(im, 'ELK GROVE BLVD', *sub(0.25, -1.58), '#8c867d')
-    text(im, 'BUSSE', *sub(2.32, 0.5), '#8c867d')
-    text(im, 'MEACHAM', *sub(-7.45, -1.85), '#8c867d')
-    text(im, 'ARLINGTON', *sub(0.14, 2.45), '#8c867d')
-    text(im, 'HTS RD', *sub(0.14, 2.17), '#8c867d')
-    text(im, 'BUSSE WOODS', *sub(-2.95, 2.75), '#5f8c57')
-    text(im, 'SCHAUMBURG', *sub(-7.6, 0.2), '#6a645d')
+    text(im, 'GOLF RD', *sub(-7.6, 3.32), '#a3b6df')
+    text(im, 'GOLF RD', *sub(1.0, 3.32), '#a3b6df')
+    text(im, 'HIGGINS RD', *sub(-7.8, 1.32), '#a3b6df')
+    text(im, 'BIESTERFIELD', *sub(0.25, -0.6), '#8099c7')
+    text(im, 'ELK GROVE BLVD', *sub(0.25, -1.58), '#8099c7')
+    text(im, 'BUSSE', *sub(2.32, 0.5), '#8099c7')
+    text(im, 'MEACHAM', *sub(-7.45, -1.85), '#8099c7')
+    text(im, 'ARLINGTON', *sub(0.14, 2.45), '#8099c7')
+    text(im, 'HTS RD', *sub(0.14, 2.17), '#8099c7')
+    text(im, 'BUSSE WOODS', *sub(-2.95, 2.75), '#77b7a5')
+    text(im, 'SCHAUMBURG', *sub(-7.6, 0.2), '#6e83b5')
     shield(im, '290', *sub(-3.5, -0.2))
     state = sub(-3.5, 1.45)
     d.rectangle((state[0] - 18, state[1] - 10, state[0] + 18, state[1] + 10), fill=hexc('#f2efe8'),
                 outline=hexc('#1a1817'))
     text(im, '53', state[0], state[1] - 7, '#141414', center=True)
-    frame(im)
     save(im, 'LMIMAP2')
 
 
@@ -405,7 +327,7 @@ ROUTE_8_9 = [(-1.4, 1.5), (-2.4, 2.2), (-2.4, 3.0), (-5.9, 3.0), (-5.9, 3.25)]
 
 
 def regional_map():
-    im = Image.new('RGBA', (W, H), hexc('#1c1a19') + (255,))
+    im = Image.new('RGBA', (W, H), hexc('#141932') + (255,))
     d = ImageDraw.Draw(im)
     q = PX2 / 4    # a quarter-mile block
     # neighbourhood blocks with houses as dots
@@ -414,19 +336,19 @@ def regional_map():
             for sx in range(4):
                 for sy in range(4):
                     x0, y0 = reg(gx + sx * .25, gy + sy * .25)
-                    d.rectangle((x0 + 1, y0 + 1, x0 + q - 1, y0 + q - 1), fill=hexc('#22201e'))
+                    d.rectangle((x0 + 1, y0 + 1, x0 + q - 1, y0 + q - 1), fill=hexc('#191f40'))
                     if rng.random() < .7:
-                        d.rectangle((x0 + 3, y0 + 3, x0 + 4, y0 + 4), fill=hexc('#2c2926'))
+                        d.rectangle((x0 + 3, y0 + 3, x0 + 4, y0 + 4), fill=hexc('#22294d'))
                     if rng.random() < .7:
-                        d.rectangle((x0 + q - 4, y0 + q - 4, x0 + q - 3, y0 + q - 3), fill=hexc('#2c2926'))
+                        d.rectangle((x0 + q - 4, y0 + q - 4, x0 + q - 3, y0 + q - 3), fill=hexc('#22294d'))
     # Elk Grove business park, Schaumburg and Rosemont office blocks
     for (ax, ay, nx, ny) in ((2.35, -0.7, 3, 5), (-8.2, 4.4, 4, 2), (7.9, -0.9, 2, 3)):
         for gx in range(nx):
             for gy in range(ny):
                 x0, y0 = reg(ax + gx * .45, ay - gy * .4)
                 w = rng.randint(10, 17)
-                d.rectangle((x0, y0, x0 + w, y0 + 8), fill=hexc('#34312e'), outline=hexc('#26231f'))
-                d.line((x0 + 1, y0 + 1, x0 + w - 1, y0 + 1), fill=hexc('#45413c'))
+                d.rectangle((x0, y0, x0 + w, y0 + 8), fill=hexc('#303865'), outline=hexc('#26231f'))
+                d.line((x0 + 1, y0 + 1, x0 + w - 1, y0 + 1), fill=hexc('#464e7b'))
     # O'Hare: the airfield, runways with their numbers' worth of stripes, the terminal core
     dither_fill(d, [reg(*p) for p in OHARE], hexc('#262624'), hexc('#2a2a27'))
     for a, b in RUNWAYS:
@@ -442,12 +364,12 @@ def regional_map():
     d.rectangle((tx - 4, ty - 11, tx + 4, ty - 8), fill=hexc('#c8c2b8'))
     # Busse Woods and Busse Lake, Route 53 to Arlington Heights Road, Higgins to Golf
     woods = [(-3.38, 0.92), (-2.0, 0.62), (-0.12, 0.2), (-0.12, 2.86), (-3.38, 2.86)]
-    dither_fill(d, [reg(*p) for p in woods], hexc('#1d2e1d'), hexc('#24381f'))
+    dither_fill(d, [reg(*p) for p in woods], hexc('#123432'), hexc('#183e40'))
     for _ in range(700):
         x, y = rng.uniform(-3.35, -0.15), rng.uniform(0.25, 2.84)
         if Polygon(woods).contains(Polygon([(x, y), (x + .01, y), (x, y + .01)])):
             px, py = reg(x, y)
-            d.ellipse((px - 2, py - 2, px + 2, py + 1), fill=hexc(rng.choice(['#2c4626', '#26401f', '#335230'])))
+            d.ellipse((px - 2, py - 2, px + 2, py + 1), fill=hexc(rng.choice(['#195047', '#184640', '#255a50'])))
     from PIL import ImageFilter
     mask = Image.new('L', (W, H))
     md = ImageDraw.Draw(mask)
@@ -460,7 +382,7 @@ def regional_map():
             md.ellipse(((x + lx) / 2 - r, (y + ly) / 2 - r * .7, (x + lx) / 2 + r, (y + ly) / 2 + r * .7), fill=255)
     mask = mask.filter(ImageFilter.GaussianBlur(2)).point(lambda v: 255 if v > 110 else 0)
     im.paste(hexc('#2a4560') + (255,), mask=mask.filter(ImageFilter.MaxFilter(3)))
-    im.paste(hexc('#13253a') + (255,), mask=mask)
+    im.paste(hexc('#14265a') + (255,), mask=mask)
     ex, ey = reg(-0.5, 0.45)          # elk pasture fence
     d.rectangle((ex - 7, ey - 5, ex + 7, ey + 5), outline=hexc('#8a7a5a'))
     # Woodfield and Lions Park from Chapter 1, quiet
@@ -507,25 +429,24 @@ def regional_map():
             d.line(path, fill=hexc(fill), width=width, joint='curve')
             if kind == 'freeway':
                 d.line(path, fill=hexc('#2b2826'), width=1)
-    text(im, 'GOLF RD', *reg(-4.9, 3.36), '#bab4aa')
-    text(im, 'HIGGINS RD', *reg(-8.4, 1.55), '#bab4aa')
-    text(im, 'ROSELLE', *reg(-7.45, 2.2), '#8c867d')
-    text(im, 'ARLINGTON HTS RD', *reg(0.14, -2.4), '#8c867d')
-    text(im, 'BUSSE WOODS', *reg(-3.1, 2.6), '#5f8c57')
-    text(im, "O'HARE INTL", *reg(4.0, -2.95), '#8c867d')
-    text(im, 'SCHAUMBURG', *reg(-8.4, 0.6), '#6a645d')
-    text(im, 'ELK GROVE VILLAGE', *reg(0.3, -0.55), '#6a645d')
+    text(im, 'GOLF RD', *reg(-4.9, 3.36), '#a3b6df')
+    text(im, 'HIGGINS RD', *reg(-8.4, 1.55), '#a3b6df')
+    text(im, 'ROSELLE', *reg(-7.45, 2.2), '#8099c7')
+    text(im, 'ARLINGTON HTS RD', *reg(0.14, -2.4), '#8099c7')
+    text(im, 'BUSSE WOODS', *reg(-3.1, 2.6), '#77b7a5')
+    text(im, "O'HARE INTL", *reg(4.0, -2.95), '#8099c7')
+    text(im, 'SCHAUMBURG', *reg(-8.4, 0.6), '#6e83b5')
+    text(im, 'ELK GROVE VILLAGE', *reg(0.3, -0.55), '#6e83b5')
     shield(im, '90', *reg(-1.2, 3.95))
     shield(im, '290', *reg(-3.5, -1.9))
     shield(im, '294', *reg(7.6, 2.6))
     shield(im, '190', *reg(6.0, -1.25))
-    frame(im)
     save(im, 'LMIMAP3')
 
 
 # ============================================================ ZScript routes
 def virt(p):
-    return (round(PANEL_X + p[0] / 2, 1), round(PANEL_Y + p[1] / 2, 1))
+    return (round(PANEL_X + p[0] * 452/W, 1), round(PANEL_Y + p[1] * 182/H, 1))
 
 
 def zs_block(us_path):
@@ -534,6 +455,12 @@ def zs_block(us_path):
     def emit(beat, mapname, path, stops):
         out.append('  if(beat==%d) {' % beat)
         out.append('   mapTex="%s";' % mapname)
+        # Cut corners on the long interstate drive. Preserve the termini
+        # and keep the local drives on the actual suburban street grid.
+        if beat == 1:
+            for _ in range(2):
+                path = [path[0]] + [(x+t*(u-x),y+t*(v-y)) for (x,y),(u,v)
+                                    in zip(path,path[1:]) for t in (.25,.75)] + [path[-1]]
         for p in path:
             out.append('   AddPoint(%s,%s);' % virt(p))
         for label, p, state, side in stops:
@@ -541,9 +468,12 @@ def zs_block(us_path):
             out.append('   AddStop(%s,%s,"%s",%d,%d);' % (x, y, label, state, side))
         out.append('  }')
 
-    # stop states: 0 visited, 1 leaving, 2 destination. side: 0 right, 1 left, 2 above, 3 below
+    # stop states: 0 visited, 1 leaving, 2 destination, 3 waypoint. side: 0 right, 1 left, 2 above, 3 below
     emit(1, 'LMIMAP1', us_path,
-         [('PHOENIX, AZ', us_path[0], 1, 0), ('ELK GROVE VILLAGE, IL', us_path[-1], 2, 2)])
+         [('PHOENIX, AZ', us_path[0], 1, 0), ('ELK GROVE VILLAGE', us_path[-1], 2, 1),
+          ('FLAGSTAFF', us_path[2], 3, 2), ('ALBUQUERQUE', us_path[5], 3, 3),
+          ('OKLAHOMA CITY', us_path[8], 3, 3), ('TULSA', us_path[9], 3, 2),
+          ('ST. LOUIS', us_path[13], 3, 0)])
     emit(2, 'LMIMAP2', [sub(*p) for p in ROUTE_2_3],
          [('ELK GROVE VILLAGE', sub(*STOPS['ELK GROVE']), 1, 3),
           ('WOODFIELD MALL', sub(*STOPS['WOODFIELD']), 2, 2)])
