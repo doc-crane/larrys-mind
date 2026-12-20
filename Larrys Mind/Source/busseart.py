@@ -40,7 +40,7 @@ BROWN_SIGN = '#5a3a22'
 CREAM = '#f2e6c4'
 
 
-def tree_line(w=128, h=384, seed=900, net=False, offshade=False):
+def tree_line(w=128, h=384, seed=900, offshade=False):
     """A wall of woods: undergrowth, trunks, then layered canopy to the top."""
     r = np.random.default_rng(seed)
     yy, xx = np.mgrid[0:h, 0:w]
@@ -79,11 +79,6 @@ def tree_line(w=128, h=384, seed=900, net=False, offshade=False):
     # ground and fallen leaves at the foot
     col[h - 10:] = ramp(.3 + noise(w, 10, (8, 1), seed + 5, 3) * .4, ['0e0a06', '2a1e12', '4a3a22', '6a5232'])
     col = col * (1 - .35 * (yy / h) ** 3)[..., None]
-    if net:
-        g = ((xx % 12 == 0) | ((yy + xx // 40) % 12 == 0))
-        col = np.where(g[..., None], col * .4 + rgb('202428') * .6, col)
-        col[:6] = ramp(np.full((6, w), .5), ['101010', '303438', '606870'])
-        col[:, :3] = ramp(np.full((h, 3), .5), ['101010', '303438', '606870'])
     if offshade:
         col = col * np.array([1.06, 1.0, .94])
     return dither_tex(col, seed, 6)
@@ -110,7 +105,6 @@ def preserve_sign(base, x0, y0, w, h, lines):
 def woods():
     save('BWTREES', tree_line())
     save('BWHS1', tree_line(offshade=True))
-    save('BWNET', tree_line(seed=903, net=True))
     base = tree_line(256, 384, 904)
     save('BWGROVE', preserve_sign(base, 40, 230, 176, 70, [('BUSSE WOODS', 24, 20), ('GROVE 23', 20, 46),
                                                          ('FOREST PRESERVES OF COOK COUNTY', 9, 63)]))
@@ -133,27 +127,7 @@ def woods():
     save('BWFENC', dither_tex(np.asarray(im, float), 906, 5))
 
 
-def barn():
-    stops = ['1a0604', '3e0e0a', '661812', '8a2418', 'aa3a26', 'c86a4a']
-    planks('BWBARN', stops, 910, width=8, w=64, h=128)
-    col = sa.load('BWBARN')[0]
-    col[:4] = rgb('e8e0d0') * .8
-    col[-4:] = rgb('e8e0d0') * .7
-    save('BWBARN', col)
-    im = Image.fromarray(np.uint8(col)); d = ImageDraw.Draw(im)
-    r = np.random.default_rng(911)
-    for _ in range(4):
-        x, y = r.integers(6, 58), r.integers(10, 50)
-        pts = [(x, y)]
-        for _ in range(6):
-            x = int(np.clip(x + r.integers(-6, 7), 2, 61)); y += r.integers(8, 14)
-            pts.append((x, y))
-        d.line(pts, fill=(90, 60, 10), width=3)
-        d.line(pts, fill=(255, 206, 80), width=1)
-    save('BWHNT', dither_tex(np.asarray(im, float), 912, 4))
-
-
-def bark(name, seed, offshade=False):
+def bark(name, seed):
     w, h = 64, 64
     yy, xx = np.mgrid[0:h, 0:w]
     n = noise(w, h, (8, 2), seed, 5)
@@ -162,8 +136,6 @@ def bark(name, seed, offshade=False):
     col = ramp(.3 + ridges * .35 + (n - .5) * .3, OAK) * light(hgt, 1.0)[..., None]
     moss = noise(w, h, 4, seed + 3, 4) > .62
     col = np.where(moss[..., None], col * .5 + ramp(n, LEAF) * .5, col)
-    if offshade:
-        col = col * np.array([1.08, 1.02, .95])
     save(name, dither_tex(col, seed, 6))
 
 
@@ -216,59 +188,8 @@ def shack():
     col[-18:] = col[-18:] * .45 + rgb('3a3020') * .4
     col = col * grime(w, h, 932, .4, bottom=.5)[..., None]
     save('BWHULL', dither_tex(col, 931, 5))
-    # floodgate: riveted steel with a yellow and black edge
-    metal_panels('BWGATE', ['0a0c10', '1e242c', '344050', '50606e', '7a8a96', 'b6c2c8'], 933, pw=64, ph=32, w=128, h=128)
-    col = sa.load('BWGATE')[0]
-    yy, xx = np.mgrid[0:12, 0:128]
-    stripe = ((xx + yy) // 8) % 2 == 0
-    col[-12:] = np.where(stripe[..., None], rgb('e0b020'), rgb('141414'))
-    save('BWGATE', col)
-
-
-def johns():
-    w, h = 64, 128
-    n = noise(w, h, 4, 940, 5)
-    yy, xx = np.mgrid[0:h, 0:w]
-    ribs = (np.sin(xx * math.pi / 8) * .5 + .5)
-    col = ramp(.35 + ribs * .3 + (n - .5) * .2, ['04102a', '0a2250', '163a80', '2a5aaa', '5a88d0', 'a8c8f0'])
-    col[:14] = ramp(.5 + (n[:14] - .5) * .2, ['c8c8c8', 'e8e8e8', 'ffffff'])
-    col[:, :3] = col[:, :3] * .4
-    col = col * grime(w, h, 941, .3, bottom=.4)[..., None]
-    save('BWJOHN', dither_tex(col, 940, 5))
-    door = col.copy()
-    im = Image.fromarray(np.uint8(door)); d = ImageDraw.Draw(im)
-    d.rectangle((8, 20, 56, 124), outline=(10, 20, 50))
-    for y in range(26, 40, 3):
-        d.line((18, y, 46, y), fill=(10, 20, 50))
-    d.rectangle((44, 66, 54, 72), fill=(30, 160, 60))
-    d.text((30, 76), 'VACANT', fill=(240, 240, 240))
-    save('BWJOHND', dither_tex(np.asarray(im, float), 942, 3))
     n = noise(64, 64, 4, 943, 4)
     save('BWJOHNF', dither_tex(ramp(.4 + (n - .5) * .3, ['0a1a3a', '1a3a70', '3060a0', '6090c8']), 943, 4))
-
-
-def plywood():
-    stops = ['3a2a14', '6a5028', '9a7a44', 'c0a066', 'dcc088', 'f0dcb0']
-    for name, seed, off in [('BWPLYW', 950, False), ('BWPLYX', 950, True)]:
-        w = h = 64
-        n = noise(w, h, (2, 8), seed, 5)
-        grainl = noise(w, h, (1, 16), seed + 1, 4)
-        col = ramp(.45 + (n - .5) * .4 + (grainl - .5) * .3, stops)
-        col[:, 31:33] = col[:, 31:33] * .45
-        r = np.random.default_rng(seed + 2)
-        im = Image.fromarray(np.uint8(col)); d = ImageDraw.Draw(im)
-        for _ in range(6):   # paintball splats
-            x, y = r.integers(4, 60), r.integers(4, 60)
-            c = [(240, 60, 160), (60, 220, 60), (250, 200, 30), (40, 120, 250)][r.integers(0, 4)]
-            d.ellipse((x - 4, y - 3, x + 4, y + 3), fill=c)
-            for _ in range(5):
-                a = r.random() * 6.28
-                L = 4 + r.random() * 6
-                d.line((x, y, x + math.cos(a) * L, y + math.sin(a) * L), fill=c, width=1)
-        col = np.asarray(im, float) * grime(w, h, seed + 3, .3, bottom=.3)[..., None]
-        if off:
-            col = col * np.array([1.07, 1.03, .96])
-        save(name, dither_tex(col, seed, 5))
 
 
 def highway_sign(line1, line2, color):
@@ -531,7 +452,8 @@ def sky():
 
 
 def main():
-    sky(); woods(); barn(); bark('BWBARK', 935); bark('BWLOGX', 935, True); shore(); shack(); johns(); plywood(); signs()
+    # Barn, net, bunker, cabins, floodgate and secret panels are authored in indexed.
+    sky(); woods(); bark('BWBARK', 935); shore(); shack(); signs()
     vehicles()
     print('MAP08 Busse Woods art painted')
 

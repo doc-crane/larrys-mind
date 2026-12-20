@@ -103,7 +103,6 @@ def train(g):
     g.route = [(0,5),(2,5),(6,5),(6,-1),(10,-1),(10,-7),(16,-7),(16,-12)]
     g.room(-4,0,4,8,0,224,182,'OHGRATE','OHCEIL','ILBRICK')
     g.panel(0,0,'LM13A')
-    g.plate(4,3,'C3LOOP','e')
     g.plate(2.62,0,'C3BRD')
     for x in [-2.7,2.7]:
         g.block(x-.17,1.8,x+.17,7.8,0,213,237,'OHGRATE','LOLITE',PIPE)
@@ -119,6 +118,7 @@ def train(g):
         g.room(x,y,x+4,y+11,0,208,186,'C3TREAD','C3VENT','C3STEEL')
         # Re-cut the entry where the second room was painted over its outline.
         if n==1:
+            g.plate(4,3.49,'C3LOOP','e')
             g.gap('v',4,4,2,c=144,floor='ILYELLOW',ceil=DECK,wall='C3STEEL')
         g.button(x+2,y,'C3PULL','n',n)
         g.plate(x+.82,y,'C3CLRK' if n==1 else 'C3LAKE','n',128,56,65)
@@ -180,9 +180,9 @@ def pier(g):
     g.put(-10,7,12045)
     g.put(-12.5,12.8,12043)
     g.put(-7,8,12043)
-    g.plate(-7.3,6,'C3WHEEL')
     g.room(-11,0,11,6,0,448,180,'ILPLANK',SKY,'BWBANK')
     g.room(-4,-10,4,0,0,448,173,'ILPLANK',SKY,'BWBANK')
+    g.plate(-7.3,6,'C3WHEEL')
     g.gap('h',-2,6,4,c=448,floor='ILPLANK',ceil=SKY)
     # The service gate sits in a low timber kiosk. Short sky-edged curbs
     # around the wheel and the open lake keep the horizon visible at eye level.

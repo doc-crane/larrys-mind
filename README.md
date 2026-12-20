@@ -18,6 +18,7 @@ Start a fresh level for the [O’Hare changes](Larrys%20Mind/Source/OHARE.md) an
 
 ## Patch history
 
+- **2.0** — All 13 weapons have new first-person artwork. Look for the twin barrels on the super shotgun and the lion on the Gold Cannon. Reworked scenery and controls across the campaign, including the Last Train stop cord and the drive-in screen. Fixed blocked secrets in Busse Woods and added directions back to the trail. If an older save won't load, restart that level from Level Select.
 - **1.0.14** — Added Dead Air, four campaign stops and a secret game show. Revised O'Hare and enemy placements throughout the campaign. Updated the menus, HUD, Shift Report and Road Trip, character outfits and voices, Woodfield storefronts, Rotary Fest rides and Rainbow Falls. The Tempo now plays the full radio track. Start the affected level from Level Select if an old save won't load.
 - **1.0.13** — Kept the Superintendent on the ground at Rotary Fest, moved the Ferris wheel out of the fight, and cleared the path to the exit. Made the yellow card at O’Hare’s Gate C17 easier to reach and sharpened the HUD and original portraits. If an older save won’t load, restart the affected level from Level Select.
 - **1.0.12** — Restored automatic updates by packing the artwork more efficiently. All 22 maps, artwork, and gameplay are unchanged from 1.0.11.

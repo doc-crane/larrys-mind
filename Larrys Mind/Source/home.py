@@ -47,15 +47,15 @@ def finish(g,x,y,texture='HCGATE',end=None,ceiling=192):
 def reunion(g):
     """The scoreboard is dead. Sink two shots to pull back both bleachers."""
     g.route=[(11,19),(7,13),(15,13),(11,8)]
-    g.room(4,13,18,21,0,224,196,'WFTILE','WFCEIL','ILBRICK')
-    g.room(0,2,22,13,0,288,198,WOOD,'ROTRUSS','ILBRICK')
+    g.room(4,13,18,21,0,224,196,'WFTILE','WFCEIL','HCLOCK')
+    g.room(0,2,22,13,0,288,198,WOOD,'ROTRUSS','HCGYM')
     panel(g,11,13,'LM17A')
     panel(g,4,17,'LM17B','w',16)
     panel(g,18,17,'LM17B','e',16)
     for x in (7,15):
-        g.gap('h',x-1,13,2,0,160,230,'WFGOLD','LOLITE','WFGREEN')
-        # Registration desks with green aprons. The center aisle stays clear.
-        g.block(x-1.35,16.9,x+1.35,17.42,36,224,209,WOOD,'WFCEIL','WFGREEN')
+        g.gap('h',x-1,13,2,0,160,230,'WFGOLD','LOLITE','LOWOOD')
+        # Registration desks with wood fronts. The center aisle stays clear.
+        g.block(x-1.35,16.9,x+1.35,17.42,36,224,209,WOOD,'WFCEIL','WFWOOD')
         g.block(x-1.35,16.9,x+1.35,16.99,39,224,228,'WFGOLD','WFCEIL','WFOAK')
         g.put(x,17.1,2011)
     for x in (9,13):
@@ -83,7 +83,7 @@ def reunion(g):
             for y in (2.22,9.4):
                 g.block(a,y,b,y+3.35,64-16*j,288,188,'MTSEATF','ROTRUSS','MTSEAT',id=101+i)
         for y in (4.85,10.15):
-            g.put(x+dx*2.6,y,LIGHTS,height=132)
+            g.put(x+dx*2.6,y,LIGHTS)
         g.put(x+dx*6.1,3.5,MED)
         g.put(x+dx*5.8,11,SHELL)
     finish(g,11,2)
@@ -101,7 +101,7 @@ def lanes(g):
     panel(g,11,15,'LM18A')
     for x in (7,15):
         g.gap('h',x-1.5,15,3,0,160,215,'ROBCARP','OHNEONC','OHNEON')
-        g.put(x,15.65,LIGHTS,height=110)
+        g.put(x,15.65,LIGHTS)
         g.block(x-1.7,18.3,x+1.7,18.95,36,224,198,'ROGRAN','OHCEIL','HCCTR')
         for dx in (-1,0,1):
             g.block(x+dx-.25,19.48,x+dx+.25,19.98,24,224,192,'ROSOFAT','OHCEIL','ROSOFA')
@@ -142,24 +142,51 @@ def lanes(g):
 def cinema(g):
     """Three projectionists' lamps change what is behind the screen."""
     g.route=[(12,24),(7,18),(17,18),(12,12),(12,7)]
-    g.room(5,21,19,26,0,224,181,'ILROAD',SKY,'ILBRICK')
-    g.room(0,2,24,21,0,448,174,'ILROAD',SKY,'BWTREES')
+    # A second row of trees stands beyond the parking fence. Keep the
+    # original playable inset and ticket lanes, including their collision.
+    from random import Random
+    rng = Random(1919)
+    g.units(-520,-2676,3600,260,0,448,154,'ILGRASS',SKY,'LMCEDAR')
+    for depth in (112,310):
+        for y in range(-2570,-270,162):
+            for x in (-depth,3072+depth):
+                g.kit.obj(x+rng.randint(-28,28),y+rng.randint(-36,36),
+                          12022 if rng.randrange(5)==0 else 12021)
+        for x in range(-170,3390,167):
+            # Keep the same random sequence on both sides of the exit.
+            y = -256 + depth + rng.randint(-34,34)
+            px = x + rng.randint(-29,29)
+            tree = 12022 if rng.randrange(6)==0 else 12021
+            if depth == 112 and 1050 < px < 2000:
+                continue
+            g.kit.obj(px,y,tree)
+    g.room(5,21,19,26,0,224,193,'ILROAD',SKY,'HCTRIM')
+    g.room(0,2,24,21,0,448,174,'ILROAD',SKY,'HCTRIM',walls=False)
+    # Step the sky down at the two low roofs. Leave the outdoor screen
+    # and the trees at full height beyond these strips of asphalt.
+    g.units(12,-2676,3060,-2660,0,224,174,'ILROAD',SKY,'HCTRIM')
+    g.units(12,-1692,604,-1124,0,192,174,'ILROAD',SKY,'HCTRIM')
     panel(g,12,21,'LM19A')
     for x in (8,16):
         g.gap('h',x-1.65,21,3.3,0,188,203,'ILROAD','LOLITE',TRIM)
         g.block(x-.08,21.1,x+.08,25.8,0,224,212,'ILYELLOW',SKY,TRIM)
     # Open-air screen with its own steel frame and lit catwalk.
-    g.room(8,2,16,5,0,192,209,'ILROAD','LOCEIL',TRIM)
+    g.room(8,2,16,5,0,192,209,'ILROAD','LOCEIL','HCTRIM')
     g.gap('h',9,5,6,0,192,207,'ILROAD','LOCEIL',TRIM)
+    # Project the feature onto the fascia above the walk-through screen.
+    g.kit.sign(9*128,-5*128-12,15*128,-5*128-12,'LM19B')
     for x in (9.4,14.6):
         g.block(x-.17,5.1,x+.17,5.44,242,448,218,'WFGOLD',SKY,TRIM)
         g.put(x,5.65,12049)
-    finish(g,12,2,'LM19B','LM19C')
+    finish(g,12,2,'RFCURT','LM19C')
     for i,(x,y) in enumerate([(5,16),(19,16),(12,9)]):
         # Red reel projectors and light towers. Either use or shoot the lens.
         g.kit.layer(g.kit.octagon(*g.p(x,y),117),8,448,212,'HCPAD',SKY,'ILCURB',id=111+i)
         g.put(x,y,TARGET,arg0=i)
-        g.put(x-.65,y,LIGHTS,height=95)
+        if y == 16:
+            # The strand includes both posts. Stand them on the asphalt
+            # behind the projector, clear of its raised pad.
+            g.put(x,y-1,LIGHTS)
     for i,y in enumerate((7,11,14,18.4)):
         for j,x in enumerate((3.25,7.35,16.65,20.75)):
             if i==1 and j==0: continue
@@ -172,9 +199,10 @@ def cinema(g):
         g.block(10.3,y,10.42,y+1.35,0,448,198,'ILYELLOW',SKY,TRIM)
         g.block(13.58,y,13.7,y+1.35,0,448,198,'ILYELLOW',SKY,TRIM)
     # A concession shack with a queue opening, counter and hidden stash.
-    g.room(0,9,4.5,13,0,160,200,'WFTILE','LOCEIL','ILBRICK')
+    g.room(0,9,4.5,13,0,160,200,'WFTILE','LOCEIL','HCTRIM')
+    panel(g,0,11,'HCSNACK','w',0,160,224)
     g.gap('v',4.5,9.6,2.8,0,130,211,'WFTILE','LOLITE','RFSTRP')
-    g.block(2.75,10.6,3.45,12.85,36,160,215,'WFOAK','LOCEIL','FTCAKE')
+    g.block(2.75,10.6,3.45,12.85,36,160,215,'WFOAK','LOCEIL','WFOAK')
     cast(g,(12,24.8,1),(11,23,82),(13,23,SHELL),(18.2,23,ARMOR),
          (6.1,23,MED),(17,19.2,LEAD),(10,19,RACER),(6,17.5,BRO),
          (7,15.2,GULL),(16,15.3,GULL),(19,14,SMOKE),(20,12,BRO),

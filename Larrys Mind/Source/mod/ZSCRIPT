@@ -1550,7 +1550,27 @@ class GoldCannon : BFG9000 {
   Scale 1.2;
   +FLOATBOB
  }
- States { Spawn: BFUG A -1 Bright; Stop; }
+ // Separate view art, with the same charge, flash and firing tics as BFG9000.
+ States {
+ Spawn:
+  BFUG A -1 Bright;
+  Stop;
+ Ready:
+  GLDG A 1 A_WeaponReady;
+  Loop;
+ Select:
+  GLDG A 1 A_Raise;
+  Loop;
+ Deselect:
+  GLDG A 1 A_Lower;
+  Loop;
+ Fire:
+  GLDG A 20 A_BFGsound;
+  GLDG B 10 A_GunFlash;
+  GLDG B 10 A_FireBFG;
+  GLDG B 20 A_ReFire;
+  Goto Ready;
+ }
 }
 
 // ------------------------------------------------------------------ Hazards

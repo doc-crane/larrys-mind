@@ -75,13 +75,26 @@ def check_map(path):
                     and t.get('arg0') == 61 for t in things)
         if not (switch and relay):
             yield 'missing winch switch or relay to the VIP gate'
+        if not any(line.get('playercross') and line.get('special') == 70
+                   and line.get('arg0') == 60 for line in lines) or not any(
+                   t['type'] == 14 and t.get('id') == 60 for t in things):
+            yield 'missing stall teleport or grove destination'
+        gate = [line for line in lines if line.get('playeruse') and
+                line.get('special') == 11 and line.get('arg0') == 43]
+        fronts = {data['sidedef'][line['sidefront']]['sector'] for line in gate}
+        if len(fronts) != 1 or data['sector'][next(iter(fronts))].get('special') != 1024:
+            yield 'grove gate must open only from the secret sector'
 
     # Each pair must be connected after its own gate opens, and separated
     # with that gate alone closed. This catches bypasses and overwritten doors.
     gates = {
         'MAP05': [(60, (384, -1910), (384, -1523)), (60, (384, -1910), (2816, -1523)),
                   (5, (3025, -2240), (4288, -1024)), (11, (6029, -3336), (4288, -3533))],
-        'MAP08': [(61, (6336, -3170), (6528, -1350))],
+        'MAP08': [(61, (6336, -3170), (6528, -1350)),
+                  (41, (1440, -1190), (1740, -1190)),  # hollow log
+                  (5, (4877, -4740), (4877, -4550)),   # teleport stall
+                  (43, (4352, -5018), (5050, -4800)),  # return from grove
+                  (44, (7000, -4454), (7232, -4454))], # paintball bunker
         'MAP09': [(5, (896, -430), (1408, -1357)), (6, (3488, -1229), (3488, -176))],
     }
     cards = {('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}

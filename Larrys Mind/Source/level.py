@@ -15,6 +15,96 @@ from hazards import statics,risers
 from floorplan import terminal_fit
 from encounters import ENEMIES,add_groups
 SAND,ROCK,STEEL,PIPE,SKY='RMSAND','RMROCK','RMDECK','RMPIPE','F_SKY1'
+def fit_scenery(number,side,here,there,a,b):
+    # One working face per fixture. Wrap only materials designed to tile.
+    length = abs(a[0]-b[0])+abs(a[1]-b[1])
+    def fit(part, width, height, rise, bays=1):
+        if rise > 0 and length:
+            side['scalex_'+part] = round(width*bays/length,6)
+            side['scaley_'+part] = round(height/rise,6)
+    if there is None:
+        name = side['texturemiddle']
+        rise = here['heightceiling']-here['heightfloor']
+        if name == 'HCLOCK':
+            # Put trophies on either side of registration, with the lockers
+            # along the two side walls and at the back of the hall.
+            if a[1]==b[1]==-1676 and length>=224:
+                side['texturemiddle']='HCCASE'
+            fit('mid',192,128,rise)
+        elif name == 'HCGYM':
+            if length<100: side['texturemiddle']='LOWOOD'
+            else: fit('mid',192,128,rise,max(1,round(length/420)))
+        elif name == 'HCTRIM':
+            if a[0]==b[0] and length==616:
+                side['texturemiddle']='HCFILM'
+                fit('mid',192,128,rise)
+            else:
+                # Uniform bulb spacing even on the short returns.
+                side['scaley_mid']=round(128/rise,6)
+        elif name == 'HCSNACK':
+            fit('mid',192,128,rise)
+        elif name in ('LOCAB','LOFRT'):
+            fit('mid',224,128,rise,max(1,round(length/256)))
+        elif name in ('BWJOHN','BWJOHND'):
+            fit('mid',96,144,rise)
+        elif name == 'BWGATE':
+            fit('mid',192,128,rise,5)
+        elif name == 'BWTREES' and number == 8:
+            # The ticket shack and VIP tent have real walls facing the path.
+            if a[0]==b[0]==2560 or a[1]==b[1]==-2560:
+                side['texturemiddle']='BWSIDING'
+            elif a[1]==b[1]==-512:
+                side['texturemiddle']='RFSTRP'
+        elif name == 'BWSHAK':
+            fit('mid',160,128,rise)
+        elif name == 'BWBARN':
+            fit('mid',128,128,rise)
+        elif name == 'BWPLYW':
+            fit('mid',128,72,rise,max(1,round(length/160)))
+        elif name == 'HCSTORE' and length >= 350:
+            fit('mid',712,208,rise,max(1,round(length/712)))
+        return
+    top = side.get('texturetop')
+    rise = here['heightceiling']-max(here['heightfloor'],there['heightceiling'])
+    panels = {'BWHNT':(64,128), 'BWLOGX':(128,112), 'BWPLYX':(152,144),
+              'BWJOHND':(96,144), 'BWGATE':(192,128), 'MTDOOR':(192,128)}
+    if number==19 and top==PIPE and here['textureceiling']==SKY and rise>0:
+        # The bulbs and trim at the top of the brickwork continue
+        # across the ticket lanes and the concession window.
+        side['texturetop']='HCTRIM'
+        side['scaley_top']=round(128/here['heightceiling'],6)
+        side['offsety_top']=rise
+    elif top=='RFCURT':
+        fit('top',180,196,rise,2)
+    elif top=='LM19B':
+        fit('top',384,192,rise)
+    elif top=='LMCEDAR' and number==8:
+        fit('top',144,72,rise)
+    elif top in panels and rise>0:
+        if length < 32:
+            side['texturetop'] = 'BWJOHN' if top=='BWJOHND' else 'RFTIMB'
+        else:
+            fit('top',*panels[top],rise,4 if top=='BWGATE' else 1)
+            side['offsetx_top'] = -side.get('offsetx',0)
+    name = side.get('texturebottom')
+    rise = there['heightfloor']-here['heightfloor']
+    if name == 'BWNET' and rise>=100:
+        fit('bottom',192,128,rise,max(1,round(length/208)))
+    if name == 'LOPOST':
+        if length<100: side['texturebottom']='WFWOOD'
+        else: fit('bottom',112,72,rise,5)
+    if name == 'HCCRT' and rise>0:
+        if a[1]==b[1]:
+            side['texturebottom']='WFBRASS'
+        elif (b[1]<a[1]) != (number in (24,27) and a[0]>(1280 if number==24 else 1152)):
+            side['texturebottom']='HCBACK'
+            fit('bottom',152,128,rise,max(1,round(length/152)))
+        elif number==22 and 900<a[0]<1200:
+            side['texturebottom']='HCHIFI'
+            fit('bottom',210,128,rise,2)
+        else:
+            fit('bottom',304,64,rise/2)
+
 def layer(poly,h=0,c=512,light=202,f=SAND,t=SKY,wall=ROCK,**extras):
  if isinstance(poly,list): poly=Polygon(poly)
  assert poly.is_valid,poly
@@ -385,6 +475,7 @@ def compile_map(number):
   boundaries.append(apron.boundary)
   yard=layers[0][1]
   low_yard=dict(yard,heightceiling=176)
+  log_yard=dict(yard,heightceiling=100)
  # Snap intersections before tracing edges. Separate subpixel intersections on
  # the infield chalk used to round to the same UDMF vertex at export.
  graph=union_all(boundaries,grid_size=.01) if number==4 else unary_union(boundaries)
@@ -395,7 +486,10 @@ def compile_map(number):
    if number in (2,8) and apron.contains(pt):
     att,w=item
     if att['textureceiling']==SKY and att['heightceiling']==yard['heightceiling'] and att['heightfloor']<=165 and 'id' not in att:
-     item=(low_yard if att is yard else dict(att,heightceiling=max(176,att['heightfloor']+64)),w)
+     if number==8 and att is yard and 1520<pt.x<1810 and -1280<pt.y<-1100:
+      item=(log_yard,w)
+     else:
+      item=(low_yard if att is yard else dict(att,heightceiling=max(176,att['heightfloor']+64)),w)
    if item not in attrs:attrs.append(item)
    addface(shape,attrs.index(item))
  def glazing(a,b):
@@ -409,17 +503,19 @@ def compile_map(number):
   if x==X==1412 and y>=886 and Y<=1196 and (Y<=1024 or y>=1152):return 3
   return 0
  def scenery(idx):
-  if idx is None or number not in (2,4,8):return False
+  if idx is None or number not in (2,4,8,19):return False
   att,w=attrs[idx]
-  if number==8:return att is yard or att is low_yard
+  if number==19:return att['texturefloor']=='ILGRASS'
+  if number==8:return att is yard or att is low_yard or att is log_yard
   # The drive has its own grass backdrop. A '-' on asphalt is a parked
   # truck instead, already represented by a sprite.
   return att is layers[0][1] or (number==2 and (att is low_yard or (w=='-' and att['texturefloor']=='ILGRASS')))
  def boundary(front,back,a,b):
   if back is None or scenery(front)==scenery(back):return None
   att,w=attrs[back if scenery(front) else front]
+  if number==19:return ('LMCEDAR',False)
   if number==8:
-   if att['textureceiling']!=SKY:return (w if w in ('BWSIDING','RFSTRP','RFTIMB') else 'ILBRICK',True)
+   if att['textureceiling']!=SKY:return (w if w in ('BWSIDING','RFSTRP','RFTIMB','BWBARK') else 'ILBRICK',True)
    if att['heightfloor']>=32:return None
    return ('BWNET' if w=='BWNET' else 'BWFENC',False)
   # Roofed rooms need a complete wall. Outside, leave the skyline above
@@ -601,6 +697,8 @@ def compile_map(number):
     width,height={'LXRGNAM':(320,92),'LXHNT':(256,272),'LXHS2':(192,188)}[kw['texturetop']]
     kw.update(scalex_top=round(width/(abs(b[0]-a[0])+abs(b[1]-a[1])),6),
               scaley_top=round(height/att['heightceiling'],6))
+  if number in (7,8,9,17,19,22,24,27):
+   fit_scenery(number,kw,att,attrs[other][0] if other is not None else None,a,b)
   sides.append(emit('sidedef',kw))
   return len(sides)-1
  for (a,b),front in edges.items():
@@ -626,11 +724,16 @@ def compile_map(number):
     if border[1]:m['wrapmidtex']=True
    tag=attrs[back][0].get('id')
    if tag in HIDDEN:m['secret']=True
-   if tag in doors and tag<60 and attrs[front][0]['heightceiling']>0:
+   # Busse's reward grove opens from within after the teleport.
+   return_side = number==8 and tag==43 and attrs[front][0].get('special')!=1024
+   if tag in doors and tag<60 and not return_side and attrs[front][0]['heightceiling']>0:
     tex,key=doors[tag]
     action.update(special=13 if key else 11,arg0=tag,arg1=24,playeruse=True,repeatspecial=True)
     if key:action['arg3']=key
   else:m['blocking']=True
+  if number==8 and back is not None and any(
+    attrs[idx][1]=='BWNET' and attrs[idx][0]['heightfloor']==112 for idx in (front,back)):
+   m['blocking']=True
   if scenery(front) or scenery(back):
    m['blocking']=True
    if back is None:action.update(special=9)  # Line_Horizon

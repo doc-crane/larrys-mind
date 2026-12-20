@@ -144,25 +144,6 @@ def portcullis():
     save('MTPORT', dither_tex(col, 711, 6))
 
 
-def oak_door(name='MTDOOR', seed=721):
-    w = h = 128
-    planks('_tmp', TIMBER, seed, width=16, w=w, h=h)
-    col, _ = sa.load('_tmp')
-    (sa.OUT / '_tmp.png').unlink()
-    c = pa.Canvas(w, h)
-    for y in (18, 60, 102):
-        c.rect(4, y, w - 8, 8, (34, 34, 40))
-        c.line([(4, y), (w - 4, y)], (120, 120, 130), .8)
-        for x in range(10, w - 6, 16):
-            c.ball(x, y + 4, 1.6, '#8a8a92')
-    c.ball(w // 2 + 18, 74, 4, '#b08a3a')
-    c.ellipse(w // 2 + 18, 82, 5, 6, None, outline=(140, 110, 50), width=1.4)
-    over = np.asarray(c.im.resize((w, h), Image.LANCZOS)).astype(float)
-    al = over[..., 3:] / 255
-    col = col * (1 - al) + over[..., :3] * al
-    save(name, dither_tex(col, seed, 5))
-
-
 BANNERS = {1: ('#b8202a', '#f2c040', 'RED'), 2: ('#1f4ea8', '#e8e0c8', 'BLUE'),
            3: ('#e0b020', '#6a1a10', 'YELLOW'), 4: ('#1e7a3a', '#f0d070', 'GREEN'),
            5: ('#141414', '#f2f2f2', 'BLACK & WHITE'), 6: ('#c02020', '#f2c020', 'RED & YELLOW')}
@@ -466,7 +447,7 @@ def sword_stone():
 
 
 def main():
-    castle_front(); portcullis(); oak_door()
+    castle_front(); portcullis()  # MTDOOR lives directly in indexed.
     for n in range(7):
         banner(n)
     seats(); sands(); floors(); hay(); hazards(); iron_maiden(); racks(); throne()
