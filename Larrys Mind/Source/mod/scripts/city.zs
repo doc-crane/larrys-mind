@@ -165,6 +165,7 @@ class FareInspector : C2Boss {
  Vector3 mark;
  bool spoke;
  Default {
+  PainSound "cast/suptpain"; DeathSound "cast/suptdown";
   Health 760; Speed 10; Mass 900; Radius 29; Height 98; Scale .65;
   PainChance 26; Tag "Fare Inspector"; Obituary "%o didn't pay the fare.";
   DamageFactor "Marked",1.65;
@@ -172,7 +173,7 @@ class FareInspector : C2Boss {
  void PunchIn() {
   if(!target) return;
   if(!spoke) {
-   Say("future/fare","YOUR TRANSFER EXPIRED IN '98. SO DID YOUR HAIRCUT.",122,10);
+   Talk();
    spoke=true;
   }
   mark=target.pos;
@@ -199,9 +200,10 @@ class FareInspector : C2Boss {
   }
   LMFI A 7; Goto See;
  Jammed: LMFI F 43 A_StartSound("c2/glass",CHAN_BODY); Goto See;
- Pain: LMFI F 4; Goto See;
+ Pain: LMFI F 4 A_Pain; Goto See;
  Death:
  XDeath:
+  LMFI F 0 A_Scream;
   LMFI F 6 A_StartSound("lm/coin",CHAN_BODY);
   LMFI G 7 A_NoBlocking;
   LMFI H -1; Stop;
@@ -209,8 +211,10 @@ class FareInspector : C2Boss {
 }
 
 class SwitchboardHR : C2Boss {
+ override int Speaker() { return 4; }
  bool live, spoke;
  Default {
+  PainSound "cast/vibepain"; DeathSound "cast/vibedown";
   Health 1450; Speed 10; Mass 2000; Radius 32; Height 102; Scale .69;
   PainChance 24; Tag "Human Resources"; Obituary "%o was put on hold.";
   +DONTTHRUST
@@ -237,7 +241,7 @@ class SwitchboardHR : C2Boss {
    if(!target || target.health<=0) return ResolveState("Spawn");
    A_FaceTarget();
    if(!spoke) {
-    Say("future/hr","YOU'RE CALLER NUMBER ONE. YOU HAVE BEEN FOR SEVENTEEN FUCKING YEARS.",160,11);
+    Talk();
     spoke=true;
    }
    return ResolveState(null);
@@ -258,9 +262,10 @@ class SwitchboardHR : C2Boss {
    if(health<660) A_SpawnProjectile("Binder",58);
   }
   LMHR A 9; Goto Hunt;
- Pain: LMHR F 6; Goto Hunt;
+ Pain: LMHR F 6 A_Pain; Goto Hunt;
  Death:
  XDeath:
+  LMHR F 0 A_Scream;
   LMHR F 6 A_StartSound("c2/binder",CHAN_BODY);
   LMHR G 8 A_NoBlocking;
   LMHR H -1; Stop;

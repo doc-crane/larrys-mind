@@ -1,4 +1,5 @@
 version "4.10"
+#include "scripts/wardrobe.zs"
 #include "scripts/tempo.zs"
 #include "scripts/intermission.zs"
 #include "scripts/chapter2.zs"
@@ -62,9 +63,13 @@ class FunnelCake : CustomInventory {
 }
 class BigWheel : Actor {
  Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 2.0; }
- States { Spawn: RFWL ABCDEFGH 5 Bright; Loop; }
+ States { Spawn: RFWL ABCDEFGHIJKLMNOP 4 Bright; Loop; }
 }
 // TiltRide (the swing ride) is a hazard now; see the Hazards section at the end.
+class RainbowSlide : BigWheel {
+ Default { Scale 1.0; }
+ States { Spawn: RFSL A -1; Stop; }
+}
 class LightStrand : BigWheel {
  Default { Scale 1.0; }
  States { Spawn: RFST AB 7 Bright; Loop; }
@@ -116,7 +121,21 @@ class ShiftRadio : EventHandler {
   if(level.time>=nextQuip) pendingQuip=true;
  }
  int nextTime, lineNo, subtitleEnd, smokeLine, raceLine, speaker, rotation, wineLine, vibeLine;
- int c2Line[5];
+ // One shuffle bag per person, shared by every outfit. Avoid repeats
+ // across bag boundaries without perturbing combat's random sequence.
+ int remainingLines[11], lastLine[11];
+ int DrawLine(int person, int count) {
+  int pool=remainingLines[person];
+  if(!pool) {
+   remainingLines[person]=(1<<count)-1;
+   pool=remainingLines[person] & ~lastLine[person];
+  }
+  int n;
+  do { n=random[CastLines](0,count-1); } while(!(pool & (1<<n)));
+  lastLine[person]=1<<n;
+  remainingLines[person]&=~lastLine[person];
+  return n;
+ }
  int suptLine, goldVoices;
  String caption;
  bool bossDown;
@@ -202,63 +221,64 @@ class ShiftRadio : EventHandler {
    if(rank<best) {chosen=kind;best=rank;}
   }
   if(chosen<0) return;
-  isRanger=false; speaker=chosen; rotation=(chosen+1)%11;
+  rotation=(chosen+1)%11;
+  SpeakAs(chosen);
+ }
+ void SpeakAs(int chosen) {
+  Actor hero=players[0].mo;
+  if(!hero) return;
+  isRanger=false; speaker=chosen;
   String clip;
   int duration=77;
   if(chosen==0) {
+   wineLine=DrawLine(chosen,3);
    switch(wineLine) {
     case 0: caption="RUDE!"; duration=63; break;
     case 1: caption="FUCKER!"; duration=63; break;
     default: caption="DUKE AND WINDSOR, GET OVER HERE!"; duration=100; break;
    }
    clip=String.Format("mesa/wine%d",wineLine);
-   wineLine=(wineLine+1)%3;
   } else if(chosen==1) {
+   smokeLine=DrawLine(chosen,3);
    switch(smokeLine) {
     case 0: caption="WHAT'S UP MY DUDE?"; duration=63; break;
     case 1: caption="FUCKIN A"; duration=47; break;
     default: caption="BACK IN A FLASH"; duration=85; break;
    }
    clip=String.Format("mesa/cast%d",smokeLine);
-   smokeLine=(smokeLine+1)%3;
   } else if(chosen==2) {
+   raceLine=DrawLine(chosen,3);
    switch(raceLine) {
     case 0: caption="HUH?!"; duration=54; break;
     case 1: caption="WHAT THE FUCK DID YOU SAY?!"; duration=78; break;
     default: caption="I'LL BEAT YOU IN A FOOT RACE"; duration=81; break;
    }
    clip=String.Format("mesa/cast%d",raceLine+3);
-   raceLine=(raceLine+1)%3;
   } else if(chosen==10) {
+   suptLine=DrawLine(chosen,3);
    switch(suptLine) {
     case 0: caption="YOU'RE ON MY CLOCK, ASSHOLE!"; duration=89; break;
     case 1: caption="I SAID NO OVERTIME!"; duration=88; break;
     default: caption="YOU CALL THAT A SHIFT?"; duration=69; break;
    }
    clip=String.Format("cast/supt%d",suptLine);
-   suptLine=(suptLine+1)%3;
-  } else if(chosen>=5) {
-   int n=(chosen-5)*3+c2Line[chosen-5];
-   caption=C2Lines.Caption[n]; duration=C2Lines.Tics[n];
-   clip=String.Format("c2/line%d",n);
-   c2Line[chosen-5]=(c2Line[chosen-5]+1)%3;
   } else if(chosen==4) {
+   vibeLine=DrawLine(chosen,3);
    switch(vibeLine) {
     case 0: caption="WHAT'S UP THOUGH"; duration=63; break;
     case 1: caption="PECHUGAS!"; duration=63; break;
     default: caption="YO WHAT THE FUCK ARE YOU DOIN?"; duration=81; break;
    }
    clip=String.Format("mesa/vibe%d",vibeLine);
-   vibeLine=(vibeLine+1)%3;
   } else {
-   switch (lineNo) {
+   lineNo=DrawLine(chosen,4);
+   switch(lineNo) {
     case 0: caption="THAT ISN'T EFFICIENT!"; break;
     case 1: caption="PRODUCTIVITY!"; break;
     case 2: caption="YOU'RE A ROOKIE!"; break;
     default: caption="YOU'RE AN AMATEUR!"; break;
    }
    clip=String.Format("mesa/bark%d",lineNo);
-   lineNo=(lineNo+1)%4;
   }
   // The apparition in the mine is the same boss, slowed down.
   bool echo=chosen==10 && level.levelnum==10;
@@ -308,32 +328,53 @@ class ShiftRadio : EventHandler {
     else if(logic && logic.reversed) hint="REVERSE ENGAGED   /   CLEAR THE FLASHING LANE";
     else hint="USE REVERSE AT SOUTH BOOTH OR SHOOT THE BOSS";
    }
-   else if(players[0].mo.FindInventory("BlueCard") && players[0].mo.pos.y>3100) hint="HOUSE OF MIRRORS   /   THE EAST AISLE IS OPEN";
-   else if(players[0].mo.FindInventory("BlueCard")) hint="USE BLUE GATE LEFT OF THE HOUSE OF MIRRORS";
-   else if(!players[0].mo.FindInventory("YellowCard")) hint=(players[0].mo.pos.x< -1320 && players[0].mo.pos.y<1330) ? "LIONS POOL   /   YELLOW PASS IN THE BATH HOUSE" : "GO WEST PAST THE BEER TENT TO LIONS POOL";
+   else if(players[0].mo.FindInventory("BlueCard") && players[0].mo.pos.y>3100 && players[0].mo.pos.x< -670) {
+    let mo=players[0].mo;
+    if(mo.pos.y>=3492 && mo.pos.x< -896) hint="BLUE PASS   /   HEAD EAST TO THE GREEN LIGHT";
+    else if(mo.pos.y>3270 && mo.pos.x> -912) hint="EAST AISLE   /   GO SOUTH THROUGH THE OPEN MIRROR";
+    else if(mo.pos.y>3270) hint="WEST AISLE   /   HEAD SOUTH TO THE ENTRANCE";
+    else hint="EXIT SOUTH THROUGH THE YELLOW GATE";
+   }
+   else if(players[0].mo.FindInventory("BlueCard")) hint="BUMPER CARS   /   BLUE GATE WEST OF THE MIRRORS";
+   else if(!players[0].mo.FindInventory("YellowCard")) hint=(players[0].mo.pos.x< -1320 && players[0].mo.pos.y<1330) ? "RAINBOW FALLS   /   YELLOW PASS IN THE BATH HOUSE" : "GO WEST PAST THE BEER TENT TO RAINBOW FALLS";
    else if(players[0].mo.pos.y>2335) hint="HOUSE OF MIRRORS   /   FIND THE BLUE PASS";
    else if(players[0].mo.pos.x< -1320 && players[0].mo.pos.y>950) hint="STAFF GATE   /   THROUGH THE COURTS TO THE MIDWAY";
    else hint="NORTH PAST THE TABLES TO THE HOUSE OF MIRRORS";
   } else if(level.levelnum==3) {
    bool toy=players[0].mo.FindInventory("YellowCard")!=null;
    bool games=players[0].mo.FindInventory("BlueCard")!=null;
+   let route=LMRouteLogic(EventHandler.Find("LMRouteLogic"));
+   let shopper=players[0].mo;
    if(age<105) hint="WOODFIELD MALL     CENTER COURT     1998";
-   else if(players[0].mo.pos.x>3990) hint=players[0].mo.pos.z>64 ? "SHOOT THE YELLOW CHOCK   /   STAND CLEAR" : "LOWER DECK   /   EXIT AT THE FAR END";
-   else if(players[0].mo.pos.x>950 && players[0].mo.pos.x<1612 && players[0].mo.pos.y>862) hint="GLASS LIFT   /   RIDE UP TO THE FOOD COURT";
-   else if(games && players[0].mo.pos.x<810 && players[0].mo.pos.y< -570) hint="VINYL   /   SHOOT BOTH SHOP WINDOWS";
+   else if(shopper.pos.x>3990) {
+    if(route && route.deckCar && route.deckCar.warning>0) hint="STAND CLEAR   /   CAR ABOUT TO ROLL";
+    else if(route && route.deckCar && route.deckCar.rolling) hint="CAR IN MOTION   /   CLEAR THE RAMP";
+    else if(shopper.pos.z<=64) hint="LOWER DECK   /   EXIT AT THE FAR END";
+    else if(route && route.deckCar && route.deckCar.released) hint="RAMP CLEAR   /   HEAD DOWN TO THE EXIT";
+    else hint="SHOOT THE YELLOW CHOCK   /   STAND CLEAR";
+   }
+   else if(toy && shopper.pos.x>755 && shopper.pos.x<=950 && shopper.pos.y>=1010 && shopper.pos.y<=1170)
+    hint=level.PointInSector((978,1088)).ceilingplane.ZatPoint((978,1088))<56 ? "ARCADE   /   OPEN THE YELLOW GATE" : "ARCADE   /   EAST TO THE GLASS LIFT";
+   else if(shopper.pos.x>950 && shopper.pos.x<1612 && shopper.pos.y>862 && shopper.pos.z<120)
+    hint="GLASS LIFT   /   RIDE UP TO THE FOOD COURT";
+   else if(shopper.pos.x>=1412 && shopper.pos.x<1612 && shopper.pos.y>862 && shopper.pos.y<=1196 && shopper.pos.z>=120)
+    hint="EXIT SOUTH   /   THROUGH THE FOOD COURT";
+   else if(games && route && route.vinylPanes.Size() && shopper.pos.z<112 && shopper.pos.x> -164 && shopper.pos.x<810 && shopper.pos.y< -354 && shopper.pos.y> -1090)
+    hint=route.vinylPanes.Size()==1 ? "VINYL   /   SHOOT THE LAST WINDOW" : "VINYL   /   SHOOT BOTH SHOP WINDOWS";
    else if(bossDown) hint=players[0].mo.FindInventory("RedCard") ? "RED GATE   /   PARKING DECK" : "PICK UP THE RED KEY";
    else if(!toy && !games) hint="KB TOYS  /  SEARS WING      +      EB  /  JCPENNEY WING";
    else if(!toy) hint="YELLOW KEY   /   KB TOYS   /   SEARS WING";
    else if(!games) hint="BLUE KEY   /   ELECTRONICS BOUTIQUE   /   JCPENNEY WING";
    else if(players[0].mo.pos.z<120) hint="RIDE UP FROM CENTER COURT";
-   else if(players[0].mo.pos.x<2400) hint="OPEN BOTH GATES   /   LORD & TAYLOR";
+   else if(shopper.pos.x<2192) hint="YELLOW GATE   /   HEAD EAST TO LORD & TAYLOR";
+   else if(shopper.pos.y<416) hint="BLUE GATE   /   NORTH TO LORD & TAYLOR";
    else hint="TAKE DOWN THE SUPERINTENDENT";
   } else if(level.levelnum==2) {
    if(age<104) hint="ARLINGTON HEIGHTS ROAD     ELK GROVE VILLAGE";
    else if(players[0].mo.Pos.Y< -330 && (players[0].mo.Pos.X<408 || players[0].mo.Pos.Y< -508)) hint=TempoDrive.RoadHint(players[0].mo);
    else if(bossDown) hint=players[0].mo.FindInventory("RedCard") ? "USE THE RED DOOR AT DOCK 06" : "PICK UP THE RED KEY";
-   else if(players[0].mo.Pos.X>428 && players[0].mo.Pos.X<1376 && players[0].mo.Pos.Y<148) hint="BEHIND THE COUNTER   /   BLUE KEY FOR DELIVERIES";
-   else if(players[0].mo.Pos.Y>900 && players[0].mo.Pos.X<850 && players[0].mo.FindInventory("BlueCard")) hint="PIER 02   /   EAST THROUGH THE BOAT HOUSE";
+   else if(players[0].mo.Pos.X>428 && players[0].mo.Pos.X<1376 && players[0].mo.Pos.Y<148) hint=players[0].mo.FindInventory("BlueCard") ? "DELIVERY DOOR   /   EAST THROUGH THE KITCHEN" : "DELIVERY DOOR   /   BLUE KEY BY THE PIRATE SHIP";
+   else if(players[0].mo.Pos.Y>900 && players[0].mo.Pos.X<850 && players[0].mo.FindInventory("BlueCard")) hint=players[0].mo.pos.x<476 ? "CROSS THE TIMBER BRIDGE TO THE EAST" : "BOAT HOUSE   /   SOUTH TO HIGGINS ROAD";
    else if(players[0].mo.Pos.X>2700 && players[0].mo.Pos.Y>950 && level.PointInSector((2454,407)).ceilingplane.zatpoint((2454,407))>60) hint="SIGNAL GREEN   /   TAKE THE FREIGHT RAMP SOUTH";
    else if(players[0].mo.Pos.X>1000 && level.PointInSector((2454,407)).ceilingplane.zatpoint((2454,407))<60) hint=players[0].mo.Pos.Y>959 ? "RAIL YARD   /   THROW THE SWITCH IN THE SIGNAL HOUSE" : "DEPOT GATE IS DOWN   /   RAIL YARD TO THE NORTH";
    else if(players[0].mo.Pos.X>1000) hint="CLEAR THE LOADING DOCKS";
@@ -358,19 +399,35 @@ class ShiftRadio : EventHandler {
   else if(players[0].mo.FindInventory("YellowCard")) hint=players[0].mo.pos.y>680 ? "QUARRY OVERLOOK   /   USE THE EAST DOOR" : "OPEN THE EAST GATE";
   else hint="WEST MINE   /   FIND THE YELLOW KEY";
   if (hint!="") {
-   int width=max(480,f.StringWidth(hint)+28);
-   Screen.DrawText(f,Font.CR_WHITE,(width-f.StringWidth(hint))/2,width/40,hint,
-     DTA_VirtualWidth,width,DTA_VirtualHeight,width*9/16);
+   // Quiet backing for the route line. Leave the controls, captions and
+   // score uncovered. Scale the longest hints down on narrow displays.
+   double w=Screen.GetWidth(), s=min(w/480.,Screen.GetHeight()/270.);
+   double scale=min(s,(w-36*s)/max(1,f.StringWidth(hint)));
+   double span=f.StringWidth(hint)*scale;
+   double left=round((w-span)*.5), top=round(11*s);
+   int pad=max(2,int(6*s));
+   Screen.Dim(Color(5,8,29),.76,int(left)-pad,int(top-3*s),int(span)+2*pad,int(14*s));
+   Screen.Clear(int(left)-pad,int(top-3*s),int(left)-pad+max(1,int(1.5*s)),int(top+11*s),Color(255,255,190,54));
+   Screen.DrawText(f,Font.CR_WHITE,left,top,hint,DTA_ScaleX,scale,DTA_ScaleY,scale);
   }
  }
 }
 class ShiftLead : DoomImp {
+ // Keep the actor's own frame, durations and state actions. The renderer
+ // gets a matching set of composite sprites for this map.
+ Name outfit;
+ override void Tick() {
+  Super.Tick();
+  if(!bDestroyed && outfit!='None') sprite=GetSpriteIndex(outfit);
+ }
  // Tactical enemies keep a readable fighting distance instead of constantly
  // running into the player. Use native movement for navigation out of sight.
  int tacticNextShot, tacticTurnAt, tacticSide;
  double tacticHomeX, tacticHomeY;
  override void PostBeginPlay() {
   Super.PostBeginPlay();
+  outfit=Wardrobe.Look(GetClassName(),level.levelnum);
+  if(outfit!='None') sprite=GetSpriteIndex(outfit);
   tacticHomeX=pos.x; tacticHomeY=pos.y;
  }
  double TacticHomeDistance(double px, double py) {
@@ -1155,12 +1212,60 @@ class CourtPalm : Actor {
  States { Spawn: WFPM A -1; Stop; }
 }
 class DirectoryKiosk : Actor {
- Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 0.78; }
+ Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION Scale 0.39; }
  States { Spawn: WFDI A -1 Bright; Stop; }
 }
 // ---------------------------------------------------------------- menus
 // Blood-inspired look: a black title plate in a steel frame, a dark plate behind
 // the choices, and a red drop on each side of the selected line.
+// Use the stock result handler for Y/N, Escape and controller buttons.
+// Only the explicit game quit prompt replaces the engine's dialog.
+class LMConfirm : MessageBoxMenu {
+ bool clockOut;
+ int pressed;
+ override void Init(Menu parent, String message, int messagemode, bool playsound, Name cmd, voidptr native_handler) {
+  Super.Init(parent,message,messagemode,playsound,cmd,native_handler);
+  clockOut=messagemode==0 && message.IndexOf("CLOCK OUT?")==0;
+  if(clockOut) messageSelection=1;
+  pressed=-1;
+ }
+ double Unit() {return min(Screen.GetWidth()/480.,Screen.GetHeight()/270.);}
+ override bool MouseEvent(int type,int x,int y) {
+  if(!clockOut) return Super.MouseEvent(type,x,y);
+  double s=Unit(), u=(x-Screen.GetWidth()*.5)/s, v=(y-Screen.GetHeight()*.5)/s;
+  int row=-1;
+  if(abs(u)<118) {
+   if(v>=3 && v<30) row=1;
+   if(v>=36 && v<63) row=0;
+  }
+  if(row>=0) messageSelection=row;
+  if(type==MOUSE_Click) pressed=row;
+  if(type==MOUSE_Release) {
+   int was=pressed;
+   pressed=-1;
+   if(row>=0 && row==was) return MenuEvent(MKEY_Enter,false);
+  }
+  return true;
+ }
+ void Caption(Font f,int col,String msg,double y,double h) {
+  double scale=Unit()*min(h/f.GetHeight(),222./max(1,f.StringWidth(msg)));
+  Screen.DrawText(f,col,(Screen.GetWidth()-f.StringWidth(msg)*scale)*.5,
+    Screen.GetHeight()*.5+y*Unit()-f.GetHeight()*scale*.5,msg,DTA_ScaleX,scale,DTA_ScaleY,scale);
+ }
+ override void Drawer() {
+  if(!clockOut) {Super.Drawer();return;}
+  double s=Unit(),x=Screen.GetWidth()*.5,y=Screen.GetHeight()*.5;
+  let face=Font.GetFont('LMCoin');
+  int ice=Font.FindFontColor('LMIce');
+  Screen.Dim(Color(3,2,17),.45,0,0,Screen.GetWidth(),Screen.GetHeight());
+  Screen.DrawTexture(TexMan.CheckForTexture("LMCAB",TexMan.Type_Any),false,x-131*s,y-81*s,DTA_DestWidthF,262*s,DTA_DestHeightF,162*s);
+  Caption(face,Font.CR_UNTRANSLATED,"CLOCK OUT?",-50,23);
+  Caption(SmallFont,Font.CR_WHITE,gamestate==GS_LEVEL ? "UNSAVED PROGRESS WILL BE LOST" : "RETURN TO DESKTOP?",-22,8);
+  Screen.DrawTexture(TexMan.CheckForTexture("LMPICK",TexMan.Type_Any),false,x-118*s,y+(messageSelection ? 3 : 36)*s,DTA_DestWidthF,236*s,DTA_DestHeightF,27*s);
+  Caption(face,messageSelection ? Font.CR_UNTRANSLATED : ice,gamestate==GS_LEVEL ? "KEEP PLAYING" : "BACK",16.5,14);
+  Caption(face,messageSelection ? ice : Font.CR_UNTRANSLATED,"QUIT GAME",49.5,14);
+ }
+}
 class LMPlate ui {
  static void Draw(int x0, int y0, int x1, int y1) {
   int s=max(1,CleanXfac_1);
@@ -1201,16 +1306,24 @@ class LMListMenu : ListMenu {
  bool Picker() const {return mDesc && mDesc.mMenuName=='EpisodeMenu' && mDesc.mItems.Size()==23;}
  int Chapter(int i) const {return i<4 ? 0 : i<9 ? 1 : i<14 ? 2 : i<19 ? 3 : 4;}
  int Slot(int i) const {return i-(i<4 ? 0 : i<9 ? 4 : i<14 ? 9 : i<19 ? 14 : 19);}
- int Top(int i) const {return 54+112*(Chapter(i)/3)+15*Slot(i);}
- int Left(int i) const {return 14+218*(Chapter(i)%3)+(Chapter(i)>2 ? 109 : 0);}
+ bool Difficulty() const {return mDesc.mMenuName=='SkillMenu';}
+ int Top(int i) const {
+  if(Picker()) return 54+112*(Chapter(i)/3)+15*Slot(i);
+  return (Difficulty() ? 70 : 61)+27*i;
+ }
+ int Left(int i) const {return Picker() ? 14+218*(Chapter(i)%3)+(Chapter(i)>2 ? 109 : 0) : 101;}
+ int RowWidth() const {return Picker() ? 206 : 278;}
+ int RowHeight() const {return Picker() ? 15 : 25;}
  override bool MouseEvent(int type,int x,int y) {
-  if(!Picker()) return Super.MouseEvent(type,x,y);
-  double s=min(Screen.GetWidth()/670.,Screen.GetHeight()/270.);
-  double u=(x-Screen.GetWidth()*.5)/s+335, v=(y-Screen.GetHeight()*.5)/s+135;
-  for(int i=0;i<23;i++) {
-   if(u>=Left(i) && u<Left(i)+206 && v>=Top(i) && v<Top(i)+16) {
+  double center=Picker() ? 335. : 240.;
+  double s=min(Screen.GetWidth()/(2*center),Screen.GetHeight()/270.);
+  double u=(x-Screen.GetWidth()*.5)/s+center, v=(y-Screen.GetHeight()*.5)/s+135;
+  for(int i=0;i<mDesc.mItems.Size();i++) {
+   let item=mDesc.mItems[i];
+   if(!item.mEnabled || !item.Selectable()) continue;
+   if(u>=Left(i) && u<Left(i)+RowWidth() && v>=Top(i) && v<Top(i)+RowHeight()) {
     mDesc.mSelectedItem=i;
-    mDesc.mItems[i].MouseEvent(type,160,int(mDesc.mItems[i].GetY()+2));
+    item.MouseEvent(type,160,int(item.GetY()+2));
     return true;
    }
   }
@@ -1224,29 +1337,6 @@ class LMListMenu : ListMenu {
    return true;
   }
   return Super.MenuEvent(key,fromcontroller);
- }
- void Chapters() {
-  static const String chapters[]={"01   THE NEW GUY","02   REGIONAL","03   CORPORATE","04   OFF THE CLOCK","05   DEAD AIR"};
-  double s=min(Screen.GetWidth()/670.,Screen.GetHeight()/270.);
-  double x=Screen.GetWidth()*.5-335*s,y=Screen.GetHeight()*.5-135*s;
-  int white=Font.FindFontColor('LMWhite'),bone=Font.FindFontColor('LMBone');
-  Screen.Dim(Color(0,0,0),.65,0,0,Screen.GetWidth(),Screen.GetHeight());
-  Screen.DrawText(BigFont,white,x+(335-BigFont.StringWidth("LEVEL SELECT")*.5)*s,y+7*s,"LEVEL SELECT",DTA_ScaleX,s,DTA_ScaleY,s);
-  for(int i=0;i<23;i++) {
-   int l=Left(i),t=Top(i);
-   bool on=mDesc.mSelectedItem==i;
-   if(Slot(i)==0) {
-    Screen.DrawTexture(TexMan.CheckForTexture("LMFRAME",TexMan.Type_Any),false,x+(l-3)*s,y+(t-22)*s,DTA_DestWidthF,212*s,DTA_DestHeightF,108*s);
-    Screen.DrawText(SmallFont,Font.CR_GOLD,x+(l+10)*s,y+(t-14)*s,chapters[Chapter(i)],DTA_ScaleX,s,DTA_ScaleY,s);
-   }
-   if(on) Screen.DrawTexture(TexMan.CheckForTexture("LMSEL",TexMan.Type_Any),false,x+l*s,y+t*s,DTA_DestWidthF,206*s,DTA_DestHeightF,16*s);
-   let it=ListMenuItemTextItem(mDesc.mItems[i]);
-   if(it) {
-    String line=StringTable.Localize(it.mText).MakeUpper();
-    double z=min(.85,180./max(BigFont.StringWidth(line),1))*s;
-    Screen.DrawText(BigFont,on ? white : bone,x+(l+11)*s,y+(t+8)*s-BigFont.GetHeight()*.5*z,line,DTA_ScaleX,z,DTA_ScaleY,z);
-   }
-  }
  }
  // Both entries use the engine's player class initialization. For New
  // Game, activate Arizona through the live episode item once, then let
@@ -1267,66 +1357,52 @@ class LMListMenu : ListMenu {
    campaign=false;
   }
  }
+ void Label(Font fnt, int color, String label, double cx, double cy, double maxWidth, double height) {
+  double w=max(1,fnt.StringWidth(label)), h=fnt.GetHeight();
+  double scale=min(maxWidth/w,height/h);
+  Screen.DrawText(fnt,color,cx-w*scale*.5,cy-h*scale*.5,label,DTA_ScaleX,scale,DTA_ScaleY,scale);
+ }
  override void Drawer() {
   if(campaign) return;
-  if(Picker()) { Chapters(); return; }
-  // The engine nudges long level names left to fit; centered text does not need that.
-  if (mDesc.mCenterText) for (int i=0;i<mDesc.mItems.Size();i++) { let it=ListMenuItemTextItem(mDesc.mItems[i]); if (it && it.GetX()!=160) it.SetX(160); }
-  // Dark plate behind the choices so they read over the title art or the level.
-  double top=1000, bottom=-1000, half=0;
-  for (int i=0;i<mDesc.mItems.Size();i++) {
-   let it=mDesc.mItems[i];
-   if (!it.Selectable() || !it.mEnabled) continue;
-   top=min(top,it.GetY()); bottom=max(bottom,it.GetY()+mDesc.mLinespacing);
-   half=max(half,it.GetWidth()/2.0);
+  static const String chapters[]={"01  THE NEW GUY","02  REGIONAL","03  CORPORATE","04  OFF THE CLOCK","05  DEAD AIR"};
+  static const String tags[] = {
+   "Double ammo, half the hurt. Mom's got snacks.",
+   "Fewer enemies, 25% less hurt, 50% more ammo.",
+   "Larry's shift as tuned. Worse at every stop.",
+   "A lot more of them. Same ammo. Count shells.",
+   "Fast, mean, they get back up. Double ammo."
+  };
+  bool levels=Picker(), skill=Difficulty();
+  let arcade=Font.GetFont('LMCoin');
+  double center=Picker() ? 335. : 240.;
+  double s=min(Screen.GetWidth()/(2*center),Screen.GetHeight()/270.);
+  double x=Screen.GetWidth()*.5-center*s,y=Screen.GetHeight()*.5-135*s;
+  int white=Font.FindFontColor('LMWhite'),ice=Font.FindFontColor('LMIce');
+  TextureID frame=TexMan.CheckForTexture("LMCAB",TexMan.Type_Any);
+  TextureID cursor=TexMan.CheckForTexture("LMPICK",TexMan.Type_Any);
+  String title=levels ? "LEVEL SELECT" : skill ? "DIFFICULTY" : "LARRY'S MIND";
+  Screen.Dim(Color(3,2,17),.78,0,0,Screen.GetWidth(),Screen.GetHeight());
+  Label(arcade,Font.CR_UNTRANSLATED,title,x+center*s,y+(levels ? 17 : 30)*s,345*s,(levels ? 24 : 36)*s);
+  if(!levels) {
+   Screen.DrawTexture(frame,false,x+90*s,y+(skill ? 59 : 50)*s,DTA_DestWidthF,300*s,DTA_DestHeightF,(skill ? 155 : 182)*s);
+   int sel=mDesc.mSelectedItem;
+   if(skill && sel>=0 && sel<tags.Size())
+    Label(SmallFont,white,tags[sel],x+240*s,y+233*s,446*s,11*s);
   }
-  if (bottom>top) {
-   double cx=Screen.GetWidth()/2.0, cy=Screen.GetHeight()/2.0;
-   int x0=int(cx+(-half-35)*CleanXfac), x1=int(cx+(half+35)*CleanXfac);
-   int y0=int(cy+(top-108)*CleanYfac), y1=int(cy+(bottom-(mDesc.mMenuName=='EpisodeMenu' ? 88 : 96))*CleanYfac);
-   // Keep the art behind the engine's live labels and extend it for long lists.
-   int pad=5*CleanYfac;
-   Screen.DrawTexture(TexMan.CheckForTexture("LMFRAME",TexMan.Type_Any),false,x0,y0-pad,
-    DTA_DestWidth,x1-x0,DTA_DestHeight,y1-y0+2*pad);
-   if (mDesc.mSelectedItem>=0 && mDesc.mSelectedItem<mDesc.mItems.Size()) {
-    let current=mDesc.mItems[mDesc.mSelectedItem];
-    int rowY=int(cy+(current.GetY()-102)*CleanYfac);
-    Screen.DrawTexture(TexMan.CheckForTexture("LMSEL",TexMan.Type_Any),false,x0+8*CleanXfac,rowY,
-     DTA_DestWidth,x1-x0-16*CleanXfac,DTA_DestHeight,mDesc.mLinespacing*CleanYfac);
+  for(int i=0;i<mDesc.mItems.Size();i++) {
+   let it=ListMenuItemTextItem(mDesc.mItems[i]);
+   if(!it || !it.mEnabled) continue;
+   int l=Left(i),t=Top(i);
+   bool on=mDesc.mSelectedItem==i;
+   if(levels && Slot(i)==0) {
+    Screen.DrawTexture(frame,false,x+(l-3)*s,y+(t-22)*s,DTA_DestWidthF,212*s,DTA_DestHeightF,108*s);
+    Label(arcade,Font.CR_UNTRANSLATED,chapters[Chapter(i)],x+(l+103)*s,y+(t-10)*s,192*s,13*s);
    }
+   if(on) Screen.DrawTexture(cursor,false,x+l*s,y+t*s,DTA_DestWidthF,RowWidth()*s,DTA_DestHeightF,RowHeight()*s);
+   String line=StringTable.Localize(it.mText).MakeUpper();
+   double cx=x+(l+RowWidth()*.5)*s,cy=y+(t+RowHeight()*.5)*s;
+   Label(arcade,on ? Font.CR_UNTRANSLATED : ice,line,cx,cy,(levels ? 178 : 229)*s,(levels ? 11 : 17)*s);
   }
-  String title;
-  if (mDesc.mMenuName=='EpisodeMenu') title="LEVEL SELECT";
-  else if (mDesc.mMenuName=='SkillMenu') title="DIFFICULTY";
-  if (title!="") {
-   double cy=Screen.GetHeight()/2.0;
-   LMPlate.Title(title,BigFont,int(cy+(top-128-BigFont.GetHeight())*CleanYfac),Font.FindFontColor('LMWhite'));
-  }
-  // Each difficulty says what it does, in plain terms, under the list.
-  if (mDesc.mMenuName=='SkillMenu' && bottom>top) {
-   static const String tags[] = {
-    "Double ammo, half the hurt. Mom's got snacks.",
-    "Fewer enemies, 25% less hurt, 50% more ammo.",
-    "Larry's shift as tuned. Worse at every stop.",
-    "A lot more of them. Same ammo. Count shells.",
-    "Fast, mean, they get back up. Double ammo."
-   };
-   int sel=-1, n=0;
-   for (int i=0;i<mDesc.mItems.Size();i++) {
-    if (!mDesc.mItems[i].Selectable()) continue;
-    if (i==mDesc.mSelectedItem) sel=n;
-    n++;
-   }
-   if (sel>=0 && sel<tags.Size()) {
-    String tag=tags[sel];
-    double cy=Screen.GetHeight()/2.0;
-    int w=SmallFont.StringWidth(tag)*CleanXfac, h=SmallFont.GetHeight()*CleanYfac;
-    int x=(Screen.GetWidth()-w)/2, y=int(cy+(bottom-89)*CleanYfac);
-    Screen.Dim(Color(0,0,0),0.72,x-6*CleanXfac,y-3*CleanYfac,w+12*CleanXfac,h+5*CleanYfac);
-    Screen.DrawText(SmallFont,Font.FindFontColor('LMWhite'),x,y,tag,DTA_CleanNoMove,true);
-   }
-  }
-  Super.Drawer();
  }
 }
 // Gold rooms. Every map hides one behind a panel with gold seams in it.

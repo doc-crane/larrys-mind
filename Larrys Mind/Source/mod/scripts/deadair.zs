@@ -98,8 +98,12 @@ class DriveTimeDJ : C2Boss {
   Missile:
    TXDJ D 18 Bright {
     A_FaceTarget();
-    if(!spoke) {
-     Say("future/host","DON'T TOUCH THAT FUCKING DIAL!",75,10);
+    let radio=ShiftRadio(EventHandler.Find("ShiftRadio"));
+    if(!spoke && radio && players[0].mo && level.time>=radio.subtitleEnd) {
+     players[0].mo.A_StartSound("future/host",CHAN_7,0,1.,ATTN_NONE);
+     radio.caption="DON'T TOUCH THAT FUCKING DIAL!";
+     radio.isRanger=false; radio.speaker=10;
+     radio.subtitleEnd=level.time+75; radio.nextTime=radio.subtitleEnd+42;
      spoke=true;
     }
     A_StartSound("c2/taser",CHAN_BODY,0,.75,ATTN_NORM,.62);

@@ -178,15 +178,6 @@ for i in range(29):
         x=83+xx*a;y=57+yy*a-28*math.sin(math.pi*a)
         line(x,y,x+a*8,y+14*(1-a)+3,['#1b492b','#377737','#72a438','#96bc4d'][i%4],2)
 save('WFPMA0','sprites')
-new(132,148)
-rect(54,99,24,49,'#7b5340');rect(0,1,132,119,gold);rect(3,4,126,113,'#12383f')
-text(66,16,'WOODFIELD',19,cream,'georgiab',118)
-text(66,31,'SCHAUMBURG   /   1998',10,gold)
-for x,y,u,v in [(34,50,34,94),(13,69,97,69),(95,69,110,57),(95,69,114,88)]:line(x,y,u,v,cream,4)
-for x,y,s in [(34,48,'SEARS'),(34,95,'JCP'),(14,69,'MF'),(110,56,'L&T'),(110,88,'N')]:
-    rect(x-12,y-7,24,14,'#bd5861');text(x,y,s,9)
-dot(34,69,4,gold);text(66,109,'CENTER COURT',10)
-save('WFDIA0','sprites')
 for n,w,h,txt,sz in [('M_NGAME',132,17,'LEVEL SELECT',16),('M_EPISOD',214,22,'CHAPTER 1    /    LEVEL SELECT',18)]:
     new(w,h);text(w//2,h//2-2,txt,sz,gold,'impact',w-4)
     save(n,'graphics')

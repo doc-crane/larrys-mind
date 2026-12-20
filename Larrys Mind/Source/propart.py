@@ -155,86 +155,6 @@ LIGHTS = ['#ff4379', '#ffefc2', '#ffbb3e', '#44f6fc']
 SEATS = ['#c8202e', '#f0b020', '#1f6ec8', '#2a9a52']
 
 
-def ferris(frame):
-    c = Canvas(256, 272)
-    cx, cy, R = 128, 124, 110
-    steel = '#d9d6cc'
-    # A-frame towers behind the wheel: lattice legs out to the base
-    for side in (-1, 1):
-        top = (cx, cy)
-        foot_out = (cx + side * 70, 266)
-        foot_in = (cx + side * 22, 266)
-        for a, b in [(top, foot_out), (top, foot_in)]:
-            c.tube(*a, *b, 3.2, steel)
-        # cross lacing between the two legs of each tower
-        for i in range(1, 9):
-            t0, t1 = i / 9, (i + .5) / 9
-            p0 = (cx + side * (70 * t0), cy + (266 - cy) * t0)
-            p1 = (cx + side * (22 * t1), cy + (266 - cy) * t1)
-            c.line([p0, p1], shade(steel, .7), 1.1)
-            p2 = (cx + side * (22 * t0), cy + (266 - cy) * t0)
-            c.line([p2, p1 if i % 2 else p0], shade(steel, .55), .9)
-    # base skid and loading platform
-    c.rect(36, 262, 184, 8, shade('#5a4636', .9))
-    c.rect(36, 262, 184, 2, '#a08060')
-    for x in range(40, 216, 12):
-        c.rect(x, 264, 2, 6, shade('#5a4636', .6))
-    rot = (frame / 8) * (2 * math.pi / 16)
-    pts = []
-    for j in range(16):
-        a = rot + j * 2 * math.pi / 16
-        pts.append((a, cx + math.cos(a) * R, cy + math.sin(a) * R))
-    # double rim with zig-zag lacing
-    for rr, w in [(R, 2.6), (R - 9, 2.2)]:
-        ring = [(cx + math.cos(t / 96 * 2 * math.pi) * rr, cy + math.sin(t / 96 * 2 * math.pi) * rr) for t in range(97)]
-        c.line(ring, INK, w + 1)
-        c.line(ring, '#c83048', w)
-        c.line(ring, '#ff7a8a', w * .35)
-    for k in range(64):
-        a0 = rot + k * 2 * math.pi / 64
-        a1 = rot + (k + 1) * 2 * math.pi / 64
-        r0, r1 = (R, R - 9) if k % 2 else (R - 9, R)
-        c.line([(cx + math.cos(a0) * r0, cy + math.sin(a0) * r0), (cx + math.cos(a1) * r1, cy + math.sin(a1) * r1)], '#e8e2d2', .8)
-    # paired spokes
-    for a, x, y in pts:
-        for off in (-.035, .035):
-            c.tube(cx + math.cos(a + off * 4) * 9, cy + math.sin(a + off * 4) * 9, cx + math.cos(a + off) * (R - 9), cy + math.sin(a + off) * (R - 9), 1.3, steel)
-    # chaser bulbs along each spoke and around the rim
-    for j, (a, x, y) in enumerate(pts):
-        for k in range(3, 10):
-            r = (R - 9) * k / 10
-            col = LIGHTS[(j + k + frame // 2) % 4]
-            c.ball(cx + math.cos(a) * r, cy + math.sin(a) * r, 1.15, col)
-    for k in range(48):
-        a = rot + (k + .5) * 2 * math.pi / 48
-        c.ball(cx + math.cos(a) * (R + 3.2), cy + math.sin(a) * (R + 3.2), 1.3, LIGHTS[(k + frame) % 4])
-    # hub
-    for r, col in [(15, INK), (14, '#7a1424'), (11, '#c22237'), (7, '#ffbb3e'), (4, '#fff0b8')]:
-        c.ellipse(cx - (14 - r) * .1, cy - (14 - r) * .1, r, r, col)
-    for k in range(8):
-        a = rot * 2 + k * math.pi / 4
-        c.ball(cx + math.cos(a) * 9.5, cy + math.sin(a) * 9.5, 1.1, '#e8e2d2')
-    # open bench seats hanging under every rim point
-    for j, (a, x, y) in enumerate(pts):
-        swing = math.sin(a * 2 + frame * .6) * 1.2
-        sx, sy = x + swing, y + 13
-        c.tube(x, y, sx, sy - 4, 1.1, '#9a9a9a')
-        col = SEATS[j % 4]
-        # tub
-        c.poly([(sx - 9, sy - 4), (sx + 9, sy - 4), (sx + 8, sy + 6), (sx - 8, sy + 6)], INK)
-        c.poly([(sx - 8, sy - 3), (sx + 8, sy - 3), (sx + 7, sy + 5), (sx - 7, sy + 5)], shade(col, .8))
-        c.poly([(sx - 8, sy - 3), (sx + 3, sy - 3), (sx + 2, sy + 5), (sx - 7, sy + 5)], shade(col, 1.05))
-        c.rect(sx - 7, sy - 3, 2.5, 8, shade(col, 1.35))
-        # seat back and canopy rail
-        c.rect(sx - 8, sy - 9, 16, 5, shade(col, .55))
-        c.rect(sx - 8, sy - 9, 16, 1.5, shade(col, 1.2))
-        # lap bar
-        c.line([(sx - 7, sy - 4.5), (sx + 7, sy - 4.5)], '#f2f2e6', .9)
-    c.grit(frame + 3, 10)
-    return c.finish()
-
-
-# -------------------------------------------------------------- swing ride
 def swing(frame):
     c = Canvas(192, 135)
     cx = 96
@@ -452,76 +372,9 @@ def palm():
 
 
 # --------------------------------------------------------- mall directory
-def directory():
-    c = Canvas(132, 148)
-    # pedestal
-    c.poly([(52, 118), (80, 118), (84, 148), (48, 148)], INK)
-    for i, k in enumerate([.5, .75, 1.05, 1.3, 1.0, .75, .55]):
-        c.rect(53 + i * 3.8, 119, 4, 29, shade('#6a5040', k))
-    c.rect(44, 144, 44, 4, '#2a1c14')
-    # brass cabinet
-    c.rect(0, 0, 132, 120, INK)
-    for i in range(6):
-        k = 1.35 - i * .14
-        c.rect(1 + i * .5, 1 + i * .5, 130 - i, 118 - i, shade('#c8902a', k))
-    c.rect(5, 5, 122, 110, '#2a1a08')
-    # backlit glass
-    glow = Image.new('RGBA', (120 * S, 108 * S))
-    gd = ImageDraw.Draw(glow)
-    for y in range(108 * S):
-        t = y / (108 * S)
-        gd.line((0, y, 120 * S, y), fill=mix(rgb('#1a5a5e'), rgb('#0a2a34'), t) + (255,))
-    c.im.paste(glow, (6 * S, 6 * S))
-    c.d = ImageDraw.Draw(c.im)
-    c.text(66, 17, 'WOODFIELD', 16, '#ffe6a8', 110)
-    c.text(66, 30, 'SCHAUMBURG  /  1998', 7, '#ffbb3e', 110)
-    # floor plan: corridors with anchors at the ends
-    for x0, y0, x1, y1 in [(34, 50, 34, 96), (13, 72, 98, 72), (98, 72, 112, 58), (98, 72, 114, 90)]:
-        c.line([(x0, y0), (x1, y1)], '#081a20', 7)
-        c.line([(x0, y0), (x1, y1)], '#e8e0c8', 5)
-        c.line([(x0, y0 - 1), (x1, y1 - 1)], '#ffffff', 1)
-    for x, y, s, col in [(34, 47, 'SEARS', '#2a5aa8'), (34, 98, 'JCP', '#b02040'), (14, 72, 'MF', '#1a7050'),
-                         (111, 57, 'L&T', '#7a3a7a'), (111, 90, 'N', '#3a3a5a')]:
-        c.rect(x - 13, y - 7, 26, 14, INK)
-        c.rect(x - 12, y - 6, 24, 12, col)
-        c.rect(x - 12, y - 6, 24, 3, shade(col, 1.35))
-        c.text(x, y, s, 7.5, '#fff6d8', 22)
-    # you are here
-    c.ball(34, 72, 4, '#ff3a2a')
-    c.text(66, 110, 'YOU ARE HERE  /  CENTER COURT', 6.6, '#ffefc2', 112)
-    # glass glare
-    glare = Image.new('RGBA', c.im.size)
-    ImageDraw.Draw(glare).polygon(c.P([(8, 8), (30, 8), (12, 40), (8, 40)]), fill=(255, 255, 255, 22))
-    c.im = Image.alpha_composite(c.im, glare)
-    c.d = ImageDraw.Draw(c.im)
-    c.grit(13, 8)
-    return c.finish()
-
-
-# ------------------------------------------------------ Rotary Fest signs
 def dashes(c, y, x0, x1, col):
     for x in range(int(x0), int(x1), 8):
         c.rect(x, y, 6, 3, col)
-
-
-def fest_gate():
-    c = Canvas(366, 204)
-    for x in (6, 352):
-        c.tube(x + 4, 204, x + 4, 6, 7, '#9a9a96')
-        for y in range(84, 204, 16):
-            c.line([(x + 1, y), (x + 7, y + 8)], '#5a5a5a', .9)
-        c.ball(x + 4, 6, 4, '#ffbb3e')
-    c.rect(3, 3, 360, 78, INK)
-    c.rect(3, 3, 360, 78, (0, 0, 0))
-    gold = '#ffd23c'
-    for y in (5, 72):
-        dashes(c, y, 5, 361, gold)
-    c.text(183, 33, 'ROTARY  FEST', 40, gold, 330, shadow=None)
-    c.text(183, 60, 'LIONS PARK   /   MIDWAY   /   2002', 13, '#44f6fc', 330, shadow=None)
-    for k in range(30):
-        c.ball(10 + k * 346 / 29, 86, 2.2, LIGHTS[k % 4])
-    c.grit(17, 10)
-    return c.finish()
 
 
 def beer_sign():
@@ -648,16 +501,12 @@ def weather_cafe():
 
 
 def main():
-    for i, f in enumerate('ABCDEFGH'):
-        save('RFWL' + f + '0', *ferris(i))
     for i, f in enumerate('ABCD'):
         save('RFTL' + f + '0', *swing(i))
     save('RFBCA0', *bumper())
     for i, f in enumerate('AB'):
         save('RFCK' + f + '0', *funnel(i))
     save('WFPMA0', *palm())
-    save('WFDIA0', *directory())
-    save('RFBNA0', *fest_gate())
     save('RFBRA0', *beer_sign())
     save('RGRSA0', *rose_bush())
     save('RGLTA0', *chandelier())

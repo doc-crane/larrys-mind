@@ -153,16 +153,15 @@ def scene(j):
         tile(im, load('textures', 'RMSAND'), 0, 316, W, CURB)
         d.line((0, 316, W, 316), '#5a1e1e', 2)
         plants = [load('sprites', 'RMPL' + c + '0') for c in 'ABCD']
-        rocks = load('textures', 'RMROCK')
-        # Mine sign on two posts, the way into Red Mesa.
-        sign = load('textures', 'RMAZ').resize((192, 192), Image.Resampling.NEAREST)
-        for px_ in (838, 966):
+        # Keep the full state sign inside the opening 960px viewport.
+        sign = load('hires', 'RMAZ').crop((0, 94, 256, 182))
+        for px_ in (760, 906):
             d.rectangle((px_, 200, px_ + 9, CURB), '#2b1a14')
             d.rectangle((px_ + 2, 200, px_ + 4, CURB), '#6d4a33')
-        im.alpha_composite(sign.crop((0, 70, 192, 142)), (808, 190))
+        im.alpha_composite(sign.resize((220, 76), Image.Resampling.LANCZOS), (728, 163))
         for x, k, sc, b in [(40, 0, 1.05, 352), (150, 3, .8, 340), (230, 1, .7, 322),
-                            (420, 2, .55, 322), (560, 0, .6, 320), (700, 3, .65, 322),
-                            (760, 1, 1.15, 352), (996, 2, .8, 352), (330, 2, .7, 340)]:
+                            (420, 2, .55, 322), (560, 0, .6, 320), (628, 3, .65, 322),
+                            (680, 1, 1.15, 352), (996, 2, .8, 352), (330, 2, .7, 340)]:
             put(im, plants[k], x, b, sc, flip=x % 2 == 1, dim=.78 if b < 330 else 1)
     elif j == 2:  # Elk Grove Village, Higgins Road
         sky(im, 'ILSKY', '#0c0d3a')

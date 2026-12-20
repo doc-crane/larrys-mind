@@ -392,10 +392,10 @@ class TempoDrive : EventHandler {
   bool rush=NightRide.GoldRush();
   if(rush) s*=.8;
   double left=vx+7*s, top=vy+(rush ? 6 : 51)*s;
-  Art("LMPTS",0,0,107,23,left,top,s);
+  Art("LMPTS",0,0,116,23,left,top,s);
   int value=points;
   for(int i=5;i>=0;i--) {
-   Art(String.Format("LMPT%d",value%10),38.4+i*9.45,2,10,16,left,top,s,value ? 1. : (i==5 ? 1. : .42));
+   Art(String.Format("LMPT%d",value%10),49+i*10,5,10,12.5,left,top,s);
    value/=10;
   }
   if(automapactive || !driving || !lastRam) return;

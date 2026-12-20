@@ -67,7 +67,6 @@ $g.Dispose()
 Export-Texture $backdrop 'textures/ILSKY'
 Add-Sign ILBLUE 'BLUE KEY' '#56c6ff' 26
 Add-Sign ILPARK 'BUSSE RD   /   IL 83' '#ffedb3' 24 224 48 8 32
-Add-Sign ILPORT 'BUSINESS PARK' '#92ddff' 24 224 48 8 32
 Add-Sign ILHOME 'DOCK  06' '#ffedb3' 24 224 48 8 32
 Add-Sign ILCOVE "PIRATES' COVE" '#ffcf45' 23 192 48 8 32
 Add-Sign ILWOOD 'BUSSE WOODS' '#a5f186' 21 160 48 8 32

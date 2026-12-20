@@ -73,7 +73,29 @@ class LMRouteLogic : EventHandler {
    LMRouteLamp.SetGroup(2,1);
   }
  }
+ // Keep the optional shop hint in sync with each breakable pane, including
+ // when returning to the mall after opening the second way into the shop.
+ Array<int> vinylPanes;
+ bool checkedPanes;
+ LMRunaway deckCar;
  void Woodfield(Actor hero) {
+  if(!deckCar) deckCar=LMRunaway(ThinkerIterator.Create("LMRunaway").Next());
+  if(!checkedPanes) {
+   checkedPanes=true;
+   for(int i=0;i<level.lines.Size();i++) {
+    let lineRef=level.lines[i];
+    if(lineRef.special==49) vinylPanes.Push(i);
+   }
+  }
+  // GlassBreak clears the impact special and collision, but leaves our
+  // custom glass overlay on both sides unless we explicitly remove it.
+  for(int i=vinylPanes.Size()-1;i>=0;i--) {
+   let pane=level.lines[vinylPanes[i]];
+   if(pane.special==49) continue;
+   for(int sideNo=0;sideNo<2;sideNo++)
+    pane.sidedef[sideNo].SetTexture(Side.mid,TexMan.CheckForTexture("-",TexMan.Type_Any));
+   vinylPanes.Delete(i);
+  }
   // Call the platform once on entering the arcade, then leave it available
   // to call again manually. Only the lower landing trips this sensor.
   bool lower=hero.pos.x>1110 && hero.pos.x<1412 && hero.pos.y>982 && hero.pos.y<1198 && hero.pos.z<40;
