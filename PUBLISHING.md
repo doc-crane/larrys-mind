@@ -6,7 +6,7 @@ This is for whoever maintains doc-crane/larrys-mind on the dev PC. Players can i
 2. Double-click **PUBLISH UPDATE.cmd** in the project root. Type a short note for players, or just hit Enter for the default.
 3. Check the proposed version and type **Y**. Leave the window open until it shows the download link.
 
-That shortcut rebuilds all 22 maps, commits the packaged project files, pushes main, creates a draft release, checks both uploaded files against the local hashes and then publishes. The patch number goes up automatically. If an upload fails, the last public version stays up. If a draft already has conflicting files, it's left alone.
+That shortcut rebuilds all 27 maps, commits the packaged project files, pushes main, creates a draft release, checks both uploaded files against the local hashes and then publishes. The patch number goes up automatically. If an upload fails, the last public version stays up. If a draft already has conflicting files, it's left alone.
 
 Players keep using [the same download link](https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip), and the launcher picks up new releases on its own at startup. Some things to know:
 
