@@ -1,4 +1,4 @@
-"""Lossless packing for large, game-ready artwork."""
+"""Build-time packing for large, game-ready artwork."""
 from io import BytesIO
 
 from PIL import Image
@@ -24,3 +24,19 @@ def compact_art(data):
         output = BytesIO()
         image.save(output, 'PNG', optimize=True, **options)
     return output.getvalue() if output.tell() < len(data) else data
+
+
+def pack_panorama(key, data):
+    """Fit the updater limit without resizing wall art or touching the source PNGs."""
+    with Image.open(BytesIO(data)) as image:
+        if (image.width < 600 or image.width <= image.height or
+                image.mode != 'RGB' or image.info.keys() - {'dpi'}):
+            return key, data
+        image.load()
+        if image.private_chunks:
+            return key, data
+        output = BytesIO()
+        image.save(output, 'JPEG', quality=96, subsampling=0, optimize=True)
+        if output.tell() < len(data):
+            return key[:-4] + '.jpg', output.getvalue()
+    return key, data

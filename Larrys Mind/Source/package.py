@@ -195,6 +195,8 @@ See Engine/licenses.zip. Corresponding engine source and build information
 https://github.com/UZDoom/UZDoom/tree/5.0.4
 https://github.com/UZDoom/UZDoom/releases/tag/5.0.4
 
+Tempo radio music - Bone Thugs-N-Harmony, Tha Crossroads.
+
 Freedoom Phase 2 v0.13.0 provides the base game, weapons, HUD, music and sounds.
 See Engine/Freedoom for copyright, license and contributor credits.
 https://github.com/freedoom/freedoom/releases/tag/v0.13.0

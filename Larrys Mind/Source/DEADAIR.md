@@ -30,7 +30,7 @@ Counts include placed bosses, all secret stages and driving targets. They exclud
 
 ## Rebuild and test
 
-Run `python build.py` from Source as described in [BUILD.md](BUILD.md). Indexed artwork, scores and voices are included. The optional private radio recording is supplied separately.
+Run `python build.py` from Source as described in [BUILD.md](BUILD.md). Indexed artwork, scores and voices are included. The default build includes the Tempo radio recording.
 
 - `deadair.py` builds the diner, video store and radio station. `backstage.py` builds the club and game show. The episode table and exits live in `mod/MAPINFO`. The DJ, switches and hints live in `mod/scripts/deadair.zs`.
 - To re-import the three original sheets, use `node deadair_art.cjs path/to/masters` with sharp and @napi-rs/canvas. Files are txart0.png and txart1.png for the venue panels and txart2.png for the DJ. Rebuild after importing.

@@ -144,7 +144,9 @@ It runs south to north from a hand-drawn sketch. You start under the pole tent f
 
 This branch includes Regional from draft PR 21 and the Chapter 1 changes through v1.0.9. New Game begins in Arizona. Level Select includes the nine main maps. Use the giant bong in Rosemont suite 1420 for MAP10, which rejoins the regular route at Medieval Times. The two chapters have separate endings.
 
-The default command `python build.py` uses the checked-in art and voice clips and leaves the private car song out. For the local 4 minute 43 second recording, run `python build.py --radio "path/to/track.mp3"`. Each drive starts between 52 and 238 seconds into that recording. Run the default build before preparing a shareable package.
+The default build includes Bone Thugs-N-Harmony’s “Tha Crossroads” from `radio/crossroads.mp3`. The Tempo starts 52 to 238 seconds into this 4:43 recording on each ride. Use `python build.py --no-radio` to omit the MP3 or `python build.py --radio "path/to/track.mp3"` for an alternate copy of the same edit.
+
+To keep updates below 100 MiB, the packer stores large opaque RGB panoramas in hires as full-resolution JPEGs with quality 96 and full chroma detail. Original PNGs remain in Git.
 
 - `python combat_audit.py` checks Chapter 1 spawn clearance and encounter counts. The map compiler also checks that the lines for interactive switches exist.
 - After a build run `python barrier_audit.py` for blocking lines, firing paths and shutter seams, `python scenery_check.py` for tree placement and `python walk_audit.py` for enemy and key reachability across all 27 maps. Run `python air_audit.py` for the five new maps and see [OHARE.md](OHARE.md) for the airport playtest. The walk check models level geometry with tagged doors open and separately tests individual locks. It treats scripted ride destinations as starts.

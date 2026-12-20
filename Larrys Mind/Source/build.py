@@ -4,16 +4,18 @@ os.chdir(Path(__file__).parent)
 import sys
 sys.path.insert(0,str(Path.cwd()))
 sys.path.append(str(Path.cwd().parents[1]/'.build'/'deps'))
-from packart import ART_FOLDERS, compact_art
+from packart import ART_FOLDERS, compact_art, pack_panorama
 
 P=Path("mod")
-# Opt-in, local soundtrack. A normal build and the publishing script never
-# collect personal music from the source tree.
 options=argparse.ArgumentParser(description="Build Larry's Mind.")
-options.add_argument('--radio',type=Path,metavar='MP3',help='Local 4:43 version of Tha Crossroads for the Tempo')
+music=options.add_mutually_exclusive_group()
+music.add_argument('--radio',type=Path,default=Path('radio/crossroads.mp3'),metavar='MP3',
+                   help='Override the bundled 4:43 Tempo recording')
+music.add_argument('--no-radio',dest='radio',action='store_const',const=None,
+                   help='Omit the MP3 for a MIDI-only build')
 radio=options.parse_args().radio
 if radio and (not radio.is_file() or radio.suffix.lower()!='.mp3'):
-    raise SystemExit('Supply the full path to the local Crossroads MP3 after --radio')
+    raise SystemExit(f'Missing or invalid Tempo MP3: {radio}. Use --no-radio to omit it.')
 import json,wave
 quips=[l.strip() for l in Path('PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines() if l.strip()]
 assert quips
@@ -70,7 +72,10 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
                 (key.startswith('music/') and key.endswith('.mid')) or (key.startswith('sounds/') and key.endswith('.ogg')) or (key.startswith(('textures/','graphics/','sprites/','flats/','hires/')) and key.endswith('.png'))):
             raise ValueError('Unexpected game asset '+key)
         if file.suffix=='.png' and file.parent.name in ART_FOLDERS:
-            data=compact_art(data)
+            if file.parent.name=='hires':
+                key,data=pack_panorama(key,data)
+            if key.endswith('.png'):
+                data=compact_art(data)
         pk.writestr(zipfile.ZipInfo(key),data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
 Path("../LarrysMind.building").replace("../LarrysMind.pk3")
 print("LarrysMind.pk3",Path("../LarrysMind.pk3").stat().st_size)
