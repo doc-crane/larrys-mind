@@ -95,21 +95,37 @@ def check_draft(release, tag, size, checksum):
             item.get('digest') == checksum, 'The updater asset is incomplete or changed.')
 
 
+def source_files():
+    """Keep editable files in Git. Only pick up new assets used by this build."""
+    tracked = output('git', 'ls-tree', '-r', '-z', '--name-only', 'HEAD', '--', str(SRC))
+    files = set(tracked.rstrip('\0').split('\0'))
+    with ZipFile(PK3) as pack:
+        for key in pack.namelist():
+            folder = SRC / ('indexed' if key.endswith('.png') else 'mod')
+            source = folder / key
+            if source.is_file() and source.resolve().is_relative_to(folder.resolve()):
+                files.add(source.as_posix())
+    return sorted(files)
+
+
 def verify(path):
     with ZipFile(path) as z:
         require(z.testzip() is None, 'ZIP validation failed.')
+        require(not any(n.startswith('Larrys Mind/Source/') for n in z.namelist()),
+                'Player ZIP contains editable sources.')
         for p in (PK3, STAMP, GAME/'Check for updates.exe', GAME/'PLAY LARRYS MIND.cmd',
-                  GAME/'Engine/uzdoom.exe', GAME/'Engine/freedoom2.wad'):
+                  GAME/'Engine/uzdoom.exe', GAME/'Engine/freedoom2.wad',
+                  GAME/'Engine/licenses.zip', GAME/'Engine/Freedoom/COPYING.txt'):
             require(z.read(p.as_posix()) == p.read_bytes(), 'ZIP mismatch for ' + str(p))
-        return PUBLIC + [f for f in z.namelist()
-                         if f.startswith(('Larrys Mind/Source/', 'Larrys Mind/Engine/Freedoom/'))
-                         or f in ('Larrys Mind/Sprite Sheet.png', 'Larrys Mind/Engine/Defaults.ini',
-                                  'Larrys Mind/PLAY LARRYS MIND.cmd', 'Larrys Mind/READ ME.txt',
-                                  'Larrys Mind/VERSION.txt')]
+        project = [f for f in z.namelist() if f.startswith('Larrys Mind/Engine/Freedoom/')
+                   or f in ('Larrys Mind/Sprite Sheet.png', 'Larrys Mind/Engine/Defaults.ini',
+                            'Larrys Mind/PLAY LARRYS MIND.cmd', 'Larrys Mind/READ ME.txt',
+                            'Larrys Mind/VERSION.txt')]
+    return PUBLIC + project + source_files()
 
 
 def push(files, tag):
-    # Only use the files selected by the game packager and the public project docs.
+    # Stage only the approved project files, sources and game assets.
     # The list goes through stdin: Windows rejects a command line this long.
     subprocess.run(['git', '--literal-pathspecs', 'add', '--pathspec-from-file=-', '--pathspec-file-nul'],
                    input='\0'.join(files).encode('utf-8'), check=True)

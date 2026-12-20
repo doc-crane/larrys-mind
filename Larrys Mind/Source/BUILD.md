@@ -14,7 +14,7 @@ python build.py
 python package.py
 ```
 
-build.py takes the indexed art, ZScript, audio and map scripts and builds LarrysMind.pk3. package.py refreshes the launcher and player READ ME, then makes one Windows ZIP next to the game folder. The ZIP has the source, sprites, audio, engine, base WAD and credits. Saves, test files, personal settings, reference photos, the full-size face master and leftover renders stay out. To keep the download small, the art masters go in as 256-color copies at full size. The full-color originals stay on the dev PC. Rebuilding from the ZIP works fine because it uses the same game-ready art.
+build.py builds LarrysMind.pk3 from the indexed art, ZScript, audio and map scripts. package.py creates the Windows player ZIP with the launcher, updater, engine, game data and credits. Keep this Source directory in the Git checkout. For a new development setup, copy the Engine folder from a fresh Windows download into the checkout before building. Player updates download only LarrysMind.pk3.
 
 ## Maps and enemies
 

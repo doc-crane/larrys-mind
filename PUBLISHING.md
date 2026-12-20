@@ -23,7 +23,7 @@ The shortcut needs the original Git checkout with the Engine folder from a Windo
 Before publishing:
 
 - Update the source and the compiled assets. New audio, graphics and maps go under Source/mod/sounds, Source/indexed and Source/mod/maps. If you changed any masters, rebuild the graphics and voices as described in BUILD.md.
-- If you added new master files, check the source_names list in package.py.
+- The Windows download contains the playable game. Git keeps the editable sources. The publisher includes existing tracked sources and new assets packed into the game. Commit any new build scripts and approved editable masters before publishing.
 - Keep personal photos, the full-size face master, tokens, machine-specific settings and saves out of it.
 - Test the player ZIP locally with `python -I publish.py --prepare`.
 

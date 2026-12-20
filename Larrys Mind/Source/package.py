@@ -1,8 +1,6 @@
 from pathlib import Path
 from zipfile import ZipFile,ZIP_DEFLATED
-import os,subprocess,sys
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from packart import ART_FOLDERS, MIN_IMAGE_BYTES, compact_art
+import os,subprocess
 
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
@@ -100,7 +98,7 @@ game data automatically before play. Offline? The installed version starts.
 For a manual check, close the game and double-click Check for updates.exe.
 Updates replace game data and version only. Saves and settings stay in place.
 Your previous version is in Backups. Older saves may need a fresh level.
-For a new engine, launcher, or editable source, download the latest full ZIP.
+For a fresh install, download the Windows ZIP.
 https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip
 Extract full ZIPs to a new folder so you can keep the previous one.
 
@@ -162,7 +160,7 @@ the three projectors at the drive-in. On the road 1,500 pin points start
 Gold Rush. The detour pays double. In the basement stand by each amp
 and fire to bait your double. Once all three break, use the radio.
 
-The maps are stylized layouts. See Source/BUILD.md for references.
+The maps are stylized layouts.
 
 To change difficulty use Esc and Level Select. To reset the video
 settings, close the game and copy Engine/Defaults.ini over Engine/LarrysMind.ini.
@@ -178,7 +176,7 @@ green and hit harder. Shoot her while she smokes to stop it.
 Wine Lady has cream captions. Smoke Dude has green, Foot Racer orange, Vibe
 Girl cyan, the Shift Lead gold and the player blue.
 All voices are synthetic. The original photos are excluded.
-See Sprite Sheet.png for the animation frames and Source/BUILD.md for edits.
+See Sprite Sheet.png for the animation frames.
 
 ENGINE AND GAME DATA
 UZDoom 5.0.4, unmodified Windows x86_64 build, GPL and bundled licenses.
@@ -197,46 +195,13 @@ with ZipFile("Engine/licenses.zip") as licenses: assert licenses.testzip() is No
 for p in Path("Engine").rglob("*"):
  if p.is_file() and (p.parent.name in ('Freedoom','fm_banks','soundfonts') or p.name in ('licenses.zip','uzdoom.exe','updater.exe','libcurl-x64.dll','sndfile.dll','soft_oal.dll','brightmaps.pk3','game_support.pk3','game_widescreen_gfx.pk3','lights.pk3','uzdoom.pk3')):files.append(p)
 files.extend([Path("Sprite Sheet.png"),Path("VERSION.txt"),Path("Check for updates.exe")])
-src=Path("Source")
-source_names=set("""arrivalart.py nightscenes.py Art.ps1 BUILD.md COMBAT_BALANCE.md combat_audit.py build.py Cast.ps1 Compact.ps1 encode.ps1 level.py mall.py mallart.py fest.py midwayart.py score.py surfaceart.py NewArt.ps1 packart.py package.py PlayerLines.txt PlayerVoice.ps1 prompts.txt qa.py Roster.ps1 test.ps1 Title.ps1 uiart.py Updater.cs village.py voice.ps1 WineVoice.ps1 vibeart.py vibevoice.py playervoice.py goldart.py secret.py propart.py vipvoice.py hazards.py hazardart.py finale.py finaleart.py bossvoice.py drive.py tempoart.py temposound.py interart.py usmap.json
-PlayerFaces.ps1 tempo.png tempo4.png band.png blade.png enemy.png gold.png illtiles.png ilsky.png plants.png puff.png sky.png smoke.png tiles.png village.png white.png vibe1.png vibe2.png vibe3.png
-cast0.wav cast1.wav cast2.wav cast3.wav cast4.wav cast5.wav voice0.wav voice1.wav voice2.wav voice3.wav wine0.wav wine1.wav wine2.wav vibe0.wav vibe1.wav vibe2.wav lovejeff0.wav lovejeff1.wav boss0.wav boss1.wav boss2.wav boss3.wav boss4.wav""".split())
-# All four chapters must be rebuildable from an unpacked source distribution.
-source_names.update("""CHAPTER2.md busse.py busseart.py c2art.py c2rooms.py c2sound.py c2voice.py
-castle.py castleart.py chase.py floorplan.py gridkit.py mind.py office.py officeart.py ohare.py ohareart.py
-regionalscenes.py rosemont.py rosemontart.py routeart.py terminalart.py terminalsound.py voicecast.py
-import_scenery.cjs import_panels.cjs import_dancers.cjs tempo_console.cjs
-barrier_audit.py scenery_check.py walk_audit.py""".split())
-source_names.update("""city.py home.py nightdrive.py nightdrive_art.py cityart.cjs homeart.cjs
-afterhours.cjs latevoices.py AFTERHOURS.md""".split())
-source_names.update('ranger%d.wav'%i for i in range(sum(bool(s.strip()) for s in (src/'PlayerLines.txt').read_text(encoding='utf-8-sig').splitlines())))
-for p in src.rglob("*"):
- if not p.is_file() or "__pycache__" in p.parts or p.name in ("wine.png","splash.png"): continue
- if p.suffix==".png" and "mod" in p.parts: continue
- if p.parent==src and p.name in source_names: files.append(p)
- elif p.parent==src/'mod' and p.name in ('GAMEINFO','ZSCRIPT','MAPINFO','SNDINFO','MENUDEF','TEXTCOLO','ANIMDEFS'): files.append(p)
- elif p.parent.parent==src/'mod'/'fonts' and p.name=='font.inf': files.append(p)
- elif p.parent==src/'mod'/'maps' and p.suffix=='.wad': files.append(p)
- elif p.parent==src/'mod'/'scripts' and p.suffix=='.zs': files.append(p)
- elif p.parent==src/'mod'/'music' and p.suffix=='.mid': files.append(p)
- elif p.parent==src/'mod'/'sounds' and p.suffix=='.ogg': files.append(p)
- elif p.parent==src/'ch2art' and p.suffix=='.png': files.append(p)
- elif src/'indexed' in p.parents and p.suffix=='.png': files.append(p)
- elif p.parent==src/'fonts' and p.name in ('Anton-Regular.ttf','Anton-OFL.txt'): files.append(p)
 target=Path('../Larrys Mind.zip')
 staged=target.with_suffix('.building')
 with ZipFile(staged,'w',ZIP_DEFLATED,compresslevel=8) as pkg:
  for p in sorted(files):
-  # Keep editable masters at their full dimensions with 256 colors per sheet.
-  if p.parent==src and p.suffix=='.png':
-   buf=subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(p),'-filter_complex','[0:v]split[v1][v2];[v1]palettegen=reserve_transparent=1:stats_mode=single[p];[v2][p]paletteuse=dither=none:alpha_threshold=118','-frames:v','1','-compression_level','9','-vcodec','png','-f','image2pipe','-'])
-   pkg.writestr('Larrys Mind/'+p.as_posix(),buf)
-  elif p.suffix=='.png' and p.parent.parent==src/'indexed' and p.parent.name in ART_FOLDERS and p.stat().st_size>=MIN_IMAGE_BYTES:
-   pkg.writestr('Larrys Mind/'+p.as_posix(),compact_art(p.read_bytes()))
-  else:
-   pkg.write(p,'Larrys Mind/'+p.as_posix())
+  pkg.write(p,'Larrys Mind/'+p.as_posix())
 with ZipFile(staged) as z:
  assert z.testzip() is None
- print('Shared ZIP',staged.stat().st_size,'extracted',sum(i.file_size for i in z.infolist()),'files',len(files))
+ print('Player ZIP',staged.stat().st_size,'extracted',sum(i.file_size for i in z.infolist()),'files',len(files))
 
 staged.replace(target)
