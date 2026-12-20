@@ -62,7 +62,8 @@ def make_finale(layer, sign, obj, doors):
     # shutter texture repeats from the lintel to the top of the outdoor sky.
     put((CX - 80, CY + APOTHEM - 32, CX + 80, CY + APOTHEM), 0, 144, 220, 'WFSTEP', SKY, 'RFSTRP')
     put((CX - 80, CY + APOTHEM, CX + 80, CY + APOTHEM + 144), 0, 128, 224, 'WFSTEP', 'RFROOF', 'RFSTRP')
-    put((CX - 48, CY + APOTHEM - 16, CX + 48, CY + APOTHEM), 0, 0, 200, 'WFSTEP', 'RFROOF', 'LMSHUT', id=EXIT_TAG)
+    # Seal the full booth. A player fits exactly through a 32-unit side gap.
+    put((CX - 80, CY + APOTHEM - 16, CX + 80, CY + APOTHEM), 0, 0, 200, 'WFSTEP', 'RFROOF', 'LMSHUT', id=EXIT_TAG)
     doors[EXIT_TAG] = ('LMSHUT', 0)
     put((CX - 80, CY + APOTHEM + 144, CX + 80, CY + APOTHEM + 160), 0, 0, 200, 'WFSTEP', 'RFROOF', 'RFSTRP')
     sign(CX - 30, CY + APOTHEM + 144, CX + 30, CY + APOTHEM + 144, 'RMEXIT', 243)

@@ -19,6 +19,31 @@ class LMRouteLamp : Actor {
 }
 
 class LMRouteLogic : EventHandler {
+ // A lift can be used from above even when the player can't see its face.
+ // Reuse the map's actual control, including its speed and wait time.
+ Array<int> liftLines;
+ bool foundLifts, useHeld;
+ bool onLift;
+ void LiftControl(Actor hero) {
+  if(!foundLifts) {
+   foundLifts=true;
+   for(int i=0;i<level.lines.Size();i++)
+    if(level.lines[i].special==62) liftLines.Push(i);
+  }
+  bool pressed=!!(players[0].original_cmd.buttons & BT_USE);
+  bool tapped=pressed && !useHeld;
+  useHeld=pressed;
+  onLift=false;
+  if(!hero.CurSector || !hero.CurSector.CountTags() || hero.FindInventory("TempoSeat")) return;
+  int tag=hero.CurSector.GetTag(0);
+  for(int i=0;i<liftLines.Size();i++) {
+   let control=level.lines[liftLines[i]];
+   if(control.args[0]!=tag) continue;
+   onLift=true;
+   if(tapped) level.ExecuteSpecial(62,hero,null,false,tag,control.args[1],control.args[2]);
+   break;
+  }
+ }
  bool plank, freight;
  bool drained;
  bool calledLift, mirrors, staff, reversed, retreated;
@@ -105,6 +130,7 @@ class LMRouteLogic : EventHandler {
  override void WorldTick() {
   Actor hero=players[0].mo;
   if(!hero || hero.health<=0) return;
+  if(level.levelnum>=2 && level.levelnum<=9) LiftControl(hero);
   switch(level.levelnum) {
    case 1: Arizona(hero); break;
    case 2: Grove(hero); break;

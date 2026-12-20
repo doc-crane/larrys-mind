@@ -405,6 +405,8 @@ class ShiftRadio : EventHandler {
   }
   else if(players[0].mo.FindInventory("YellowCard")) hint=players[0].mo.pos.y>680 ? "QUARRY OVERLOOK   /   USE THE EAST DOOR" : "OPEN THE EAST GATE";
   else hint="WEST MINE   /   FIND THE YELLOW KEY";
+  let liftLogic=LMRouteLogic(EventHandler.Find("LMRouteLogic"));
+  if(liftLogic && liftLogic.onLift) hint="LIFT   /   PRESS E AT THE TOP TO RIDE DOWN";
   if (hint!="") {
    // Quiet backing for the route line. Leave the controls, captions and
    // score uncovered. Scale the longest hints down on narrow displays.

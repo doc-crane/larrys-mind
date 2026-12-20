@@ -8,6 +8,28 @@ from packart import ART_FOLDERS, pack_art
 import pixelart
 
 P=Path("mod")
+
+def thrown_sprites():
+    """Compose a dark edge and a hot rim around moving enemy throws only."""
+    frames = []
+    # Center the spinning artwork on the damage volume. The original
+    # bottom offsets are still used for the dropped and broken frames.
+    for source, sprite_name, letters, center in [
+        ('C2BC', 'LMBC', 'AB', 3), ('C2BN', 'LMBN', 'ABCD', 5),
+        ('C2TL', 'LMTL', 'ABCD', 5), ('C2GB', 'LMGB', 'A', 2)
+    ]:
+        for letter in letters:
+            filename = f'sprites/{source}{letter}0.png'
+            w, h = struct.unpack('>II', (Path('indexed') / filename).read_bytes()[16:24])
+            frames.append(f'Sprite {sprite_name}{letter}0, {w+6}, {h+6} {{ Offset {w//2+3}, {h//2+3+center}')
+            for radius, color in [(3, '29 0c 0a'), (2, 'ff 54 08'), (1, 'ff cb 39')]:
+                diag = max(1, round(radius * .7))
+                for x, y in [(radius,0), (-radius,0), (0,radius), (0,-radius),
+                             (diag,diag), (diag,-diag), (-diag,diag), (-diag,-diag)]:
+                    frames.append(f' Patch "{filename}", {3+x}, {3+y} {{ Blend "{color}" }}')
+            frames.append(f' Patch "{filename}", 3, 3 }}')
+    return ('\n' + '\n'.join(frames) + '\n').encode('ascii')
+
 options=argparse.ArgumentParser(description="Build Larry's Mind.")
 music=options.add_mutually_exclusive_group()
 music.add_argument('--radio',type=Path,default=Path('radio/crossroads.mp3'),metavar='MP3',
@@ -83,6 +105,8 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
             source=Path('indexed')/file.relative_to(P)
             assert not file.exists() or source.stat().st_mtime>=file.stat().st_mtime, 'Run Compact.ps1'
         data=source.read_bytes()
+        if file.name=="TEXTURES":
+            data+=thrown_sprites()
         if file.name=="MAPINFO":
             # The Chapter 2 dev branch registers episodes before the maps
             # arrive. A missing slot would otherwise launch a Freedoom level.

@@ -110,10 +110,11 @@ class CartGuy : C2Foe {
 // ---------------------------------------------------------------- Lanyard Bro (12102)
 // The swarm. Conference sales reps, quick, flimsy, fling business cards.
 class BusinessCard : Actor {
- Default { Projectile; Radius 5; Height 6; Speed 22; Damage 2; Scale 0.5; SeeSound "c2/flick"; Obituary "%o got networked to death."; }
+ // Leave time to strafe between the two throws. The larger rim is visual.
+ Default { Projectile; Radius 5; Height 6; Speed 14; Damage 2; Scale 0.95; SeeSound "c2/flick"; Obituary "%o got networked to death."; }
  States {
  Spawn:
-  C2BC AB 2;
+  LMBC AB 3 Bright;
   Loop;
  Death:
   C2BC B 4;
@@ -136,9 +137,9 @@ class LanyardBro : C2Foe {
   Loop;
  Melee:
  Missile:
-  C2LB D 6 A_FaceTarget;
+  C2LB D 6 Bright A_FaceTarget;
   C2LB E 4 A_SpawnProjectile("BusinessCard",44,0,frandom(-4,4));
-  C2LB D 3 A_FaceTarget;
+  C2LB D 3 Bright A_FaceTarget;
   C2LB E 4 A_SpawnProjectile("BusinessCard",44,0,frandom(-4,4));
   Goto See;
  Pain:
@@ -231,10 +232,10 @@ class Falcon : Gull {
 // ---------------------------------------------------------------- Wench (12104)
 // Lobs turkey legs in an arc from the aisles. Grease splat when they land.
 class TurkeyLeg : Actor {
- Default { Projectile; -NOGRAVITY; Gravity 0.55; Radius 6; Height 8; Speed 16; Damage 5; Scale 0.55; DeathSound "c2/splat"; Obituary "%o choked on a turkey leg."; }
+ Default { Projectile; -NOGRAVITY; Gravity 0.55; Radius 6; Height 8; Speed 16; Damage 5; Scale 0.75; DeathSound "c2/splat"; Obituary "%o choked on a turkey leg."; }
  States {
  Spawn:
-  C2TL ABCD 3;
+  LMTL ABCD 3 Bright;
   Loop;
  Death:
   C2TL E 6;
@@ -348,10 +349,10 @@ class C2Boss : C2Foe {
 }
 
 class Binder : Actor {
- Default { Projectile; Radius 8; Height 8; Speed 17; Damage 6; Scale 0.6; DeathSound "c2/binder"; Obituary "%o was written up by the District Manager."; }
+ Default { Projectile; Radius 8; Height 8; Speed 17; Damage 6; Scale 0.85; DeathSound "c2/binder"; Obituary "%o was written up by the District Manager."; }
  States {
  Spawn:
-  C2BN ABCD 3;
+  LMBN ABCD 3 Bright;
   Loop;
  Death:
   C2BN E 6;
@@ -467,10 +468,10 @@ class RedKnight : C2Boss {
 //     He fights from the door, floating, while the rotor wash shoves you around.
 // His thing special (the map's) fires when he dies; MAP09 uses it to open the exit.
 class GolfBall : Actor {
- Default { Projectile; Radius 4; Height 4; Speed 24; Damage 4; Scale 0.4; BounceType "Doom"; BounceCount 2; SeeSound "c2/golf"; Obituary "%o got hit in the head with a Titleist."; }
+ Default { Projectile; Radius 4; Height 4; Speed 18; Damage 4; Scale 1.0; BounceType "Doom"; BounceCount 2; SeeSound "c2/golf"; Obituary "%o got hit in the head with a Titleist."; }
  States {
  Spawn:
-  C2GB A -1;
+  LMGB A -1 Bright;
   Stop;
  }
 }

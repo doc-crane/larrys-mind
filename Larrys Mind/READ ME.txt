@@ -57,7 +57,7 @@ Extract full ZIPs to a new folder so you can keep the previous one.
 
 WASD    Move and strafe              Mouse     Turn
 LMB     Fire                         E         Doors and switches
-1-6     Change weapon                Tab       Automap
+1-7     Change weapon                Tab       Automap
 F2/F3   Save and load                Esc       Menu and quit
 Alt+Enter    Toggle fullscreen
 E            Skip the white Ford Tempo intro
@@ -96,8 +96,12 @@ back lot. Clock out at the booth on the north fence.
 05-09   REGIONAL
 From O'Hare go to Rosemont, Medieval Times, Busse Woods and Regional's office.
 The service lift behind the Rosemont bar leads to a secret in Suite 1420.
-Stand still on the pontoon. At the island, step east to the wreck and take
-the yellow pass back. Tap E on the winch control and head to the limo.
+In Busse Woods, walk aboard or press E beside the pontoon and stand still.
+If you fall in, swim close and press E to climb back on. Step east at the
+island, collect the yellow pass at the wreck and board again. Step east at
+the dam. Tap E on the winch control and head to the limo.
+At the top of a lift, press E to ride down. In the Regional Office secret
+above the cubicles, you can also walk west off the raised lift.
 
 11-15   CORPORATE
 Use the headlights and amber markers on Lower Wacker. At the Mart, shoot
@@ -112,6 +116,11 @@ Shoot the hoops. On lane 13 use the gold arrows and roll the ball. Light
 the three projectors at the drive-in. On the road 1,500 pin points start
 Gold Rush. The detour pays double. In the basement stand by each amp
 and fire to bait your double. Once all three break, use the radio.
+
+23-26   DEAD AIR
+Take the blue ticket to the kitchen. Return both tapes at Video Hell.
+Use the mixers at both ends of the stage. At the radio station, use the
+red ON AIR switch to enter the studio. Defeat the DJ and exit behind him.
 
 The maps are stylized layouts.
 

@@ -13,7 +13,7 @@
 //                       only with the hero aboard, carries whoever stands on it.
 //  12126 ChaseCue       The cut to the limo chase at the end of MAP08.
 //  12127 SpillwayControl The spillway current. Activate it to close the floodgates.
-//  12128 LakeWater      Deep water: swim slow, hands busy, no shooting.
+//  12128 LakeWater      Deep water slows movement without replacing weapons.
 
 class LMRelay : Actor {
  Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +DONTSPLASH RenderStyle "None"; }
@@ -143,6 +143,7 @@ class RegionalLimo : Actor {
 class BussePontoon : Actor {
  mixin LMRoute;
  int waitTics, boardTics;
+ bool useHeld;
  Default {
   Radius 72; Height 24; Mass 10000; Tag "Pontoon";
   +SOLID +ACTLIKEBRIDGE +DONTTHRUST +NOBLOOD +NOTAUTOAIMED +NODAMAGE +NOGRAVITY;
@@ -151,22 +152,51 @@ class BussePontoon : Actor {
   Super.PostBeginPlay();
   SetZ(floorz);
  }
- bool OnDeck(Actor a) {
-  return a!=self && a.bSOLID && abs(a.pos.z-(pos.z+height))<=2
+ bool OnDeck(Actor a) const {
+  return a && a!=self && a.bSOLID && abs(a.pos.z-(pos.z+height))<=2
    && abs(a.pos.x-pos.x)<=radius+a.radius*0.5 && abs(a.pos.y-pos.y)<=radius+a.radius*0.5;
  }
  bool HeroAboard() {
   for(int i=0;i<MAXPLAYERS;i++) if(playeringame[i] && players[i].mo && OnDeck(players[i].mo)) return true;
   return false;
  }
+ // The boat stops if the rider slips. Let them climb back on from the
+ // water, or step straight aboard from any landing without aiming down.
+ bool InReach(Actor mo) const {
+  return mo && mo.health>0 && Distance2D(mo)<=150 && abs(mo.pos.z-pos.z-height)<=32
+   && !mo.FindInventory("TempoSeat") && CheckSight(mo);
+ }
+ void Board(Actor mo) {
+  if(!InReach(mo) || OnDeck(mo)) return;
+  Vector3 before=mo.pos;
+  mo.SetOrigin((pos.xy,pos.z+height),false);
+  if(!mo.CheckPosition(mo.pos.xy)) {
+   mo.SetOrigin(before,false);
+   return;
+  }
+  mo.vel=(0,0,0);
+  mo.player.vel=(0,0);
+  mo.A_StartSound("misc/w_pkup",CHAN_AUTO,0,.45);
+ }
  override void Tick() {
   Super.Tick();
   if(isFrozen()) return;
+  bool pressed=!!(players[0].original_cmd.buttons & BT_USE);
+  if(pressed && !useHeld) Board(players[0].mo);
+  useHeld=pressed;
   let p=RouteSpot(spot);
   if(!p) {spot=0; return;}
   bool hero=HeroAboard();
+  // At the center of the deck the rider's camera can be inside the
+  // billboard as the boat turns. Keep the solid deck, hide its sprite
+  // for the rider and show it again as soon as they step off.
+  bINVISIBLE=OnDeck(players[consoleplayer].mo);
   // Wait at a stop until the hero has been aboard a moment.
   if(waitTics>0 || (p.args[0]==1 && Distance2D(p)<1)) {
+   // Wait at the dam for the rider to get off. Only a new boarding
+   // should start the return trip to the original dock.
+   if(waitTics==2 && hero) return;
+   if(waitTics==2) waitTics=1;
    boardTics=hero ? boardTics+1 : 0;
    // Give the player time to step off and get the badge. Don't
    // leave the island for the dam until the badge is aboard.
@@ -190,7 +220,7 @@ class BussePontoon : Actor {
    r.SetOrigin((r.pos.xy+delta,pos.z+height),true);
   }
   if(!IsActorPlayingSound(CHAN_6)) A_StartSound("tempo/engine",CHAN_6,CHANF_LOOPING,0.25,ATTN_NORM,0.4);
-  if(there && p.args[0]==1) {waitTics=1; A_StopSound(CHAN_6);}
+  if(there && p.args[0]==1) {waitTics=spot==6 ? 2 : 1; A_StopSound(CHAN_6);}
   else if(there) spot=(spot+1)%args[1];
  }
  States { Spawn: BWPN A -1; Stop; }
@@ -281,13 +311,15 @@ class SpillwayControl : Actor {
  States { Spawn: TNT1 A -1; Stop; }
 }
 
+// Keep the class readable for saves made with the original swim weapon.
+// Never lock weapon switching while it is being put away.
 class SwimHands : Weapon {
  Default {
   Weapon.SelectionOrder 9999; Weapon.AmmoUse 0; Weapon.UpSound ""; Tag "Swimming";
   +WEAPON.CHEATNOTWEAPON +WEAPON.NOALERT +WEAPON.NOAUTOFIRE +WEAPON.NO_AUTO_SWITCH +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE
  }
  States {
- Ready: TNT1 A 1 A_WeaponReady(WRF_NOFIRE|WRF_NOSWITCH); Loop;
+ Ready: TNT1 A 1 A_WeaponReady(WRF_NOFIRE); Loop;
  Select: TNT1 A 1 A_Raise(36); Loop;
  Deselect: TNT1 A 1 A_Lower(36); Loop;
  Fire: TNT1 A 1; Goto Ready;
@@ -297,7 +329,6 @@ class SwimHands : Weapon {
 class LakeWater : Actor {
  mixin LMTagged;
  Weapon was[MAXPLAYERS];
- bool swimming[MAXPLAYERS];
  Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY RenderStyle "None"; }
  override void PostBeginPlay() {
   Super.PostBeginPlay();
@@ -311,24 +342,16 @@ class LakeWater : Actor {
    let mo=players[i].mo;
    bool wet=mo.health>0 && !mo.FindInventory("TempoSeat") && mo.pos.z<=mo.floorz+2 && InTagged(mo);
    if(wet) {
-    // Deep water: slow strokes, and both hands are busy.
+    // Swimming changes speed only. Weapons and queued switches stay intact.
     double sp=mo.vel.xy.Length();
     if(sp>4.5) mo.vel.xy*=4.5/sp;
-    if(!swimming[i]) {
-     swimming[i]=true;
-     was[i]=players[i].ReadyWeapon;
-     mo.GiveInventory("SwimHands",1);
-     players[i].PendingWeapon=Weapon(mo.FindInventory("SwimHands"));
-    }
-   } else if(swimming[i]) {
-    swimming[i]=false;
+   }
+   let h=Weapon(mo.FindInventory("SwimHands"));
+   if(!h || mo.health<=0) continue;
+   if(players[i].ReadyWeapon==h || players[i].PendingWeapon==h) {
     if(was[i] && was[i].Owner==mo) players[i].PendingWeapon=was[i];
     else mo.PickNewWeapon(null);
-   } else {
-    // Put the swim hands away once a gun is back up.
-    let h=Weapon(mo.FindInventory("SwimHands"));
-    if(h && players[i].ReadyWeapon!=h && players[i].PendingWeapon!=h) h.Destroy();
-   }
+   } else h.Destroy();
   }
  }
  States { Spawn: TNT1 A -1; Stop; }

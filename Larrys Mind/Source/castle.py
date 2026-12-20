@@ -162,7 +162,9 @@ def build(kit):
     # Tunnel through the west seats, gate onto the sand.
     p.void(R(16, 7.375, 4, 2.25))
     layer(R(16, 7.5, 4, 2), ARENA, 48, 132, 'MTSAND', DUNG, DUNG)
-    p.door('v', 20, 7.5, 2, 61, 'MTPORT', ARENA, jamb=STONE)
+    # Carry the 48-high tunnel ceiling through both sides of the frame.
+    # The default height above the -128 floor would put it at the void plane.
+    p.door('v', 20, 7.5, 2, 61, 'MTPORT', ARENA, jamb=STONE, height=48-ARENA)
     # Stairs out of the ring to the north front row, behind a gate the
     # Champion's fall opens (tag 62).
     for x in (26.5 - 2 * HALF / U, 29.5):
@@ -180,13 +182,15 @@ def build(kit):
         obj(*T(28, 12), 12123, 0, id=70, special=t, **{'arg%d' % i: v for i, v in enumerate(args)})
 
     p.door('h', 26, 20, 4, 7, 'MTKEYY', 0, key=131, jamb=STONE)
-    p.door('v', 40, 10.5, 3, 8, 'MTDOOR', 0, jamb=STONE)
     # Arena lights.
     for tx, ty in [(20.6, 7.6), (35.4, 7.6), (20.6, 16.4), (35.4, 16.4)]:
         obj(*T(tx, ty), 12124, 45)
 
     # ---------------------------------------------------------- the stables
     p.room(40, 4, 14, 16, 0, 224, 168, STRAW, BEAM, STONE)
+    # Cut the shared opening after both rooms. room() seals its whole
+    # footprint first, including the stable half of the doorway.
+    p.door('v', 40, 10.5, 3, 8, 'MTDOOR', 0, jamb=STONE)
     # Only occupied stalls have horses. Recess each portrait in the
     # back wall between the real timber dividers.
     for tx in (42.625, 48.875):
