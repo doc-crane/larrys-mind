@@ -47,12 +47,51 @@ def check_map(path):
     regions = walk_regions(data)
     lines = data['linedef']
     things = data['thing']
+    # Doors on the far side of a wall and backward-facing lifts can appear
+    # reachable when all moving sectors are treated as open.
+    openings = {n: 0 for n, s in enumerate(data['sector'])
+                if s.get('id') and s['heightceiling'] == s['heightfloor']}
+    lifts = set()
+    for line in lines:
+        if not line.get('twosided') or line.get('blocking'):
+            continue
+        a, b = (data['sidedef'][line[side]]['sector'] for side in ('sidefront', 'sideback'))
+        for edge, other in ((a, b), (b, a)):
+            room = data['sector'][other]
+            if edge in openings and room['heightceiling'] - room['heightfloor'] >= 56:
+                openings[edge] += 1
+        if line.get('special') == 62:
+            tag = line['arg0']
+            lifts.add(tag)
+            if (data['sector'][b].get('id') != tag or not line.get('playeruse')
+                    or not line.get('repeatspecial')):
+                yield f'lift {tag} needs a repeatable control facing the approach'
+    for index, count in openings.items():
+        if count < 2:
+            yield f"shutter {data['sector'][index]['id']} has fewer than two open edges"
+    expected = {2: {67}, 3: {68, 105}, 4: {69}, 5: {70}, 6: {71, 72}, 7: {30}, 8: {30}, 9: {10}}
+    if lifts != expected.get(int(path.stem[3:]), set()):
+        yield f'unexpected lift controls {sorted(lifts)}'
     destinations = {line.get('arg0') for line in lines if line.get('special') in (70, 71)}
     starts = [position(t) for t in things if t['type'] == 1 or
               (t['type'] == 14 and t.get('id') in destinations)]
     if path.stem == 'MAP08':
         starts.append(Point(3800, -2630))  # Pontoon landing on the island.
         starts.extend(position(t) for t in things if t['type'] == 12126)  # Chase cut.
+        for tag, shore in [(853, (3790, -2624)), (856, (5556, -2880))]:
+            stop = next((t for t in things if t.get('id') == tag and t['type'] == 9001), None)
+            if (not stop or stop.get('arg0') != 1 or position(stop).distance(Point(shore)) > 150
+                    or not any(area.contains(Point(shore)) for area in regions)):
+                yield f'pontoon stop {tag} missing or separated from landing {shore}'
+    if path.stem == 'MAP09':
+        # A one-way drop cannot be represented by the symmetric step test.
+        # Check clearance while the player still straddles the raised edge.
+        for line in lines:
+            if line.get('special') == 62 and line.get('arg0') == 10 and line.get('twosided'):
+                aisle, lift = (data['sector'][data['sidedef'][line[k]]['sector']]
+                               for k in ('sidefront', 'sideback'))
+                if min(aisle['heightceiling'], lift['heightceiling']) - lift['heightfloor'] < 56:
+                    yield 'secret lift has no headroom to step off into the aisle'
     reachable = union_all([area for area in regions if any(area.contains(p) for p in starts)])
     for point in starts:
         if not reachable.contains(point):
@@ -64,6 +103,13 @@ def check_map(path):
         if t['type'] in (5, 6, 13) and reachable.distance(position(t)) > 32:
             yield f'key {t["type"]} out of reach at {position(t)}'
 
+    if path.stem == 'MAP07':
+        # The kitchen return is opened from inside the tack room. The arena
+        # stairs cannot be used until the Red Knight is dead.
+        for closed, start, kind in [(63, (4930, -1536), 5), (62, (1800, -1088), 12108)]:
+            region = next((a for a in walk_regions(data, closed) if a.contains(Point(start))), None)
+            if region is None or not any(t['type'] == kind and region.covers(position(t)) for t in things):
+                yield f'cannot reach {kind} before opening return gate {closed}'
     if path.stem == 'MAP05':
         if not any(line.get('playercross') and line.get('special') == 11
                    and line.get('arg0') == 60 for line in lines):
@@ -88,6 +134,7 @@ def check_map(path):
     # Each pair must be connected after its own gate opens, and separated
     # with that gate alone closed. This catches bypasses and overwritten doors.
     gates = {
+        'MAP04': [(70, (-2040, 5390), (-2040, 5580))],
         'MAP05': [(60, (384, -1910), (384, -1523)), (60, (384, -1910), (2816, -1523)),
                   (5, (3025, -2240), (4288, -1024)), (11, (6029, -3336), (4288, -3533))],
         'MAP08': [(61, (6336, -3170), (6528, -1350)),

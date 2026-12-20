@@ -763,6 +763,11 @@ def compile_map(number):
     action.update(special=49,arg0=0) # GlassBreak
   # A map can mark a fixed window on an existing edge with Plan.face.
   if action.pop('blocking',False):m['blocking']=True
+  # Use works from the front. A change to the landing can change polygon
+  # order, so always put the callable face of a lift on the approach side.
+  if action.get('special')==62 and back is not None and attrs[front][0].get('id')==action['arg0']:
+   m['v1'],m['v2']=m['v2'],m['v1']
+   m['sidefront'],m['sideback']=m['sideback'],m['sidefront']
   # A movement-only line still allows sight, bullets and missiles. Apply
   # this to permanent blockers in every chapter, including vehicle hulls,
   # fixed glass and chain link. GlassBreak must clear its own pane completely.

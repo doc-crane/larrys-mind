@@ -16,9 +16,9 @@ Higgins Road with the limo ahead, the way MAP02 opens behind the wheel. The
 chase road is its own strip north of the park (chase.py) and ends at
 Regional's office garage, which is the exit.
 
-Lake rules: the water is deep. You swim slowly and can't shoot (LakeWater in
-castlebusse.zs), and the banks are too high to climb except at the boat ramp,
-so the island and the dam landing are reached by pontoon, Doom-gate style.
+LakeWater slows swimming without switching weapons. Swim back to the west
+ramp or use the pontoon from the water to climb aboard. Step east at the
+island and dam landings.
 """
 from c2rooms import Plan, R, T, U, rect, HALF
 from secret import gold_room, hidden_door, closet, lift
@@ -140,6 +140,11 @@ def build(kit):
     open_(R(23, 25.85, 2, .15), 48, floor='WFOAK', wall='BWFENC')
     # Continue the deck under the gate. Sky on both sides of a closed
     # door renders a hole through the boat instead of the upper texture.
+    # Lower the surrounding sky to the top of a short lintel and carry
+    # it on timber posts, so opening the gate leaves no floating wall.
+    open_(p.gap('h', 21, 25.92, 2, HALF + 32), 8, floor=PLANK, wall='BWFLOAT', c=168)
+    for tx in (20.75, 23):
+        open_(p.gap('h', tx, 25.92, .25, HALF + 32), 160, floor=PLANK, wall='BWSIDING', c=168)
     p.door('h', 21, 25.92, 2, 3, 'BWKEYB', 8, key=130, jamb='BWSIDING',
            light=206, floor=PLANK)
     # Secret 2: swim under the dock's south end to an air pocket.

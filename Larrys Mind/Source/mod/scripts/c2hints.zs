@@ -124,7 +124,15 @@ class C2Hint8 {
   if(x>=39 && x<40 && y>38.2 && y<=39.8)
    return "NORTH TO THE TRAIL   /   THEN WEST TO THE PICNIC";
   if(bossDown) return C2Hints.RedKey(mo,bossDown,"FOREST ROAD   /   WEST THROUGH THE RED GATE");
-  if(mo.pos.z<= -28 && x>=22 && x<44) return "SWIM TO THE BOAT OR THE RAMP ON THE WEST BANK";
+  let boat=BussePontoon(ThinkerIterator.Create("BussePontoon").Next());
+  if(boat && boat.OnDeck(mo)) {
+   if(boat.waitTics && boat.spot==6) return "DAM   /   STEP EAST ONTO THE CONCRETE LANDING";
+   if(boat.waitTics && boat.spot==3 && !mo.FindInventory("YellowCard"))
+    return "ISLAND   /   STEP EAST FOR THE YELLOW BADGE";
+   return "ABOARD   /   STAND STILL WHILE THE PONTOON MOVES";
+  }
+  if(boat && boat.InReach(mo)) return "PRESS E TO BOARD THE PONTOON";
+  if(mo.pos.z<= -28 && x>=22 && x<44) return "SWIM TO THE PONTOON AND PRESS E OR USE THE WEST RAMP";
   if(mo.FindInventory("YellowCard")) {
    if(x<43) return "RIDE THE PONTOON EAST TO THE DAM";
    if(level.PointInSector((6528,-1408)).ceilingplane.zatpoint((6528,-1408))>50)
@@ -132,8 +140,9 @@ class C2Hint8 {
    if(x>=46) return "USE THE SWITCH ON THE SOUTH SIDE OF THE WINCH";
    return "EAST   /   YELLOW DOOR TO THE DAM GATEHOUSE";
   }
+  // Swimmers can reach the pontoon without opening the dock gate.
+  if(x>=29 && x<39 && y>=16 && y<=24) return "ISLAND   /   YELLOW BADGE AT THE WRECKED BOAT";
   if(mo.FindInventory("BlueCard")) {
-   if(x>=28 && x<39 && y<=24) return "ISLAND   /   YELLOW BADGE AT THE WRECKED BOAT";
    if(x>=24) return "RIDE TO THE ISLAND   /   STEP OFF AT THE FIRST STOP";
    return "SOUTH TO THE BLUE GATE   /   BOARD THE PONTOON";
   }
@@ -144,6 +153,8 @@ class C2Hint8 {
 class C2Hint9 {
  static String Get(Actor mo, int age, bool bossDown) {
   if(age<100) return "REGIONAL OFFICE   /   MONDAY 6 AM";
+  if(mo.pos.z>=132 && mo.pos.x>=5472 && mo.pos.x<=5664 && mo.pos.y>=-1383 && mo.pos.y<=-1317)
+   return "SECRET   /   WALK WEST BACK OVER THE LIFT TO THE AISLE";
   if(bossDown) return "ROOF ACCESS OPEN   /   USE THE EXIT BY THE HELIPAD";
   double x=mo.pos.x/128., y=-mo.pos.y/128.;
   if(y<8 && x<10) return mo.FindInventory("BlueCard") ? "TAKE THE GUNS   /   RETURN TO THE LOBBY" : "BLUE BADGE ON THE DESK   /   WEAPONS TO YOUR LEFT";

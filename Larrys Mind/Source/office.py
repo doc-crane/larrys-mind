@@ -139,6 +139,9 @@ def build(kit):
     # Secret 3: a chevron access column in the aisle; ride it into the plenum.
     tag = g.next_tag()
     a, b = g.p(42.25, 10.8)
+    # The plenum floor is higher than the aisle ceiling. Leave a full-height
+    # landing so the player can simply walk west off the raised platform.
+    g.units(a - 96, b, a, b + 64, 0, 200, 190, 'LOCARP', 'LOLITE', 'LOWALL')
     lift(layer, sign, (a, b, a + 64, b + 64), (a, b, a, b + 64), 136, 200, tag, 'RMDECK', 'LOCEIL')
     g.units(a + 64, b, a + 256, b + 64, 136, 200, 150, 'RMDECK', 'LOCEIL', 'LOWALL', special=1024)
     g.put(43.6, 10.55, SOUL)
