@@ -40,8 +40,9 @@ class City(G):
     def start(self, x, y, angle=90):
         self.put(x, y, 1, angle)
 
-    def bin(self, x, y, w=.9, h=.9, top=68, c=224, tex='BWPLYX'):
-        self.block(x-w/2,y-h/2,x+w/2,y+h/2,top,c,186,'BWPLYW',DECK,tex)
+    def bin(self, x, y, w=.9, h=.9, top=68, c=224, tex=None):
+        face = tex or ('C3CRATE' if top == 92 else 'C3SKID')
+        self.block(x-w/2,y-h/2,x+w/2,y+h/2,top,c,186,'C3LID',DECK,face)
 
 
 def freight(g):
@@ -53,8 +54,8 @@ def freight(g):
     g.room(-5,-5,-2,-2,0,144,241,'LMGOLDF','LOCEIL','LMGOLDW',special=1024)
     g.gap('v',6,3,2,c=160,floor=DECK,ceil=DECK)
     g.gap('v',6,-4.5,2,c=160)
-    g.shutter('h',9,0,2,72,floor=DECK,ceil=DECK)
-    g.shutter('v',-2,-4.25,1.5,73)
+    g.shutter('h',9,0,2,72,'C3DOCK',floor=DECK,ceil=DECK)
+    g.shutter('v',-2,-4.25,1.5,73,'C3OFFICE')
     g.panel(0,0,'LM12A')
     g.panel(2,-7,'LM12B')
     g.panel(10,-7,'LM12C')
@@ -115,36 +116,41 @@ def train(g):
     # Each pair of red straps faces the end of its moving carriage. The
     # tracking lamps and passing window strips stop when the brake is pulled.
     for n,(x,y) in enumerate([(4,-3),(8,-10)],1):
-        g.room(x,y,x+4,y+11,0,208,186,'WFTILE','OHCEIL','OHWALL2')
+        g.room(x,y,x+4,y+11,0,208,186,'C3TREAD','C3VENT','C3STEEL')
         # Re-cut the entry where the second room was painted over its outline.
         if n==1:
-            g.gap('v',4,4,2,c=144,floor='ILYELLOW',ceil=DECK)
+            g.gap('v',4,4,2,c=144,floor='ILYELLOW',ceil=DECK,wall='C3STEEL')
         g.button(x+2,y,'C3PULL','n',n)
         g.plate(x+.82,y,'C3CLRK' if n==1 else 'C3LAKE','n',128,56,65)
-        for loc in (4.6,8.85):
-            g.panel(x, y+loc, 'LM13B','w')
-            g.panel(x+4, y+loc, 'LM13B','e')
+        # Keep the moving windows clear of the boarding gap and shutters.
+        # West entry spans units 7..9 or 8..10, east exit spans 1..3.
+        for loc in (1.95,5.15):
+            g.panel(x,y+loc,'LM13B','w')
         for side in (x+.43,x+3.57):
             for k in (3.4,5.25,8.7):
                 # Rear entry into each carriage is beside the last bench.
                 if side==x+.43 and k==8.7: continue
-                g.block(side-.24,y+k-.74,side+.24,y+k+.74,31,208,188,'OHCARP','OHCEIL','OHSEAT')
+                g.block(side-.24,y+k-.74,side+.24,y+k+.74,31,208,188,'C3CUSH','C3VENT','C3BASE')
         for k in (2.7,6.2):
-            g.block(x+1.15,y+k-.08,x+2.85,y+k+.08,0,201,244,'WFTILE','LOLITE',PIPE,id=80+n)
+            g.block(x+1,y+k-.08,x+3,y+k+.08,0,201,244,'C3TREAD','LOLITE',PIPE,id=80+n)
             g.put(x+2,y+k,STRAP,arg0=n,arg1=90 if k<3 else 270)
-    g.room(12,-18,20,-5,0,224,199,'WFTILE','OHCEIL','OHWALL2')
-    g.shutter('v',8,-2,2,71,floor='ILYELLOW')
-    g.shutter('v',12,-9,2,72,floor='ILYELLOW')
+    g.room(12,-18,20,-5,0,224,199,'C3TREAD','C3VENT','C3STEEL')
+    # Cut recesses after both adjoining walls have been laid out.
+    for x,y in [(8,-3),(12,-10)]:
+        for loc in (4.8,8.85):
+            g.panel(x,y+loc,'LM13B','e')
+    g.shutter('v',8,-2,2,71,'C3CAR',floor='ILYELLOW')
+    g.shutter('v',12,-9,2,72,'C3CAR',floor='ILYELLOW')
     # Solid partition between the conductor's cab and the fight.
     g.block(12,-15.09375,20,-14.90625,0,0,199,DECK,DECK,PIPE)
-    g.shutter('h',15,-15,2,74)
+    g.shutter('h',15,-15,2,74,'C3CAR',floor='C3TREAD',ceil='C3VENT')
     g.panel(16,-18,'LM13C')
     g.plate(19,-18,'C3PIER',special=243)
     for x,edge in [(12,'w'),(20,'e')]:
         g.panel(x,-12.5,'LM13B',edge)
         for y in (-10.5,-7):
             px=x+.44 if edge=='w' else x-.44
-            g.block(px-.25,y-.55,px+.25,y+.55,35,224,180,'OHCARP','OHCEIL','OHSEAT')
+            g.block(px-.25,y-.55,px+.25,y+.55,35,224,180,'C3CUSH','C3VENT','C3BASE')
     for x in [14.35,17.65]:
         for y in [-12.35,-9]:
             g.block(x-.13,y-.13,x+.13,y+.13,224,224,230,DECK,DECK,'WFBRASS')
@@ -181,7 +187,7 @@ def pier(g):
     # The service gate sits in a low timber kiosk. Short sky-edged curbs
     # around the wheel and the open lake keep the horizon visible at eye level.
     g.block(-1.6,.09375,1.6,.62,0,148,198,DECK,DECK,'RFSTRP')
-    g.shutter('h',-1,0,2,74,floor=DECK,ceil=DECK)
+    g.shutter('h',-1,0,2,74,'C3KIOSK',floor=DECK,ceil=DECK)
     for x1,y1,x2,y2 in [(-13.90625,6.09375,-8.4,6.17),(-13.90625,6.1,-13.84,9.2),
                           (-13.90625,10.8,-13.84,13.90625),(-13.9,13.84,-5.12,13.90625),
                           (-4.90625,13.84,4.90625,13.90625),(4.84,6.1,4.90625,13.84),
@@ -194,7 +200,7 @@ def pier(g):
     g.panel(-1.9,-10,'LM14B')
     g.button(.7,-10,'C3FOCUS','n',3)
     g.room(4,-8,7,-5,0,144,229,'OHGRATE','ROCEIL',PIPE)
-    g.shutter('v',4,-7.5,2,75)
+    g.shutter('v',4,-7.5,2,75,'C3KIOSK')
     g.plate(7,-6.5,'C3HR','e',special=243)
     g.put(-3.2,8,12045)
     g.put(3,2,12045)
@@ -238,7 +244,7 @@ def corporate(g):
     g.panel(9,-2,'LM15B','e')
     g.room(-2,-15,2,-11,0,176,235,'LMGOLDF','LOCEIL','LOWOOD')
     # A separate pickup bay on the back wall keeps the giant phone visible.
-    g.shutter('h',-.75,-11,1.5,75,floor='LMGOLDF')
+    g.shutter('h',-.75,-11,1.5,75,'C3OFFICE',floor='LMGOLDF')
     g.plate(0,-15,'C3SLAM',special=243)
     g.button(-9,-7,'C3LINE1','w',1)
     g.button(9,-7,'C3LINE2','e',2)
@@ -278,8 +284,8 @@ def hold(g):
         g.block(x-.13,5.65,x+.13,5.91,224,224,202,DECK,DECK,'LOGLASS')
     g.button(2.4,-7,'C3GOLD','n',1)
     g.room(7,-6,10,-3,0,144,248,'LMGOLDF','LOCEIL','LMGOLDW')
-    g.shutter('v',7,-5.5,2,72)
-    g.plate(10,-4.5,'C3LOOP','e',special=243)
+    g.shutter('v',7,-5.5,2,72,'C3LOBBY')
+    g.plate(10,-4.5,'C3TRAIN','e',special=243)
     for x in (-4,4):
         g.block(x-.6,7,x+.6,8,72,224,191,'LOCEIL','LOCEIL','LOCOPY')
         g.put(x,6,CLIPS)

@@ -22,7 +22,7 @@ from shapely.geometry import box
 SKY = 'F_SKY1'
 STONE, FLAG, BEAM = 'MTSTONE', 'MTFLAG', 'MTBEAM'
 DUNG, DFLR = 'MTDUNG', 'MTDFLR'
-WOOD, STRAW, STALL = 'WFOAK', 'MTSTRAW', 'MTSTALL'
+WOOD, STRAW, STALL = 'WFOAK', 'MTSTRAW', 'RFTIMB'
 ARENA, SEATS = -128, (0, -24, -48)      # sand, then concourse and two rows
 RAIL = -16                               # rail cap, 32 above the front row
 CEIL = 256
@@ -77,12 +77,13 @@ def build(kit):
     # Gift shop, open to the hall through a wide shop front.
     p.room(10, 20, 8, 9, 0, 160, 196, 'WFTILE', BEAM, STONE)
     p.arch('v', 18, 22, 5, 0, 160, 196, 'WFTILE', BEAM, STONE)
-    layer(R(11, 23, 5, 1.2), 56, 160, 180, 'WFOAK', BEAM, 'WFSHELF')  # shop racks
-    layer(R(11, 26.4, 1.2, .3), 56, 160, 180, 'WFOAK', BEAM, 'WFSHELF')
+    layer(R(11, 23, 5, 1.2), 56, 160, 180, 'WFOAK', BEAM, 'MTGIFTS')
+    layer(R(11, 26.4, 1.2, .3), 56, 160, 180, 'WFOAK', BEAM, 'MTGIFTS')
     # Hall bar, open to the hall.
     p.room(38, 20, 8, 9, 0, 176, 150, 'WFOAK', BEAM, STONE)
     p.arch('v', 38, 22.5, 4.5, 0, 176, 150, 'WFOAK', BEAM, STONE)
-    layer(R(39, 23, 6, 1), 44, 176, 150, 'WFOAK', BEAM, 'WFOAK')      # the bar
+    layer(R(39, 23, 6, 1), 44, 176, 150, 'WFOAK', BEAM, 'ROBARF')
+    sign(*T(40, 20 + HALF/U), *T(44, 20 + HALF/U), 'MTBAR')
     # Castle kitchen with the rotisserie pit and the serving line.
     p.room(46, 20, 8, 9, 0, 144, 196, 'WFTILE', 'WFCEIL', 'WFTILE')
     layer(R(47, 21.6, 3, 2), -8, 144, 236, 'MTCOALS', 'WFCEIL', 'MTSPIT',
@@ -179,14 +180,18 @@ def build(kit):
         obj(*T(28, 12), 12123, 0, id=70, special=t, **{'arg%d' % i: v for i, v in enumerate(args)})
 
     p.door('h', 26, 20, 4, 7, 'MTKEYY', 0, key=131, jamb=STONE)
-    p.door('v', 40, 10.5, 3, 8, 'MTSTALL', 0, jamb=STONE)
-    p.door('h', 27, 4, 3, 10, 'MTKEYR', 0, key=129, jamb=STONE)
+    p.door('v', 40, 10.5, 3, 8, 'MTDOOR', 0, jamb=STONE)
     # Arena lights.
     for tx, ty in [(20.6, 7.6), (35.4, 7.6), (20.6, 16.4), (35.4, 16.4)]:
         obj(*T(tx, ty), 12124, 45)
 
     # ---------------------------------------------------------- the stables
-    p.room(40, 4, 14, 16, 0, 224, 168, STRAW, BEAM, STALL)
+    p.room(40, 4, 14, 16, 0, 224, 168, STRAW, BEAM, STONE)
+    # Only occupied stalls have horses. Recess each portrait in the
+    # back wall between the real timber dividers.
+    for tx in (42.625, 48.875):
+        layer(R(tx, 4.03125, 1, .03125), 28, 156, 192, WOOD, BEAM, STALL)
+        sign(*T(tx, 4.03125), *T(tx+1, 4.03125), 'MTSTALL')
     for r in [R(42, 15, 4, .4), R(42, 6, 9, .4)]:
         layer(r, 56, 224, 160, 'WFOAK', BEAM, STALL)                    # stall partitions
     for tx in (42, 44.25, 46, 48.25, 51):
@@ -198,7 +203,7 @@ def build(kit):
     # Tack room, its door, and the one-way back door into the kitchen (tag 63)
     # that only the tack room side can open.
     p.room(48, 14, 6, 6, 0, 144, 180, 'WFWOOD', BEAM, STALL)
-    p.door('h', 50, 14, 2, 9, 'MTSTALL', 0, jamb=STALL)
+    p.door('h', 50, 14, 2, 9, 'MTDOOR', 0, jamb=STALL)
     p.door('h', 49, 20, 2, 63, 'MTDOOR', 0, jamb=STALL)
     p.trigger(U * 48.2, -U * 19.3, U * 51.8, -U * 19.3, dict(special=11, arg0=63, arg1=24, playercross=True),
               0, 144, 180, 'WFWOOD', BEAM, STALL)
@@ -208,6 +213,8 @@ def build(kit):
     # ------------------------------------------------------ the throne room
     p.room(18, 0, 22, 4, 0, CEIL, 200, FLAG, BEAM, STONE)
     layer(R(27, .25, 3, 3.75, ), 0, CEIL, 206, 'MTRUG', BEAM, STONE)
+    # Cut through the carpet too, keeping the frame on both sides.
+    p.door('h', 27, 4, 3, 10, 'MTKEYR', 0, key=129, jamb=STONE, floor='MTRUG')
     layer(R(26.5, .25, 4, 1.4), 24, CEIL, 220, 'MTRUG', BEAM, 'MTSTEP')   # dais
     p.void(R(27.75, .06, 1.5, .5))
     sign(U * 27.75, -U * .56, U * 29.25, -U * .56, 'MTTHRON')

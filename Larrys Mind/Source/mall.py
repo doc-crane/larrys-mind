@@ -140,9 +140,12 @@ def make_mall(layer,sign,obj,doors,octagon):
     enemy(-664,-909,1,345)
     enemy(-600,-912,5,330)
     enemy(-712,-1414,4,40)
-    space(-1010,-1440,-869,-1312,0,115,'WFEBFL','WFPORT',133)
-    space(-1234,-1440,-987,-700,0,115,'WFEBFL','WFPORT',151,special=1024)
-    space(-903,-1440,-869,-1312,0,0,'WFEBFL','WFPORT',184,id=45)
+    space(-1010,-1440,-869,-1312,0,115,'WFEBFL','WFWOOD',133)
+    space(-1234,-1440,-987,-700,0,115,'WFEBFL','WFWOOD',151,special=1024)
+    for y in (-1320,-1060,-800):
+        sign(-1234,y-64,-1234,y+64,'WFPORT')
+    sign(-1174,-700,-1046,-700,'WFPORT')
+    space(-903,-1440,-869,-1312,0,0,'WFEBFL','WFBRASS',184,id=45)
     doors[45]=('WFPORT',0)
     obj(-1108,-816,2013)
     obj(-1108,-952,2003)
@@ -155,7 +158,7 @@ def make_mall(layer,sign,obj,doors,octagon):
         space(a,y-72,b,y+72,0,136,'WFEBFL','WFBRASS',158)
         a,b=sorted((x,x+way*24))
         space(a,y-72,b,y+72,0,0,'WFEBFL','WFBRASS',167,id=tag)
-        doors[tag]=('WFPORT',0)
+        doors[tag]=('LMSHUT',0)
         enemy(x+way*112,y,typ,ang)
         obj(x+way*151,y+42,2008)
     # Long upper concourse, crossing at the side entrance with a second fountain.
@@ -223,7 +226,13 @@ def make_mall(layer,sign,obj,doors,octagon):
     for a in (2472,2640):space(a,376,a+40,424,0,0)
     space(2512,384,2640,416,128,128,'WFMINT','WFBLUE',210,id=42)
     doors[42]=('WFBLUE',130)
-    space(2336,560,3552,1496,128,304,'WFCARP','WFDRESS',201)
+    space(2336,560,3552,1496,128,304,'WFCARP','WFPLAZA',201)
+    # Frame individual eveningwear displays in the glass perimeter.
+    for y in (792,1264):
+        sign(2336,y-64,2336,y+64,'WFDRESS')
+    for x in (2484,3404):
+        sign(x-64,1496,x+64,1496,'WFDRESS')
+    sign(3000,560,3128,560,'WFDRESS')
     sign(2472,560,2680,560,'WSLORDH')
     sign(2632,1496,3256,1496,'WSLORD')
     skylight(2696,782,3192,1324,128,304)

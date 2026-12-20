@@ -144,7 +144,9 @@ class StrapHazard : Actor {
   let board=CityShift(EventHandler.Find("CityShift"));
   bool still=board && board.On(args[0]);
   double swing=still ? 0 : sin(level.time*5+args[1]);
-  SetOrigin(pivot+(104*swing,0,30+28*swing*swing),true);
+  // The carriage slides along a level overhead track. Keep the mounting
+  // plate on its underside at z=201, including at the ends of the run.
+  SetOrigin(pivot+(104*swing,0,34),true);
   let hero=players[0].mo;
   if(!still && hero && hero.health>0 && level.time>nextHit && Distance2D(hero)<26) {
    nextHit=level.time+46;
@@ -287,8 +289,8 @@ class CityHints {
     if(x<6) return stateNow.On(1) ? "COPY KEY WEST   /   E FOR A SECRET SHIFT" : "PLUG IN THE COPIER   /   E AT THE SOUTH WALL";
     return "EAST LIFT TO THE TRAIN   /   WEST TO THE COPY ROOM";
    case 13:
-    if(!stateNow.On(1)) return x<4 ? "BOARD EAST   /   RED STRAP IN THE FIRST CAR" : "E AT RED STOP STRAP   /   NORTH END OF THE CAR";
-    if(!stateNow.On(2)) return x<8 ? "CLARK   /   EAST TO THE NEXT CAR" : "LAKE   /   E AT RED STRAP ON THE NORTH WALL";
+    if(!stateNow.On(1)) return x<4 ? "BOARD EAST   /   DODGE THE SWINGING HANDGRIPS" : "DODGE THE GRIPS   /   E AT STOP ON THE NORTH WALL";
+    if(!stateNow.On(2)) return x<8 ? "CLARK   /   EAST TO THE NEXT CAR" : "LAKE   /   E AT STOP ON THE NORTH WALL";
     if(stateNow.paid) return "FARE PAID   /   E AT NAVY PIER IN THE NORTH CAB";
     return x<12 ? "BOARD THE FRONT CAR TO THE EAST" : "FARE INSPECTOR   /   KEEP MOVING OR HIDE BEHIND POLES";
    case 14:

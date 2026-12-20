@@ -196,13 +196,16 @@ def make_fest(layer,sign,obj,doors):
     # Tall outer walls carry the pavilion's painted sides.
     area(214,29,326,195,0,'WFSTEP','RFSTRP',199,226,'RFROOF')
     inside(214,195,326,242,0,148,'RFSTRP','WFSTEP',218)
-    area(322,192,333,232,128,'RFROOF','RFBLUE',233,128)
+    area(322,192,333,232,128,'RFROOF','RFSTRP',233,128)
     inside(322,155,335,199,0,142,'RFAMP','WFSTEP',220)
     inside(324,155,330,166,0,0)
     inside(324,188,330,199,0,0)
     inside(324,166,330,188,0,0,'LMBPASS',id=51)
     doors[51]=('LMBPASS',130)
-    label(333,199,333,232,'RFBLUE')
+    # Light the door itself. The old sign wrapped behind the prize booth
+    # and repeated up both edges of the striped pavilion.
+    area(335,155,341,199,0,road,'RFSTRP',228,230)
+    label(335,155,335,199,'RFBLUE')
     for x,y in [(239,165),(298,80)]:
         area(x-8,y-5,x+8,y+5,22,'WFRAIL','RFRAIL',228,226,'RFROOF')
         put(x,y,12046)
@@ -254,6 +257,8 @@ def make_fest(layer,sign,obj,doors):
     sign(-1700,1020,-1700,1244,'FSROSE')
     # Pump shed with the gold seams.
     box_((-2000,-200,-1800,-60),128,128,190,'RFROOF','RFSTRP')
+    # A short outdoor apron caps the visible secret panel at roof height.
+    box_((-1952,-60,-1848,-36),0,128,200,'LMCONC','RFSTRP')
     hidden_door(layer,doors,(-1932,-76,-1868,-56),0,56,'LMHNT4','RFSTRP')
     box_((-1932,-384,-1868,-76),0,112,150,'LMCONC','LMCONC','LMCONC')
     gold_room(layer,obj,-1900,-560,0,facing=90,inner='vip',side='W',doors=doors,tag=57)

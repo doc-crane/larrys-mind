@@ -13,7 +13,7 @@ the bundled fonts/Anton-Regular.ttf for the signs. It writes into indexed/:
   freshener), LMCRK1-2 (windshield cracks), LMSPL0-2 (splats) and LMSTM
   (radiator steam).
 - textures LMCLOSD (ROAD CLOSED barricade board), LMBARR (barricade
-  stripes), LMGASS (station canopy sign), LMPUMPF (pump face) and LMSTORE
+  stripes), LMGASS (station canopy sign) and LMSTORE
   (shop front).
 """
 from pathlib import Path
@@ -427,18 +427,6 @@ cd.text(((128 - cd.textlength(note, font=nf)) / 2, 30), note, font=nf, fill=(16,
 closed.paste(stripes(128, 8, (244, 244, 240), (238, 104, 24), 10), (0, 40))
 noise(closed, 8, seed=6)
 save_texture(closed, 'LMCLOSD', 64)
-
-pump = Image.new('RGB', (64, 64), (226, 226, 222))
-pd = ImageDraw.Draw(pump)
-pd.rectangle((0, 0, 63, 12), fill=(196, 32, 30))
-pd.text((6, -1), 'UNLEADED', font=font(11), fill=(255, 255, 255))
-pd.rectangle((10, 18, 54, 34), fill=(20, 22, 20))
-pd.text((14, 19), '1.09', font=font(12), fill=(250, 120, 40))
-pd.rectangle((10, 40, 30, 58), fill=(60, 60, 64))
-pd.line((40, 40, 40, 60), fill=(20, 20, 20), width=4)
-pd.rectangle((36, 38, 48, 46), fill=(30, 30, 34))
-noise(pump, 8, seed=7)
-save_texture(pump, 'LMPUMPF', 64)
 
 store = Image.new('RGB', (256, 128), (196, 186, 168))
 sd = ImageDraw.Draw(store)

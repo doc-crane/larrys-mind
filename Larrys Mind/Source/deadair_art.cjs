@@ -5,45 +5,7 @@ const source=i=>path.resolve(process.argv[2],'txart'+i+'.png')
 const names=[['Midnight Grill','Order 69'],['Video Hell','Return both tapes'],['The Empty Bottle','Sound check'],['Dead Air','101.9 FM'],['Tracking Error','Secret broadcast']]
 const tex=(key,pic,w,h)=>sharp(pic).resize(w,h,{fit:'fill'}).png({palette:true,colours:255,dither:0}).toFile(dest('textures',key))
 const draw=g=>g.canvas.toBuffer('image/png')
-function print(g,s,y,size,width,color){
- g.font=size+'px Impact';g.fillStyle=color;g.lineWidth=5;g.lineJoin='round';g.strokeStyle='#090811'
- g.textAlign='center';g.textBaseline='middle'
- g.strokeText(s,g.canvas.width/2,y,width);g.fillText(s,g.canvas.width/2,y,width)
-}
-async function board(id,text,sub,c,door=false){
- const w=512,h=256,g=canvas(w,h),light=g.createLinearGradient(0,0,0,h)
- for(const [n,k] of [[0,'#393641'],[.18,'#141222'],[.77,'#060810'],[1,'#352c39']]) light.addColorStop(n,k)
- g.fillStyle=light;g.fillRect(0,0,w,h)
- for(let i=4;i<256;i+=6){g.fillStyle='#fff1';g.fillRect(0,i,w,2)}
- for(let i=0;i<2;i++) {
-  g.strokeStyle=c;g.shadowBlur=13;g.shadowColor=c;g.lineWidth=i?3:6;let b=10+11*i
-  g.strokeRect(b,b,w-2*b,h-2*b)
- }
- for(let y of [16,240])for(let x=32;x<w-24;x+=28){g.fillStyle='#fffdd1';g.beginPath();g.arc(x,y,3,0,Math.PI*2);g.fill()}
- if(id.startsWith('TXDATE')){
-  g.fillStyle=c
-  for(let x of [106,406]){
-   g.beginPath();g.moveTo(x,166);g.bezierCurveTo(x-104,72,x-21,50,x,97)
-   g.bezierCurveTo(x+21,50,x+104,72,x,166);g.fill()
-  }
- }
- print(g,text,sub?101:124,sub?105:154,432,sub?'#fff7de':c)
- if(sub)print(g,sub,191,52,415,c)
- let pic=draw(g)
- if(door){
-  const t=canvas(w,576)
-  for(let y=0;y<320;y+=32){
-   const slat=t.createLinearGradient(0,y,0,y+32)
-   for(const [n,k] of [[0,'#090914'],[.09,'#666070'],[.22,'#433f50'],[.8,'#242033'],[1,'#090914']])slat.addColorStop(n,k)
-   t.fillStyle=slat;t.fillRect(0,y,w,32)
-   for(const x of [12,w-20]){t.fillStyle='#171621';t.fillRect(x-4,y,16,32);t.fillStyle=c;t.fillRect(x,y+8,8,16)}
-  }
-  t.drawImage(g.canvas,0,320)
-  pic=draw(t)
- }
- await tex(id,pic,door?256:128,door?288:64)
- await sharp(pic).png().toFile(dest('hires',id))
-}
+// Control and door art lives in latecontrols.cjs.
 async function main(){
  const keys=['LM23A','LM23B','LM23C','LM24A','LM24B','LM24C','TXFLY','TXDECK',
              'LM25A','LM25B','LM25C','LM26A','LM26B','LM26C','LM27A','LM27B']
@@ -60,16 +22,7 @@ async function main(){
    await title(n,names[n-23])
   }
  }
- const mint='#48ffb5',ice='#4ad8ff',pink='#ff4278',yellow='#ffbf2e'
- for(const [id,text,sub,color,on] of [['TXHOR','HORROR','E   RETURN',pink,'CHECKED IN'],['TXSCI','SCI-FI','E   RETURN',ice,'CHECKED IN'],
-   ['TXMIX','MIXER','E   POWER',yellow,'LIVE'],['TXLIVE','ON AIR','E   BROADCAST',pink,'LIVE'],['TXMUTE','MONO','E   CUT FEED',ice,'MUTED']]){
-  await board(id,text,sub,color);await board(id+'ON',on,'OK',mint)
- }
- await board('TXEXIT','EXIT','E   LEAVE',mint)
- await board('TXPLAY','PLAY','E   SECRET',pink)
- await board('TXLOCK','STANDBY','STAFF ONLY',yellow,true)
- await board('TXBLUE','KITCHEN','E   BLUE PASS',ice,true)
- for(const [i,color] of [pink,ice,yellow].entries())await board('TXDATE'+(i+1),String(i+1),'',color,true)
+ const pink='#ff4278'
  const g=canvas(128,128)
  for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=(i+j)%2?'#14242c':'#d9cebb';g.fillRect(i*16,j*16,16,16);g.strokeStyle='#524d53';g.strokeRect(i*16,j*16,16,16)}
  await tex('TXCHECK',draw(g),128,128)

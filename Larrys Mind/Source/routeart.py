@@ -110,7 +110,6 @@ if __name__=='__main__' and '--grove' in __import__('sys').argv:
     raise SystemExit
 # The delivery door, range, chock, ride controls and Woodfield arcade are
 # authored indexed artwork. The older arcade signs below belong to later maps.
-sign('LMBOATS',134,42,'BOAT HOUSE')
 sign('LMARCADE',128,54,'ARCADE','#f778dd')
 sign('LMVINYL',128,44,'VINYL','#ff8c98')
 begin(64,64,'#0e161c')

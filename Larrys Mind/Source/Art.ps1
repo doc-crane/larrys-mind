@@ -34,7 +34,7 @@ foreach ($n in 0..3){
  Export-Texture $t ("sprites/RMPL"+'ABCD'[$n]+'0')
 }
 $atlas=[Drawing.Bitmap]::new("$PSScriptRoot/tiles.png")
-foreach($n in 0..3) {
+foreach($n in 0,2,3) {
  $size=@(256,256,128,128)[$n]
  $t=Get-AtlasRegion $atlas (4+627*($n%2)) (4+627*[math]::Floor($n/2)) 619 619 $size $size
  Export-Texture $t ('textures/'+@('RMROCK','RMSAND','RMPIPE','RMDECK')[$n])
@@ -75,8 +75,6 @@ function Add-Sign($name,$label,$accent,$size,$w=128,$h=128,$y=48,$band=34) {
  Export-Texture $base "textures/$name"
 }
 Add-Sign RMEXIT 'EXIT' '#91ff72' 28 64 128 51 36
-Add-Sign RMLIFT 'RED KEY' '#ff3920' 28
-Add-Sign RMGATE 'YELLOW KEY' '#ffce17' 22
 Add-Sign RMMINE '<  MINE' '#ffdb66' 29
 Add-Sign RMYARD 'YARD  >' '#ffdc7a' 28
 Add-Sign RMBOSS 'CLOCK OUT' '#ff6337' 23
@@ -104,4 +102,3 @@ Export-Texture $page 'graphics/RMDONE'
 Add-Sign RMHEAD 'WEST MINE' '#ffcf45' 28 224 48 8 32
 Add-Sign RMEAST 'EAST GATE' '#ffcf45' 28 256 48 8 32
 Add-Sign RMOUT 'CLOCK OUT' '#ff6747' 28 256 48 8 32
-Add-Sign RMRETN 'TO EAST GATE' '#ffcf45' 26 224 48 8 32

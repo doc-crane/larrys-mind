@@ -103,6 +103,7 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     # A roofed shed and a short loading chute open into the *existing* ambush bay.
     layer(box(466,1008,812,1328),8,160,166,wood,metal,brick)
     layer(box(576,1280,710,1328),8,118,225,wood,metal,wood)
+    out(576,1328,710,1344,8,wood,wood,207,160)
     sign(576,1328,710,1328,'LMBOATS')
     for x in (476,720):
         for y in (1020,1218):
@@ -136,7 +137,8 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     block(1804,726,1878,835,77,brick)
     out(1575,829,1735,845,0,road,brick,200,170)
     slab(1575,845,1735,959,0,128,154)
-    slab(1575,924,1735,959,0,0);sign(1575,924,1735,924,'ILDOCK')
+    slab(1575,924,1735,959,0,0)
+    sign(1575,845,1735,845,'ILDOCK')
     obj(1650,886,2018);obj(1614,904,2008)
     obj(1582,410,2048);obj(1634,403,2008);obj(2109,98,2008);obj(1752,748,2012)
     obj(2263,603,2012);obj(2234,537,2011);obj(2045,444,2008)
@@ -246,10 +248,11 @@ def make_village(layer,slab,sign,obj,foe,smoker,runner,wine,doors):
     for x in (620,860):cafe(x,108,x+80,138,4,96,'WFMINT')
     for x in (620,860):slab(x,106,x+80,110,0,0)
     sign(620,138,940,138,'RGNAME')
-    sign(428,-490,428,108,'RGMENU')
-    sign(1132,-490,1132,108,'RGMENU')
+    # Single menu boards between booths. Leave the side exits and range
+    # hood on wood instead of cutting through another copy of the menu.
+    for x in (428,1132):sign(x,-173,x,19,'RGMENU')
     sign(428,-490,812,-490,'RGNEON')
-    sign(812,-490,1132,-490,'RGMENU')
+    sign(920,-490,1112,-490,'RGMENU')
     for x in [552,1008]:
         for y in [-68,-307]:
             for sy in [y-68,y+68]:

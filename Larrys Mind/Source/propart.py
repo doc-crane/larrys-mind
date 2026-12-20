@@ -3,7 +3,7 @@
 The enemies, saguaros, elk and water tower were painted big and shrunk down,
 so they carry soft shading, lit edges and dark outlines. The props drawn in
 code (Ferris wheel, swing ride, bumper car, funnel cake, mall palm and
-directory, the Rotary Fest gate and beer sign, and the Rose Garden chandelier,
+directory, the Rotary Fest gate, and the Rose Garden chandelier,
 roses and table) were flat shapes. This script paints each one at four times
 the size with light from the upper left, shrinks it the same way, and writes
 it over the old sprite at the same size and anchor, so nothing moves in the
@@ -371,25 +371,6 @@ def palm():
     return c.finish()
 
 
-# --------------------------------------------------------- mall directory
-def dashes(c, y, x0, x1, col):
-    for x in range(int(x0), int(x1), 8):
-        c.rect(x, y, 6, 3, col)
-
-
-def beer_sign():
-    c = Canvas(120, 144)
-    c.tube(60, 144, 60, 56, 7, '#8a6a48')
-    c.rect(0, 0, 120, 64, (0, 0, 0))
-    gold = '#ffd23c'
-    for y in (2, 59):
-        dashes(c, y, 2, 118, gold)
-    c.text(60, 24, 'BEER', 30, gold, 104, shadow=None)
-    c.text(60, 47, 'TENT  /  02', 15, '#ffefc2', 104, shadow=None)
-    c.grit(19, 8)
-    return c.finish()
-
-
 # ------------------------------------------------------------- Rose Garden
 def rose(c, x, y, s=1.0):
     for dx, dy, r, col in [(-3, 1, 4.2, '#6a0a24'), (3, 1.5, 4.2, '#8a1030'), (0, -2, 4.4, '#b01838'),
@@ -507,7 +488,6 @@ def main():
     for i, f in enumerate('AB'):
         save('RFCK' + f + '0', *funnel(i))
     save('WFPMA0', *palm())
-    save('RFBRA0', *beer_sign())
     save('RGRSA0', *rose_bush())
     save('RGLTA0', *chandelier())
     save('RGSTA0', *table_setting())

@@ -96,19 +96,19 @@ def reunion(g):
 def lanes(g):
     """Lane 13 is a ball cannon. Each simulated pin gets its own impulse."""
     g.route=[(11,20),(7,15),(15,15),(11,11)]
-    g.room(4,15,18,22,0,224,178,'ROBCARP','OHCEIL',DARK)
-    g.room(3,2,19,15,0,192,170,'ROBCARP','OHCEIL',DARK)
+    g.room(4,15,18,22,0,224,178,'ROBCARP','OHCEIL','HCLNGE')
+    g.room(3,2,19,15,0,192,170,'ROBCARP','OHCEIL','HCLANE')
     panel(g,11,15,'LM18A')
     for x in (7,15):
         g.gap('h',x-1.5,15,3,0,160,215,'ROBCARP','OHNEONC','OHNEON')
         g.put(x,15.65,LIGHTS,height=110)
-        g.block(x-1.7,18.3,x+1.7,18.95,36,224,198,'ROBARF','OHCEIL','WFBOX')
+        g.block(x-1.7,18.3,x+1.7,18.95,36,224,198,'ROGRAN','OHCEIL','HCCTR')
         for dx in (-1,0,1):
             g.block(x+dx-.25,19.48,x+dx+.25,19.98,24,224,192,'ROSOFAT','OHCEIL','ROSOFA')
     for i in range(5):
         x=5+i*3
         # The centre lane is lit and playable. The others have a fixed rack.
-        g.block(x-1.35,2.1,x+1.35,11.4,-5,192,166,'RMPIPE','OHCEIL',TRIM)
+        g.block(x-1.35,2.1,x+1.35,11.4,-5,192,166,'NRGUT','OHCEIL',TRIM)
         g.block(x-1.16,2.1,x+1.16,11.4,0,192,228 if i==2 else 175,
                 WOOD,'LOLITE' if i==2 else 'OHCEIL','WFOAK')
         for dx in (-.65,-.33,0,.33,.65):
@@ -125,8 +125,8 @@ def lanes(g):
     finish(g,11,2,'LM18B')
     g.block(9.64,11.4,12.36,13.2,0,192,249,'HCBOWL','LOLITE',TRIM)
     # The token powers the cabinet, so the detour is available after the strike.
-    g.room(19,8,25,15,0,224,157,'ROBCARP','OHCEIL','LMARCADE',special=1024)
-    g.shutter('v',19,11,2,71,'LMARCADE',floor='ROBCARP',ceil='OHCEIL')
+    g.room(19,8,25,15,0,224,157,'ROBCARP','OHCEIL','HCGRID',special=1024)
+    g.shutter('v',19,11,2,71,'HCARCADE',floor='ROBCARP',ceil='OHCEIL')
     panel(g,22,8,'LM18C',special=244)
     for x in (20,24):
         g.block(x-.45,9.65,x+.45,11.15,92,224,211,TRIM,'OHCEIL','LMGAME1')
@@ -205,7 +205,7 @@ def basement(g):
         x=9.75+k*.35
         g.block(x,14.94,x+.032,16.46,46,218,213,TRIM,'ROCEIL',TRIM)
         for y in (15.25,15.74,16.13):
-            t='WFRED' if k%2 else 'WFBLUE'
+            t='LOCARPR' if k%2 else 'OHCARP'
             g.block(x-.04,y,x+.075,y+.07,51,218,238,t,'ROCEIL',t)
     # The map is deliberately open between the double and the three amps.
     finish(g,11,0,'HCGATE','LM21C')
@@ -228,20 +228,20 @@ def basement(g):
 def video(g):
     """Channel 3. A travelling tracking line runs between the rental aisles."""
     g.route=[(8,19),(4,14),(14,12),(13,6),(8,5)]
-    g.room(0,12,17,21,0,208,170,'OHCARP','ROCEIL','WFBOX')
-    g.room(0,3,17,12,0,208,155,'OHCARP','ROCEIL','WFCRT')
+    g.room(0,12,17,21,0,208,170,'OHCARP','ROCEIL','HCSTORE')
+    g.room(0,3,17,12,0,208,155,'OHCARP','ROCEIL','HCTVW')
     panel(g,8.5,12,'LM22A')
     panel(g,0,16.5,'LM22B','w')
     panel(g,17,16.5,'LM22B','e')
     panel(g,17,6,'LM22C','e')
-    g.gap('h',2,12,3,0,170,186,'OHCARP','ROCEIL','WFCRT')
-    g.gap('h',12,12,3,0,170,186,'OHCARP','ROCEIL','WFCRT')
+    g.gap('h',2,12,3,0,170,186,'OHCARP','ROCEIL','HCTVW')
+    g.gap('h',12,12,3,0,170,186,'OHCARP','ROCEIL','HCTVW')
     # The real tape winds around the long side of the shelves.
     for x in (3,6,11,14):
-        g.block(x-.36,15,x+.36,18.3,83,208,177,TRIM,'ROCEIL','WFBOX')
-        g.block(x-.36,15,x+.36,15.4,88,208,186,'WFRED','ROCEIL',TRIM)
+        g.block(x-.36,15,x+.36,18.3,83,208,177,'WFOAK','ROCEIL','HCVHS')
+        g.block(x-.36,15,x+.36,15.4,88,208,186,'LOCARPR','ROCEIL','WFOAK')
     for x in (3.7,7.7,11.7):
-        g.block(x,7.3,x+1.2,10.6,128,208,159,'WFOAK','ROCEIL','WFCRT')
+        g.block(x,7.3,x+1.2,10.6,128,208,159,'WFOAK','ROCEIL','HCCRT')
     for i in range(22):
         if i<5: a,b,c,d=8.5+i,18.8,9.5+i,19.06
         elif i<19: a,b,c,d=13.5,22.8-i,13.76,23.8-i

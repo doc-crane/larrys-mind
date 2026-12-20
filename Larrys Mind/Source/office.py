@@ -98,7 +98,7 @@ def build(kit):
     g.room(12, 1, 21.5, 8, 0, 128, 192, 'WFTILE', 'LOLITE', 'LOWALL')
     g.door('h', 15, 8, 2, floor='WFTILE')
     plaque('h', 17.5, 8, 1, 1, 'LOMAIL')
-    g.block(12.6, 5.6, 17, 6.2, 72, 128, 180, 'WFWOOD', 'LOCEIL', 'WFSHELF')
+    g.block(12.6, 5.6, 17, 6.2, 72, 128, 180, 'WFWOOD', 'LOCEIL', 'LOPOST')
     # Mail chute (secret 2) behind the sorting shelves.
     g.room(18, 1.2, 21.3, 3.8, 0, 128, 150, 'WFTILE', 'LOCEIL', 'LOWALL', special=1024)
     g.secret_door('h', 19, 3.8, 1.5, 'LOHS4', 'LOWALL', floor='WFTILE')
@@ -149,7 +149,7 @@ def build(kit):
     g.block(51.5, 2, 57.5, 3.4, 40, 128, 192, 'WFWOOD', 'LOCEIL', 'WFOAK')
     g.room(50, 7, 59.5, 12, 0, 128, 192, 'WFTILE', 'LOLITE', 'LOWALL')
     g.door('v', 50, 8.5, 2)
-    g.block(51, 10.5, 55, 11.4, 0, 128, 255, 'LMPUMPF', 'LOCEIL', 'LOWALL',
+    g.block(51, 10.5, 55, 11.4, 0, 128, 255, 'LOHOT', 'LOCEIL', 'LOWALL',
             damageamount=5, damageinterval=32, hurtmonsters=True, special=65)    # overheating copier
     g.block(51, 8, 55, 10.4, 56, 128, 192, 'LOCOPY', 'LOCEIL', 'LOCOPY')
     g.room(50, 12, 59.5, 20.5, 16, 128, 120, 'RMDECK', 'LOCEIL', 'LOWALL')
@@ -222,7 +222,7 @@ def build(kit):
     windows('h', 36, 43.5, 14, -1); windows('v', 50, 35, 3, -1); windows('v', 50, 41, 2.5, -1)
     g.door('h', 42, 35, 2, 'LORED', 129, floor='LOCARPR')
     g.units(41.5 * 128, -35.5 * 128, 44.5 * 128, -35 * 128 - 12, 0, 128, 184, 'LOCARPR', 'LOLITE', 'LOWOOD')
-    plaque('h', 39.6, 35, 1, -1, 'LORED', 0, 112, 'LOWALL')
+    plaque('h', 39.6, 35, 1, -1, 'LOSUITE', 64, 48, 'LOWALL')
     desk(41, 37, 46, 39, 40, 160)
     g.shutter('v', 50, 38, 3, EXEC_WINDOW, 'LOGLASS', floor='LOCARPR', ceil='LOLITE')
 

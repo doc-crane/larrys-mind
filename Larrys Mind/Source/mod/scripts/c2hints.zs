@@ -69,7 +69,7 @@ class C2Hint5 {
    return Toward(mo,37,30.3,"WALK UP THE BAGGAGE BELT");
   }
   if(y>=31) return Toward(mo,33.5,37.6,"E AT EXIT SWITCH BESIDE THE TEMPO");
-  if(!bossDown) return "BAGGAGE MAKEUP   /   TAKE DOWN THE DISTRICT MANAGER";
+  if(!bossDown) return "BAGGAGE SORTING   /   TAKE DOWN THE DISTRICT MANAGER";
   if(!mo.FindInventory("RedCard")) return "GRAB THE MANAGER'S RED KEY";
   return Toward(mo,31.5,31,"CROSS THE BELT   /   E AT RED DOOR");
  }

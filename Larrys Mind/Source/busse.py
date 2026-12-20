@@ -26,11 +26,24 @@ from shapely.geometry import box
 import chase
 
 SKY = 'F_SKY1'
-GRASS, ROAD, CONC, DIRT, PLANK = 'ILGRASS', 'ILROAD', 'LMCONC', 'RFDIRT', 'ILPLANK'
+GRASS, ROAD, CONC, DIRT, PLANK = 'ILGRASS', 'ILROAD', 'LMCONC', 'RFDIRT', 'BWDECK'
 TREES = 'BWTREES'
 WATER = 'FWATER1'
 TOP = 384
 LAKE, SPILL = 50, 62           # sector tags the controllers watch
+
+
+def treeline(layers, obj):
+    """Stagger the tree crowns beyond the old solid perimeter, away from the chase."""
+    from random import Random
+    from shapely import Point, union_all
+    rng = Random(802)
+    park = union_all([g for g, _, _ in layers if g.bounds[1] < 0])
+    for y in range(-5900, 560, 168):
+        for x in range(-260, 8040, 155):
+            px, py = x + rng.randint(-46, 46), y + rng.randint(-46, 46)
+            if 100 < park.distance(Point(px, py)) < 500:
+                obj(px, py, 12022 if rng.randrange(7) == 0 else 12021)
 
 
 def build(kit):
@@ -74,7 +87,7 @@ def build(kit):
     # Grills: spilled coals round three kettle grills.
     open_(R(13, 22.5, 3, 2), floor='BWGRILL', light=236, damageamount=5, damageinterval=32, hurtmonsters=True)
     for tx in (13.4, 14.3, 15.2):
-        layer(R(tx, 23.3, .3, .3), 36, TOP, 230, 'BWGRILL', SKY, 'RMPIPE')
+        layer(R(tx, 23.3, .3, .3), 36, TOP, 230, 'BWGRILL', SKY, 'BWSTOVE')
 
     # ------------------------------------------- overlook, elk and the log
     open_(R(2, 2, 10, 9), 8, light=214)
@@ -102,11 +115,13 @@ def build(kit):
         obj(*T(tx, 16.1), 12020, 90)
 
     # -------------------------------------------------- boat rental, shore
-    p.room(14, 14, 6, 6, 0, 128, 190, PLANK, 'RFTIMB', 'BWSHAK')
+    p.room(14, 14, 6, 6, 0, 128, 190, PLANK, 'RFTIMB', 'BWSIDING')
+    sign(*T(15, 14 + HALF/U), *T(17, 14 + HALF/U), 'BWTACKLE')
+    sign(*T(14 + HALF/U, 16), *T(14 + HALF/U, 18), 'BWSHAK')
     layer(R(14.3, 14.3, 3, .5), 36, 128, 190, 'WFOAK', 'RFTIMB', 'WFOAK')   # rental counter
-    p.door('h', 16, 20, 2, 1, 'BWSHAK', 0, jamb='BWSHAK')
-    p.door('v', 20, 16, 2, 2, 'BWSHAK', 0, jamb='BWSHAK')
     open_(R(20, 10, 2, 22), floor=DIRT, light=206)                       # west shore
+    p.door('h', 16, 20, 2, 1, 'BWRENT', 0, jamb='BWSIDING', floor=PLANK)
+    p.door('v', 20, 16, 2, 2, 'BWRENT', 0, jamb='BWSIDING', floor=PLANK)
     # The boat ramp: the one place you can wade out of the lake.
     for k, z in enumerate((-8, -16, -24)):
         open_(R(21.25 + k * .25, 22.5, .25, 2.5), z, floor=DIRT, wall=DIRT, light=200)
@@ -114,15 +129,22 @@ def build(kit):
     open_(R(22, 10, 22, 22), -32, floor=WATER, wall='BWBANK', light=212, id=LAKE)
     # Stop the dock just short of the floating deck.
     # Dock with a railing, the blue gate on its north side.
-    open_(R(20, 26, 4.25, 4), 8, floor=PLANK, wall=PLANK, light=210)
+    open_(R(20, 26, 4.25, 4), 8, floor=PLANK, wall='BWFLOAT', light=210)
     for r in [R(20, 29.85, 5, .15), R(24.85, 28.6, .15, 1.4)]:
         open_(r, 48, floor='WFOAK', wall='BWFENC')
     open_(R(20, 25.85, 1, .15), 48, floor='WFOAK', wall='BWFENC')
     open_(R(23, 25.85, 2, .15), 48, floor='WFOAK', wall='BWFENC')
-    layer(p.gap('h', 21, 25.92, 2, 6), 8, 8, 200, PLANK, SKY, 'BWFENC', id=3)
-    doors[3] = ('BWKEYB', 130)
+    # Continue the deck under the gate. Sky on both sides of a closed
+    # door renders a hole through the boat instead of the upper texture.
+    p.door('h', 21, 25.92, 2, 3, 'BWKEYB', 8, key=130, jamb='BWSIDING',
+           light=206, floor=PLANK)
     # Secret 2: swim under the dock's south end to an air pocket.
-    open_(R(20.2, 30.15, 2.6, 1.6), -32, floor=WATER, wall=PLANK, c=24, ceil=PLANK, light=120, special=1024, id=LAKE)
+    # A solid 3D floor leaves the original 56 units of headroom below
+    # the timber deck, with open air and the distant bank visible above.
+    layer(box(-3000, 0, -2936, 64), 24, 40, 120, PLANK, PLANK, 'BWFLOAT')
+    sign(-3000, 0, -3000, 64, None, dict(special=160, arg0=88, arg1=1, arg3=255))
+    open_(R(20.2, 30.15, 2.6, 1.6), -32, floor=WATER, wall='BWBANK',
+          light=204, special=1024, id=LAKE, moreids='88')
     obj(*T(21, 31), 2012)
 
     # ------------------------------------------------------------ the lake
@@ -145,13 +167,13 @@ def build(kit):
     open_(R(46.1, 11.06, 9.8, .44), -8, floor=CONC, wall=CONC)
     p.room(46, 20, 10, 6, 0, 160, 178, CONC, 'RMDECK', 'ILBRICK')
     p.arch('h', 49, 20, 4, -8, 160, 190, CONC, 'RMDECK', CONC)
-    layer(R(48, 23, 3, 1.5), 40, 160, 178, 'RMDECK', 'RMDECK', 'RMPIPE')   # gate winch
+    layer(R(48, 23, 3, 1.5), 40, 160, 178, 'RMDECK', 'RMDECK', 'BWWINCH')   # gate winch
     # Give the switch its own wall. The rim of the low drum only
     # exposes the bottom texture, hiding the lever above it.
     p.void(R(49.25, 24.25, .5, .25))
     sign(U * 49.25, -U * 24.5, U * 49.75, -U * 24.5, 'LMSW1', (130, 80))
-    p.door('v', 46, 22, 2, 4, 'BWKEYY', 16, key=131, jamb=CONC)
     open_(R(45.6, 21.5, .4, 3), 16, floor=CONC, wall=CONC)              # step down to the door
+    p.door('v', 46, 22, 2, 4, 'BWKEYY', 16, key=131, jamb=CONC)
     obj(*T(51, 15), 12127, 0, id=80, arg0=SPILL)                         # spillway current
     obj(*T(30, 12), 12128, 0, arg0=LAKE)                                 # lake rules
     obj(*T(51, 21), 12123, 0, id=80, special=11, arg0=61, arg1=16)       # winch opens the gate
@@ -196,7 +218,7 @@ def build(kit):
            [(U * 56.5, -U * 34.6, 2046), (U * 56.5, -U * 35.6, 2046)], floor=GRASS, roof=SKY, c=TOP, light=210)
 
     # ------------------------------------------------ red gate and the limo
-    p.door('v', 20, 1, 3, 10, 'BWKEYR', 0, key=129, jamb=TREES)
+    p.door('v', 20, 1, 3, 10, 'BWKEYR', 0, key=129, jamb='RFTIMB')
     p.trigger(U * 18.6, -U * 1.06, U * 18.6, -U * 3.94, dict(special=130, arg0=90, playercross=True),
               0, TOP, 208, ROAD, SKY, TREES)
     obj(*T(16, 2.6), 12120, 180, id=95, arg0=96, arg1=2, arg2=1)

@@ -93,7 +93,7 @@ def empty_bottle(g):
             y = 4.25+.3125*j
             g.block(x-width,y,x+width,y+.3125,36-12*j,288,210+j*11,
                     WOOD,TRUSS,TRIM,lightcolor=color)
-    g.shutter('h',9.75,2,2.5,70,'HCGATE',48,200,TRIM,TRUSS)
+    g.shutter('h',9.75,2,2.5,70,'TXSTAGE',48,200,TRIM,TRUSS)
     marquee(g,11,-1,48)
     for i, (x, lane, tint) in enumerate(((3.5,8,0xff9b8f),(18.5,14,0x88dfff))):
         tag = 810+i
@@ -170,7 +170,7 @@ def tracking_error(g):
     marquee(g,9,1,36)
     for side in (-1,1):
         x=9+side*3.4
-        g.block(x-.51,3.7,x+.51,5.5,156,288,169,STEEL,TRUSS,'WFCRT')
+        g.block(x-.51,3.7,x+.51,5.5,156,288,169,STEEL,TRUSS,'HCCRT')
         g.put(9+side*1.54,4.6,12065+(side==1))
         g.put(9+side*.54,4.6,17)
         g.put(9+side*2.23,1.65,LIGHTS)

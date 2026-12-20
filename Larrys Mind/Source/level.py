@@ -12,6 +12,7 @@ layers=[]; things=[]; signs=[]; doors={}
 # Map-load line specials (floor scrollers) ride on any line without an action.
 # risers maps a sector tag to the wall scroller for the steps inside it.
 from hazards import statics,risers
+from floorplan import terminal_fit
 from encounters import ENEMIES,add_groups
 SAND,ROCK,STEEL,PIPE,SKY='RMSAND','RMROCK','RMDECK','RMPIPE','F_SKY1'
 def layer(poly,h=0,c=512,light=202,f=SAND,t=SKY,wall=ROCK,**extras):
@@ -31,7 +32,8 @@ def obj(x,y,typ,angle=270,hard=False,ambush=False,**extra):
 def foe(x,y,ang=270,hard=False,sentry=True):obj(x,y,12001,ang,hard,sentry)
 def plant(x,y,n=0):obj(x,y,12010+n)
 # Most signs hang on lintels. These sit on raised scenery facing the player.
-BOTTOM_SIGNS={'LMSTORE','EGGAS','LMCLOSD','RFENTRY','RFTIX','RMLAMP'}
+BOTTOM_SIGNS={'LMSTORE','EGGAS','LMCLOSD','RFENTRY','RFTIX','RMLAMP',
+              'OHCHECK','OHTUG','OHPOD','OHCART'}
 def sign(x,y,X,Y,texture,special=0):
  signs.append((box(min(x,X)-0.1,min(y,Y)-0.1,max(x,X)+.1,max(y,Y)+.1),texture,special))
 # Initial overlook. The thin sky sectors at the rim open a view into Monument Valley.
@@ -95,12 +97,19 @@ for x,y,n in [(-1145,744,1),(-1190,768,3),(-1412,853,0),(-1390,832,2),(-878,1130
 obj(-1230,1084,2035);obj(-1210,1040,2035);obj(-663,1011,2012);obj(-1272,1187,2002);obj(-1250,1223,2048)
 # Yellow-key return: a short tunnel through the east quarry wall, then a
 # descending sight line to the east gate and a one-way drop to the overlook.
-slab(-598,904,-450,1032,40,176,196)
+# Nest the portal between two stepped sandstone shoulders. The short sky
+# aprons expose just the steel lintel, not a shaft all the way to the sky.
+layer([(-628,904),(-632,878),(-622,835),(-581,802),(-511,835),(-479,904)],153,512,179,ROCK)
+layer([(-611,904),(-621,868),(-563,846),(-530,856),(-514,904)],224,512,193,ROCK)
+layer([(-642,1032),(-656,1076),(-634,1121),(-581,1143),(-520,1107),(-470,1032)],168,512,182,ROCK)
+layer([(-615,1032),(-623,1063),(-585,1098),(-541,1087),(-507,1032)],249,512,195,ROCK)
+layer(box(-626,904,-598,1032),40,200,200,SAND,SKY,ROCK)
+slab(-598,904,-450,1032,40,168,196)
 for y in (888,1032):slab(-562,y,-486,y+16,0,0)
 slab(-548,904,-520,1032,40,40,223,id=18)
 doors[18]=('RMGATE',131)
 for i in range(3):
- layer(box(-450+26*i,904,-424+26*i,1032),56+i*16,512,202+i*8,STEEL,SKY,PIPE)
+ layer(box(-450+26*i,904,-424+26*i,1032),56+i*16,200 if i==0 else 512,202+i*8,STEEL,SKY,PIPE)
 layer([(-373,1032),(-280,953),(-96,872),(12,713),(12,570),(-166,570),
        (-216,728),(-375,805),(-396,904),(-373,904)],88,512,217,SAND,SKY,ROCK)
 # Back the ledge with rock so the sky rim cannot show through below it.
@@ -358,13 +367,20 @@ def compile_map(number):
  # height at bends. The outer one-sided lines extend the floor to infinity.
  elif number==2:layer(box(-3200,-6000,5100,4000),0,640,168,"ILGRASS",SKY,"ILBRICK")
  if number==4:layer(box(-3800,-1800,2300,6600),0,768,160,'ILGRASS',SKY,'RFEDGE')
- if number in (1,2,4):layers.insert(0,layers.pop())
+ if number==8:
+  # Keep the northern chase separate. Leave real space between the
+  # trail railings and the trees so the canopy can break the skyline.
+  from busse import treeline
+  treeline(layers,obj)
+  layer(box(-450,-6100,8300,750),0,384,180,'ILGRASS',SKY,'BWBANK')
+ if number in (1,2,4,8):layers.insert(0,layers.pop())
  boundaries=[p.boundary for p,_,_ in layers]
  # A sky-to-indoor wall runs up to the outdoor ceiling. Give the village
  # roofs a narrow sky apron so exposed jambs end at the local roofline.
  # Keep the tall sky over the drive, trees, playable roofs and open yards.
- if number==2:
-  roofs=unary_union([p for p,att,w in layers if att['textureceiling']!=SKY])
+ if number in (2,8):
+  roofs=unary_union([p for p,att,w in layers if att['textureceiling']!=SKY
+                     and (number==2 or p.bounds[1]<0)])
   apron=roofs.buffer(8,join_style='mitre')
   boundaries.append(apron.boundary)
   yard=layers[0][1]
@@ -376,9 +392,9 @@ def compile_map(number):
   pt=shape.representative_point()
   item=next(((att,w) for p,att,w in reversed(layers) if p.contains(pt)),None)
   if item and not (item[0]["heightceiling"]==0 and "id" not in item[0]):
-   if number==2 and apron.contains(pt):
+   if number in (2,8) and apron.contains(pt):
     att,w=item
-    if att['textureceiling']==SKY and att['heightceiling']==640 and att['heightfloor']<=165 and 'id' not in att:
+    if att['textureceiling']==SKY and att['heightceiling']==yard['heightceiling'] and att['heightfloor']<=165 and 'id' not in att:
      item=(low_yard if att is yard else dict(att,heightceiling=max(176,att['heightfloor']+64)),w)
    if item not in attrs:attrs.append(item)
    addface(shape,attrs.index(item))
@@ -393,14 +409,19 @@ def compile_map(number):
   if x==X==1412 and y>=886 and Y<=1196 and (Y<=1024 or y>=1152):return 3
   return 0
  def scenery(idx):
-  if idx is None or number not in (2,4):return False
+  if idx is None or number not in (2,4,8):return False
   att,w=attrs[idx]
+  if number==8:return att is yard or att is low_yard
   # The drive has its own grass backdrop. A '-' on asphalt is a parked
   # truck instead, already represented by a sprite.
   return att is layers[0][1] or (number==2 and (att is low_yard or (w=='-' and att['texturefloor']=='ILGRASS')))
  def boundary(front,back,a,b):
   if back is None or scenery(front)==scenery(back):return None
   att,w=attrs[back if scenery(front) else front]
+  if number==8:
+   if att['textureceiling']!=SKY:return (w if w in ('BWSIDING','RFSTRP','RFTIMB') else 'ILBRICK',True)
+   if att['heightfloor']>=32:return None
+   return ('BWNET' if w=='BWNET' else 'BWFENC',False)
   # Roofed rooms need a complete wall. Outside, leave the skyline above
   # the fence and don't put a second fence atop existing rails or buildings.
   if att['textureceiling']!=SKY:
@@ -423,6 +444,10 @@ def compile_map(number):
     kw.update(texturemiddle='RFCHAIN')
    if glazing(a,b):kw.update(texturemiddle='LMGLAZE')
    kw.update(texturebottom=ow,texturetop=ow)
+   if number==2 and ow=='LMPUMPF':
+    # The two pump faces are 26 x 56. Keep the short returns plain.
+    if a[0]==b[0]:kw['texturebottom']='RMDECK'
+    else:kw.update(scalex_bottom=round(64/26,6),scaley_bottom=round(64/56,6))
    if number==4 and ow=='RFSCORE':
     if a[0]==b[0]:kw['texturebottom']='WFBRASS'
     else:kw['offsetx']=round(a[0]-576 if b[0]>a[0] else 726-a[0])
@@ -469,9 +494,27 @@ def compile_map(number):
    if number==4 and ow=='RFENTRY' and a[1]==b[1]==2376:
     kw['offsetx']=round(a[0]-144 if b[0]>a[0] else 672-a[0])
    if number==4 and ow=='FSBEER':
-    if a[0]!=b[0]:kw['texturebottom']='RFSTRP'
+    if a[0]!=336 or b[0]!=336:kw['texturebottom']='RFSTRP'
     else:kw['offsetx']=round(a[1]+120 if b[1]>a[1] else 210-a[1])
-   if oa.get('id') in doors:kw['texturetop']=doors[oa['id']][0]
+   if oa.get('id') in doors:
+    kw['texturetop']=doors[oa['id']][0]
+    rise=att['heightceiling']-oa['heightceiling']
+    if rise>0 and number==3 and kw['texturetop']=='WFPORT':
+     kw['scaley_top']=round(115/rise,6)
+    if rise>0 and number==4 and kw['texturetop']=='LMHNT4':
+     kw['scaley_top']=round(64/rise,6)
+   if number==3 and ow=='WFPLAZA' and att['heightceiling']>oa['heightceiling']:
+    kw['texturetop']='WFBRASS'
+   # Painted road markings and the shoreline split the gate faces.
+   # Use the distance from the jamb on the reader's side of the gate.
+   if number==8 and kw['texturetop']=='BWKEYR' and a[0]==b[0]:
+    kw['offsetx']=round(a[1]+512 if b[1]>a[1] else -128-a[1])
+   if number==8 and kw['texturetop']=='BWKEYB':
+    if a[1]==b[1]:
+     kw['offsetx']=round(a[0]-2688 if b[0]>a[0] else 2944-a[0])
+    else:kw['texturetop']='BWSIDING'
+   if number==8 and ow=='BWTREES' and att['heightfloor']<0:
+    kw['texturebottom']='BWBANK'
    if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8) else PIPE
    if number==2 and att['textureceiling']==SKY and oa['textureceiling']!=SKY and oa.get('id') not in doors:
     kw['texturetop']='ILBRICK'
@@ -513,6 +556,7 @@ def compile_map(number):
     if name:
      key='texturemiddle' if other is None else 'texturetop'
      if name in BOTTOM_SIGNS:key='texturebottom'
+     if border and name in ('BWGROVE','BWROAD'):key='texturemiddle'
      if key=='texturemiddle' and 'scalex_mid' in kw:
       kw.pop('scalex_mid');kw.pop('scaley_mid');kw.pop('offsety',None)
      kw[key]=name
@@ -522,6 +566,7 @@ def compile_map(number):
      else:kw["offsetx"]=round(a[0]-lo if b[0]>a[0] else hi-a[0])
     # Only 100 of this sign's 128 pixels are exposed: centre the lettering on them.
     if number==1 and name=="RMMINE":kw["offsetx"]=14
+    if number==1 and name=="RMWARN":kw["scaley_mid"]=.8
     # The middle of the yard sign hangs under a lower ceiling; lift it to match its neighbours.
     if number==1 and name=="RMYARD" and att["heightceiling"]<128:kw["offsety"]=128-att["heightceiling"]
     if name=="RMAZ":kw["offsety"]=152-att["heightceiling"]
@@ -533,6 +578,29 @@ def compile_map(number):
      assert other is None, ("Mirrors require a solid wall",a,b)
      action.update(special=182)
     elif special:action.update(special=special,playeruse=True)
+  if number in (5,6):terminal_fit(kw,att,attrs[other][0] if other is not None else None,a,b)
+  if number==10:
+   if kw.get('texturebottom')=='LXPLAZ':kw['texturebottom']='WFMINT'
+   if other is None and kw['texturemiddle'] in ('LXPLAZ','LXRGWIN'):
+    length=abs(b[0]-a[0])+abs(b[1]-a[1])
+    if length<100:kw['texturemiddle']='WFBRASS'
+    else:
+     if kw['texturemiddle']=='LXPLAZ':
+      if length==256:width,height=256,272
+      else:
+       kw['texturemiddle']='WMGLASS'
+       width,height=178,272
+     else:
+      if length>600 or att['heightceiling']==128:
+       kw['texturemiddle']='WMGLASS'
+       width,height=178,136
+      else:width,height=192,188
+     kw.update(scalex_mid=round(width*max(1,round(length/width))/length,6),
+               scaley_mid=round(height/att['heightceiling'],6))
+   if kw.get('texturetop') in ('LXRGNAM','LXHNT','LXHS2') and oa['heightceiling']==0:
+    width,height={'LXRGNAM':(320,92),'LXHNT':(256,272),'LXHS2':(192,188)}[kw['texturetop']]
+    kw.update(scalex_top=round(width/(abs(b[0]-a[0])+abs(b[1]-a[1])),6),
+              scaley_top=round(height/att['heightceiling'],6))
   sides.append(emit('sidedef',kw))
   return len(sides)-1
  for (a,b),front in edges.items():
@@ -587,6 +655,8 @@ def compile_map(number):
    if pane<3:
     m.update(blockeverything=True,impact=True,id=180+pane)
     action.update(special=49,arg0=0) # GlassBreak
+  # A map can mark a fixed window on an existing edge with Plan.face.
+  if action.pop('blocking',False):m['blocking']=True
   # A movement-only line still allows sight, bullets and missiles. Apply
   # this to permanent blockers in every chapter, including vehicle hulls,
   # fixed glass and chain link. GlassBreak must clear its own pane completely.

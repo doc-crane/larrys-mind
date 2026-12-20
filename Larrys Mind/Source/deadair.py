@@ -1,5 +1,5 @@
 """Dead Air. Grid squares are 128 units. The club and game show live in backstage.py."""
-from gridkit import G
+from gridkit import G, WALL
 from home import panel
 
 COP,CART,BRO,LEAD,SMOKE,RACE,WINE = 12100,12101,12102,12001,12003,12004,12005
@@ -110,7 +110,7 @@ def video(g):
         g.block(x-1.6,4.25,x+1.6,14.75,0,208,206,floor,LAMP,TRIM)
         for y in (8.3,11.8):
             for dx in (-2.15,2.15):
-                g.block(x+dx-1.35,y-.23,x+dx+1.35,y+.23,80,208,186,TRIM,'WFCEIL','WFCD')
+                g.block(x+dx-1.35,y-.23,x+dx+1.35,y+.23,80,208,186,TRIM,'WFCEIL','HCVHS')
         panel(g,0 if x==4 else 20,6.2,tex,'w' if x==4 else 'e')
         panel(g,0 if x==4 else 20,13,tex,'w' if x==4 else 'e')
         panel(g,x,15,tex,'s')
@@ -119,9 +119,9 @@ def video(g):
         g.put(x,4.3,12500,id=810+(x==16),arg0=int(x==16))
         for offset in (-.75,.75):g.put(x+offset,4.44,12080,arg0=9)
     for x in (8.3,11.7):
-        g.block(x-.29,6.6,x+.29,9.9,112,208,170,TRIM,'LOCEIL','WFCRT')
+        g.block(x-.29,6.6,x+.29,9.9,112,208,170,TRIM,'LOCEIL','HCCRT')
     # Green return slot unlocks the stockroom, including a secret rental.
-    g.shutter('h',9,4,2,70,'TXLOCK',floor='WFGOLD',ceil=LAMP)
+    g.shutter('h',9,4,2,70,'TXSTORE',floor='WFGOLD',ceil=LAMP)
     placard(g,10,0,'TXEXIT',special=243)
     panel(g,6,2,'TXDECK','w')
     panel(g,12.2,0,'TXFLY')
@@ -165,6 +165,10 @@ def station(g):
     g.put(9,10.3,12500,id=810,arg0=0)
     for x in (6.8,11.2):
         g.shutter('h',x-1,10,2,70,'TXLOCK',floor='WFGOLD',ceil=LAMP)
+        # Two lobby lighting bays split the facing lines. Keep a continuous
+        # door across each opening instead of restarting at the light seam.
+        a,b = g.p(x-1,10)
+        g.kit.sign(a,b-WALL,a+256,b-WALL,'TXLOCK')
     for x in (3.5,14.5):
         panel(g,x,0,'LM26C')
         for y in (3.2,7.5):
