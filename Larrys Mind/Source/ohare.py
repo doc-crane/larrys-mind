@@ -236,7 +236,9 @@ def build(kit):
     for y in (23.0, 24.6):
         p.block(43.6, y, 46.2, y + .6, UP + 32, A.SEAT, A.SEATS)
     p.block(46.6, 26.2, 47.6, 26.8, UP + 44, A.COUNTERTOP, A.PODIUM, light=220)
-    p.thing(47.1, 26.24, 6)  # At the near edge, within reach from the aisle.
+    # Keep the card on a walkable pad, like the blue pass at ticketing.
+    p.area(46.6, 25.3, 47.6, 26.2, UP + 8, 320, 240, A.LITPAD, A.CEIL, A.COUNTER)
+    p.thing(47.1, 25.75, 6)
     p.door('h', 45, 28, 2, UP, A.JETDOOR, 200, frame=A.WALL, width=128)
     p.room(45, 28, 2, 3, LOW, 320, 160, A.STEP, A.CONC, A.AIRSTAIR)
     for i in range(16):

@@ -2,19 +2,13 @@
 
 The red pass from Bumper Cars opens the gate kiosk at the north fence. A short
 lane leads out into the back lot, where the fest's headline ride, a Big Eli
-Giant Wheel, turns in a fenced pen. The Superintendent waits on the loading
-platform in front of it. The fight runs in three phases (mod/ZSCRIPT,
-FinaleBoss):
+Giant Wheel, turns beyond the northwest fence. The Superintendent waits in the middle
+of the lot. He stays on the ground for the whole fight.
+At 2000 HP he calls four Shift Leads. At 1000 HP he calls two more, moves
+faster and fires a ring of fireballs. The wheel stays in motion as scenery.
 
-1. On the asphalt: his triple fireball volleys, like every other map.
-2. At two thirds health he leaps into a gondola and rides the wheel, firing
-   down from the top while Shift Leads clock in from the two staff trailers.
-3. At one third the wheel jams, the lights die and his gondola tears loose.
-   He drops back down enraged: faster, with a ring of fireballs.
-
-When he goes down the lights come back on, fireworks go up and the shutter
-on the exit booth behind the wheel rolls up. The exit switch there ends
-Chapter 1 and plays the ending (mod/MAPINFO, intermission LMEnding).
+His death triggers the fireworks and opens the booth on the north side.
+The exit switch there ends Chapter 1 and leads to O'Hare.
 
 Coordinates here are map units, not the sketch units fest.py uses.
 """
@@ -23,8 +17,8 @@ from math import cos, sin, pi
 
 CX, CY = -2040, 4720          # arena centre
 APOTHEM = 760                 # octagon: flat sides face the compass points
-WHEEL = (CX, CY + 240)        # Giant Wheel hub (GiantWheel actor, 12069)
-BOSS = (CX, CY + 6)          # loading platform
+WHEEL = (CX - 960, CY + 1140)        # Giant Wheel hub (GiantWheel actor, 12069)
+BOSS = (CX, CY + 6)          # open asphalt
 EXIT_TAG = 70                 # exit booth shutter, raised by FinaleBoss
 SKY = 'F_SKY1'
 
@@ -50,17 +44,8 @@ def make_finale(layer, sign, obj, doors):
     # The lot: trampled grass ring, asphalt in the middle, open night sky.
     layer(octagon(APOTHEM), 0, 768, 196, 'ILGRASS', SKY, 'RFEDGE')
     layer(octagon(560), 0, 768, 204, 'ILROAD', SKY, 'RFEDGE')
-    # Wheel pen: a chain-link fence round the towers, so you can't walk into it.
-    wx, wy = WHEEL
-    for r in [(wx - 200, wy - 200, wx + 200, wy - 188), (wx - 200, wy + 188, wx + 200, wy + 200),
-              (wx - 200, wy - 200, wx - 188, wy + 200), (wx + 188, wy - 200, wx + 200, wy + 200)]:
-        put(r, 14, 768, 204, 'WFGREEN', SKY, 'RFMESH')
-    put((wx - 188, wy - 188, wx + 188, wy + 188), 0, 768, 212, 'WFSTEP', SKY, 'RFSTRP')
-    # Loading platform out front, where he waits and boards.
-    put((wx - 136, wy - 268, wx + 136, wy - 200), 24, 768, 222, 'WFSTEP', SKY, 'RFTIMB')
-    put((wx - 136, wy - 284, wx + 136, wy - 268), 12, 768, 214, 'WFSTEP', SKY, 'RFTIMB')
-    # Operator booth beside the platform.
-    put((wx + 150, wy - 300, wx + 214, wy - 240), 96, 768, 220, 'RFCAN', SKY, 'RFSTRP')
+    # The wheel is on the non-playable grass beyond the northwest boundary.
+    # Keep a straight, open sightline from the entrance to the north shutter.
 
     # Cover: food trailers and generators, the kind of thing parked behind a midway.
     for x, y, w, h, tex in [(CX - 480, CY - 200, 132, 60, 'RFBEEF'), (CX + 480, CY - 200, 132, 60, 'RFLEMO'),
@@ -72,7 +57,10 @@ def make_finale(layer, sign, obj, doors):
     for x in (CX - 470, CX + 470):
         put((x - 96, CY + 560, x + 96, CY + 620), 112, 768, 200, 'RFROOF', SKY, 'RFSTRP')
 
-    # Exit booth behind the wheel. Its shutter stays down until he is dead.
+    # Exit booth on the north side. Its shutter stays down until he is dead.
+    # Match the sky above the approach to the booth fascia. Otherwise the
+    # shutter texture repeats from the lintel to the top of the outdoor sky.
+    put((CX - 80, CY + APOTHEM - 32, CX + 80, CY + APOTHEM), 0, 144, 220, 'WFSTEP', SKY, 'RFSTRP')
     put((CX - 80, CY + APOTHEM, CX + 80, CY + APOTHEM + 144), 0, 128, 224, 'WFSTEP', 'RFROOF', 'RFSTRP')
     put((CX - 48, CY + APOTHEM - 16, CX + 48, CY + APOTHEM), 0, 0, 200, 'WFSTEP', 'RFROOF', 'LMSHUT', id=EXIT_TAG)
     doors[EXIT_TAG] = ('LMSHUT', 0)
@@ -80,7 +68,7 @@ def make_finale(layer, sign, obj, doors):
     sign(CX - 30, CY + APOTHEM + 144, CX + 30, CY + APOTHEM + 144, 'RMEXIT', 243)
 
     # The fight.
-    obj(*WHEEL, 12069, 270)
+    obj(*WHEEL, 12069, 310)
     obj(*BOSS, 12007, 270)
     # Supplies: Doom puts a lot of ammo in a boss arena.
     for x, y, n in [(CX - 640, CY - 120, 17), (CX + 640, CY - 120, 17), (CX - 400, CY + 640, 17), (CX + 400, CY + 640, 17),
