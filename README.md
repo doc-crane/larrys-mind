@@ -4,7 +4,7 @@
 
 Your shift lead is yelling about productivity and firing plasma at you. You've got a shotgun and a white Ford Tempo.
 
-Larry's Mind is a single-player retro shooter with nine campaign levels and a secret map. Fight your way from the Arizona desert through Woodfield Mall and Rotary Fest, then chase Regional across the Chicago suburbs. Expect hidden rooms, loud taunts, and a lot of flying white wine.
+Larry's Mind is a single-player retro shooter with 19 campaign levels and three secret maps across four chapters. Fight your way from the Arizona desert through Woodfield Mall, chase Regional across the Chicago suburbs, and take the last train downtown. Expect hidden rooms, loud taunts, and a lot of flying white wine.
 
 **Play offline.** Extract the ZIP and double-click **PLAY LARRYS MIND.cmd**. No installer or account required.
 
@@ -14,6 +14,8 @@ Larry's Mind is a single-player retro shooter with nine campaign levels and a se
 
 ## Patch history
 
+- **1.0.12** — Restored automatic updates by packing the artwork more efficiently. All 22 maps, artwork, and gameplay are unchanged from 1.0.11.
+- **1.0.11** — Added Corporate and Off the Clock, with ten campaign levels, two secret maps, OfficeBot, Pier Panic, and Gold Rush. Fixed blocked routes and one-way barriers.
 - **1.0.10** — Added Chapter 2, Regional, with five campaign levels, a secret map, new weapons and bosses, and a limo chase through Busse Woods.
 - **1.0.9** — Added New Game, the House of Mirrors, and two walk-in shops. Reworked the Tempo, signs, and skies across the campaign.
 - **1.0.8** — Refreshed all four levels, fixed Arizona signs, and added a new title screen, menus, and HUD.
