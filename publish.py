@@ -5,7 +5,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -227,7 +226,7 @@ def main():
         STAMP.write_bytes((tag[1:]+'\r\n').encode('ascii'))
     if not draft or not ZIP.exists():
         run(sys.executable, '-I', str(SRC/'package.py'))
-        shutil.copyfile('Larrys Mind.zip', ZIP)
+        Path('Larrys Mind.zip').replace(ZIP)
     files = verify(ZIP)
     require((PK3.stat().st_size, digest(PK3)) == checked_pk3, 'Game data changed during packaging. Rebuild first.')
     print('Verified', ZIP, flush=True)

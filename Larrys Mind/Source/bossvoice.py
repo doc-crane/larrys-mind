@@ -4,7 +4,7 @@ Needs `pip install kokoro-onnx soundfile` and the two model files from
 https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
 (kokoro-v1.0.onnx and voices-v1.0.bin) in the folder named by KOKORO_DIR, or next to this file.
 The voice is am_onyx pitched down a little so he sounds bigger than the Shift Leads.
-Writes boss0-4.wav here and the game's mod/sounds/boss0-4.ogg (needs FFmpeg with Vorbis).
+Writes boss0-3.wav here and the game's mod/sounds/boss0-3.ogg (needs FFmpeg with Vorbis).
 The captions and their lengths live in ShiftRadio.BossLine in mod/ZSCRIPT; this script
 prints the tic counts to put there when a line changes.
 """
@@ -17,9 +17,8 @@ models = Path(os.environ.get('KOKORO_DIR', '.'))
 tts = kokoro_onnx.Kokoro(str(models / 'kokoro-v1.0.onnx'), str(models / 'voices-v1.0.bin'))
 LINES = [
     ("You're late. Punch in.", 0.9),                     # he spots you
-    ('All hands on deck!', 0.95),                        # jumps on the wheel, calls the Shift Leads
-    ('I can see the whole floor from up here!', 1.0),    # riding the wheel
-    ("That's it. You're fired!", 0.92),                  # the wheel jams, he drops back down
+    ('All hands on deck!', 0.95),                        # calls the Shift Leads
+    ("That's it. You're fired!", 0.92),                  # final ground assault
     ("This... isn't... efficient...", 0.72),             # last words
 ]
 for n, (text, speed) in enumerate(LINES):

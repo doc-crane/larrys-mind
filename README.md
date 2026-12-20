@@ -14,6 +14,7 @@ Larry's Mind is a single-player retro shooter with 19 campaign levels and three 
 
 ## Patch history
 
+- **1.0.13** — Kept the Superintendent on the ground at Rotary Fest, moved the Ferris wheel out of the fight, and cleared the path to the exit. Made the yellow card at O’Hare’s Gate C17 easier to reach and sharpened the HUD and original portraits. If an older save won’t load, restart the affected level from Level Select.
 - **1.0.12** — Restored automatic updates by packing the artwork more efficiently. All 22 maps, artwork, and gameplay are unchanged from 1.0.11.
 - **1.0.11** — Added Corporate and Off the Clock, with ten campaign levels, two secret maps, OfficeBot, Pier Panic, and Gold Rush. Fixed blocked routes and one-way barriers.
 - **1.0.10** — Added Chapter 2, Regional, with five campaign levels, a secret map, new weapons and bosses, and a limo chase through Busse Woods.

@@ -38,7 +38,6 @@ boss/line0 sounds/boss0.ogg
 boss/line1 sounds/boss1.ogg
 boss/line2 sounds/boss2.ogg
 boss/line3 sounds/boss3.ogg
-boss/line4 sounds/boss4.ogg
 
 // Chapter 2 (c2sound.py, c2voice.py)
 c2/line0 sounds/c2line0.ogg
