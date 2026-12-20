@@ -51,7 +51,7 @@ game data automatically before play. Offline? The installed version starts.
 For a manual check, close the game and double-click Check for updates.exe.
 Updates replace game data and version only. Saves and settings stay in place.
 Your previous version is in Backups. Older saves may need a fresh level.
-For a new engine, launcher, or editable source, download the latest full ZIP.
+For a fresh install, download the Windows ZIP.
 https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip
 Extract full ZIPs to a new folder so you can keep the previous one.
 
@@ -91,8 +91,8 @@ Start under the beer tent. Walk north past the band and food stands.
 Funnel cakes give 35 health (up to 200) and 12 seconds of extra speed.
 Keep the tennis courts on your left and the diamond on your right.
 Walk through the House of Mirrors for the blue pass. Clear Bumper Cars and take
-the red pass. The red gate leads to the Giant Wheel and the Superintendent.
-He rides the wheel, then comes down hard. Beat him and clock out behind it.
+the red pass. Go through the red gate and defeat the Superintendent in the
+back lot. Clock out at the booth on the north fence.
 05-09   REGIONAL
 From O'Hare go to Rosemont, Medieval Times, Busse Woods and Regional's office.
 The service lift behind the Rosemont bar leads to a secret in Suite 1420.
@@ -113,7 +113,7 @@ the three projectors at the drive-in. On the road 1,500 pin points start
 Gold Rush. The detour pays double. In the basement stand by each amp
 and fire to bait your double. Once all three break, use the radio.
 
-The maps are stylized layouts. See Source/BUILD.md for references.
+The maps are stylized layouts.
 
 To change difficulty use Esc and Level Select. To reset the video
 settings, close the game and copy Engine/Defaults.ini over Engine/LarrysMind.ini.
@@ -129,7 +129,7 @@ green and hit harder. Shoot her while she smokes to stop it.
 Wine Lady has cream captions. Smoke Dude has green, Foot Racer orange, Vibe
 Girl cyan, the Shift Lead gold and the player blue.
 All voices are synthetic. The original photos are excluded.
-See Sprite Sheet.png for the animation frames and Source/BUILD.md for edits.
+See Sprite Sheet.png for the animation frames.
 
 ENGINE AND GAME DATA
 UZDoom 5.0.4, unmodified Windows x86_64 build, GPL and bundled licenses.
