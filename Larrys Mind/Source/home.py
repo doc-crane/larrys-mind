@@ -66,17 +66,17 @@ def reunion(g):
     g.secret_door('h',10,21,2,'LXHS','ILBRICK',floor='WFTILE')
     cast(g,(11,22.6,82),(9,22.3,SHELL),(13,22.3,CAKE))
     # Court, key, center circle and painted free-throw lines.
-    g.block(2.4,3.5,19.6,11.5,0,288,224,'WFGOLD','ROTRUSS','WFGOLD')
+    g.block(2.4,3.5,19.6,11.5,0,288,224,'HCGOLD','ROTRUSS','WFGOLD')
     g.block(2.5,3.6,19.5,11.4,0,288,214,WOOD,'ROTRUSS','WFOAK')
-    g.block(10.965,3.6,11.035,11.4,0,288,222,'WFGREEN','ROTRUSS',TRIM)
-    for r,t in ((177,'WFGREEN'),(161,'WFGOLD'),(127,'WFGREEN')):
+    g.block(10.965,3.6,11.035,11.4,0,288,222,'HCGREEN','ROTRUSS',TRIM)
+    for r,t in ((177,'HCGREEN'),(161,'HCGOLD'),(127,'HCGREEN')):
         g.kit.layer(g.kit.octagon(*g.p(11,7.5),r),0,288,218,t,'ROTRUSS',TRIM)
     for i,(x,side) in enumerate([(0,'w'),(22,'e')]):
         panel(g,x,7.5,'LM17C',side,62)
         dx=1 if not i else -1
         a,b=sorted([x+2.5*dx,x+5*dx])
-        g.block(a,6,b,9,0,288,218,'WFGREEN','ROTRUSS',TRIM)
-        g.block(a+.1,6.1,b-.1,8.9,0,288,224,'WFGOLD','ROTRUSS',TRIM)
+        g.block(a,6,b,9,0,288,218,'HCGREEN','ROTRUSS',TRIM)
+        g.block(a+.1,6.1,b-.1,8.9,0,288,224,'HCGOLD','ROTRUSS',TRIM)
         g.put(x+.68*dx,7.5,TARGET,arg0=i)
         for j in range(4):
             a,b=sorted([x+dx*(.2+.43*j),x+dx*(.63+.43*j)])
@@ -181,7 +181,8 @@ def cinema(g):
     finish(g,12,2,'RFCURT','LM19C')
     for i,(x,y) in enumerate([(5,16),(19,16),(12,9)]):
         # Red reel projectors and light towers. Either use or shoot the lens.
-        g.kit.layer(g.kit.octagon(*g.p(x,y),117),8,448,212,'HCPAD',SKY,'ILCURB',id=111+i)
+        g.kit.layer(g.kit.octagon(*g.p(x,y),117),8,448,212,'HCREEL',SKY,'ILCURB',
+                    id=111+i,xpanningfloor=(128-x*128)%256,ypanningfloor=(128-y*128)%256)
         g.put(x,y,TARGET,arg0=i)
         if y == 16:
             # The strand includes both posts. Stand them on the asphalt
@@ -228,7 +229,7 @@ def basement(g):
         g.kit.layer(g.kit.octagon(*g.p(x,15.8),157),0,218,235,
                     'ROSUITF','ROCEIL','LOWOOD',lightcolor=c)
     g.block(9.5,15,12.5,16.4,37,218,178,'WFOAK','ROCEIL','LOWOOD')
-    g.block(9.6,15.1,12.4,16.3,38,218,205,'WFGREEN','ROCEIL','WFOAK')
+    g.block(9.6,15.1,12.4,16.3,38,218,205,'HCGREEN','ROCEIL','WFOAK')
     for k in range(8):
         x=9.75+k*.35
         g.block(x,14.94,x+.032,16.46,46,218,213,TRIM,'ROCEIL',TRIM)
@@ -238,7 +239,8 @@ def basement(g):
     # The map is deliberately open between the double and the three amps.
     finish(g,11,0,'HCGATE','LM21C')
     for i,(x,y) in enumerate(((5,5.6),(11,10),(17,5.6))):
-        g.kit.layer(g.kit.octagon(*g.p(x,y),151),0,216,229,'HCECHO','ROCEIL',TRIM,id=111+i)
+        g.kit.layer(g.kit.octagon(*g.p(x,y),151),0,216,229,'HCAMP','ROCEIL',TRIM,
+                    id=111+i,xpanningfloor=(160-x*128)%320,ypanningfloor=(160-y*128)%320)
         g.put(x,y,TARGET,arg0=i)
     for x,face in ((3,'w'),(19,'e')):
         panel(g,x,5.6,'LM21B',face,18,light=183)
@@ -246,8 +248,9 @@ def basement(g):
         g.put(x+(3 if x==3 else -3),9.8,SHELL)
     for x in (7.5,14.5):
         g.put(x,1.5,12049)
-    for r,t in ((143,'WFGOLD'),(122,'LMVELV'),(98,'LMVINYL')):
-        g.kit.layer(g.kit.octagon(*g.p(11,4.5),r),12,216,207,t,'LOLITE',TRIM)
+    for r,t in ((143,'WFGOLD'),(122,'LMVELV'),(98,'HCRECORD')):
+        g.kit.layer(g.kit.octagon(*g.p(11,4.5),r),12,216,207,t,'LOLITE',TRIM,
+                    **({'ypanningfloor':64} if t=='HCRECORD' else {}))
     g.put(11,4.5,ECHO)
     cast(g,(11,18.4,1),(9,17.6,ARMOR),(13,17.6,SHELL),(7,14,BRO),(15,14,LEAD),
          (4.3,10,SHELL),(17.6,10,MED),(11,7,CAKE),(8,4,SHELL),(14,4,MED))

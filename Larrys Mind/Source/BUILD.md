@@ -16,6 +16,23 @@ python package.py
 
 build.py builds LarrysMind.pk3 from the indexed art, ZScript, audio and map scripts. package.py creates the Windows player ZIP with the launcher, updater, engine, game data and credits. Keep this Source directory in the Git checkout. For a new development setup, copy the Engine folder from a fresh Windows download into the checkout before building. Player updates download only LarrysMind.pk3.
 
+### World artwork
+
+The build reads the bundled Engine/freedoom2.wad for pickup and fireball frames.
+Keep that file from the player download beside the engine. pixelart.py derives
+high-resolution sprite replacements, lights selected cutouts and tones down
+fine noise on ground tiles and panoramas during packing. Author the originals in
+indexed. Use SOFT_EDGES for translucent hires frames such as the bowling ball
+and pins. The engine uses the original offsets and world dimensions for hires
+replacements. The floor_art function builds the court paint, projector and amp
+pads, and record. Keep the pads centered using the floor panning in home.py.
+
+Run `python -I pixelart_audit.py` from Source after building. It checks the
+packaged transparency masks, offsets, replacement dimensions and opaque tiles.
+It also checks all 27 maps for floor materials and verifies the generated tiles.
+Compare the Arizona entrance, Higgins Road and Gutterball at player height.
+Check close-up objects in motion as well as lettering across the room.
+
 ## Maps and enemies
 
 - Every map is a Python script running through the same sector compiler. **level.py** has the compiler and Arizona. **village.py** is Elk Grove, **mall.py** is Woodfield and **fest.py** is Rotary Fest.

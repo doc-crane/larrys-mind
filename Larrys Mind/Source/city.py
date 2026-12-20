@@ -180,8 +180,8 @@ def pier(g):
     g.put(-10,7,12045)
     g.put(-12.5,12.8,12043)
     g.put(-7,8,12043)
-    g.room(-11,0,11,6,0,448,180,'ILPLANK',SKY,'BWBANK')
-    g.room(-4,-10,4,0,0,448,173,'ILPLANK',SKY,'BWBANK')
+    g.room(-11,0,11,6,0,448,180,'ILPLANK',SKY,'ILBRICK')
+    g.room(-4,-10,4,0,0,448,173,'ILPLANK',SKY,'ILBRICK')
     g.plate(-7.3,6,'C3WHEEL')
     g.gap('h',-2,6,4,c=448,floor='ILPLANK',ceil=SKY)
     # The service gate sits in a low timber kiosk. Short sky-edged curbs
