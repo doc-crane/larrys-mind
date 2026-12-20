@@ -184,59 +184,9 @@ def steel_bg(w, h, seed=7, rim=True):
         d.line([(0, 1), (w - 1, 1)], fill=(78, 75, 72))
     return im
 
-def well(d, x0, y0, x1, y1):
-    # Raised steel frame around a black inset, lit from the top left.
-    d.rectangle([x0, y0, x1, y1], fill=(130, 126, 120))
-    d.line([(x1, y0), (x1, y1)], fill=(28, 26, 25)); d.line([(x0, y1), (x1, y1)], fill=(28, 26, 25))
-    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=(84, 81, 78))
-    d.rectangle([x0 + 2, y0 + 2, x1 - 2, y1 - 2], fill=(20, 18, 18))
-    d.rectangle([x0 + 3, y0 + 3, x1 - 2, y1 - 2], fill=(6, 5, 5))
-
-def label(im, text, cx, y):
-    x = cx - (sum(len(expand(SMALL[c])[0]) + 1 for c in text) - 1) // 2
-    for c in text:
-        g = glyph(expand(SMALL[c]), steel=False)
-        im.alpha_composite(g, (x, y)) if im.mode == 'RGBA' else im.paste(g, (x, y), g)
-        x += g.width
-
-# Compact hot-metal instrument surrounds. Keep native offsets for live HUD data.
-def instrument(im, box):
-    x, y, right, bottom = box
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle(box, 2, fill=(8,5,6), outline=(52,30,23))
-    d.line((x+2,y,right-2,y),fill=(207,165,113))
-    d.line((x,y+2,x,bottom-2),fill=(127,111,95))
-    d.line((x+2,bottom,right-2,bottom),fill=(101,72,58))
-    d.line((x+2,y+1,right-2,y+1),fill=(119,31,16))
-    for i in (x+1,right-1):
-        d.point((i,y+1),fill=(254,196,92))
-        d.point((i,bottom-1),fill=(149,99,43))
-
-bar = steel_bg(320, 32)
-d = ImageDraw.Draw(bar)
-instrument(bar, (2, 2, 47, 23))      # ammo, digits right-aligned at x=44
-instrument(bar, (49, 2, 104, 23))    # health with % at 90
-well(d, 106, 3, 141, 30)   # arms panel sits on top
-instrument(bar, (143, 0, 177, 31))   # face
-instrument(bar, (179, 2, 235, 23))   # armor with % at 221
-for ky in (2, 12, 22):
-    well(d, 237, ky, 248, ky + 8)  # key slots
-instrument(bar, (250, 2, 317, 30))   # ammo table
-label(bar, 'AMMO', 25, 25); label(bar, 'HEALTH', 77, 25); label(bar, 'ARMOR', 207, 25)
-# Four rows of current / max ammo: bullets, shells, rockets, cells. Little rivets mark each row.
-for yy in (5, 11, 17, 23):
-    label(bar, '/', 295, yy)
-    # Match the four ammo counts to their weapons.
-    label(bar, ('BUL','SHL','RKT','CEL')[(yy-5)//6], 261, yy)
-# Contrast on the key column and short red enamel inlays beside the labels.
-for y, color in zip((3,13,23), ((70,151,240),(244,186,57),(214,52,36))):
-    d.line((238,y,238,y+5), fill=color)
-    d.line((247,y,247,y+5), fill=tuple(c//2 for c in color))
-for left,right in ((4,46),(51,103),(181,233)):
-    for x in (left, right-5):
-        d.line((x,27,x+5,27),fill=(248,65,28))
-        d.line((x,28,x+5,28),fill=(127,16,10))
-save(bar.convert('RGB'), OUT / 'graphics' / 'STBAR.png')
+# STBAR is authored art. Its 640x32 base patch centers a 320-unit cluster
+# between two wings. Preserve the grAb offsets and the 4x hires counterparts.
+# The arms bezel is painted into STBAR. STARMS is intentionally transparent.
 # Widescreen filler on either side of the bar and around a shrunken view.
 save(steel_bg(64, 64, seed=3, rim=False), OUT / 'flats' / 'LMBORDR.png')
 # Bevel pieces around a shrunken view (screen size below full): steel with a dark lip toward the view.
@@ -246,12 +196,6 @@ for name, lip in [('BRDR_T', 'b'), ('BRDR_B', 't'), ('BRDR_L', 'r'), ('BRDR_R', 
     edge = {'b': [(0, 7), (7, 7)], 't': [(0, 0), (7, 0)], 'r': [(7, 0), (7, 7)], 'l': [(0, 0), (0, 7)]}.get(lip)
     if edge: d.line(edge, fill=(14, 12, 12))
     save(im, OUT / 'graphics' / (name + '.png'))
-
-arms = Image.new('RGBA', (38, 32), (0, 0, 0, 0))
-d = ImageDraw.Draw(arms)
-instrument(arms, (0, 0, 37, 29))
-label(arms, 'ARMS', 19, 23)
-save(arms, OUT / 'graphics' / 'STARMS.png')
 
 # Big red readouts: tall Blood-style digits, red hot at the top and darker at the base.
 def red_digit(spec, name):

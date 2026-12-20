@@ -1,11 +1,7 @@
 """Art for the Chapter 1 finale at Rotary Fest.
 
-* LMGW A-P  the Giant Wheel, a big Eli-style carnival wheel with sixteen paired
-            spokes. A-H are the eight steps of one spoke turn with the chaser
-            lights on, I-P the same eight with the lights dead after the
-            Superintendent jams it. The seats are separate sprites (LMGC) so
-            they can swing round with the wheel, carry him and fall off.
-* LMGC A-D  open bench gondolas in the four seat colours. E is a wrecked one.
+* LMGW A-H  eight animation steps of the Giant Wheel.
+* LMGC A-D  four seat colours, hung on the spoke pins in ZSCRIPT.
 * LMEND1    the backdrop for the ending text: the dark wheel and fireworks
             over Lions Park, dimmed so the words read.
 * LMCH2     the last picture: the Tempo heading out on the tollway toward a
@@ -100,20 +96,11 @@ def giant_wheel(step, lit):
     return c.finish()
 
 
-def gondola(col, wrecked=False):
+def gondola(col):
     """An open bench seat 48x40: hanger, seat back, tub and lap bar.
     The pin sits at the top middle; ZSCRIPT hangs the actor 76 units below it."""
     c = pa.Canvas(48, 40)
     x = 24
-    if wrecked:
-        # On its side in the dirt, hanger snapped, lap bar bent up.
-        c.poly([(5, 26), (41, 20), (44, 37), (8, 38)], pa.INK)
-        c.poly([(7, 27), (40, 22), (42, 35), (9, 36)], pa.shade(col, .7))
-        c.poly([(7, 27), (24, 24), (25, 34), (9, 36)], pa.shade(col, .95))
-        c.rect(10, 18, 3, 9, '#8a8a8a')
-        c.line([(15, 22), (30, 12), (36, 14)], '#e8e8dc', 1.2)
-        c.grit(7, 12)
-        return c.finish()
     c.tube(x, 1, x, 12, 2.4, '#a0a0a0')
     c.rect(x - 9, 1, 18, 3, '#7a7a7a')
     # canopy rail and seat back
@@ -243,10 +230,10 @@ def save_graphic(im, name):
 if __name__ == '__main__':
     for i in range(8):
         pa.save('LMGW' + 'ABCDEFGH'[i] + '0', *giant_wheel(i, True))
-        pa.save('LMGW' + 'IJKLMNOP'[i] + '0', *giant_wheel(i, False))
+
     for j, col in enumerate(pa.SEATS):
         pa.save('LMGC' + 'ABCD'[j] + '0', *gondola(col))
-    pa.save('LMGCE0', *gondola(pa.SEATS[0], True))
+
     save_graphic(ending_backdrop(), 'LMEND1')
     save_graphic(chapter_two(), 'LMCH2')
     print('finale art written')
