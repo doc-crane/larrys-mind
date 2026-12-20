@@ -7,7 +7,7 @@ Start the level fresh from Level Select to load the revised security lanes. The 
 3. **Security** — Open the blue door at the opposite end of the hall. Walk straight through the center arch between the X-ray belts. Press **E** at the glass doors at the far end.
 4. **Concourse B to C** — Turn left after the glass doors. Follow the aisle, then turn right into the long neon tunnel. On the other side, turn right toward C17. Go past the seats, then turn right into the gate lounge.
 5. **Yellow pass** — Walk right up against the front of the C17 podium to collect the yellow pass. The jet bridge door is beside the desk. Open it, go down the stairs, then use the yellow door at the bottom.
-6. **Ramp to baggage** — Outside, turn right. Keep the terminal wall on your right and follow the yellow line past the jet. At the end of the line, turn right again and walk up the low conveyor into Baggage Makeup. The blue health orb is on the belt.
+6. **Ramp to baggage** — Outside, turn right. Keep the terminal wall on your right and follow the yellow line past the jet. At the end of the line, turn right again and walk up the low conveyor into Baggage Sorting. The blue health orb is on the belt.
 7. **Red pass and exit** — Sidestep the manager’s flying binders and avoid the charging cart. Walk across the sorting belts to collect the red pass where the manager fell. Open the red door on the south wall. Cross the service lane and press **E** on the exit switch in the lit recess beside the white Tempo. This leads to Rosemont.
 
 The orange striped roadblock is a dead end. You don’t need the parked cars, engine blast area, or any secret to finish this level.

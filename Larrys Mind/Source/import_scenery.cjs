@@ -68,7 +68,7 @@ async function run(){
     ['BWBARN',128,128],'BWIVY','ILPLANK',['EGMART',240,148],'ILCARGO',['LMSTORE',250,120]]);
   await atlas('office',[['LOGLASS',512,256],'LOCOPY',['LOCUBE',128,64],['LORACK',128,128],
     ['LOWOOD',192,128],null,['LOWALL',128,128],['LOBIAS',224,112],['LXSMOK',256,256]]);
-  await atlas('mine',['RMROCK','RMPIPE',null,'LMSHUT','LMGRATE',null,['RMSAND',128,128],'RMDECK',null]);
+  await atlas('mine',['RMROCK','RMPIPE',null,'LMSHUT','LMGRATE',null,null,'RMDECK',null]);
   await wall('LXSAND',await tile('mine',6));
   await wall('LXROCK',await tile('mine',0));
   await atlas('route',[null,null,null,null,'BWGARG',null,'LOLOBY','ROBANR']);

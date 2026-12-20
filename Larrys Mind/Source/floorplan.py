@@ -88,10 +88,12 @@ class Plan:
             self.k.sign(*{'s': (a, b, X, b), 'n': (a, Y, X, Y), 'w': (a, b, a, Y), 'e': (X, b, X, Y)}[f], texture)
         return r
 
-    def wallsign(self, x0, y0, x1, y1, texture, facing, drop=48, edge='OHSIGNE'):
+    def wallsign(self, x0, y0, x1, y1, texture, facing, *, wall, drop=48):
         """A sign on a bulkhead against a wall; facing is the side that shows
         ('n', 's', 'e' or 'w', the direction the reader looks from)."""
-        return self.hanging(x0, y0, x1, y1, texture, drop, edge, facing)
+        # On a flush mount the entire wall below the sign shares the
+        # bulkhead material. Never let thin hanging-sign trim fill this face.
+        return self.hanging(x0, y0, x1, y1, texture, drop, wall, facing)
 
     # --------------------------------------------------------------- doors
     def _gap(self, o, tx, ty, n, margin, depth):
@@ -117,7 +119,8 @@ class Plan:
         """A Doom door in the wall: a 16-unit slab between two lintels, so it
         opens to a door-sized height whatever the rooms' ceilings are."""
         if key:
-            tex, lock = KEYS[key]
+            default, lock = KEYS[key]
+            tex = tex or default
             width = width or 128     # key doors are one panel wide, as in Chapter 1
         else:
             lock = 0
@@ -181,3 +184,74 @@ class Plan:
         x, y = P(tx, ty)
         for dx, dy in spots[:n]:
             self.k.obj(x + dx * spacing, y - dy * spacing, typ, angle, hard, ambush, **kw)
+
+
+# Width and height in map units of indivisible panels. Trim on the edges of
+# furniture takes its own material, never part of a picture or word.
+_PANELS = {
+    'OH737N': (64, 112), 'OH737A': (64, 120), 'OHENG': (64, 56),
+    'OHARCH': (64, 128), 'OHTUG': (115, 40), 'OHCART': (96, 44),
+    'OHFLAP': (64, 80), 'OHODOOR': (64, 128), 'OHPOD': (128, 44),
+    'ROBANR': (256, 96), 'ROLECT': (64, 80), 'ROSVCD': (256, 112),
+    'ROTRLD': (128, 104), 'ROHNT': (64, 128), 'ROVEGH': (128, 128),
+    'LMSW1': (64, 128), 'LMSHUT': (128, 128),
+}
+# Long runs can take several complete display bays.
+_BAYS = {
+    'OHSHELF': (128, 128), 'OHSHLFH': (128, 128), 'OHSEATS': (128, 32),
+    'OHWIND': (256, 192), 'OHBARW': (128, 128), 'OHBARF': (160, 44),
+    'ROBARF': (160, 44), 'ROREGD': (128, 44), 'RODESK': (160, 44),
+    'ROBALLW': (192, 144), 'ROELEV': (128, 128), 'ROTRLR': (128, 128),
+}
+
+
+def terminal_fit(side, here, there, a, b):
+    """Fit complete panels in O'Hare and Rosemont after applying wall signs."""
+    width = abs(a[0] - b[0]) + abs(a[1] - b[1])
+    floor, ceiling = here['heightfloor'], here['heightceiling']
+    if there is None:
+        part, height = 'mid', ceiling - floor
+    elif there['heightceiling'] < ceiling:
+        part, height = 'top', ceiling - max(floor, there['heightceiling'])
+    elif there['heightfloor'] > floor:
+        part, height = 'bottom', min(ceiling, there['heightfloor']) - floor
+    else:
+        return
+    key = 'texturemiddle' if part == 'mid' else 'texture' + part
+    name = side.get(key)
+    if not name or height <= 0:
+        return
+    if name.startswith('ROBTH'):
+        # Each booth has one branded backboard and plain fabric returns.
+        if width < 100:
+            side[key] = 'RODRAPE'
+            return
+        w, h = 128, 120
+    elif name == 'ROVEGAS':
+        # The west face is split in three by the secret. Continue its artwork
+        # from the compiler's texture offset across the closed panel.
+        width = 435
+        side['offsetx'] = round(side.get('offsetx', 0) * 128 / width)
+        w, h = 128, 128
+    elif name == 'OHENG' and a[1] == b[1]:
+        side[key] = 'OHCARS'  # nacelle side, only the ends show fans
+        return
+    elif name == 'OHXRAY':
+        if width > 100:
+            side[key] = 'OHCARS'
+            return
+        w, h = 128, 40
+    elif name == 'ROTRLD' and width < 50:
+        side[key] = 'OHCARS'
+        return
+    elif name in _PANELS:
+        w, h = _PANELS[name]
+    elif name in _BAYS and height >= 32:
+        w, h = _BAYS[name]
+        w *= max(1, round(width / w))
+    else:
+        return
+    if w != width:
+        side['scalex_' + part] = round(w / width, 6)
+    if h != height:
+        side['scaley_' + part] = round(h / height, 6)

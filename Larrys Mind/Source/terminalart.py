@@ -1,6 +1,7 @@
 """Chapter 2 art for MAP05 (O'Hare) and MAP06 (Rosemont), painted in the
 Chapter 1 way: surfaceart.py's lit, gritty height-map materials (about 255
-colours a texture), goldart.py's wayfinding bands and Doom-style hint panels.
+colours a texture), goldart.py's Doom-style hint panels. The final wayfinding, locks and
+counter fronts are imported separately, and stay intact when refreshing materials.
 Pictures (the 737, the departures board, shelves, the keynote screen) are
 drawn big, lit from the upper left, then shrunk like propart.py's props.
 
@@ -42,13 +43,6 @@ def big(w, h, k=4, fill=(0, 0, 0)):
 
 def shrink(im, w, h):
     return im.resize((w, h), Image.LANCZOS)
-
-
-def band(name, text, accent, width):
-    im = Image.new('RGBA', (width, 48))
-    G.header(name, text, accent, im)
-    a = np.asarray(im.convert('RGB'), float)
-    save(name, dither_tex(a, seed_of(name), 4))
 
 
 def flat_black(name, w=64, h=64):
@@ -177,44 +171,6 @@ def boeing(name, h=136, w=256):
     finish(shrink(im, w, h), name, .12, 4)
 
 
-def boeing_nose(name, h=112, w=64):
-    im, d, k = big(w, h, fill=(236, 238, 240))
-    W, H = w * k, h * k
-    d.rectangle((0, int(H * .62), W, int(H * .7)), fill=(28, 62, 140))
-    d.rectangle((0, int(H * .7), W, H), fill=(150, 154, 162))
-    d.polygon([(4 * k, int(H * .28)), (60 * k, int(H * .24)), (60 * k, int(H * .4)), (8 * k, int(H * .42))], fill=(24, 30, 40))
-    for x in (20, 40):
-        d.line((x * k, int(H * .25), x * k, int(H * .41)), fill=(220, 222, 226), width=2 * k)
-    d.ellipse((20 * k, int(H * .44), 26 * k, int(H * .48)), fill=(220, 40, 40))
-    finish(shrink(im, w, h), name, .12, 4)
-
-
-def boeing_tail(name, h=120, w=64):
-    im, d, k = big(w, h, fill=(232, 234, 236))
-    W, H = w * k, h * k
-    d.rectangle((0, int(H * .5), W, int(H * .56)), fill=(28, 62, 140))
-    d.rectangle((0, int(H * .7), W, H), fill=(150, 154, 162))
-    d.rectangle((24 * k, int(H * .2), 40 * k, int(H * .45)), fill=(60, 64, 72))
-    d.rectangle((26 * k, int(H * .22), 38 * k, int(H * .43)), fill=(30, 32, 36))
-    finish(shrink(im, w, h), name, .12, 4)
-
-
-def engine(name, w=64, h=56):
-    im, d, k = big(w, h, fill=(120, 124, 132))
-    W, H = w * k, h * k
-    for y in range(H):
-        v = int(200 - 120 * abs(y / H - .35))
-        d.line((0, y, W, y), fill=(v, v + 2, v + 6))
-    d.ellipse((6 * k, 6 * k, 58 * k, 50 * k), outline=(60, 62, 68), width=3 * k)
-    d.ellipse((16 * k, 14 * k, 48 * k, 42 * k), fill=(18, 18, 22))
-    for i in range(12):
-        import math
-        a = i * math.tau / 12
-        d.line((32 * k, 28 * k, 32 * k + math.cos(a) * 15 * k, 28 * k + math.sin(a) * 13 * k), fill=(70, 72, 80), width=k)
-    d.ellipse((28 * k, 24 * k, 36 * k, 32 * k), fill=(200, 200, 204))
-    finish(shrink(im, w, h), name, .15, 4)
-
-
 def apron(name, seed):
     w = h = 128
     dist, tid = edge_distance(w, h, 64, 64)
@@ -333,18 +289,6 @@ def xray(name, w=128, h=40):
     d.text((6 * k, 12 * k), 'X-RAY', font=S.fit('X-RAY', 10 * k, 22 * k), fill=(200, 40, 40))
     d.ellipse((108 * k, 14 * k, 116 * k, 22 * k), fill=(220, 200, 40))
     finish(shrink(im, w, h), name, .18, 4)
-
-
-def arch(name, w=64, h=128):
-    im, d, k = big(w, h, fill=(190, 192, 196))
-    W, H = w * k, h * k
-    for x in range(0, W, 4 * k):
-        d.line((x, 0, x, H), fill=(170, 172, 178), width=k)
-    d.rectangle((0, H - 20 * k, W, H), fill=(60, 60, 66))
-    for i in range(8):
-        c = (60, 220, 60) if i < 3 else (40, 50, 40)
-        d.rectangle((6 * k + i * 6 * k, H - 14 * k, 10 * k + i * 6 * k, H - 6 * k), fill=c)
-    finish(shrink(im, w, h), name, .15, 4)
 
 
 def counter_front(name, accent, w=64, h=44, logo=None):
@@ -498,18 +442,6 @@ def cockpit(name, w=128, h=64):
     finish(shrink(im, w, h), name, .2, 4)
 
 
-def tug(name, w=64, h=40):
-    im, d, k = big(w, h, fill=(220, 180, 30))
-    W, H = w * k, h * k
-    d.rectangle((0, H - 12 * k, W, H), fill=(30, 30, 30))
-    for x in (8, 46):
-        d.ellipse((x * k, H - 16 * k, (x + 12) * k, H), fill=(14, 14, 14))
-        d.ellipse(((x + 3) * k, H - 13 * k, (x + 9) * k, H - 3 * k), fill=(120, 120, 120))
-    d.rectangle((20 * k, 4 * k, 40 * k, 16 * k), fill=(30, 40, 50))
-    d.ellipse((2 * k, 6 * k, 8 * k, 12 * k), fill=(255, 140, 20))
-    finish(shrink(im, w, h), name, .3, 5)
-
-
 def cart(name, w=64, h=44):
     import random
     rr = random.Random(4)
@@ -603,9 +535,6 @@ def ohare():
     apron(A.APRON, 737)
     blast(A.BLAST, 738)
     boeing(A.JET)
-    boeing_nose(A.JETNOSE)
-    boeing_tail(A.JETTAIL)
-    engine(A.ENGINE)
     stainless(A.JETTOP, 7371)
     stainless(A.CAROUSEL, 1991, ribs=True)
     stainless(A.HUB, 1992)
@@ -613,7 +542,6 @@ def ohare():
     belt(A.BELT, 1994)
     flaps(A.FLAPS)
     cockpit(A.COCKPIT)
-    tug(A.TUG)
     cart(A.CART)
     bags(A.CARTTOP)
     glass_door(A.GLASS)
@@ -625,13 +553,11 @@ def ohare():
     grate(A.GRATE, 1997)
     fids(A.BOARD)
     xray(A.XRAY)
-    arch(A.ARCH)
     seats(A.SEAT, True)
     seats(A.SEATS, False)
     shelves(A.SHELF, 'duty')
     G.doom_hint(A.SHELF, A.SHELFHINT)
     shelves(A.BARWALL, 'bar')
-    counter_front(A.BARFRONT, (120, 30, 30), logo='COCKTAILS')
     S.carpet(A.TUNNELF, ['050508', '0c0c14', '161624', '22223a', '30305a'], 1998)
     neon_ceiling(A.NEONCEIL)
     neon_wall(A.NEON)
@@ -640,8 +566,6 @@ def ohare():
     podium(A.PODIUM)
     makeup_wall(A.MAKEUP, 2000)
     flat_black('OHSIGNE')
-    for name, text, accent, width in A.SIGNS:
-        band(name, text, accent, width)
     G.doom_hint(A.WALL, A.HINT)
     G.hint(A.WALL, A.GOLDHINT, 5)
     print("O'Hare art written")
@@ -703,18 +627,6 @@ def elevator_doors(name, w=128, h=128, brass=True):
     d.line((W // 2, 16 * k, W // 2, H), fill=(20, 16, 12), width=k)
     d.rectangle((W // 2 - 14 * k, 3 * k, W // 2 + 14 * k, 8 * k), fill=(10, 10, 10))
     d.text((W // 2, 5.5 * k), '14', font=S.fit('14', 5 * k, 20 * k), fill=(255, 120, 40), anchor='mm')
-    finish(shrink(im, w, h), name, .15, 4)
-
-
-def car_panel(name, w=64, h=128):
-    im, d, k = big(w, h, fill=(150, 156, 162))
-    W, H = w * k, h * k
-    d.rectangle((14 * k, 30 * k, 50 * k, 100 * k), fill=(40, 42, 46), outline=(200, 200, 204), width=k)
-    for i, lab in enumerate(['14', 'L', 'B']):
-        y = (40 + i * 20) * k
-        d.ellipse((24 * k, y, 40 * k, y + 16 * k), fill=(230, 200, 120) if lab == '14' else (180, 180, 184))
-        d.text((32 * k, y + 8 * k), lab, font=S.fit(lab, 8 * k, 14 * k), fill=(20, 20, 20), anchor='mm')
-    d.text((32 * k, 104 * k), 'SERVICE', font=S.fit('SERVICE', 6 * k, 40 * k), fill=(30, 30, 30), anchor='mm')
     finish(shrink(im, w, h), name, .15, 4)
 
 
@@ -861,42 +773,6 @@ def vegas(name, w=128, h=128):
     finish(shrink(im, w, h), name, .15, 4, edge_light=False)
 
 
-def screen(name, w=512, h=288):
-    """The keynote screen: Regional live by video link from HQ, a slide
-    behind him, the event logo along the bottom."""
-    im, d, k = big(w, h, k=2, fill=(10, 14, 30))
-    W, H = w * k, h * k
-    d.rectangle((8 * k, 8 * k, W - 8 * k, H - 8 * k), fill=(24, 40, 90))
-    for y in range(8 * k, H - 8 * k):
-        t = (y - 8 * k) / (H - 16 * k)
-        d.line((8 * k, y, W - 8 * k, y), fill=(int(20 + 30 * t), int(40 + 30 * t), int(100 + 40 * t)))
-    # Regional: a silhouette in a suit at a desk with the flag behind him.
-    cx = int(W * .34)
-    d.rectangle((cx - 70 * k, 70 * k, cx + 70 * k, 200 * k), fill=(140, 30, 40))
-    for i in range(7):
-        d.rectangle((cx - 70 * k, (70 + i * 18) * k, cx + 70 * k, (79 + i * 18) * k), fill=(230, 230, 230) if i % 2 else (160, 30, 40))
-    d.rectangle((cx - 70 * k, 70 * k, cx - 10 * k, 130 * k), fill=(30, 50, 120))
-    d.ellipse((cx - 34 * k, 96 * k, cx + 34 * k, 172 * k), fill=(226, 180, 150))
-    d.rectangle((cx - 34 * k, 94 * k, cx + 34 * k, 118 * k), fill=(120, 110, 100))
-    d.polygon([(cx - 90 * k, 280 * k), (cx - 60 * k, 180 * k), (cx + 60 * k, 180 * k), (cx + 90 * k, 280 * k)], fill=(30, 34, 44))
-    d.polygon([(cx - 12 * k, 180 * k), (cx + 12 * k, 180 * k), (cx, 230 * k)], fill=(240, 240, 240))
-    d.polygon([(cx - 5 * k, 186 * k), (cx + 5 * k, 186 * k), (cx + 7 * k, 228 * k), (cx - 7 * k, 228 * k)], fill=(180, 20, 30))
-    d.rectangle((cx - 120 * k, 236 * k, cx + 120 * k, 280 * k), fill=(70, 46, 30))
-    d.rectangle((16 * k, 16 * k, 96 * k, 36 * k), fill=(200, 20, 20))
-    d.text((56 * k, 26 * k), 'LIVE', font=S.fit('LIVE', 14 * k, 60 * k), fill=(255, 255, 255), anchor='mm')
-    d.text((cx, 50 * k), 'REGIONAL  /  LIVE FROM HQ', font=S.fit('REGIONAL  /  LIVE FROM HQ', 16 * k, 260 * k), fill=(240, 240, 240), anchor='mm')
-    sx = int(W * .72)
-    d.rectangle((sx - 120 * k, 40 * k, sx + 120 * k, 230 * k), fill=(245, 245, 240))
-    d.text((sx, 62 * k), 'Q3 TARGETS', font=S.fit('Q3 TARGETS', 20 * k, 200 * k), fill=(20, 30, 80), anchor='mm')
-    for i, (lab, v) in enumerate([('SYNERGY', 140), ('HEADCOUNT', 60), ('RESULTS', 180), ('LARRY', 20)]):
-        y = (90 + i * 32) * k
-        d.text((sx - 112 * k, y + 10 * k), lab, font=S.fit(lab, 12 * k, 90 * k), fill=(30, 30, 40), anchor='lm')
-        d.rectangle((sx - 10 * k, y, sx - 10 * k + v * k, y + 20 * k), fill=(200, 40, 40) if lab == 'LARRY' else (40, 90, 180))
-    d.rectangle((8 * k, H - 40 * k, W - 8 * k, H - 8 * k), fill=(10, 16, 50))
-    d.text((W // 2, H - 24 * k), 'REGIONAL KICKOFF 2002   /   ROSEMONT, ILLINOIS', font=S.fit('REGIONAL KICKOFF 2002   /   ROSEMONT, ILLINOIS', 16 * k, W - 40 * k), fill=(240, 200, 70), anchor='mm')
-    finish(shrink(im, w, h), name, .05, 3, edge_light=False)
-
-
 def lane(name, seed):
     w = h = 64
     n = noise(w, h, 4, seed, 5)
@@ -926,17 +802,6 @@ def trailer(name, inside=False, w=128, h=128):
     finish(shrink(im, w, h), name, .3, 5)
 
 
-def trailer_door(name, w=128, h=104):
-    im, d, k = big(w, h, fill=(214, 214, 210))
-    W, H = w * k, h * k
-    d.line((W // 2, 0, W // 2, H), fill=(80, 80, 80), width=2 * k)
-    for x in (W // 4, 3 * W // 4):
-        d.rectangle((x - 2 * k, 6 * k, x + 2 * k, H - 6 * k), fill=(140, 140, 146))
-        d.rectangle((x - 6 * k, H // 2 - 4 * k, x + 6 * k, H // 2 + 4 * k), fill=(90, 90, 96))
-    d.rectangle((W // 2 + 4 * k, H // 2 - 14 * k, W // 2 + 14 * k, H // 2 - 4 * k), fill=(200, 160, 40))
-    finish(shrink(im, w, h), name, .35, 5)
-
-
 def kitchen_wall(name, seed, w=64, h=128):
     dist, tid = edge_distance(w, h, 16, 8, stagger=8)
     n = noise(w, h, 4, seed, 4)
@@ -956,15 +821,6 @@ def griddle(name, seed):
     col = col * (1 + .25 * np.clip((grease - .6) * 4, 0, 1))[..., None]
     col[:2] = ramp(np.full((2, w), .7), STEEL)
     save(name, dither_tex(col, seed, 5))
-
-
-def lectern(name):
-    im, d, k = big(64, 80, fill=(70, 46, 30))
-    W, H = 64 * k, 80 * k
-    d.rectangle((8 * k, 10 * k, W - 8 * k, H), fill=(90, 60, 40))
-    d.ellipse((20 * k, 22 * k, 44 * k, 46 * k), fill=(200, 160, 60))
-    d.text((32 * k, 34 * k), 'RK', font=S.fit('RK', 10 * k, 18 * k), fill=(60, 30, 10), anchor='mm')
-    finish(shrink(im, 64, 80), name, .2, 4)
 
 
 def forklift():
@@ -1010,28 +866,21 @@ def rosemont():
     hotel_wall(A.WALL, ['3a1418', '62222a', '8a3a3e', 'a85a50'], ['1a0c06', '3a2010', '5a3418', '7a4a24'], 2003)
     marble(A.FOUNTAIN, ['3c3a36', '6e6a62', '9a948a', 'c4bcae'], '2c2a26', 2004, size=32)
     S.speckle_floor(A.DESKTOP, ['14141a', '24242c', '34343e', '4a4a54'], ['b0a890', 'e0d8c8', '806040'], 2005)
-    S.planks(A.DESK, ['1a0c06', '3a2010', '5a3418', '7a4a24', '9a6234'], 2006, width=16)
     S.tufted(A.SOFA, 2007, ['200a0c', '481418', '702028', '983040'])
     S.tufted(A.SOFATOP, 2008, ['200a0c', '481418', '702028', '983040'])
     elevator_doors(A.ELEVATOR)
-    counter_front(A.BARFRONT, (110, 70, 30), logo='LOBBY BAR')
     S.speckle_floor(A.CARFLOOR, ['1a1a1e', '2a2a30', '3a3a42', '50505a'], ['909098'], 2009)
     stainless(A.CARCEIL, 2010)
     stainless(A.CARWALL, 2011, w=64, h=128, ribs=True)
-    car_panel(A.CARPANEL)
-    elevator_doors(A.SVCDOOR, 128, 128, brass=False)
     S.carpet(A.SUITEFLOOR, ['0c0610', '1c0e24', '2c1638', '402050', '5a2e6e'], 2012)
     flat_black(A.SUITECEIL)
     suite_wall(A.SUITEWALL)
     stainless(A.TUBSIDE, 2013)
     bong(A.BONGBASE, 'base')
-    bong(A.BONGCHAMBER, 'chamber')
     bong(A.BONGTOP, 'top')
     bong(A.BONGTUBE, 'tube')
-    glass_door(A.REVOLVE, tint=(60, 50, 30))
     convention_carpet(A.HALLCARPET, 2014)
     fabric_wall(A.HALLWALL, ['2a2420', '4a4038', '6a5c50', '8a7a6a', 'a89886'], 2015)
-    counter_front(A.REGDESK, (40, 60, 140), logo='REGISTRATION')
     banner(A.BANNER)
     S.speckle_floor(A.EXPOFLOOR, ['4a4844', '625e58', '7a766e', '928c82'], ['3a3a3a', 'b0aca4'], 2016, size=64)
     S.metal_panels(A.TRUSS, ['08090c', '1a1e26', '2e3440', '4a5260', '7a8494'], 2017, pw=64, ph=32, rivets=False)
@@ -1049,24 +898,18 @@ def rosemont():
     fabric_wall(A.TABLESKIRT, ['040814', '0a1430', '142450', '1e3470', '2c4890'], 2022, w=64, h=64)
     fabric_wall(A.TABLECLOTH, ['807460', 'b8ac94', 'e0d8c4', 'f8f4ea', 'ffffff'], 2023, w=64, h=64)
     lane(A.LANE, 2024)
-    trailer(A.TRAILER)
     trailer(A.TRAILERIN, inside=True)
-    trailer_door(A.TRAILERDOOR)
     S.carpet(A.BALLCARPET, ['1a0408', '3a0a12', '5a121c', '7a1c26', 'a08030'], 2025)
     coffered(A.BALLCEIL, (180, 150, 100), 2026)
     hotel_wall(A.BALLWALL, ['2a2418', '4a4028', '6a5c3a', '8a7a50'], ['1a0c06', '3a2010', '5a3418', '7a4a24'], 2027)
     flat_black(A.STAGE)
     fabric_wall(A.STAGEFRONT, ['040406', '0c0c10', '16161c', '22222a'], 2028, w=64, h=32)
-    screen(A.SCREEN)
-    lectern(A.LECTERN)
     S.floor_tiles(A.QUARRY, ['3a120a', '6a2414', '8a3a22', 'a85234', 'c07050'], '2a1a14', size=16, seed=2029)
     kitchen_wall(A.KITCHENWALL, 2030)
     plain_door(A.KITCHENDOOR, 'KITCHEN', (160, 164, 170), w=128)
     griddle(A.GRIDDLE, 2031)
     stainless(A.HOOD, 2032, ribs=True)
     G.hint(A.HALLWALL, A.GOLDHINT, 6)
-    for name, text, accent, width in A.SIGNS:
-        band(name, text, accent, width)
     if not os.path.exists('ch2art/forklift.png'):
         forklift()
     print('Rosemont art written')

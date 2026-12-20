@@ -39,7 +39,7 @@ lift in Rosemont, the copier at the Mart, the arcade at Gutterball and the
 east stockroom wall in Video Hell for hidden levels.
 
 At O'Hare go through the middle security arch. Take the yellow pass from
-the C17 podium. On the ramp follow the yellow stripe to Baggage Makeup.
+the C17 podium. On the ramp follow the yellow stripe to Baggage Sorting.
 Take the red pass from the manager and use the exit by the white car.
 
 Extract the entire ZIP to a writable folder. Double-click PLAY LARRYS MIND.cmd.
@@ -101,8 +101,8 @@ the yellow pass back. Tap E on the winch control and head to the limo.
 
 11-15   CORPORATE
 Use the headlights and amber markers on Lower Wacker. At the Mart, shoot
-the safe. Watch for OfficeBot's red beacon and step sideways. In the train
-use both red handles. At Navy Pier cut both feeds and use FOCUS on the north
+the safe. Watch for OfficeBot's red beacon and step sideways. Dodge the train
+grips and use STOP on each north wall. Cut both feeds and use FOCUS on the north
 pier. A gold star west of the wheel hides an arcade portal. In Pier Panic,
 hold fire, use A/D to move and W or right click to jump. Hold S to leave.
 At Corporate disconnect all three lines and hang up on HR.

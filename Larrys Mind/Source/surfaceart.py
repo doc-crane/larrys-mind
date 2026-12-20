@@ -860,8 +860,6 @@ def mall():
     key_sign('WFRED', 'RED  /  EXIT', '#ff3920', 28)
     ent = dashed_sign(pipe_panel(208, 128), 'ENTRANCE  1', '#ffd888', 36, 44, 40)
     save('WFENT', ent)
-    save('WFPARK', dashed_sign(pipe_panel(208, 128), 'PARKING  >', '#ffdc7a', 36, 44, 40))
-    band_sign('WFARCH', 416, 50, 'WOODFIELD  /  1998', '#ffd888', 30)
     band_sign('WFTOYS', 456, 60, 'SEARS   /   KB TOYS', '#ffcf45', 36)
     band_sign('WFGAME', 456, 60, 'JCPENNEY   /   EB', '#7fdcff', 36)
     band_sign('WFLORD', 208, 48, 'LORD & TAYLOR', '#ffd888', 26)
@@ -892,9 +890,6 @@ def fest():
     rails('RFTRACK', True, 55)
     # Preserve the hand-finished House of Mirrors marquee (RFGHOST).
     band_sign('RFBEER', 96, 44, 'COLD BEER', '#ffd888', 22)
-    detailed_sign('RFBLUE',198,128,[
-        ('BUMPER CARS','#44f6fc',34,36,174),
-        ('BLUE PASS','#ffefc2',30,91,174)],'#19283e','#438caa',True)
     for n in ['RFBEEF', 'RFCAKE', 'RFLEMO', 'RFTIX', 'RFWIN', 'RFCURT', 'RFSCORE',
               'RFSCHOOL', 'RFENTRY', 'RFHAUNT', 'RFSKUL']:
         weather(n, zlib.crc32(n.encode()) % 1000, .9, brick=n in ('RFSCHOOL', 'RFENTRY', 'RFHAUNT', 'RFSKUL'))

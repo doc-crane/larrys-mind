@@ -318,8 +318,7 @@ def header(name,text,accent,into=None):
     save_texture(im,name,48)
 
 def main():
-    for name,text,accent in [('LMPUMP','PUMP STATION','f8c84a'),('LMRAIL','RAIL YARD','8fd0f0'),
-                             ('LMDECK','PARKING DECK','f0c060'),('LMPOOL','LIONS POOL','7fe0e0')]:
+    for name,text,accent in [('LMDECK','PARKING DECK','f0c060'),('LMPOOL','LIONS POOL','7fe0e0')]:
         header(name,text,accent)
     save_texture(coin_floor(),'LMGOLDF')
     save_texture(gold_wall(),'LMGOLDW')
@@ -327,7 +326,6 @@ def main():
     save_texture(shutter(),'LMSHUT',96)
     pass_door('LMYPASS','YELLOW PASS','f8d040',448)
     pass_door('LMBPASS','BLUE','80b0ff',136)
-    header('LMSIGNL','SIGNALS','8fd0f0')
     save_texture(ruby_wall(),'LMGOLDX')
     save_texture(lift_face(),'LMLIFTF',48)
     for base,name in [('RMPIPE','LMHS1'),('ILBRICK','LMHS2')]:doom_hint(base,name)

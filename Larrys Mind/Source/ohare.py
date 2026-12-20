@@ -3,7 +3,7 @@ drawing (chapter-2/05-ohare-terminal-1.png): one plan square is 128 units,
 x = 128*tx, y = -128*ty, north up.
 
 Two levels, like the real terminal: the lower level (z 0) has the arrivals
-curb under the departures roadway, baggage claim, baggage makeup, the service
+curb under the departures roadway, baggage claim, baggage sorting, the service
 lane and the ramp; the upper level (z 128) has ticketing, security and the B
 and C concourses joined by the neon tunnel. Escalators climb out of baggage
 claim, and the jet bridge stairs at Gate C17 come back down to the ramp.
@@ -63,14 +63,18 @@ def build(kit):
     p.area(51.0, 33.4, 53.8, 35.4, 72, 136, 150, A.CABINF, A.CABIN, A.COCKPIT, special=1024)
     p.thing(52.6, 34.6, 2019)
     # Tug and bag carts by the nose. The Tec-9 lies beside the tug.
-    p.block(45.6, 36.35, 46.5, 36.85, 40, A.TUGTOP, A.TUG)
+    p.block(45.6, 36.35, 46.5, 36.85, 40, A.TUGTOP, A.TUGEND)
+    for y in (36.35, 36.85):
+        p.face(45.6, y, 46.5, y, A.TUG)
     for x in (43.1, 44.2):
-        p.block(x, 36.4, x + .9, 36.8, 44, A.CARTTOP, A.CART)
+        p.block(x, 36.4, x + .9, 36.8, 44, A.CARTTOP, A.CAROUSEL)
+        for y in (36.4, 36.8):
+            p.face(x, y, x + .9, y, A.CART)
     p.thing(46.6, 36.0, 2002)
 
     # ------------------------------------------------------ baggage claim
     p.rooms([(6, 24, 18, 9), (2, 27, 4, 6)], LOW, 232, 194, A.TERRAZZO, A.CEIL, A.WALL)
-    p.hanging(10, 24.35, 16, 24.45, A.SIGN_TICKET_UP)
+    p.hanging(10.15, 24.35, 13.15, 24.45, A.SIGN_TICKET_UP, faces='s')
     # Doors 1 and 2 from the curb.
     p.door('h', 9, 33, 3, LOW, A.GLASS, 190, frame=A.WALL, width=256)
     p.door('h', 19, 33, 3, LOW, A.GLASS, 190, frame=A.WALL, width=256)
@@ -138,12 +142,14 @@ def build(kit):
     p.area(15.85, top, 16.1, 23 - E, UP + 44, 416, 190, 'LMHAND', A.CEIL, 'WFRAIL')
     # Agents' aisle, counters with bag scales, the departures board.
     p.area(2 + E, 13 + E, 20.0, 14.0, UP, 416, 188, A.CARPET2, A.CEIL, A.WALL)
-    p.block(4, 14, 18, 14.6, UP + 44, A.COUNTERTOP, A.COUNTER, light=200)
+    p.block(4, 14, 18, 14.6, UP + 44, A.COUNTERTOP, A.CAROUSEL, light=200)
+    # Continue the same counter across the linedefs split by the bag scales.
+    p.face(4, 14.6, 18, 14.6, A.SCALES)
     for x in range(5, 18, 3):
         p.block(x, 14.6, x + .5, 14.95, UP + 12, A.SCALETOP, A.SCALE, light=196)
-    p.wallsign(2 + E, 16, 2 + E + .125, 18, A.SIGN_TICKET, 'e')
-    p.hanging(21, 17, 21.1, 19, A.SIGN_SECURITY)
-    p.hanging(11.5, 20.5, 14.5, 20.6, A.SIGN_CLAIM_DN)
+    p.wallsign(2 + E, 16, 2 + E + .125, 18, A.SIGN_TICKET, 'e', wall=A.WALL)
+    p.hanging(21, 17, 21.1, 19, A.SIGN_SECURITY, faces='w')
+    p.hanging(12.85, 20.5, 15.85, 20.6, A.SIGN_CLAIM_DN, faces='n')
     # The pass opens both offices. Their exits flank the departures board
     # and its lift so that the 120-unit catwalk can't seal the ambush inside.
     amb = p.remote
@@ -155,37 +161,40 @@ def build(kit):
         p.area(x + .25, 12.85, x + 1.75, 12.975, UP, UP, 170, A.CARPET2, 'RMPIPE', A.OFFICEDOOR, id=amb)
     doors[amb] = (A.OFFICEDOOR, 0)
     # The blue boarding pass on the lit counter end, west of the counters.
-    pad = p.area(2.4, 13.6, 3.6, 14.5, UP + 8, 416, 240, A.LITPAD, A.CEIL, A.COUNTER)
+    pad = p.area(2.4, 13.6, 3.6, 14.5, UP + 8, 416, 240, A.LITPAD, A.CEIL, A.CAROUSEL)
     p.lines(pad, dict(special=11, arg0=amb, arg1=16, playercross=True))
     p.thing(3.0, 14.05, 5)
     # Secret 2: catwalk along the departures board, chevron lift at the east end.
-    p.area(4.0, 13 + E, 20.0, 13.55, UP + 120, 416, 214, A.GRATE, A.CEIL, A.BOARD, special=1024)
+    p.area(4.0, 13 + E, 20.0, 13.55, UP + 120, 416, 214, A.GRATE, A.CEIL, A.AGENTS, special=1024)
     lift(L, sign, trect(20.0, 13 + E, 20.6, 13.55).bounds, (*P(20.6, 13.55), *P(20.6, 13 + E)),
          UP + 120, 416, 70, A.GRATE, A.CEIL)
-    p.face(4.0, 13 + E, 20.0, 13 + E, A.BOARD)
+    # Single departures board between the ticket windows and travel posters.
+    for x, bay in [(4, A.CHECKIN), (8, A.POSTERS), (12, A.BOARD), (16, A.CHECKIN)]:
+        p.face(x, 13 + E, x + 4, 13 + E, bay)
     p.thing(4.6, 13.3, 2013)
 
     # ----------------------------------------------------------- security
     p.room(24, 13, 8, 10, UP, 352, 206, A.TERRAZZO, A.CEIL, A.WALL)
-    p.door('v', 24, 16, 3, UP, None, 200, key='blue')
+    p.door('v', 24, 16, 3, UP, 'OHKEYB', 200, key='blue')
     # Run the belts parallel to the passenger flow. Previously, four belts
     # cut across both doors and the only route ended in a 39-unit squeeze.
     for y in (14.8, 16.4, 18.0, 19.6):
         p.block(26, y, 30, y + .6, UP + 40, A.BELT, A.XRAY)
         if y < 19.6:
             p.area(27.8, y + .6, 28.2, y + 1.6, UP, UP + 96, 230, A.TERRAZZO, A.ARCHTOP, A.ARCH)
-    p.hanging(28, 21.4, 30, 21.5, A.SIGN_GATES)
+    p.hanging(31.25, 16.5, 31.35, 18.5, A.SIGN_GATES, faces='w')
 
     # -------------------------------------------------------- Concourse B
     p.room(32, 2, 6, 21, UP, 352, 196, A.CARPET, A.CEIL, A.WALL)
     p.door('v', 32, 16, 3, UP, A.GLASS, 200, frame=A.WALL, width=256)
     p.hanging(33, 14.5, 37, 14.6, A.SIGN_B)
+    p.hanging(37.5, 10.5, 37.6, 12.5, A.SIGN_TUNNEL, faces='w')
     p.thing(33.5, 4.6, 82)
     for y in (6.5, 16.5):
         p.block(34.6, y, 35.4, y + 2.2, UP + 32, A.SEAT, A.SEATS)
     # Duty Free and its stockroom (secret 3).
     p.room(28, 8, 4, 5, UP, 288, 214, A.TILE, A.CEIL, A.SHELF)
-    p.block(28 + E, 10.6, 30.4, 11.0, UP + 44, A.COUNTERTOP, A.COUNTER)
+    p.block(28 + E, 10.6, 30.4, 11.0, UP + 44, A.COUNTERTOP, A.CAROUSEL)
     p.opening('v', 32, 9, 2, UP, 128, 214, A.TILE, A.CEIL, A.WALL)
     p.cur = (UP, 352, 196, A.CARPET, A.CEIL)
     p.hanging(33.0, 8.5, 33.1, 10.5, A.SIGN_DUTYFREE)
@@ -220,7 +229,10 @@ def build(kit):
     # -------------------------------------------------------- Concourse C
     p.room(49, 2, 6, 26, UP, 352, 196, A.CARPET, A.CEIL, A.WALL)
     p.hanging(50, 13.5, 54, 13.6, A.SIGN_C)
-    p.hanging(50, 22.6, 54, 22.7, A.SIGN_C17)
+    # West is right approaching from the tunnel, left on the return.
+    p.hanging(50, 24.95, 54, 25.05, A.SIGN_C17, faces='n')
+    p.face(50, 25.05, 54, 25.05, A.SIGN_BACK)
+    p.hanging(49.2, 24, 49.3, 26, A.SIGN_ROOM, faces='e')
     for y in (4.5, 18.5):
         p.block(51.6, y, 52.4, y + 2.2, UP + 32, A.SEAT, A.SEATS)
     # Gold room: the Red Carpet Club behind the gold seams.
@@ -234,26 +246,27 @@ def build(kit):
     p.opening('v', 49, 24, 2, UP, 128, 200, A.CARPET, A.CEIL, A.WALL)
     for y in (23.0, 24.6):
         p.block(43.6, y, 46.2, y + .6, UP + 32, A.SEAT, A.SEATS)
-    p.block(46.6, 26.2, 47.6, 26.8, UP + 44, A.COUNTERTOP, A.PODIUM, light=220)
+    p.block(46.6, 26.2, 47.6, 26.8, UP + 44, A.COUNTERTOP, A.CAROUSEL, light=220)
+    p.face(46.6, 26.2, 47.6, 26.2, A.PODIUM)
     # Keep the card on a walkable pad, like the blue pass at ticketing.
-    p.area(46.6, 25.3, 47.6, 26.2, UP + 8, 320, 240, A.LITPAD, A.CEIL, A.COUNTER)
+    p.area(46.6, 25.3, 47.6, 26.2, UP + 8, 320, 240, A.LITPAD, A.CEIL, A.CAROUSEL)
     p.thing(47.1, 25.75, 6)
     p.door('h', 45, 28, 2, UP, A.JETDOOR, 200, frame=A.WALL, width=128)
     p.room(45, 28, 2, 3, LOW, 320, 160, A.STEP, A.CONC, A.AIRSTAIR)
     for i in range(16):
         y0 = 28 + E + i * ((3 - 2 * E) / 16)
         p.area(45 + E, y0, 47 - E, y0 + (3 - 2 * E) / 16, UP - 8 * i, 320, 168 - i, A.STEP, A.CONC, A.AIRSTAIR)
-    p.door('h', 45, 31, 2, LOW, None, 180, key='yellow')
+    p.door('h', 45, 31, 2, LOW, 'OHKEYY', 180, key='yellow')
 
-    # ---------------------------------------------------- Baggage Makeup
+    # ---------------------------------------------------- Baggage Sorting
     p.room(28, 23, 10, 8, LOW, 192, 160, A.CONC, A.CONC, A.MAKEUP)
     # Make both sorting belts traversable, including if the red key drops
     # on one during the fight. The player's maximum step is 24 units.
     for y in (26.0, 28.5):
         p.block(29.5, y, 36.0, y + .8, 20, A.BELT, A.CAROUSEL, light=170)
-    p.wallsign(28 + E, 23.6, 28 + E + .125, 25.6, A.SIGN_MAKEUP, 'e')
+    p.wallsign(28 + E, 23.6, 28 + E + .125, 25.6, A.SIGN_MAKEUP, 'e', wall=A.MAKEUP)
     # Backlit awning above the belt so it reads as the way into Baggage
-    # Makeup from the ramp. Keep the painted lane outside the engine blast.
+    # Sorting from the ramp. Keep the painted lane outside the engine blast.
     p.area(36.125, 31 + E, 38.125, 31.56, LOW, 144, 218, A.APRON, A.CONC, A.CONC)
     p.cur = (LOW, 144, 232, A.APRON, A.CONC)
     p.hanging(36.125, 31.19, 38.125, 31.28, A.SIGN_MAKEUP)
@@ -262,7 +275,7 @@ def build(kit):
     p.area(36.2, 28.2, 37.8, 31 - E, 24, 120, 170, A.BELT, A.CONC, A.CAROUSEL, id=96)
     scroll_floor(96, 0, 1.0)
     p.layer(p._gap('h', 36, 31, 2, 26, 12), 24, 96, 170, A.BELT, A.CONC, A.CONC)
-    p.door('h', 30, 31, 3, LOW, None, 176, key='red')
+    p.door('h', 30, 31, 3, LOW, 'OHKEYR', 176, key='red')
     # Service lane exit: the valet stand by the moved Tempo.
     # Lit recess with a solid back for the full-height exit switch.
     p.area(33, 37, 34, 37.6, LOW, 128, 232, A.CONC, A.CONC, A.CONC)

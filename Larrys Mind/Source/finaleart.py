@@ -32,89 +32,108 @@ GW, GH, GX, GY, GR, SPOKES = 330, 400, 165, 218, 150, 16
 def giant_wheel(step, lit):
     c = pa.Canvas(GW, GH)
     cx, cy, R = GX, GY, GR
-    steel = '#dcd8ce'
-    foot = GH - 4
-    # Two lattice towers lean in to the axle from a wide footprint.
+    # Eagle 16 double-star light package, rendered as incandescent chasers.
+    # Every eighth frame the wheel advances by one seat. All rotating
+    # details must repeat after exactly one spoke, including the lamp phase.
+    pitch = math.tau / SPOKES
+    rot = step * pitch / 8
+    steel = '#9a7c60'
+
+    def at(a, r):
+        return cx + math.cos(a)*r, cy + math.sin(a)*r
+
+    def lamp(pt, on, blue=False):
+        x, y = pt
+        if not lit:
+            c.ball(x, y, 1.45, '#65574a')
+            return
+        colours = ('#143c93', '#2cdeff', '#efffff') if blue else ('#bd2b06', '#ffad14', '#ffffd4')
+        c.ellipse(x, y, 2.9, 2.9, colours[0])
+        c.ellipse(x, y, 2.15, 2.15, colours[1])
+        if on:
+            c.ellipse(x, y, 1.55, 1.55, colours[2])
+            c.line([(x-2.6, y), (x+2.6, y)], colours[2], .6)
+
+    # Lattice towers, diagonal bracing and reinforced mounting plates.
+    foot = GH-7
     for side in (-1, 1):
-        outer, inner = (cx + side * 98, foot), (cx + side * 34, foot)
-        for b in (outer, inner):
-            c.tube(cx, cy, *b, 4.2, steel)
+        def truss(w, i):
+            return cx + side*w*i/12, cy + (foot-cy)*i/12
+
         for i in range(1, 12):
-            t0, t1 = i / 12, (i + .5) / 12
-            p0 = (cx + side * 98 * t0, cy + (foot - cy) * t0)
-            p1 = (cx + side * 34 * t1, cy + (foot - cy) * t1)
-            p2 = (cx + side * 34 * t0, cy + (foot - cy) * t0)
-            c.line([p0, p1], pa.shade(steel, .7), 1.4)
-            c.line([p2, p1 if i % 2 else p0], pa.shade(steel, .55), 1.1)
-    # Steel skid and a red-painted drive housing at the base.
-    c.rect(50, foot - 6, 230, 10, pa.shade('#5a4636', .9))
-    c.rect(50, foot - 6, 230, 2, '#a08060')
-    for x in range(54, 280, 14):
-        c.rect(x, foot - 3, 2, 7, pa.shade('#5a4636', .6))
-    c.rect(cx - 26, foot - 30, 52, 26, pa.shade('#8a1c2a', .9))
-    c.rect(cx - 26, foot - 30, 52, 3, '#e05060')
-    c.text(cx, foot - 17, 'BIG ELI', 9, '#ffe9b0' if lit else '#9a8a70', 44)
-    rot = (step / 8) * (2 * math.pi / SPOKES)
-    rim = '#c83048' if lit else '#7a2634'
-    for rr, w in [(R, 3.4), (R - 12, 2.8)]:
-        ring = [(cx + math.cos(t / 160 * 2 * math.pi) * rr, cy + math.sin(t / 160 * 2 * math.pi) * rr) for t in range(161)]
-        c.line(ring, pa.INK, w + 1.2)
-        c.line(ring, rim, w)
-        c.line(ring, '#ff7a8a' if lit else '#a04a56', w * .35)
+            c.tube(*truss(98, i), *truss(48, i+1), 2.8, '#644443')
+            c.tube(*truss(48, i), *truss(98, i+1), 2.8, '#bf8449')
+        for w in (48, 98):
+            c.tube(cx, cy, *truss(w, 12), 8, '#672337')
+            c.tube(cx, cy, *truss(w, 12), 4, steel)
+            for i in range(1, 25):
+                lamp(truss(w, i/2), i%4 != 0)
+    c.rect(45, foot-2, 240, 10, '#522031')
+    c.tube(44, foot, 286, foot, 5, steel)
+    for x in range(49, 284, 10):
+        lamp((x, foot+1), True)
+    # Laced double rim. Keep the outer rail on the actual hanging pins.
+    for r, width, col in ((R, 9, '#9a2827'), (R-14, 5, '#95581e'), (R-52, 3, '#573375')):
+        c.ellipse(cx, cy, r+width/2, r+width/2, None, '#331128', width)
+        c.ellipse(cx, cy, r+width/2-1, r+width/2-1, None, col, width-2)
     for k in range(96):
-        a0 = rot + k * 2 * math.pi / 96
-        a1 = rot + (k + 1) * 2 * math.pi / 96
-        r0, r1 = (R, R - 12) if k % 2 else (R - 12, R)
-        c.line([(cx + math.cos(a0) * r0, cy + math.sin(a0) * r0),
-                (cx + math.cos(a1) * r1, cy + math.sin(a1) * r1)], '#e8e2d2' if lit else '#a8a296', 1)
-    spokes = [rot + j * 2 * math.pi / SPOKES for j in range(SPOKES)]
-    for a in spokes:
-        for off in (-.03, .03):
-            c.tube(cx + math.cos(a + off * 4) * 12, cy + math.sin(a + off * 4) * 12,
-                   cx + math.cos(a + off) * (R - 12), cy + math.sin(a + off) * (R - 12), 1.7, steel)
-        # the seat pin at the end of every spoke
-        c.ball(cx + math.cos(a) * R, cy + math.sin(a) * R, 2.2, '#b8b2a4')
-    dead = '#4a4038'
-    for j, a in enumerate(spokes):
-        for k in range(3, 11):
-            r = (R - 12) * k / 11
-            col = pa.LIGHTS[(j + k + step // 2) % 4] if lit else dead
-            c.ball(cx + math.cos(a) * r, cy + math.sin(a) * r, 1.4, col)
-    for k in range(64):
-        a = rot + (k + .5) * 2 * math.pi / 64
-        col = pa.LIGHTS[(k + step) % 4] if lit else dead
-        c.ball(cx + math.cos(a) * (R + 4.5), cy + math.sin(a) * (R + 4.5), 1.6, col)
-    hub = [(20, pa.INK), (19, '#7a1424'), (15, '#c22237'), (10, '#ffbb3e'), (5, '#fff0b8')]
-    if not lit:
-        hub = [(20, pa.INK), (19, '#3a1218'), (15, '#5a1a22'), (10, '#6a5a3a'), (5, '#8a8270')]
-    for r, col in hub:
-        c.ellipse(cx - (19 - r) * .1, cy - (19 - r) * .1, r, r, col)
-    for k in range(8):
-        a = rot * 2 + k * math.pi / 4
-        c.ball(cx + math.cos(a) * 13, cy + math.sin(a) * 13, 1.4, '#e8e2d2')
-    c.grit(step + (3 if lit else 41), 10)
+        a = rot + k*math.tau/96
+        r0, r1 = (R, R-14) if k%2 else (R-14, R)
+        c.tube(*at(a, r0), *at(a+math.tau/96, r1), 2, '#ecaa54')
+        lamp(at(a, R), (k-step)%2 == 0)
+    for j in range(SPOKES):
+        a = rot + j*pitch
+        # Paired enamel spokes and the points of two interlocking stars.
+        for side in (-1, 1):
+            c.tube(*at(a+side*.13, 22), *at(a+side*.024, R-14), 3.8, '#b32b17')
+            c.tube(*at(a, R-14), *at(a+side*pitch/2, 85), 4.6, '#153795')
+            c.tube(*at(a, 85), *at(a+side*pitch/2, 43), 4.6, '#ae4e16')
+        c.tube(*at(a, 22), *at(a, R-14), 4.4, '#cf7315')
+        for k in range(14):
+            lamp(at(a, 29+k*8), (k-step)%4 != 0)
+        for r0, r1, blue in ((R-14, 85, True), (85, 43, False)):
+            for k in range(-5, 6):
+                t = abs(k)/5.5
+                lamp(at(a+pitch*k/11, r0*(1-t)+r1*t), (k+step)%4 != 0, blue)
+
+    # Domed brass axle cover with chasing lights around its rim.
+    for r, col in [(30, '#340d23'), (29, '#df7514'), (28, '#701827'), (22, '#34133d')]:
+        c.ellipse(cx, cy, r, r, col)
+    for k in range(16):
+        lamp(at(rot+k*pitch, 25), True)
+    c.ball(cx, cy, 20, '#ffae27')
+    for k in range(16):
+        a = rot + k*pitch
+        c.poly([at(a, 20), at(a+.19, 20), at(a+.1, 4)], '#aa4917')
+    lamp((cx, cy), True)
+    c.grit(44, 14)
     return c.finish()
 
 
 def gondola(col):
-    """An open bench seat 48x40: hanger, seat back, tub and lap bar.
-    The pin sits at the top middle; ZSCRIPT hangs the actor 76 units below it."""
+    # The open sides leave the bench visible through the chrome lap rail.
+    # The hanger starts at y=0, 76 map units above the sprite origin.
     c = pa.Canvas(48, 40)
-    x = 24
-    c.tube(x, 1, x, 12, 2.4, '#a0a0a0')
-    c.rect(x - 9, 1, 18, 3, '#7a7a7a')
-    # canopy rail and seat back
-    c.rect(x - 20, 10, 40, 10, pa.INK)
-    c.rect(x - 19, 11, 38, 8, pa.shade(col, .55))
-    c.rect(x - 19, 11, 38, 2, pa.shade(col, 1.2))
-    # tub
-    c.poly([(x - 22, 20), (x + 22, 20), (x + 19, 38), (x - 19, 38)], pa.INK)
-    c.poly([(x - 21, 21), (x + 21, 21), (x + 18, 37), (x - 18, 37)], pa.shade(col, .8))
-    c.poly([(x - 21, 21), (x + 6, 21), (x + 4, 37), (x - 18, 37)], pa.shade(col, 1.05))
-    c.rect(x - 19, 22, 4, 14, pa.shade(col, 1.35))
-    c.line([(x - 18, 19.5), (x + 18, 19.5)], '#f2f2e6', 1.4)
-    c.text(x + 10, 30, '%d' % (1 + sum(ord(ch) for ch in col) % 9), 7, '#fff4d8', 8)
-    c.grit(len(col), 10)
+    for x in (5, 43):
+        c.tube(24, 2, x, 19, 2, '#d0a679')
+        c.tube(x, 18, x, 26, 2, '#775540')
+    c.ball(24, 2, 2, '#ffc55e')
+    c.poly([(6,13),(10,10),(38,10),(42,13),(40,23),(8,23)], pa.shade(col,.55), pa.INK)
+    for x in range(10, 40, 4):
+        c.tube(x, 12, x, 20, 3.3, pa.shade(col,.82), rim=pa.shade(col,.35))
+    c.tube(6, 21, 42, 21, 4, '#30182c')
+    c.tube(4, 18, 44, 18, 1.8, '#efe3cd')
+    # Rolled lip, flared bucket and chrome trim around the rounded corners.
+    for y in range(23, 39):
+        inset = max(0, y-34)**2*.5 + (y-23)*.22
+        half = 22-inset
+        for t, value in ((1,.44), (.9,.8), (.68,1), (.45,1.22), (.21,1.48)):
+            c.rect(24-half*t-half*(1-t)*.58, y, half*2*t, 1, pa.shade(col, value*(1-(y-23)/39)))
+    c.tube(2, 23, 46, 23, 2.5, '#e5a93c')
+    c.tube(7, 35, 41, 35, 2, '#be9f65')
+    c.line([(5,26),(24,32),(43,26)], '#ffe9a1', 1.8)
+    for x in (6, 24, 42):
+        c.ball(x, 28 if x != 24 else 31, 1.7, '#fff6a0')
     return c.finish()
 
 
@@ -227,13 +246,18 @@ def save_graphic(im, name):
     p.save(IDX / 'graphics' / (name + '.png'))
 
 
-if __name__ == '__main__':
+def wheel_sprites():
     for i in range(8):
         pa.save('LMGW' + 'ABCDEFGH'[i] + '0', *giant_wheel(i, True))
 
     for j, col in enumerate(pa.SEATS):
         pa.save('LMGC' + 'ABCD'[j] + '0', *gondola(col))
 
+
+if __name__ == '__main__':
+    wheel_sprites()
+    if '--wheel-only' in sys.argv:
+        sys.exit()
     save_graphic(ending_backdrop(), 'LMEND1')
     save_graphic(chapter_two(), 'LMCH2')
     print('finale art written')

@@ -20,7 +20,8 @@ ENEMIES = [
     ('knight', 'C2KN', 160), ('districtmgr', 'C2DM', 176), ('redknight', 'C2RK', 200),
     ('regional', 'C2RG', 176),
 ]
-WEAPONS = [('nailgun', 'C2NG', 136), ('lance', 'C2LN', 136)]
+# The framing nailer and its pickup are now authored directly in indexed.
+WEAPONS = [('lance', 'C2LN', 136)]
 
 
 def save(im, name):
@@ -134,7 +135,6 @@ save(fit(leg.resize((leg.width, leg.height // 2)), 30), 'C2TLE0')
 save(fit(leg.resize((leg.width, leg.height // 3)), 26), 'C2TLF0')
 save(fit(ball, 14), 'C2GBA0')
 spin(card, 'AB', 'C2BC', 24)
-save(fit(gun, 42), 'C2NPA0')
 save(fit(lance, 57), 'C2LPA0')
 save(fit(nail, 12), 'C2NLA0')
 forklift = Image.open('ch2art/forklift.png').convert('RGBA')

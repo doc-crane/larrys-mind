@@ -36,7 +36,9 @@ def build(kit):
     p.hanging(7, 31.2, 10, 31.3, A.SIGN_HOTEL, drop=72)
     obj(*P(6, 35.2), 12077, 0)
     obj(*P(9, 34.6), 1, 90)
-    p.door('h', 7, 30, 3, Z, A.REVOLVE, 200, frame=A.WALL, width=256)
+    # Keep the full 256-unit arrival path open through the brass surround.
+    p.opening('h', 7, 30, 3, Z, 144, 220, A.MARBLE, A.CANOPY, 'WFBRASS', margin=64)
+    p.tag += 1  # Retain the other doors' existing sector numbers.
 
     # -------------------------------------------------------- the lobby
     p.room(2, 18, 14, 12, Z, 288, 200, A.MARBLE, A.LOBBYCEIL, A.WALL)
@@ -54,18 +56,22 @@ def build(kit):
     L(kit.box(cx + 120, cy - 24, cx + 168, cy + 24), 10, 288, 214, A.MARBLE, A.LOBBYCEIL, A.FOUNTAIN)
     # Front desk along the east wall, lounge chairs, the elevator bank's doors.
     p.cur = (Z, 288, 200, A.MARBLE, A.LOBBYCEIL)
-    p.block(14.6, 21, 15.4, 26, 44, A.DESKTOP, A.DESK)
-    p.wallsign(16 - E - .125, 21.5, 16 - E, 23.5, A.SIGN_FRONTDESK, 'w')
+    # A recessed key wall behind the desk leaves the whole bridge entrance clear.
+    p.block(14.6, 23.25, 15.4, 28.25, 44, A.DESKTOP, A.DESK, light=224)
+    p.face(16 - E, 23.25, 16 - E, 28.25, A.RECEPTION)
+    p.hanging(14.35, 24.75, 14.475, 26.75, A.SIGN_FRONTDESK, faces='w', edge='WFBRASS')
     for x, y in [(3.2, 27.5), (11.5, 28.6), (3.2, 20.0)]:
         p.block(x, y, x + .7, y + .7, 24, A.SOFATOP, A.SOFA)
-    p.hanging(12.5, 20.4, 14.5, 20.5, A.SIGN_SKYBRIDGE)
+    # East is right on arrival from the drive, left returning from the bar.
+    p.hanging(11.25, 22.85, 14.25, 22.95, A.SIGN_SKYBRIDGE, faces='s', edge='WFBRASS')
+    p.face(11.25, 22.85, 14.25, 22.85, A.SIGN_SKYBRIDGE_BACK)
 
     # Lobby bar, with the service elevator behind its east wall.
     p.room(2, 13, 8, 5, Z, 224, 150, A.BARFLOOR, A.LOBBYCEIL, A.BARWALL)
     p.opening('h', 4, 18, 3, Z, 144, 170, A.MARBLE, A.LOBBYCEIL, A.WALL)
     p.cur = (Z, 224, 150, A.BARFLOOR, A.LOBBYCEIL)
     p.block(3, 14.2, 8, 14.8, 44, A.BARTOP, A.BARFRONT)
-    p.face(2 + E, 13 + E, 10 - E, 13 + E, A.BACKBAR)
+    p.face(2.5, 13 + E, 9.5, 13 + E, A.BACKBAR)
     # Secret 1: the switch behind the bar opens the service elevator.
     elev = p.remote
     p.remote += 1
@@ -87,9 +93,11 @@ def build(kit):
     # Floor-to-ceiling windows over Rosemont at night.
     p.area(2 + E, .3, 14 - E, 1 + E, SUITE - 1400, SUITE + 512, 120, A.ROOF, SKY, A.TOWER)
     p.area(2.5, 1, 13.5, 1 + E, SUITE + 32, SUITE + 176, 150, A.SUITEFLOOR, A.SUITECEIL, A.SUITEWALL)
+    # Include both ends where the roof extends past the narrow sill.
+    p.face(2 + E, 1 + E, 14 - E, 1 + E, None, dict(blocking=True))
     # The service car up here, with a button back down.
     p.area(12.4, 9.0, 14 - E, 11 - E, SUITE, SUITE + 128, 176, A.CARFLOOR, A.CARCEIL, A.CARWALL)
-    p.face(14 - E, 9.6, 14 - E, 10.0, A.CARPANEL, dict(special=70, arg0=1407, playeruse=True))
+    p.face(14 - E, 9.6, 14 - E, 10.0, A.CARRETURN, dict(special=70, arg0=1407, playeruse=True))
     obj(*P(13.2, 10.5), 14, 90, id=1406)
     obj(*P(10.45, 15.9), 14, 270, id=1407)
     # Hot tub, sunk into a tiled deck.
@@ -129,19 +137,18 @@ def build(kit):
     p.door('v', 16, 20, 3, Z, A.GLASSDOOR, 200, frame=A.WALL, width=256)
     p.door('v', 26, 20, 3, Z, A.GLASSDOOR, 200, frame=A.WALL, width=256)
     # Windows down to River Road on both sides.
-    for y0, y1, wy0, wy1 in [(18.6, 19.8, 19.8, 20 + E), (23 - E, 23.2, 23.2, 24.4)]:
-        road = (y0, y1) if y0 < 20 else (wy0, wy1)
-        p.area(16.6, road[0], 25.4, road[1], -320, 512, 150, 'ILROAD', SKY, A.TOWER)
-        sill = (wy0, wy1) if y0 < 20 else (y0, y1)
-        p.area(16.8, sill[0], 25.2, sill[1], 40, 136, 180, A.SILL, A.LOBBYCEIL, A.WALL)
+    for inside, outside, far in [(20 + E, 19.8, 18.6), (23 - E, 23.2, 24.4)]:
+        p.area(16.6, outside, 25.4, far, -320, 512, 150, 'ILROAD', SKY, A.TOWER)
+        p.area(16.8, inside, 25.2, outside, 40, 136, 180, A.SILL, A.LOBBYCEIL, A.WALL)
+        p.face(16.8, inside, 25.2, inside, None, dict(blocking=True))
 
     # ----------------------------------------- pre-function and registration
     p.room(26, 12, 8, 22, Z, 288, 200, A.HALLCARPET, A.HALLCEIL, A.HALLWALL, id=REG_LIGHTS)
     p.block(27, 16, 28.2, 24, 44, A.DESKTOP, A.REGDESK)
-    p.wallsign(26 + E, 14.5, 26 + E + .125, 16.5, A.SIGN_REG, 'e')
+    p.wallsign(26 + E, 14.5, 26 + E + .125, 16.5, A.SIGN_REG, 'e', wall=A.HALLWALL)
     for y in (18.5, 27.5):
         p.hanging(30, y, 32, y + .1, A.BANNER, drop=96, edge='OHSIGNE')
-    p.hanging(32, 20.6, 32.1, 22.6, A.SIGN_EXPO)
+    p.hanging(32, 21, 32.1, 23, A.SIGN_EXPO, faces='w')
     p.thing(28, 31.5, 2003)
     # Registration office: grabbing the exhibitor badge kills the lights.
     p.room(26, 34, 8, 4, Z, 160, 176, A.CARPET2, A.HALLCEIL, A.OFFICE, id=REG_LIGHTS)
@@ -157,7 +164,7 @@ def build(kit):
 
     # ----------------------------------------------------- Expo Hall A
     p.room(34, 12, 22, 21, Z, 320, 210, A.EXPOFLOOR, A.TRUSS, A.EXPOWALL)
-    p.door('v', 34, 20.5, 3, Z, None, 200, key='blue')
+    p.door('v', 34, 20.5, 3, Z, 'ROKEYB', 200, key='blue')
     # Booths in a readable grid: pipe-and-drape back and sides, a carpet
     # square and a counter at the aisle.
     booths = [(36, 15, A.B1), (41, 15, A.B2), (46, 15, A.B3), (36, 20, A.B4), (41, 20, A.B1), (46, 20, A.B2),
@@ -185,7 +192,7 @@ def build(kit):
     for y in (13.2, 31.6):
         p.hanging(37, y, 41, y + .1, A.BANNER, drop=96)
     p.hanging(41, 13.0 + E + .3, 44, 13.0 + E + .4, A.SIGN_BALLROOM)
-    p.wallsign(43, 33 - E - .125, 46, 33 - E, A.SIGN_DOCK, 'n')
+    p.hanging(43, 32.5, 46, 32.6, A.SIGN_DOCK, faces='n')
 
     # ------------------------------------------------------ loading dock
     p.door('h', 43, 33, 3, Z, 'LMSHUT', 190, frame=A.EXPOWALL, width=256)
@@ -201,6 +208,8 @@ def build(kit):
     p.tag += 1
     hidden_door(L, doors, trect(42, 35.6, 44, 35.75).bounds, 32, tag, A.TRAILERDOOR, A.TRAILER, 156)
     p.area(42, 35.2, 44, 35.6, 16, 512, 156, A.DOCKFLOOR, SKY, A.CONC)
+    # A low outside frame prevents the trailer door from extending to the sky.
+    p.area(42, 35.48, 44, 35.6, 16, 136, 160, A.DOCKFLOOR, SKY, A.TRAILER)
     p.thing(44.5, 36.8, 2019)
     # Dock security office: the yellow staff card.
     p.room(50, 33, 6, 5, Z, 160, 196, A.CARPET2, A.HALLCEIL, A.OFFICE)
@@ -211,7 +220,7 @@ def build(kit):
 
     # --------------------------------------------------- Grand Ballroom
     p.room(36, 0, 20, 12, Z, 320, 168, A.BALLCARPET, A.BALLCEIL, A.BALLWALL)
-    p.door('h', 41, 12, 3, Z, None, 190, key='yellow')
+    p.door('h', 41, 12, 3, Z, 'ROKEYY', 190, key='yellow')
     p.cur = (Z, 320, 168, A.BALLCARPET, A.BALLCEIL)
     # Round banquet tables, set for the keynote.
     for tx_ in (39, 43, 47):
@@ -243,7 +252,7 @@ def build(kit):
     p.cur = (Z, 176, 214, A.QUARRY, A.KITCHENCEIL)
     for x in (27.2, 35.0):
         p.block(x, 8, x + .6, 11, 40, A.STAINLESS, A.STAINSIDE)
-    p.door('v', 26, 6, 2, Z, None, 180, key='red')
+    p.door('v', 26, 6, 2, Z, 'ROKEYR', 180, key='red')
 
     # ------------------------------------------------------------ the cast
     RC, CG, LB, SL, SD, FR, WL = 12100, 12101, 12102, 12001, 12003, 12004, 12005

@@ -119,7 +119,7 @@ def build(kit, number):
     # A straight shot through the pins is the short route all the way home.
     pavement(box(2816,-480,15360,480), 'ILGRASS', 181)
     road([(2688,0),(15360,0)], GOLD, 205)
-    pavement(box(0,-384,2816,384),'ROCARP',185,'OHCEIL',side='LM20A')
+    pavement(box(0,-384,2816,384),'ROBCARP',185,'OHCEIL',side='LM20A')
     for s in (-1,1):
         for k,name in enumerate(('LM18C','LM20A','LM18B','LM18C','LM20A','LM18B')):
             sign(384*k,s*384,384*(k+1),s*384,name)
@@ -129,11 +129,11 @@ def build(kit, number):
             lamp(x,s*174,1)
     pavement(box(0,-130,2816,130),'NRMAPLE',225,'OHCEIL')
     for x in (504,1136,2024):
-        pavement(box(x,-129,x+10,129),'ILBLUE',211,'OHCEIL')
+        pavement(box(x,-129,x+10,129),'NRGUT',211,'OHCEIL')
     for x in (640,1496):
         for i in range(-3,4):
             u, v = x-abs(i)*28, i*32
-            pavement([(u,v-9),(u+28,v),(u,v+9)],'ILWOOD',176,'OHCEIL')
+            pavement([(u,v-9),(u+28,v),(u,v+9)],'WFOAK',176,'OHCEIL')
     for s in (-1,1):
         wing(2552, s*376, 'LM20A')
     # Broad lawn below the junction. A chain of landscaped island sectors

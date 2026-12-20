@@ -67,10 +67,6 @@ $g.Dispose()
 Export-Texture $backdrop 'textures/ILSKY'
 Add-Sign ILBLUE 'BLUE KEY' '#56c6ff' 26
 Add-Sign ILPARK 'BUSSE RD   /   IL 83' '#ffedb3' 24 224 48 8 32
-Add-Sign ILHOME 'DOCK  06' '#ffedb3' 24 224 48 8 32
-Add-Sign ILCOVE "PIRATES' COVE" '#ffcf45' 23 192 48 8 32
-Add-Sign ILWOOD 'BUSSE WOODS' '#a5f186' 21 160 48 8 32
-Add-Sign ILDOCK 'LOADING  03' '#ffcc63' 22 160 128 50 32
 foreach($id in 'YELLOW','WHITE','PLANK','CURB'){
  $pic=[Drawing.Bitmap]::new(64,64)
  $g=[Drawing.Graphics]::FromImage($pic)

@@ -84,6 +84,10 @@ def build(kit):
 
     # ------------------------------------------------------------ Woodfield fountain, flooded
     g.room(12, 31, 38, 39, 0, 288, 200, 'LXTILE', 'WFGLASS', 'LXPLAZ')
+    for x in (16,24,32):
+        g.wall_sign(x,39,x+2,39,'LXPLAZ',inset=-12)
+    for y in (13,20,25):
+        g.wall_sign(48,y,48,y+1.5,'LXRGWIN',inset=-12)
     g.door('h', 23, 31, 4, 'WFMINT', floor='LXTILE', ceil='WFGLASS')
     for r in [(13, 32, 21, 38), (29, 32, 37, 38)]:
         g.block(*r, -24, 288, 186, 'FWATER1', 'WFGLASS', 'WFMINT',

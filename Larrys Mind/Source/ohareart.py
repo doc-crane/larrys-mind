@@ -3,8 +3,8 @@ painter that writes them straight into indexed/textures.
 
 It uses the Chapter 1 pipelines so the terminal looks like the rest of the
 game: surfaceart.py's lit height-map materials (about 255 colours each, grit
-and grime), goldart.py's Art.ps1-style wayfinding bands (black band, dashed
-accent rails, the game's own big font) and its Doom-style hint panels.
+and grime), goldart.py's Doom-style hint panels. Final wayfinding and illustrated
+check-in bays are independent of this legacy material generator.
 Run it with: python -I ohareart.py   (after goldart.py and surfaceart.py)
 """
 # ----------------------------------------------------------------- names
@@ -20,6 +20,8 @@ GLASS, OFFICEDOOR, JETDOOR = 'OHGLASS', 'OHODOOR', 'OHJDOOR'
 BELT, CAROUSEL, HUB, FLAPS, WIRE = 'OHBELT', 'OHCARS', 'OHHUB', 'OHFLAP', 'OHWALL'
 LITPAD, COUNTERTOP, COUNTER, SCALE, SCALETOP = 'OHPAD', 'OHCTOP', 'OHCNTR', 'OHCARS', 'OHHUB'
 GRATE, BOARD = 'OHGRATE', 'OHFIDS'
+CHECKIN, POSTERS, SCALES, AGENTS = 'OHUNITED', 'OHPOSTER', 'OHCHECK', 'OHAGENT'
+TUGEND, SIGN_ROOM, SIGN_BACK, SIGN_TUNNEL = 'OHTUGEND', 'OHGATE17', 'OHSC17L', 'OHSCWAY'
 XRAY, ARCH, ARCHTOP = 'OHXRAY', 'OHARCH', 'OHCEIL'
 SEAT, SEATS = 'OHSEAT', 'OHSEATS'
 SHELF, SHELFHINT = 'OHSHELF', 'OHSHLFH'
@@ -32,14 +34,7 @@ SIGN_CLAIM, SIGN_ARRIVALS, SIGN_TICKET_UP, SIGN_TICKET = 'OHSCLM', 'OHSARR', 'OH
 SIGN_SECURITY, SIGN_CLAIM_DN, SIGN_GATES, SIGN_B = 'OHSSEC', 'OHSCLD', 'OHSGTS', 'OHSB'
 SIGN_DUTYFREE, SIGN_C, SIGN_C17, SIGN_MAKEUP = 'OHSDF', 'OHSC', 'OHSC17', 'OHSMKP'
 
-# (name, text, accent, width): the overhead wayfinding, black and yellow like
-# the real terminal's, in the Chapter 1 band style.
-SIGNS = [(SIGN_CLAIM, 'BAGGAGE CLAIM', 'f8d040', 256), (SIGN_ARRIVALS, 'ARRIVALS', 'f8d040', 256),
-         (SIGN_TICKET_UP, 'TICKETING  /  ALL GATES', 'f8d040', 768), (SIGN_TICKET, 'TICKETING', 'f8d040', 256),
-         (SIGN_SECURITY, 'SECURITY >', 'f8d040', 256), (SIGN_CLAIM_DN, '< BAGGAGE CLAIM', 'f8d040', 384),
-         (SIGN_GATES, 'GATES B + C', 'f8d040', 256), (SIGN_B, 'CONCOURSE B  B1-B22', 'f8d040', 512),
-         (SIGN_DUTYFREE, 'DUTY FREE', '7fe0e0', 256), (SIGN_C, 'CONCOURSE C  C1-C32', 'f8d040', 512),
-         (SIGN_C17, 'GATE C17  >', 'f8d040', 512), (SIGN_MAKEUP, 'BAGGAGE MAKEUP', 'ff9040', 256)]
+# Final signs and keyed doors come from the terminal importer, outside the legacy painter.
 
 
 if __name__ == '__main__':

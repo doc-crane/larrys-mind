@@ -34,8 +34,11 @@ def sprite(data,stem):
     if stem=='LMILH0':anchor=h-16
     if stem=='LMSMH0' or stem=='LMKTH0':anchor=h-10
     off=b"grAb"+struct.pack(">ii",w//2,anchor)
-    # Chapter 2 weapons sit bottom-centre on the 320x200 weapon screen.
-    if stem.startswith(('C2NG','C2LN')):off=b"grAb"+struct.pack(">ii",-(160-w//2),-(200-h)+32)
+    # Weapon coordinates are on a 320x200 canvas with a 32-unit status bar.
+    # Register the contact tip on the sight line, with the grip to the right.
+    if stem.startswith(('C2NG','C2LN','PISG','SHTG')):
+        center=185 if stem in ('C2NGA0','C2NGB0','C2NGC0') else 160
+        off=b"grAb"+struct.pack(">ii",w//2-center,h-168)
     return data[:33]+struct.pack(">I",8)+off+struct.pack(">I",zlib.crc32(off))+data[33:]
 runpy.run_path("score.py")
 runpy.run_path("uiart.py")
