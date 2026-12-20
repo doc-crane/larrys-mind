@@ -6,12 +6,13 @@ This is for whoever maintains doc-crane/larrys-mind on the dev PC. Players can i
 2. Double-click **PUBLISH UPDATE.cmd** in the project root. Type a short note for players, or just hit Enter for the default.
 3. Check the proposed version and type **Y**. Leave the window open until it shows the download link.
 
-That one shortcut rebuilds all ten maps, commits the packaged project files, pushes main, creates a draft release, checks both uploaded files against the local hashes and then publishes. The patch number goes up automatically. If an upload fails, the last public version stays up, so just run the shortcut again. If a draft already has conflicting files, it's left alone.
+That shortcut rebuilds all 22 maps, commits the packaged project files, pushes main, creates a draft release, checks both uploaded files against the local hashes and then publishes. The patch number goes up automatically. If an upload fails, the last public version stays up. If a draft already has conflicting files, it's left alone.
 
 Players keep using [the same download link](https://github.com/doc-crane/larrys-mind/releases/latest/download/LarrysMind-Windows.zip), and the launcher picks up new releases on its own at startup. Some things to know:
 
 - A plain Git push doesn't update anyone. Only a release does.
-- An update only swaps LarrysMind.pk3 and VERSION.txt. If a change also needs the new engine or launcher, say so in the release notes so people grab the full ZIP.
+- Existing players must be able to update by launching the game. Only LarrysMind.pk3 and VERSION.txt get replaced. Keep gameplay compatible with the installed engine and launcher. Test the new PK3 in a copy of the previous player installation before release.
+- Keep the standalone LarrysMind.pk3 at or below 104,857,600 bytes (100 MiB). This limit is built into installed updaters. Changing the new updater or shrinking the Windows ZIP alone cannot raise it. The publisher checks the game archive before pushing and checks the draft asset name, size, upload state and SHA-256 digest before going live.
 - Anyone still on the original v1.0.0 launcher needs the new ZIP once.
 - To roll back, close the game and copy both files from the Backups subfolder you want into the game folder.
 
@@ -26,6 +27,6 @@ Before publishing:
 - Keep personal photos, the full-size face master, tokens, machine-specific settings and saves out of it.
 - Test the player ZIP locally with `python -I publish.py --prepare`.
 
-The shortcut skips game data that hasn't changed. For a launcher-only release, run `python -I publish.py --full-release` and mention in the notes that people need the full ZIP.
+The shortcut skips game data that hasn't changed. The `--full-release` option can refresh the Windows ZIP with unchanged game data. All updater checks still apply.
 
 The dev checkout never auto-updates itself, so your local builds are safe. To test updates, use a fresh extraction. The launcher waits up to four seconds for release info and 25 seconds for the game file. To play a restored backup without it checking for updates, set the environment variable `LARRYS_MIND_OFFLINE=1`.

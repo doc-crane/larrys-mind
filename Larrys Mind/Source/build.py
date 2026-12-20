@@ -4,6 +4,8 @@ os.chdir(Path(__file__).parent)
 import sys
 sys.path.insert(0,str(Path.cwd()))
 sys.path.append(str(Path.cwd().parents[1]/'.build'/'deps'))
+from packart import ART_FOLDERS, compact_art
+
 P=Path("mod")
 # Opt-in, local soundtrack. A normal build and the publishing script never
 # collect personal music from the source tree.
@@ -36,13 +38,14 @@ def sprite(data,stem):
 runpy.run_path("score.py")
 runpy.run_path("uiart.py")
 if Path("level.py").exists(): runpy.run_path("level.py")
-with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED) as pk:
+with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compresslevel=9) as pk:
     if radio:
         pk.writestr(zipfile.ZipInfo('sounds/crossroads.mp3'),radio.read_bytes(),compress_type=zipfile.ZIP_STORED)
     files=[f for f in P.rglob("*") if f.is_file() and f.suffix!='.png']
     files.extend(P/f.relative_to('indexed') for f in Path('indexed').rglob('*.png'))
     assert len(files)>50, "Run NewArt.ps1, Title.ps1 and Compact.ps1"
-    for file in sorted(files):
+    # Keep the same archive order as 1.0.11 on both Windows and Unix.
+    for file in sorted(files, key=Path.as_posix):
 
         source=file
         if file.suffix=='.png':
@@ -66,6 +69,8 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED) as pk:
                 (key.startswith('fonts/') and (key.endswith('.png') or key.endswith('/font.inf'))) or (key.startswith('maps/') and key.endswith('.wad')) or (key.startswith('scripts/') and key.endswith('.zs')) or
                 (key.startswith('music/') and key.endswith('.mid')) or (key.startswith('sounds/') and key.endswith('.ogg')) or (key.startswith(('textures/','graphics/','sprites/','flats/','hires/')) and key.endswith('.png'))):
             raise ValueError('Unexpected game asset '+key)
-        pk.writestr(zipfile.ZipInfo(key),data,compress_type=zipfile.ZIP_DEFLATED)
+        if file.suffix=='.png' and file.parent.name in ART_FOLDERS:
+            data=compact_art(data,runtime=True)
+        pk.writestr(zipfile.ZipInfo(key),data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
 Path("../LarrysMind.building").replace("../LarrysMind.pk3")
 print("LarrysMind.pk3",Path("../LarrysMind.pk3").stat().st_size)
