@@ -115,6 +115,13 @@ class RoseBed : Actor {
  States { Spawn: RGRS A -1; Stop; }
 }
 class ShiftRadio : EventHandler {
+ // Use the player's sprite shadow setting. Tall signs, hanging objects and
+ // airborne effects should never project a second silhouette onto the floor.
+ override void WorldThingSpawned(WorldEvent e) {
+  let a=e.thing;
+  if (!a.bNoGravity && (a.bIsMonster || (a.bSpecial && a is "Inventory")))
+   a.bCastSpriteShadow=true;
+ }
  int nextQuip, quipNo;
  bool pendingQuip, isRanger;
  void PlayerKill() {
@@ -736,12 +743,12 @@ class Blossom : Prickly {
  States { Spawn: RMPL B -1; Stop; }
 }
 class Pear : Prickly {
- Default { Scale 0.46; }
+ Default { Scale 0.46; +CASTSPRITESHADOW }
  override void BeginPlay() {Super.BeginPlay();spine=18;}
  States { Spawn: RMPL C -1; Stop; }
 }
 class Yucca : Prickly {
- Default { Scale 0.32; }
+ Default { Scale 0.32; +CASTSPRITESHADOW }
  override void BeginPlay() {Super.BeginPlay();spine=12;}
  States { Spawn: RMPL D -1; Stop; }
 }

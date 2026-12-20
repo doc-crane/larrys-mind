@@ -29,7 +29,7 @@ def booth(g,x,y,ceil):
         g.block(x-.7,b-.18,x+.7,b+.18,20,ceil,189,'WFBOOTH','WFCEIL',RED)
         b+=k*.2
         g.block(x-.7,b-.07,x+.7,b+.07,52,ceil,183,RED,'WFCEIL','WFBOOTH')
-    g.block(x-.62,y-.31,x+.62,y+.31,36,ceil,231,'WFMINT',LAMP,TRIM)
+    g.block(x-.62,y-.31,x+.62,y+.31,36,ceil,231,'WFMINT',LAMP,'C3STEEL')
     g.put(x,y,12033)
 
 
@@ -54,7 +54,7 @@ def diner(g):
     for x in (6.7,13.3):
         g.block(x-1.3,11.52,x+1.3,12,40,212,228,'WFCAFE',LAMP,RED)
         for j in (-.95,0,.95):
-            g.kit.layer(g.kit.octagon(*g.p(x+j,12.45),21),23,212,195,RED,'WFCEIL',TRIM)
+            g.kit.layer(g.kit.octagon(*g.p(x+j,12.45),21),23,212,195,RED,'WFCEIL','C3STEEL')
     panel(g,6.7,10,'LM23B')
     panel(g,13.3,10,'LM23C')
     panel(g,10,17,'LM23C','s')

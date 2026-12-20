@@ -7,7 +7,10 @@ class HomeTarget : Actor {
  }
  override void PostBeginPlay() {
   Super.PostBeginPlay();
-  if(level.levelnum==19) SetStateLabel("Reels");
+  if(level.levelnum==19) {
+   bCastSpriteShadow=true;
+   SetStateLabel("Reels");
+  }
   if(level.levelnum==21) SetStateLabel("Amp");
   if(level.levelnum==22) SetStateLabel("Remote");
  }

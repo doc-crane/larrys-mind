@@ -2,6 +2,7 @@
 from io import BytesIO
 
 from PIL import Image
+from pixelart import backdrop
 
 
 MIN_IMAGE_BYTES = 48_000
@@ -42,7 +43,7 @@ def pack_art(key, data):
         if (key.startswith('hires/') and image.mode == 'RGB' and
                 image.width >= 600 and image.width > image.height):
             jpg = BytesIO()
-            image.save(jpg, 'JPEG', quality=96, subsampling=0, optimize=True)
+            backdrop(image).save(jpg, 'JPEG', quality=96, subsampling=0, optimize=True)
             if jpg.tell() < len(data):
                 return key[:-4] + '.jpg', jpg.getvalue()
         if image.mode == 'RGBA' and image.getextrema()[3] == (255, 255):

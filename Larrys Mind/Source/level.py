@@ -108,6 +108,9 @@ def fit_scenery(number,side,here,there,a,b):
 def layer(poly,h=0,c=512,light=202,f=SAND,t=SKY,wall=ROCK,**extras):
  if isinstance(poly,list): poly=Polygon(poly)
  assert poly.is_valid,poly
+ # ILPLANK is the upright picket fence, including foliage along its base.
+ # Use the matching weathered deck on horizontal surfaces only.
+ if f=='ILPLANK':f='BWDECK'
  layers.append((poly,dict(heightfloor=h,heightceiling=c,lightlevel=light,texturefloor=f,textureceiling=t,**extras),wall))
 def slab(a,b,x,y,h=0,c=128,l=160,**kw):
  layer(box(a,b,x,y),h,c,l,STEEL,STEEL,PIPE,**kw)

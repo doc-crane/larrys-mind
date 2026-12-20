@@ -5,6 +5,7 @@ import sys
 sys.path.insert(0,str(Path.cwd()))
 sys.path.append(str(Path.cwd().parents[1]/'.build'/'deps'))
 from packart import ART_FOLDERS, pack_art
+import pixelart
 
 P=Path("mod")
 options=argparse.ArgumentParser(description="Build Larry's Mind.")
@@ -68,7 +69,7 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
     files=[f for f in P.rglob("*") if f.is_file() and f.suffix!='.png' and f not in omit]
     # Keep retired scenery editable. Repack automatically if a map, script
     # or texture definition references one of these panels again.
-    retired_walls={'MTSIGN','ROREVOL','FSTIX','LMGAME0','OHCNTR','WFBOOK','ROTOWER'}
+    retired_walls={'MTSIGN','ROREVOL','FSTIX','LMGAME0','OHCNTR','WFBOOK','ROTOWER','HCPAD','HCECHO'}
     refs=b'\n'.join(f.read_bytes() for f in files if f.suffix in ('','.wad','.zs')).upper()
     unused={name for name in retired_walls if name.encode() not in refs}
     files.extend(P/f.relative_to('indexed') for f in Path('indexed').rglob('*.png')
@@ -94,6 +95,7 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
             data="".join(row for row in soundinfo if not old_voice(row)).encode()
             if radio:data+=b"\ntempo/crossroads sounds/crossroads.mp3\n"
             data+=bytes([10])+bytes([10]).join(f'mesa/ranger{i} sounds/ranger{i}.ogg'.encode() for i in range(len(quips)))+bytes([10])
+        if file.suffix=='.png':data=pixelart.finish(source,data)
         if file.parent.name=="sprites":data=sprite(data,file.stem)
         key=file.relative_to(P).as_posix()
         if not (key in ('TEXTURES','MAPINFO','ZSCRIPT','GAMEINFO','SNDINFO','MENUDEF','TEXTCOLO','ANIMDEFS') or
@@ -102,6 +104,10 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
             raise ValueError('Unexpected game asset '+key)
         if file.suffix=='.png' and file.parent.name in ART_FOLDERS:
             key,data=pack_art(key,data)
+        pk.writestr(zipfile.ZipInfo(key),data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+    for key, data in pixelart.world_art():
+        if key in pk.NameToInfo:
+            raise ValueError("Duplicate art replacement: " + key)
         pk.writestr(zipfile.ZipInfo(key),data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
 Path("../LarrysMind.building").replace("../LarrysMind.pk3")
 print("LarrysMind.pk3",Path("../LarrysMind.pk3").stat().st_size)
