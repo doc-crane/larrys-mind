@@ -1,0 +1,118 @@
+name: Publish verified Larry's Mind v1.0.11 (one-time)
+on:
+  push:
+    branches: [chatgpt/release-v1.0.11]
+permissions:
+  contents: write
+jobs:
+  package:
+    if: github.repository == 'doc-crane/larrys-mind' && github.actor == 'doc-crane'
+    timeout-minutes: 35
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 74a242075fc2c5c11e0fe1374488b17e0ebf27d1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install shapely==2.1.2 numpy==2.5.5 pillow==13.0.0
+      - name: Build and audit
+        run: |
+          cd "Larrys Mind/Source"
+          python build.py
+          python barrier_audit.py
+          python walk_audit.py
+          python scenery_check.py
+          python combat_audit.py
+          python - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile('../LarrysMind.pk3') as game:
+              assert game.testzip() is None
+              assert len(set(game.namelist())) == len(game.namelist())
+              assert {p for p in game.namelist() if p.startswith('maps/')} == {f'maps/MAP{i:02d}.wad' for i in range(1,23)}
+              assert not any(p.lower().endswith('.mp3') for p in game.namelist())
+              for i in range(1,23):
+                  name = f'maps/MAP{i:02d}.wad'
+                  assert game.read(name) == (Path('mod')/name).read_bytes()
+          PY
+      - name: Assemble Windows package
+        run: |
+          mkdir -p .build
+          curl -fsSL https://github.com/doc-crane/larrys-mind/releases/download/v1.0.10/LarrysMind-Windows.zip -o .build/previous.zip
+          echo 'd1bdbd3d223a0443ef94551c4d6de953951e3c06f8cb2edefdb6b53e5eecba39  .build/previous.zip' | sha256sum -c -
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import subprocess
+          tracked = set(subprocess.check_output(['git','ls-files','-z','Larrys Mind']).decode().split('\0')) - {''}
+          root = 'Larrys Mind/'
+          pk3 = root + 'LarrysMind.pk3'
+          stamp = root + 'VERSION.txt'
+          with ZipFile('.build/previous.zip') as old, ZipFile('.build/LarrysMind-Windows.zip', 'w', ZIP_DEFLATED, compresslevel=8) as new:
+              assert old.testzip() is None
+              names = set(old.namelist())
+              copy_old = {n for n in names if n.startswith(root+'Engine/') or n == root+'Check for updates.exe'}
+              for n in sorted(copy_old - tracked):
+                  new.writestr(n, old.read(n))
+              for n in sorted(tracked | {pk3, stamp}):
+                  new.writestr(n, b'1.0.11\r\n' if n == stamp else Path(n).read_bytes())
+          with ZipFile('.build/LarrysMind-Windows.zip') as z, ZipFile('.build/previous.zip') as old:
+              assert z.testzip() is None
+              assert z.read(pk3) == Path(pk3).read_bytes()
+              assert z.read(stamp) == b'1.0.11\r\n'
+              for n in [root+'Engine/uzdoom.exe',root+'Engine/freedoom2.wad',root+'Check for updates.exe']:
+                  assert z.read(n) == old.read(n)
+          PY
+          cp 'Larrys Mind/LarrysMind.pk3' .build/LarrysMind.pk3
+          sha256sum .build/LarrysMind-Windows.zip .build/LarrysMind.pk3
+      - name: Publish after verifying both release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: 74a242075fc2c5c11e0fe1374488b17e0ebf27d1
+          GH_REPO: doc-crane/larrys-mind
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/git/ref/heads/main --jq .object.sha)" = "$TARGET"
+          test "$(gh api repos/$GH_REPO/releases/latest --jq .tag_name)" = v1.0.10
+          test "$(gh api 'repos/doc-crane/larrys-mind/releases?per_page=100' --jq '[.[]|select(.tag_name=="v1.0.11")]|length')" = 0
+          cat > .build/notes.md <<'EOF'
+          Chapters 3 and 4, Corporate and Off the Clock, are live. Continue from Regional or use Level Select to start at Lower Wacker or After the Bell.
+
+          Explore ten new campaign maps and two hidden levels. Take on OfficeBot, try Pier Panic and meet the updated Gold Rush cast. This update also fixes blocked routes and one-way barriers.
+
+          [**Download for Windows x64**](https://github.com/doc-crane/larrys-mind/releases/download/v1.0.11/LarrysMind-Windows.zip)
+
+          Extract the entire ZIP and double-click **PLAY LARRYS MIND.cmd**. Existing automatic-launcher users can start the game to update. Start a fresh level rather than reusing a save from a changed map.
+          EOF
+          gh release create v1.0.11 .build/LarrysMind-Windows.zip .build/LarrysMind.pk3 --draft --target "$TARGET" --title "Larry's Mind v1.0.11" --notes-file .build/notes.md
+          release_id="$(gh api 'repos/doc-crane/larrys-mind/releases?per_page=100' --jq '.[] | select(.tag_name=="v1.0.11" and .draft==true) | .id')"
+          test -n "$release_id"
+          for attempt in {1..8}; do
+            gh api "repos/$GH_REPO/releases/$release_id" > .build/draft.json
+            if python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          draft=json.load(open('.build/draft.json'))
+          assert draft['draft'] and draft['target_commitish']=='74a242075fc2c5c11e0fe1374488b17e0ebf27d1' and draft['tag_name']=='v1.0.11'
+          expected={name:(p.stat().st_size,'sha256:'+hashlib.sha256(p.read_bytes()).hexdigest()) for name in ('LarrysMind-Windows.zip','LarrysMind.pk3') for p in [Path('.build')/name]}
+          assert {a['name']:(a['size'],a['digest']) for a in draft['assets']}==expected
+          PY
+            then
+              test "$(gh api repos/$GH_REPO/git/ref/heads/main --jq .object.sha)" = "$TARGET"
+              test "$(gh api repos/$GH_REPO/releases/latest --jq .tag_name)" = v1.0.10
+              gh api "repos/$GH_REPO/releases/$release_id" --method PATCH -F draft=false -f make_latest=true > .build/published.json
+              python - <<'PY'
+          import json
+          r=json.load(open('.build/published.json'))
+          assert not r['draft'] and r['tag_name']=='v1.0.11'
+          print(r['html_url'])
+          PY
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Release draft retained because asset hash checks failed" >&2
+          exit 1
