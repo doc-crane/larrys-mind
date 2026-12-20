@@ -189,7 +189,7 @@ class Plan:
 # Width and height in map units of indivisible panels. Trim on the edges of
 # furniture takes its own material, never part of a picture or word.
 _PANELS = {
-    'OH737N': (64, 112), 'OH737A': (64, 120), 'OHENG': (64, 56),
+    'OHHS1': (224, 112), 'OH737N': (64, 112), 'OH737A': (64, 120), 'OHENG': (64, 56),
     'OHARCH': (64, 128), 'OHTUG': (115, 40), 'OHCART': (96, 44),
     'OHFLAP': (64, 80), 'OHODOOR': (64, 128), 'OHPOD': (128, 44),
     'ROBANR': (256, 96), 'ROLECT': (64, 80), 'ROSVCD': (256, 112),

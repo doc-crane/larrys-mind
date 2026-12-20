@@ -10,15 +10,16 @@ HIDDEN=set()
 OWN_WALLS={'LMGOLDW'}
 GOLD,FLOOR,ROOF='LMGOLDW','LMGOLDF','LMVELV'
 
-def hidden_door(layer,doors,rect,z,tag,hint,wall,light=160):
+def hidden_door(layer,doors,rect,z,tag,hint,wall,light=160,*,floor=FLOOR,roof=ROOF):
     """A zero-height panel that opens on use. Only the gold seams give it away."""
-    layer(box(*rect),z,z,light,FLOOR,ROOF,wall,id=tag)
+    layer(box(*rect),z,z,light,floor,roof,wall,id=tag)
     doors[tag]=(hint,0)
     HIDDEN.add(tag)
 
-def closet(layer,obj,doors,door,room,z,tag,hint,wall,items,floor='RMDECK',roof='RMDECK',c=128,light=200):
+def closet(layer,obj,doors,door,room,z,tag,hint,wall,items,floor='RMDECK',roof='RMDECK',c=128,light=200,*,match_door=False):
     """A Doom-style secret closet: an off-shade panel, a small room, a reward."""
-    hidden_door(layer,doors,door,z,tag,hint,wall,light)
+    hidden_door(layer,doors,door,z,tag,hint,wall,light,
+                floor=floor if match_door else FLOOR,roof=roof if match_door else ROOF)
     layer(box(*room),z,z+c,light,floor,roof,wall,special=1024)
     for x,y,t in items:obj(x,y,t)
 

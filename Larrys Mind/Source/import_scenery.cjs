@@ -59,12 +59,11 @@ async function run(){
   await atlas('hotel',[['ROHOTEL',256,256],['ROREVOL',256,128],['ROWALL',304,288],
     'ROELEV','ROSUITW','ROSOFA',['ROBALLW',192,144],['ROKITW',160,128],'ROKITD']);
   await wall('ROHWALL',await tile('hotel',2),192,144);
-  await wall('ROTOWER',await tile('hotel',0),256,256);
   await atlas('convention',['ROBTH1','ROBTH2','ROBTH3','ROBTH4','ROBTHC','ROVEGAS','LMGAME0','LMGAME1']);
-  await atlas('castle',[['MTCASTL',384,384],'MTSIGN','MTDOOR','MTDUNG','MTTHRON',
+  await atlas('castle',[['MTCASTL',384,384],'MTSIGN',null,'MTDUNG','MTTHRON',
     ['MTSTALL',128,128],'MTCASE','MTRACK','RFCURT']);
   await wall('MTSTONE',await tile('castle',0));
-  await atlas('outdoor',[['BWTREES',512,384],['BWSHAK',160,128],'BWJOHND',
+  await atlas('outdoor',[['BWTREES',512,384],['BWSHAK',160,128],null,
     ['BWBARN',128,128],'BWIVY','ILPLANK',['EGMART',240,148],'ILCARGO',['LMSTORE',250,120]]);
   await atlas('office',[['LOGLASS',512,256],'LOCOPY',['LOCUBE',128,64],['LORACK',128,128],
     ['LOWOOD',192,128],null,['LOWALL',128,128],['LOBIAS',224,112],['LXSMOK',256,256]]);

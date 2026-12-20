@@ -97,9 +97,13 @@ def build(kit):
     open_(R(12, 6.5, 2, 1.5), 4, floor=DIRT)                            # path off the trail
     open_(R(14, 6, 6, 3), 0, floor='BWIVY', light=200, damageamount=2, damageinterval=32, hurtmonsters=True)
     obj(*T(18.6, 7.4), 2011)
+    # The sky descends to the top of the hollow trunk here. Leave the
+    # existing 64-unit passage underneath and a clear view over its bark.
+    open_(R(11.75, 8.6, .25, 1.3), 8, c=100, light=214)
     # Secret 1: crawl into the hollow log at the east edge of the overlook.
-    closet(layer, obj, doors, rect(p.gap('v', 12, 8.8, 1.0)), rect(R(12.07, 8.7, 2, 1.2)), 8, 41, 'BWLOGX', 'BWBARK',
-           [(U * 13.6, -U * 9.3, 2018), (U * 12.8, -U * 9.3, 2011)], floor=DIRT, roof='BWBARK', c=64, light=150)
+    # Leave a bark end cap before the patch of poison ivy at x=14.
+    closet(layer, obj, doors, rect(p.gap('v', 12, 8.8, 1.0)), rect(R(12 + HALF/U, 8.8, 2 - 2*HALF/U, 1)), 8, 41, 'BWLOGX', 'BWBARK',
+           [(U * 13.6, -U * 9.3, 2018), (U * 12.8, -U * 9.3, 2011)], floor=DIRT, roof='BWBARK', c=64, light=150, match_door=True)
     # Hint: a fallen-log shape beside it in the overlook grass.
     layer(R(11.0, 9.9, .9, .25), 24, TOP, 200, 'BWBARK', SKY, 'BWBARK')
 
@@ -145,6 +149,11 @@ def build(kit):
     sign(-3000, 0, -3000, 64, None, dict(special=160, arg0=88, arg1=1, arg3=255))
     open_(R(20.2, 30.15, 2.6, 1.6), -32, floor=WATER, wall='BWBANK',
           light=204, special=1024, id=LAKE, moreids='88')
+    # Short piles meet the underside of the deck, clear of the swim lane.
+    for tx in (20.32, 22.53):
+        for ty in (30.23, 31.18):
+            open_(R(tx, ty, .15, .15), 24, floor=PLANK, wall='BWPILE',
+                  light=156, moreids='88')
     obj(*T(21, 31), 2012)
 
     # ------------------------------------------------------------ the lake
@@ -163,9 +172,15 @@ def build(kit):
     open_(R(44.25, 26.4, 1.5, 1.1), 112, floor=CONC, wall=CONC, light=230, special=1024)
     lift(layer, sign, rect(R(44.5, 27.5, 1.0, .5)), (U * 44.5, -U * 28, U * 45.5, -U * 28), 112, TOP, 30, CONC, SKY, 230)
     obj(*T(45, 26.9), 2013)
-    p.room(46, 11, 10, 9, -16, TOP, 206, WATER, SKY, CONC, id=SPILL)
-    open_(R(46.1, 11.06, 9.8, .44), -8, floor=CONC, wall=CONC)
+    p.room(46, 11, 10, 9, -16, 164, 206, WATER, SKY, CONC, id=SPILL)
+    # The spillway faces the lake across the walkway. Show the same
+    # machinery here as on the opposite bank of the moving gate.
+    sign(*T(46, 11), *T(46, 20), 'BWGATE')
+    open_(R(46.1, 11.06, 9.8, .44), -8, floor=CONC, wall=CONC, c=164)
     p.room(46, 20, 10, 6, 0, 160, 178, CONC, 'RMDECK', 'ILBRICK')
+    # Windows face the lake on either side of the ranger gate.
+    for y, length in [(20, 2), (24, 2)]:
+        sign(*T(46, y), *T(46, y + length), 'BWDAM')
     p.arch('h', 49, 20, 4, -8, 160, 190, CONC, 'RMDECK', CONC)
     layer(R(48, 23, 3, 1.5), 40, 160, 178, 'RMDECK', 'RMDECK', 'BWWINCH')   # gate winch
     # Give the switch its own wall. The rim of the low drum only
@@ -189,24 +204,40 @@ def build(kit):
     # ----------------------------------------------- trail, johns, paintball
     open_(R(20, 32, 20, 3), floor=CONC, light=206)
     open_(R(32, 35, 8, 3.2), floor=DIRT, light=206)
-    for k in range(5):
+    for k in range(4):
         r = R(32.4 + k * 1.3, 35.2, 1.0, .9)
-        if k < 4:
-            p.void(r)
-            faces(r, 'BWJOHN')
+        p.void(r)
+        faces(r, 'BWJOHN')
+        x0, y0, x1, _ = r.bounds
+        sign(x0, y0, x1, y0, 'BWJOHND')
     # Secret 4: the last port-a-john is a teleporter to a sunny nook behind them.
-    layer(R(37.65, 35.25, .9, .8), 0, 112, 190, 'BWJOHNF', 'BWJOHNF', 'BWJOHN')
-    layer(p.gap('h', 37.75, 36.1, .7, 6), 0, 0, 190, DIRT, 'BWJOHNF', 'BWJOHN', id=5)
+    # Give the working stall real walls and join the door to its interior.
+    shell = R(37.6, 35.2, 1, .9)
+    p.void(shell)
+    faces(shell, 'BWJOHN')
+    layer(R(37.6, 35.2, 1, .9, HALF), 0, 112, 190, 'BWJOHNF', 'BWJOHNF', 'BWJOHN')
+    layer(p.gap('h', 37.75, 36.1, .7), 0, 0, 190, DIRT, 'BWJOHNF', 'BWJOHN', id=5)
     doors[5] = ('BWJOHND', 0)
     p.trigger(U * 37.7, -U * 35.55, U * 38.5, -U * 35.55, dict(special=70, arg0=60, playercross=True),
               0, 112, 190, 'BWJOHNF', 'BWJOHNF', 'BWJOHN')
-    open_(R(33, 38.6, 6, 1.2), floor=GRASS, light=236, special=1024)
+    # Use the gate height throughout so the sky apron doesn't split
+    # the grove into two separately counted secret sectors.
+    open_(R(33, 38.6, 6, 1.2), floor=GRASS, c=104, light=236, special=1024)
     obj(*T(34, 39.2), 14, 0, id=60)
     obj(*T(36, 39.2), 83)
-    closet(layer, obj, doors, rect(p.gap('v', 39, 38.8, .8)), rect(R(39.06, 38.6, .8, 1.2)), 0, 43, 'BWHS1', TREES,
-           [], floor=GRASS, roof=SKY, c=TOP, light=210)
+    # Gate 43 leads out of the reward grove. Continue the path north to
+    # the trail rather than ending it a strip of grass short of the fence.
+    hidden_door(layer, doors, rect(p.gap('v', 39, 38.8, .8)), 0, 43, 'LMCEDAR', 'RFTIMB',
+                floor=DIRT, roof='RFTIMB')
+    open_(R(39 + HALF/U, 38.2, .8, 1.6), floor=DIRT, c=104, light=210)
     # Paintball field inside its netting, plywood bunkers.
-    p.room(40, 32, 18, 10, 0, TOP, 210, GRASS, SKY, 'BWNET')
+    # Let the treetops and sky show over a 112-unit net. The solid rim
+    # occupies the existing wall footprint, including the edge on the lake.
+    open_(R(40, 32, 18, 10), 112, floor='WFOAK', wall='BWNET')
+    open_(R(40, 32, 18, 10, HALF), 0, light=210, wall='BWNET')
+    for tx, ty in [(40.6, 32.5), (41.7, 32.7), (43.2, 32.4), (47.3, 32.6),
+                   (49.2, 32.4), (50.1, 32.7), (53.7, 32.5), (56.1, 32.6)]:
+        obj(*T(tx, ty), 12022 if tx in (41.7, 49.2) else 12021)
     p.arch('v', 40, 33, 2, 0, TOP, 206, CONC, SKY, 'BWNET')
     p.arch('h', 44, 32, 2, 8, TOP, 206, CONC, SKY, 'BWNET')
     for tx, ty in [(43, 34), (47, 37), (51, 34), (54, 38), (44, 39), (50, 39.5)]:
@@ -214,7 +245,7 @@ def build(kit):
     # Secret 5: a loose plywood wall on the east bunker.
     p.void(R(55.5, 33.5, 2, 3))
     faces(R(55.5, 33.5, 2, 3), 'BWPLYW')
-    closet(layer, obj, doors, rect(p.gap('v', 55.5, 34.2, 1.2)), rect(R(55.5, 33.5, 2, 3, 16)), 0, 44, 'BWPLYX', 'BWPLYW',
+    closet(layer, obj, doors, rect(p.gap('v', 55.5, 34.2, 1.2, 16)), rect(R(55.5, 33.5, 2, 3, 16)), 0, 44, 'BWPLYX', 'BWPLYW',
            [(U * 56.5, -U * 34.6, 2046), (U * 56.5, -U * 35.6, 2046)], floor=GRASS, roof=SKY, c=TOP, light=210)
 
     # ------------------------------------------------ red gate and the limo
@@ -242,7 +273,7 @@ def build(kit):
     for tx, ty, k in [(2.6, 21, 1), (19.4, 21.5, 2), (2.6, 33.2, 2), (13.4, 35, 1), (2.6, 41.3, 1), (13.4, 41.3, 2),
                       (2.6, 10.4, 1), (11.5, 2.6, 2), (10.6, 12.5, 1), (20.6, 10.6, 2), (19.35, 30.6, 1),
                       (40.6, 41.4, 2), (57.4, 41.4, 1), (57.4, 32.6, 2), (39.4, 37.8, 1), (32.4, 37.8, 2),
-                      (14.6, 3.6, 1), (57.4, 1.4, 2), (35, 1.4, 1), (26, 3.6, 2), (16.4, 8.6, 1)]:
+                      (21.8, 3.7, 1), (57.4, 1.4, 2), (35, 1.4, 1), (26, 3.6, 2), (16.4, 8.6, 1)]:
         obj(*T(tx, ty), 12020 + k, 270)
 
     # ---------------------------------------------------------- things

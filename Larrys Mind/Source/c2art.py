@@ -1,7 +1,7 @@
 """Slices the Chapter 2 sprite sheets in ch2art/ into game-ready sprites in indexed/sprites.
 
 The new Chapter 2 art uses transparent sheets. Enemies and Joe D use 4 x 2
-cells, A through H, the chopper uses 2 x 1, and first-person weapons 3 x 1.
+cells, A through H, the chopper uses 2 x 1. First-person views live directly in indexed.
 Cut each row at its transparent gutters. Keep scale and the horizontal anchor
 across each animation. build.py adds the bottom-centre grAb offsets.
 Run it with `python -I c2art.py`.
@@ -20,10 +20,6 @@ ENEMIES = [
     ('knight', 'C2KN', 160), ('districtmgr', 'C2DM', 176), ('redknight', 'C2RK', 200),
     ('regional', 'C2RG', 176),
 ]
-# The framing nailer and its pickup are now authored directly in indexed.
-WEAPONS = [('lance', 'C2LN', 136)]
-
-
 def save(im, name):
     # Same result as Compact.ps1: up to 255 colours plus one transparent index.
     solid = Image.new('RGB', im.size, (0, 0, 0))
@@ -91,29 +87,11 @@ def enemy(name, prefix, px):
         save(shrink(crop, size), prefix + letter + '0')
 
 
-def weapon(name, prefix, px):
-    # The hands run off the bottom of every cell and touch the next frame, so
-    # weapon cells are cut straight on the grid.
-    sheet = Image.open(Path('ch2art') / (name + '.png')).convert('RGBA')
-    cw = sheet.width / 3
-    s = px / cw
-    for i, letter in enumerate('ABC'):
-        cell = sheet.crop((round(i * cw), 0, round((i + 1) * cw), sheet.height))
-        l, t, r, b = cell.getbbox()
-        crop = cell.crop((0, t, cell.width, b))
-        save(shrink(crop, (round(crop.width * s), round(crop.height * s))), prefix + letter + '0')
-
-
 for name, prefix, px in ENEMIES:
     enemy(name, prefix, px)
     print(prefix, 'A-H written')
 enemy('chopper', 'C2HC', 300)
 print('C2HC A-B written')
-for name, prefix, px in WEAPONS:
-    weapon(name, prefix, px)
-    print(prefix, 'A-C written')
-
-
 # Projectiles and pickups have dedicated cells so they don't include the
 # thrower's fingers or the first-person hands.
 def fit(im, width):

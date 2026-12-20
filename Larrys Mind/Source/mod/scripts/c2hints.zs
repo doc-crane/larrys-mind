@@ -119,6 +119,10 @@ class C2Hint8 {
   }
   if(y<4 && x<20 && x>=18.6) return "WALK TOWARD THE LIMO TO START THE CHASE";
   if(age<100) return "BUSSE WOODS   /   COMPANY PICNIC";
+  if(x>=33 && x<39 && y>=38.6 && y<=39.8)
+   return "SECRET GROVE   /   USE THE GREEN GATE TO THE EAST";
+  if(x>=39 && x<40 && y>38.2 && y<=39.8)
+   return "NORTH TO THE TRAIL   /   THEN WEST TO THE PICNIC";
   if(bossDown) return C2Hints.RedKey(mo,bossDown,"FOREST ROAD   /   WEST THROUGH THE RED GATE");
   if(mo.pos.z<= -28 && x>=22 && x<44) return "SWIM TO THE BOAT OR THE RAMP ON THE WEST BANK";
   if(mo.FindInventory("YellowCard")) {

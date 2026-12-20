@@ -91,7 +91,7 @@ def build(kit):
     # ---------------------------------------------------- Suite 1420
     p.room(2, 1, 12, 10, SUITE, SUITE + 192, 184, A.SUITEFLOOR, A.SUITECEIL, A.SUITEWALL, special=1024, lightcolor=0xd8a0ff)
     # Floor-to-ceiling windows over Rosemont at night.
-    p.area(2 + E, .3, 14 - E, 1 + E, SUITE - 1400, SUITE + 512, 120, A.ROOF, SKY, A.TOWER)
+    p.area(2 + E, .3, 14 - E, 1 + E, SUITE - 1400, SUITE + 512, 120, A.ROOF, SKY, A.HOTELOUT)
     p.area(2.5, 1, 13.5, 1 + E, SUITE + 32, SUITE + 176, 150, A.SUITEFLOOR, A.SUITECEIL, A.SUITEWALL)
     # Include both ends where the roof extends past the narrow sill.
     p.face(2 + E, 1 + E, 14 - E, 1 + E, None, dict(blocking=True))
@@ -138,7 +138,7 @@ def build(kit):
     p.door('v', 26, 20, 3, Z, A.GLASSDOOR, 200, frame=A.WALL, width=256)
     # Windows down to River Road on both sides.
     for inside, outside, far in [(20 + E, 19.8, 18.6), (23 - E, 23.2, 24.4)]:
-        p.area(16.6, outside, 25.4, far, -320, 512, 150, 'ILROAD', SKY, A.TOWER)
+        p.area(16.6, outside, 25.4, far, -320, 512, 150, 'ILROAD', SKY, A.HOTELOUT)
         p.area(16.8, inside, 25.2, outside, 40, 136, 180, A.SILL, A.LOBBYCEIL, A.WALL)
         p.face(16.8, inside, 25.2, inside, None, dict(blocking=True))
 

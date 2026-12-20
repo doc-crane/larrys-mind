@@ -87,11 +87,11 @@ def build(kit):
     g.room(.5, 8, 21.5, 26, 0, 256, 208, 'LOMARB', 'LOCEIL', 'LOWALL')
     windows('v', .5, 8, 18, 1); windows('v', 21.5, 8, 18, -1)
     g.gap('h', 6, 26, 5, 0, 112, 176, 'LMCONC', 'LMCONC', 'LMCONC')
-    plaque('h', 1, 8, 2, 1, 'LOLOBY', 160, 64)
     plaque('h', 12, 26, 1, -1, 'LOPARK', 72)
     desk(4, 14, 10, 15.4, 40, 256)
     # Security office (badge on the monitor desk) and the mail room.
     g.room(.5, 1, 10, 8, 0, 128, 192, 'LOCARP', 'LOLITE', 'LOWALL')
+    plaque('h', 1, 8, 2, 1, 'LOLOBY', 160, 64)
     g.door('h', 4, 8, 2)
     plaque('h', 6.5, 8, 1, 1, 'LOSECU')
     desk(5.8, 2, 9.6, 3.2)
@@ -104,14 +104,14 @@ def build(kit):
     g.secret_door('h', 19, 3.8, 1.5, 'LOHS4', 'LOWALL', floor='WFTILE')
     g.put(20.6, 1.8, BACKPACK); g.put(19.4, 2.4, SHELLS)
     # Lobby elevators: badge turnstiles, the car only knows floor 12.
-    g.room(8, 8, 14, 12, 0, 128, 200, 'LOMARB', 'LOLITE', 'LOELEV')
+    g.room(8, 8, 14, 12, 0, 128, 200, 'LOMARB', 'LOLITE', 'LOCAB')
     g.door('h', 10, 12, 2, 'LOBLUE', 130, floor='LOMARB')
     g.units(9.5 * 128, -12.5 * 128, 12.5 * 128, -12 * 128 - 12, 0, 128, 200, 'LOMARB', 'LOCEIL', 'LOWALL')   # turnstile soffit
     car_button(11, 8, 'h', 1, 'LOBT12', 11)
     g.put(11, 10.6, TELEDEST, 270, id=12)
 
     # ================================================================ FLOOR 12
-    g.room(24.5, 1, 30, 7, 0, 128, 200, 'RMDECK', 'LOLITE', 'LOELEV')          # freight car
+    g.room(24.5, 1, 30, 7, 0, 128, 200, 'RMDECK', 'LOLITE', 'LOFRT')          # freight car
     car_button(27.25, 1, 'h', 1, 'LOBT30', 30)
     g.put(27.25, 4.5, TELEDEST, 270, id=31)
     g.room(24.5, 7, 30, 13, 0, 128, 196, 'LOCARP', 'LOLITE', 'LOWALL')        # elevator lobby
@@ -187,7 +187,7 @@ def build(kit):
     # An open-air step in front of the shutter keeps the sky over the kiosk roof.
     g.units(55.25 * 128, -40.8 * 128 + 12, 56.75 * 128, -40.8 * 128 + 28, 0, 128, 224, 'LMCONC', SKY, 'LMCONC')
 
-    g.room(24.5, 23.5, 29.5, 29.5, 0, 128, 200, 'RMDECK', 'LOLITE', 'LOELEV')  # freight arrival
+    g.room(24.5, 23.5, 29.5, 29.5, 0, 128, 200, 'RMDECK', 'LOLITE', 'LOFRT')  # freight arrival
     car_button(24.5, 26.5, 'v', 1, 'LOBT12', 31)
     g.put(27, 26.5, TELEDEST, 0, id=30)
     g.room(29.5, 23.5, 40, 32, 0, 160, 200, 'LOCARPR', 'LOLITE', 'LOWALL')    # reception

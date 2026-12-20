@@ -566,7 +566,7 @@ def ohare():
     podium(A.PODIUM)
     makeup_wall(A.MAKEUP, 2000)
     flat_black('OHSIGNE')
-    G.doom_hint(A.WALL, A.HINT)
+    # OHHS1 is a fitted access hatch authored in indexed.
     G.hint(A.WALL, A.GOLDHINT, 5)
     print("O'Hare art written")
 

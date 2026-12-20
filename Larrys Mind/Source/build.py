@@ -26,6 +26,17 @@ for n,q in enumerate(quips):
     assert (P/f'sounds/ranger{n}.ogg').is_file()
     switch+=f'case {n}: caption={json.dumps("YOU: "+q.upper())}; subtitleEnd=level.time+{duration}; break; '
 switch+='}'
+# HUD registration in logical pixels. Flash frames are independent overlays.
+VIEW_SPRITES = {'C2NG', 'C2LN', 'PISG', 'SHTG', 'SHT2', 'CHGG', 'MISG',
+                'PLSG', 'BFGG', 'GLDG', 'PUNG', 'SAWG'}
+FLASH_Y = {'CHGF':108, 'MISF':105, 'PLSF':110, 'BFGF':101,
+           'SHT2I':103, 'SHT2J':103}
+# The punching hand moves in from the right. The extended arm and the
+# cartridge belt are asymmetric, so register by knuckle or barrel.
+VIEW_X = {'C2NGA':185, 'C2NGB':185, 'C2NGC':185, 'CHGGA':156, 'CHGGB':156,
+          'PUNGA':198, 'PUNGB':186, 'PUNGC':178, 'PUNGD':174,
+          'C2LNA':169, 'C2LNB':178, 'C2LNC':164}
+
 def sprite(data,stem):
     # Doom graphic anchor metadata
     w,h=struct.unpack(">II",data[16:24])
@@ -34,11 +45,11 @@ def sprite(data,stem):
     if stem=='LMILH0':anchor=h-16
     if stem=='LMSMH0' or stem=='LMKTH0':anchor=h-10
     off=b"grAb"+struct.pack(">ii",w//2,anchor)
-    # Weapon coordinates are on a 320x200 canvas with a 32-unit status bar.
-    # Register the contact tip on the sight line, with the grip to the right.
-    if stem.startswith(('C2NG','C2LN','PISG','SHTG')):
-        center=185 if stem in ('C2NGA0','C2NGB0','C2NGC0') else 160
-        off=b"grAb"+struct.pack(">ii",w//2-center,h-168)
+    flash=FLASH_Y.get(stem[:5],FLASH_Y.get(stem[:4]))
+    if flash is not None:
+        off=b"grAb"+struct.pack(">ii",w//2-160,h//2-flash)
+    elif stem[:4] in VIEW_SPRITES:
+        off=b"grAb"+struct.pack(">ii",w//2-VIEW_X.get(stem[:5],160),h-168)
     return data[:33]+struct.pack(">I",8)+off+struct.pack(">I",zlib.crc32(off))+data[33:]
 runpy.run_path("score.py")
 runpy.run_path("uiart.py")
@@ -55,7 +66,13 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
         return row.strip() and retired.fullmatch(row.split()[0])
     omit={P/row.split()[1] for row in soundinfo if old_voice(row)}
     files=[f for f in P.rglob("*") if f.is_file() and f.suffix!='.png' and f not in omit]
-    files.extend(P/f.relative_to('indexed') for f in Path('indexed').rglob('*.png'))
+    # Keep retired scenery editable. Repack automatically if a map, script
+    # or texture definition references one of these panels again.
+    retired_walls={'MTSIGN','ROREVOL','FSTIX','LMGAME0','OHCNTR','WFBOOK','ROTOWER'}
+    refs=b'\n'.join(f.read_bytes() for f in files if f.suffix in ('','.wad','.zs')).upper()
+    unused={name for name in retired_walls if name.encode() not in refs}
+    files.extend(P/f.relative_to('indexed') for f in Path('indexed').rglob('*.png')
+                 if f.parent.name not in ('hires','textures') or f.stem not in unused)
     assert len(files)>50, "Run NewArt.ps1, Title.ps1 and Compact.ps1"
     # Keep the same archive order as 1.0.11 on both Windows and Unix.
     for file in sorted(files, key=Path.as_posix):
