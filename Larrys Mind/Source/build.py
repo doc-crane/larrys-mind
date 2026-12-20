@@ -70,7 +70,7 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
                 (key.startswith('music/') and key.endswith('.mid')) or (key.startswith('sounds/') and key.endswith('.ogg')) or (key.startswith(('textures/','graphics/','sprites/','flats/','hires/')) and key.endswith('.png'))):
             raise ValueError('Unexpected game asset '+key)
         if file.suffix=='.png' and file.parent.name in ART_FOLDERS:
-            data=compact_art(data,runtime=True)
+            data=compact_art(data)
         pk.writestr(zipfile.ZipInfo(key),data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
 Path("../LarrysMind.building").replace("../LarrysMind.pk3")
 print("LarrysMind.pk3",Path("../LarrysMind.pk3").stat().st_size)
