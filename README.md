@@ -8,10 +8,6 @@ Larry's Mind is a single-player retro shooter with 23 campaign levels and four s
 
 **Play offline.** Extract the ZIP and double-click **PLAY LARRYS MIND.cmd**. No installer or account required.
 
-| Arizona | Woodfield Mall |
-| --- | --- |
-| ![The Shift Lead fires plasma across a desert canyon at sunset](Visiting%20Arizona.png) | ![The Foot Racer charges past the fountain in Center Court](Woodfield%20Mall.png) |
-
 ## Playing the campaign
 
 Start a fresh level for the [O’Hare changes](Larrys%20Mind/Source/OHARE.md) and new encounters. The story continues after Regional in [Chapters 3 and 4](Larrys%20Mind/Source/AFTERHOURS.md) and [Chapter 5, Dead Air](Larrys%20Mind/Source/DEADAIR.md).

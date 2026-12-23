@@ -64,7 +64,7 @@ Check close-up objects in motion as well as lettering across the room.
 
 - **indexed/** is the game-ready art. For small fixes, just edit those sprites directly.
 - **vibeart.py** slices vibe1-3.png (Vibe Girl, calm, bong and powered-up sheets) into LMVGA0 to LMVGR0. It keys out the flat grey backdrop. Run it with `python -I vibeart.py`.
-- **c2art.py** slices the Chapter 2 sheets in ch2art/ (made with ChatGPT from the Chapter 2 section of prompts.txt) into the C2 sprites: the ten enemies and bosses (frames A-H), the Regional chopper (C2HC), the Nail Gun and Lance view sprites (C2NG, C2LN), and the binder, turkey leg, golf ball and business card projectiles cut out of the attack frames. It also imports the Joe D head (C2JD) and vehicle rotations. See import_dancers.cjs for the gold-room cast. Run it with `python -I c2art.py`.
+- **c2art.py** slices the Chapter 2 sheets in ch2art/ (generated from the Chapter 2 section of prompts.txt) into the C2 sprites: the ten enemies and bosses (frames A-H), the Regional chopper (C2HC), the Nail Gun and Lance view sprites (C2NG, C2LN), and the binder, turkey leg, golf ball and business card projectiles cut out of the attack frames. It also imports the Joe D head (C2JD) and vehicle rotations. See import_dancers.cjs for the gold-room cast. Run it with `python -I c2art.py`.
 - **prompts.txt** keeps the prompts behind the character sheets.
 - **NewArt.ps1** slices white.png and gold.png (Wine Lady and her wine) and the Illinois landmark atlas, then encodes her three lines and the splash.
 - **mallart.py** draws the mall and café shop windows, signs, props and floors straight into indexed. It needs Pillow plus Impact, Arial and Georgia. Run it with `python -I mallart.py`.

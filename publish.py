@@ -26,9 +26,7 @@ REPO = 'doc-crane/larrys-mind'
 HOME = 'https://github.com/' + REPO
 LINK = HOME + '/releases/latest/download/' + ZIP.name
 PUBLIC = ['README.md', 'PUBLISHING.md', 'PUBLISH UPDATE.cmd', 'publish.py',
-          '.gitignore', 'Elk Grove Village.png', 'Visiting Arizona.png',
-          'Woodfield Mall.png', 'Rose Garden Cafe.png', 'Rotary Fest.png',
-          'Ford Tempo.png', 'Gold Room.png']
+          '.gitignore']
 
 
 def require(condition, message):
