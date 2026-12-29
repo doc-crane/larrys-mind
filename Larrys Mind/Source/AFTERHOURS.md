@@ -14,7 +14,7 @@ The four chapters play in sequence. Level Select also lets you start at Lower Wa
 | 18 · Gutterball | Poplar Creek Bowl. Take the staff key from the lounge stage, open the blue pin deck door and throw the breaker. Then stand on the lane 13 arrows and fire or press E to roll. | The token activates Channel 3 in the east arcade and leads to MAP22. |
 | 19 · The Last Drive-In | The 53 Drive-In. Take the blue key from the playground under the big screen, open the snack bar projection door and light that projector. Then light the west and east projectors. Use the image behind the big screen. | Each projector drops the gate to the next lot. Taking the key empties the restrooms. |
 | 20 · Arlington Heights | Drive through the garage. | The detour doubles pin and ram points. 1,500 points from pins alone starts Gold Rush once and pays 1,000 extra. |
-| 21 · One More Song | Fire near each amp to draw Larry’s echo to it. Use the radio after the third hit. | Start at the south amp. |
+| 21 · One More Song | A house party on Tonne Road in Elk Grove. The basement key is in the backyard shed, and taking it drops the fence behind you. Downstairs, fire near each amp to draw Larry’s echo to it. Each broken amp opens a closet. Use the radio after the third hit. | Start at the south amp. Three secrets: a loose panel in the bar, one in the laundry room and one in the garage. |
 | 22 · Channel 3 | Follow the tracking line and grab the remote. Use the north TV to reach MAP19. | Look for the birthday party. |
 
 ## Pier Panic

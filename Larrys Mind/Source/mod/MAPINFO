@@ -239,7 +239,7 @@ map MAP21 "One More Song" {
  sky1 = "ILSKY", 0
  music = "LMTEMPO"
  next = "MAP23"
- par = 240
+ par = 480
  nojump
  nocrouch
 }

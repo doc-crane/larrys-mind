@@ -93,49 +93,6 @@ def reunion(g):
          (9.1,11,NAIL),(12.8,11,AMMO),(11,7.5,CAKE))
 
 
-def basement(g):
-    """Punch out. His answer to each shot can break his own sound system."""
-    g.route=[(11,18),(11,12)]
-    g.room(4,12,18,20,0,218,173,'ROSUITF','ROCEIL','LOWOOD')
-    g.room(3,0,19,12,0,216,159,'LOCARPR','ROCEIL',DARK)
-    panel(g,11,12,'LM21A')
-    for x in (7,15):
-        g.gap('h',x-1.15,12,2.3,0,164,197,'ROSUITF','ROCEIL','LOWOOD')
-        g.put(x,15.8,12033)
-        g.put(x,16.4,MED)
-        panel(g,4 if x==7 else 18,15.8,'LM21B','w' if x==7 else 'e',12,light=147)
-    # Miniature pitch and bars, flanked by the red and teal pools of light.
-    for x,c in ((8.35,0xff5344),(13.65,0x3fffd5)):
-        g.kit.layer(g.kit.octagon(*g.p(x,15.8),157),0,218,235,
-                    'ROSUITF','ROCEIL','LOWOOD',lightcolor=c)
-    g.block(9.5,15,12.5,16.4,37,218,178,'WFOAK','ROCEIL','LOWOOD')
-    g.block(9.6,15.1,12.4,16.3,38,218,205,'HCGREEN','ROCEIL','WFOAK')
-    for k in range(8):
-        x=9.75+k*.35
-        g.block(x,14.94,x+.032,16.46,46,218,213,TRIM,'ROCEIL',TRIM)
-        for y in (15.25,15.74,16.13):
-            t='LOCARPR' if k%2 else 'OHCARP'
-            g.block(x-.04,y,x+.075,y+.07,51,218,238,t,'ROCEIL',t)
-    # The map is deliberately open between the double and the three amps.
-    finish(g,11,0,'HCGATE','LM21C')
-    for i,(x,y) in enumerate(((5,5.6),(11,10),(17,5.6))):
-        g.kit.layer(g.kit.octagon(*g.p(x,y),151),0,216,229,'HCAMP','ROCEIL',TRIM,
-                    id=111+i,xpanningfloor=(160-x*128)%320,ypanningfloor=(160-y*128)%320)
-        g.put(x,y,TARGET,arg0=i)
-    for x,face in ((3,'w'),(19,'e')):
-        panel(g,x,5.6,'LM21B',face,18,light=183)
-        g.put(x+(2 if x==3 else -2),2.5,MED)
-        g.put(x+(3 if x==3 else -3),9.8,SHELL)
-    for x in (7.5,14.5):
-        g.put(x,1.5,12049)
-    for r,t in ((143,'WFGOLD'),(122,'LMVELV'),(98,'HCRECORD')):
-        g.kit.layer(g.kit.octagon(*g.p(11,4.5),r),12,216,207,t,'LOLITE',TRIM,
-                    **({'ypanningfloor':64} if t=='HCRECORD' else {}))
-    g.put(11,4.5,ECHO)
-    cast(g,(11,18.4,1),(9,17.6,ARMOR),(13,17.6,SHELL),(7,14,BRO),(15,14,LEAD),
-         (4.3,10,SHELL),(17.6,10,MED),(11,7,CAKE),(8,4,SHELL),(14,4,MED))
-
-
 def video(g):
     """Channel 3. A travelling tracking line runs between the rental aisles."""
     g.route=[(8,19),(4,14),(14,12),(13,6),(8,5)]
@@ -172,5 +129,6 @@ def video(g):
 def build(kit,number):
     from bowl import lanes
     from drivein import drivein
+    from house import basement
     g=G(kit)
     {17:reunion,18:lanes,19:drivein,21:basement,22:video}[number](g)

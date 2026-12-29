@@ -28,7 +28,7 @@ def walk_regions(data, closed=None):
         if line.get('twosided') and (not line.get('blocking') or line.get('special') == 49):
             sectors = [data['sector'][data['sidedef'][line[key]]['sector']]
                        for key in ('sidefront', 'sideback')]
-            floors = [0 if s.get('id') in data.get('drops', ()) and s['id'] != closed
+            floors = [data['drops'][s['id']] if s.get('id') in data.get('drops', ()) and s['id'] != closed
                       else s['heightfloor'] for s in sectors]
             ceilings = [s['heightceiling'] + (128 if s.get('id') and s['id'] != closed
                         and s['heightceiling'] == s['heightfloor'] else 0) for s in sectors]
@@ -46,7 +46,9 @@ def walk_regions(data, closed=None):
 def check_map(path):
     data = read_map(path)
     if path.stem == 'MAP19':
-        data['drops'] = {71, 72}  # Chain link gates sink when a projector is lit.
+        data['drops'] = {71: 0, 72: 0}  # Chain link gates sink when a projector is lit.
+    if path.stem == 'MAP21':
+        data['drops'] = {75: 128}  # The backyard fence sinks when the key is taken.
     regions = walk_regions(data)
     lines = data['linedef']
     things = data['thing']
@@ -150,9 +152,12 @@ def check_map(path):
         'MAP19': [(71, (0, -3584), (-1280, -3584)),          # Swap-O-Rama gate
                   (72, (3700, -1920), (4224, -1920)),         # dusk to dawn gate
                   (70, (1536, -704), (1536, -500))],          # behind the big screen
+        'MAP21': [(6, (1408, -3480), (1408, -3240)),         # basement stairs
+                  (75, (-2200, -3500), (-2480, -3500)),      # backyard fence
+                  (70, (1408, -128), (1408, 128))],          # radio
         'MAP09': [(5, (896, -430), (1408, -1357)), (6, (3488, -1229), (3488, -176))],
     }
-    cards = {('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
+    cards = {('MAP21', 6): 5, ('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
     for tag, a, b in gates.get(path.stem, []):
         before = next((area for area in walk_regions(data, tag) if area.contains(Point(a))), None)
         after = next((area for area in regions if area.contains(Point(a))), None)

@@ -39,6 +39,9 @@ class HomeTarget : Actor {
     let b=Spawn("BulletPuff",pos+(frandom(-25,25),frandom(-25,25),frandom(12,77)));
     if(b) b.vel=(frandom(-6,6),frandom(-6,6),frandom(1,8));
    }
+   // Basement: every broken amp opens one of the closets around the room.
+   level.ExecuteSpecial(11,self,null,false,71+args[0],48,0);
+   show.lineOut=level.time+35;
   }
   if(level.levelnum==22) SetStateLabel("Grabbed");
   show.Score(args[0]);
@@ -222,7 +225,7 @@ class HomeEcho : Actor {
 
 class HomeShow : EventHandler {
  int scoreMask,points,justScored;
- bool complete,bowling,power;
+ bool complete,bowling,power,keyTaken;
  int lineOut;
  void Score(int index) {
   int bit=1<<index;
@@ -248,8 +251,11 @@ class HomeShow : EventHandler {
  }
  override void WorldTick() {
   int n=level.levelnum;
-  if(n<17 || n==20 || n>22 || complete) return;
+  if(n<17 || n==20 || n>22) return;
   let hero=players[0].mo;
+  // Guests behind a gate or shutter hear about it once it has opened.
+  if(hero && lineOut && level.time==lineOut) hero.SoundAlert(hero);
+  if(complete) return;
   let radio=ShiftRadio(EventHandler.Find("ShiftRadio"));
   if(!hero || hero.health<=0 || (radio && !radio.arrived)) return;
   bool use=!!(players[0].original_cmd.buttons & BT_USE);
@@ -267,13 +273,21 @@ class HomeShow : EventHandler {
    return;
   }
   // Everyone in line for the restrooms comes out once the blue key is gone.
-  if(n==19 && lineOut && level.time==lineOut) hero.SoundAlert(hero);
-  if(n==19 && !lineOut && hero.FindInventory("BlueCard")) {
+  if(n==19 && !keyTaken && hero.FindInventory("BlueCard")) {
+   keyTaken=true;
    lineOut=level.time+35;
    level.ExecuteSpecial(11,hero,null,false,73,32,0);
    level.ExecuteSpecial(11,hero,null,false,74,32,0);
   }
-  if(n==21) return;
+  if(n==21) {
+   // The fence behind the shed drops when somebody takes the basement key.
+   if(!keyTaken && hero.FindInventory("BlueCard")) {
+    keyTaken=true;
+    lineOut=level.time+35;
+    level.ExecuteSpecial(21,hero,null,false,75,64);
+   }
+   return;
+  }
   if(n==22 && level.time%3==0) {
    int tick=(level.time/3)%22;
    for(int i=0;i<22;i++) {
@@ -344,6 +358,12 @@ class HomeHints {
     return "BLUE KEY   /   PLAYGROUND, UNDER THE BIG SCREEN";
    case 21:
     if(show.complete) return "LAST CALL   /   PRESS E AT THE RADIO TO THE NORTH";
+    if(y>=20) {
+     if(mo.FindInventory("BlueCard")) return "BASEMENT   /   BLUE DOOR OFF THE KITCHEN";
+     if(y>43) return "HOUSE PARTY   /   FRONT DOOR OR THE OPEN GARAGE";
+     if(x<3 && y<34) return "BASEMENT KEY   /   RED SHED, PAST THE POOL";
+     return "BASEMENT IS LOCKED   /   KEY IS IN THE BACKYARD SHED";
+    }
     if(y>=12) return "BASEMENT   /   MEET YOUR REPLACEMENT UP AHEAD";
     if(fresh) return String.Format("AMP DOWN   /   %d OF 3",hits);
     if(!(show.scoreMask&2)) return "STAND BY THE SOUTH AMP   /   FIRE FOR AN ECHO";
