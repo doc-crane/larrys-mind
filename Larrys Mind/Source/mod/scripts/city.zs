@@ -1,4 +1,4 @@
-// Chapter 3, MAP14 to MAP16. MAP12 and MAP13 are in suburbs.zs. One serialized handler per map.
+// Chapter 3, MAP15 and MAP16. MAP12 to MAP14 are in suburbs.zs. One serialized handler per map.
 // Buttons are one-shot Thing_Activate lines. All shutters open permanently.
 class CityShift : EventHandler {
  int plugged;
@@ -13,13 +13,6 @@ class CityShift : EventHandler {
   LMRouteLamp.SetGroup(n,1);
   players[0].mo.A_StartSound("lm/bell",CHAN_AUTO,0,.76,ATTN_NONE);
   switch(level.levelnum) {
-   case 14:
-    if(n<3) {
-     let booth=level.PointInSector((n==1 ? -960 : 960,512));
-     booth.SetLightLevel(242);
-     if(On(1) && On(2)) Open(74);
-    } else Open(75);
-    break;
    case 15:
     if(On(1) && On(2) && On(3)) {
      let hr=SwitchboardHR(ThinkerIterator.Create("SwitchboardHR").Next());
@@ -201,15 +194,6 @@ class CityHints {
   if(!stateNow) return "";
   double x=mo.pos.x/128., y=-mo.pos.y/128.;
   switch(level.levelnum) {
-   case 14:
-    if(x< -14 && y>7) return "STEP INTO THE PORTAL   /   ARCADE";
-    if(x< -13.5 && y>7) return "MIDWAY   /   AT THE GOLD STAR PRESS E";
-    if(x< -5 && y>6) return "THE MIDWAY   /   FOLLOW THE STAR WEST";
-    if(!stateNow.On(1) && !stateNow.On(2)) return "KILL BOTH PROJECTORS   /   EAST AND WEST BOOTHS";
-    if(!stateNow.On(1)) return "ONE FEED LEFT   /   WEST BOOTH, E AT THE RED PANEL";
-    if(!stateNow.On(2)) return "ONE FEED LEFT   /   EAST BOOTH, E AT THE RED PANEL";
-    if(!stateNow.On(3)) return "GATE OPEN   /   E AT FOCUS ON THE FAR NORTH PIER";
-    return "ADDRESS FOUND   /   EAST TO CORPORATE";
    case 15:
     if(stateNow.paid) return "HR IS DOWN   /   SLAM THE PHONE IN THE NORTH OFFICE";
     if(!stateNow.On(1)) return "HR SHIELDED   /   UNPLUG LINE 1 ON THE WEST WALL";

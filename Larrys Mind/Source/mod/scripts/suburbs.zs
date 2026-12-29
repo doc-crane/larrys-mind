@@ -73,7 +73,7 @@ class LMSteelBall : Actor {
  States { Spawn: IPSB ABCD 3; Loop; }
 }
 
-// Santa's Village props. The star waits for the tree.
+// Santa's Village props and the switch both parks and malls use. The star waits for the tree.
 class LMParkProp : Actor {
  Default { Radius 15; Height 90; Mass 100000; +SOLID +NOGRAVITY }
 }
@@ -91,13 +91,14 @@ class LMParkSwitch : Actor {
  Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY RenderStyle "None"; }
  override void Activate(Actor activator) {
   let shift=SuburbShift(EventHandler.Find("SuburbShift"));
-  if(shift) shift.LightTree();
+  if(!shift) return;
+  if(level.levelnum==14) shift.PowerOn(); else shift.LightTree();
  }
  States { Spawn: TNT1 A -1; Stop; }
 }
 
 class SuburbShift : EventHandler {
- bool blue,red,rolling,complete,lit;
+ bool blue,red,rolling,complete,lit,riding;
  int downs,lineOut,rang;
  void Open(int tag) { level.ExecuteSpecial(11,players[0].mo,null,false,tag,32,0); }
  void Ball(double at) {
@@ -156,13 +157,57 @@ class SuburbShift : EventHandler {
    hero.A_SpawnParticle("f4f8ff",SPF_FULLBRIGHT,95,frandom(2,5),0,at.x-hero.pos.x,at.y-hero.pos.y,frandom(130,280),frandom(-.7,.7),frandom(-.7,.7),-2.4,0,0,0,.9);
   }
  }
+ // Stratford Square. The breaker brings back everything on the mall's circuit.
+ void PowerOn() {
+  if(lit) return;
+  lit=true; lineOut=level.time+35; rang=level.time;
+  players[0].mo.A_StartSound("lm/bell",CHAN_AUTO,0,1.,ATTN_NONE);
+  level.ReplaceTextures("SQBRK0","SQBRK1",0);
+  level.ReplaceTextures("SQDRY","SQFAL1",0);
+  level.ReplaceTextures("SQBED","SQWAT1",0);
+  let it=level.CreateSectorTagIterator(150);
+  int sec;
+  while((sec=it.Next())>=0) level.sectors[sec].SetLightLevel(min(236,level.sectors[sec].lightlevel+58));
+  level.ExecuteSpecial(21,players[0].mo,null,false,90,16);
+  Open(73); Open(78);
+ }
+ void Mall(Actor hero) {
+  double x=hero.pos.x/128., y=-hero.pos.y/128.;
+  if(!blue && hero.FindInventory("BlueCard")) { blue=true; lineOut=level.time+35; Open(71); }
+  if(!red && hero.FindInventory("RedCard")) { red=true; lineOut=level.time+35; Open(76); Open(77); }
+  // The glass elevator comes to whoever waits for it.
+  if(lit) {
+   bool inside=x>5.4 && x<7.2 && y>-7.2 && y< -5.5;
+   int car=level.CreateSectorTagIterator(91).Next();
+   double z=level.sectors[car].floorplane.ZatPoint((0,0));
+   if(!inside) riding=false;
+   if(z>158 && ((hero.pos.z<60 && x>4.8 && x<7.8 && y> -5.6 && y< -4.2) || (inside && !riding))) {
+    if(inside) riding=true;
+    level.ExecuteSpecial(62,hero,null,false,91,32,50);
+   }
+   if(inside && z<150) riding=true;
+  }
+  if(!rolling && x<11 && x>0 && y< -23 && y> -30) {
+   rolling=true; lineOut=level.time+35; rang=level.time;
+   level.ReplaceTextures("SQSCR0","SQSCR1",0);
+   hero.A_StartSound("lm/bell",CHAN_AUTO,0,1.,ATTN_NONE,.7);
+   Open(74); Open(75);
+  }
+  if(rolling && !complete && level.time%17==0) {
+   let it=level.CreateActorIterator(880);
+   Actor a;
+   while((a=it.Next())) if(a.health>0) return;
+   complete=true; Open(70); LMRouteLamp.SetGroup(9,1);
+  }
+ }
  override void WorldTick() {
-  if(level.levelnum!=12 && level.levelnum!=13) return;
+  if(level.levelnum<12 || level.levelnum>14) return;
   let hero=players[0].mo;
   if(!hero) return;
   // Guests behind a shutter hear about it once it has opened.
   if(lineOut && level.time==lineOut) hero.SoundAlert(hero);
   if(level.levelnum==13) { Park(hero); return; }
+  if(level.levelnum==14) { Mall(hero); return; }
   if(hero.health<=0) return;
   if(!blue && hero.FindInventory("BlueCard")) {
    blue=true; lineOut=level.time+35;
@@ -191,6 +236,19 @@ class SuburbHints {
    if(y>34) return "SANTA'S VILLAGE   /   THROUGH THE TICKET ARCH";
    if(x<7 && y>19 && y<26) return "ELF KEY   /   WORKBENCH IN THE BACK ROOM";
    return "ELF KEY   /   SANTA'S HOUSE, WEST OF THE POLE";
+  }
+  if(level.levelnum==14) {
+   if(s.complete) return "SHOW'S OVER   /   FIRE DOOR RIGHT OF THE SCREEN";
+   if(s.rolling) return level.time-s.rang<140 ? "NOW SHOWING   /   YOU" : "CLEAR THE AUDIENCE   /   SIDE DOORS BY THE SCREEN";
+   if(s.red) return y< -16 && x<11 && x>0 ? "FRONT ROW   /   FEATURE STARTS WHEN YOU SIT DOWN" : "THEATRE 1   /   RED DOOR BEHIND THE NORTH BALCONY";
+   if(s.lit) {
+    if(level.time-s.rang<140) return "POWER IS ON   /   ESCALATORS ARE OPEN";
+    return mo.pos.z<150 ? "UPPER LEVEL   /   ESCALATORS IN THE FESTIVAL COURT" : "RED KEY   /   MONTGOMERY WARD, END OF THE EAST WING";
+   }
+   if(s.blue) return x< -9 && y>9 ? "MALL POWER   /   BREAKER ON THE WEST WALL" : "MALL OFFICE   /   BLUE DOOR IN THE SOUTH HALL";
+   if(y>19.2) return "STRATFORD SQUARE   /   CLOSED FOREVER, DOOR'S OPEN";
+   if(x< -20) return "BLUE KEY   /   PRIZE COUNTER, NORTH WALL";
+   return "BLUE KEY   /   ROUND ONE, WEST WING LOWER LEVEL";
   }
   if(s.complete) return "EXTRA BALL   /   EXIT RIGHT OF THE BACKGLASS";
   if(y<-4) {

@@ -9,6 +9,7 @@ catwalk. The button lights the giant tree, opens the Polar Dome (71), the
 puppet stage (72) and the ticket rooms (73, 75). The Conductor is on the ice.
 Beat him and the back door (70) opens on the Magic Train.
 """
+from facade import Facades
 from secret import gold_room
 
 LITE, SKY, TRIM, TRUSS = 'LOLITE', 'F_SKY1', 'IPSTEL', 'ROTRUSS'
@@ -26,51 +27,9 @@ RUNS = {'SVPINE', 'SVSTOK', 'SVLODG', 'SVRINK', 'SVPINK', 'SVTREE', 'SVSIDR', 'S
 GLOW = {'SVPINE': 190, 'SVFIRE': 244, 'SVBTTN': 250, 'SVBORD': 250, 'SVTRAN': 210}
 FRONT = {'SVHOUS': (256, 160), 'SVGING': (256, 160), 'SVCNDY': (256, 160), 'SVBARN': (256, 160), 'SVPUPT': (256, 160),
          'SVTOYF': (320, 160), 'SVDOME': (512, 128), 'SVGATE': (512, 128)}
-# One entry a facade: the wall it is painted on, in map units, and its height.
-PLACED = []
-
-
-def fit_faces(side, here, there, length, a, b):
-    parts = {'mid': ('texturemiddle', here['heightceiling'] - here['heightfloor'])}
-    if there is not None:
-        parts = {'bottom': ('texturebottom', there['heightfloor'] - here['heightfloor']),
-                 'top': ('texturetop', here['heightceiling'] - there['heightceiling'])}
-    for part, (key, rise) in parts.items():
-        name = side.get(key)
-        if name in GLOW and rise > 0:
-            side.update(light=GLOW[name], lightabsolute=True)
-        if name in FRONT and rise > 0:
-            # Paint the picture across the wall as one piece, whatever columns
-            # and doorways cut the wall up. Offsets are in map units.
-            for tex, axis, line, lo, hi, tall in PLACED:
-                other = 1 - axis
-                if tex == name and abs(a[other] - line) < 1 and abs(b[other] - line) < 1 and lo - 1 <= min(a[axis], b[axis]) and max(a[axis], b[axis]) <= hi + 1:
-                    break
-            else:
-                side[key] = 'SVBRIK' if name in ('SVTOYF', 'SVDOME') else 'SVRBRD'
-                continue
-            width, height = FRONT[name]
-            sx, sy = width / (hi - lo), height / tall
-            start = a[axis] - lo if b[axis] > a[axis] else hi - a[axis]
-            side.update({'scalex_' + part: round(sx, 6), 'scaley_' + part: round(sy, 6), 'light': 214, 'lightabsolute': True,
-                         'offsetx_' + part: round(start - side.get('offsetx', 0), 3)})
-            if part == 'mid':
-                side['offsety_mid'] = round(tall - here['heightceiling'], 3)
-            elif part == 'top':
-                side['offsety_top'] = -there['heightceiling']
-            continue
-        if name not in FACES or rise <= 0 or not length:
-            continue
-        width, height = FACES[name]
-        if name in RUNS:
-            tall = {'SVGIFT': 48}.get(name, rise)
-            side['scaley_' + part] = round(height / tall, 6)
-            if name in ('SVPINE', 'SVSTOK', 'SVRINK', 'SVGIFT'):
-                side['scalex_' + part] = round(height / tall, 6)
-            continue
-        side['scalex_' + part] = round(width * max(1, round(length / width * height / rise)) / length, 6)
-        side['scaley_' + part] = round(height / rise, 6)
-        side['offsetx_' + part] = -side.get('offsetx', 0)
+SKIN = Facades(FACES, RUNS, ('SVPINE', 'SVSTOK', 'SVRINK', 'SVGIFT'), GLOW, FRONT, {'SVGIFT': 48},
+               {'SVTOYF': 'SVBRIK', 'SVDOME': 'SVBRIK', None: 'SVRBRD'})
+fit_faces = SKIN.fit
 
 
 def gable(tall, eave=330 / 640):
@@ -87,28 +46,15 @@ def village(g):
     g.route = [(17, 39), (17, 30), (17, 26.5), (9, 22.5), (4, 22.5), (-3, 22.5), (4, 22.5), (12, 20), (24, 14.4), (31.5, 13), (31.5, 6), (31.5, -2),
                (31.5, 13), (20, 11), (16, 9), (16, 4), (16, -4), (16, -11), (16, -14)]
     kit = g.kit
-    PLACED.clear()
+    SKIN.placed.clear()
     late_calls = []
 
     def late(call, *args, **kw):
         late_calls.append((call, args, kw))
 
     def front(o, x, y, n, side, tex, tall, profile, step=8, more=0):
-        """Cut the open sky down to the outline of a facade: a row of narrow
-        sectors against the wall, each with its sky at the height of the roof."""
-        if o == 'h':
-            face, lo = round(-y * 128) - 12 * side, round(x * 128)
-        else:
-            face, lo = round(x * 128) + 12 * side, round(-(y + n) * 128)
-        lo, width = lo - more, round(n * 128) + 2 * more      # more: out to the corners
-        PLACED.append((tex, 0 if o == 'h' else 1, face, lo, lo + width, tall))
-        count = 1 if profile is None else width // step
-        for i in range(count):
-            p, q = lo + width * i // count, lo + width * (i + 1) // count
-            sky = tall if profile is None else round(profile((i + .5) / count))
-            near, far = sorted((face, face + (-8 if o == 'h' else 8) * side))
-            box = (p, near, q, far) if o == 'h' else (near, p, far, q)
-            g.units(*box, 0, sky, 190, SNOW, SKY, tex)
+        """A facade with the open sky cut down to the outline of its roof."""
+        SKIN.front(g, o, x, y, n, side, tex, tall, SNOW, SKY, 190, 0, profile, step, more)
 
     def door(o, x, y, n, tex, out, inn, side, key=0, shut=0, hgt=132, floor='WFWOOD'):
         """A door in the middle of its wall. out and inn are what the wall is

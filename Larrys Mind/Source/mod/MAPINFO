@@ -33,7 +33,7 @@ episode MAP09 { name = "Regional Office" key = "g" }
 episode MAP11 { name = "Lower Wacker" key = "l" }
 episode MAP12 { name = "Second Shift" key = "m" }
 episode MAP13 { name = "Off Season" key = "a" }
-episode MAP14 { name = "Navy Pier" key = "p" }
+episode MAP14 { name = "Everything Must Go" key = "p" }
 episode MAP15 { name = "Corporate" key = "c" }
 episode MAP17 { name = "After the Bell" key = "h" }
 episode MAP18 { name = "Gutterball" key = "u" }
@@ -168,12 +168,12 @@ map MAP13 "Off Season" {
  nojump
  nocrouch
 }
-map MAP14 "Navy Pier" {
+map MAP14 "Everything Must Go" {
  levelnum = 14
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
  next = "MAP15"
- par = 240
+ par = 600
  nojump
  nocrouch
 }

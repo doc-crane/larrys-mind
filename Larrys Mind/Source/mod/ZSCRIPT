@@ -323,7 +323,7 @@ class ShiftRadio : EventHandler {
   if(level.levelnum==11 || level.levelnum==20) hint=NightHints.Get(players[0].mo,age,bossDown);
   else if(level.levelnum>=23) hint=AirShift.Hint(players[0].mo);
   else if(level.levelnum>=17) hint=HomeHints.Get(players[0].mo,age,bossDown);
-  else if(level.levelnum==12 || level.levelnum==13) hint=SuburbHints.Get(players[0].mo,age);
+  else if(level.levelnum>=12 && level.levelnum<=14) hint=SuburbHints.Get(players[0].mo,age);
   else if(level.levelnum>=12) hint=CityHints.Get(players[0].mo,age,bossDown);
   else if(level.levelnum>=5) hint=C2Hints.Get(players[0].mo,age,bossDown);
   else if(level.levelnum==4) {

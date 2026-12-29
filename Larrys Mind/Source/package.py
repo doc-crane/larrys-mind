@@ -77,7 +77,7 @@ CHAPTER 3   CORPORATE
 11   Lower Wacker
 12   Second Shift
 13   Off Season
-14   Navy Pier
+14   Everything Must Go
 15   Corporate
 
 CHAPTER 4   OFF THE CLOCK
@@ -165,9 +165,12 @@ above the cubicles, you can also walk west off the raised lift.
 11-15   CORPORATE
 Use the headlights and amber markers on Lower Wacker. In Second
 Shift the blue badge is in the boxcar on the rail spur and the red one is at
-the far docks. Shoot out all three bumpers to leave the pinball table. Watch for OfficeBot's red beacon and step sideways. Dodge the train
-grips and use STOP on each north wall. Cut both feeds and use FOCUS on the north
-pier. A gold star west of the wheel hides an arcade portal. In Pier Panic,
+the far docks. Shoot out all three bumpers to leave the pinball table. Watch for OfficeBot's red beacon and
+step sideways. In Santa's Village the elf key is at the back of Santa's House.
+Light the tree from the Toy Factory catwalk to open the Polar Dome. At Stratford
+Square bring Round One's blue key to the mall office and throw the breaker. The
+red key is upstairs in Montgomery Ward. One cabinet in Round One isn't really
+out of order. In Pier Panic,
 hold fire, use A/D to move and W or right click to jump. Hold S to leave.
 At Corporate disconnect all three lines and hang up on HR.
 

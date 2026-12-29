@@ -1,7 +1,7 @@
 """Corporate, Line One. North is up and each plan unit is 128 Doom units.
 
 MAP12 is works.py. Its supervisor's phone is the way into MAP16.
-MAP13 is santa.py. MAP14 twin projection booths.
+MAP13 is santa.py. MAP14 is strat.py.
 MAP15 switchboard. CityShift saves every latch with the map, including the
 unplugged lines. Exit switches, not boss deaths, take the player onward.
 """
@@ -43,75 +43,6 @@ class City(G):
     def bin(self, x, y, w=.9, h=.9, top=68, c=224, tex=None):
         face = tex or ('C3CRATE' if top == 92 else 'C3SKID')
         self.block(x-w/2,y-h/2,x+w/2,y+h/2,top,c,186,'C3LID',DECK,face)
-
-
-def pier(g):
-    g.route=[(0,10),(0,3),(-7,3),(7,3),(-7,-3),(7,-3),(0,-5)]
-    g.room(-5,6,5,14,0,448,176,'ILPLANK',SKY,'ILBRICK')
-    # A side court visible to the left as you arrive. Only the gold star
-    # gives the moving panel away. Return spot faces the wheel clear of props.
-    g.room(-14,6,-5,14,0,640,188,'ILPLANK',SKY,'ILBRICK')
-    g.room(-19,7.5,-14,12.5,0,192,173,'LXVELV','LXSMOK','LXSMOK',special=1024)
-    g.gap('v',-5,6.5,6.7,c=448,floor='ILPLANK',ceil=SKY)
-    g.block(-13.90625,9.25,-13.55,10.75,0,192,179,'ILPLANK',DECK,'ILBRICK')
-    g.secret_door('v',-14,9.5,1,'C3STAR','ILBRICK',light=211)
-    g.put(-16.5,10,12240,0)
-    g.put(-10,12,9001,90,id=1420)
-    g.block(-11.8,7.1,-8.2,8.9,30,640,226,'WFSTEP',SKY,'RFSTRP')
-    g.put(-10,8,12041)
-    g.put(-10,7,12045)
-    g.put(-12.5,12.8,12043)
-    g.put(-7,8,12043)
-    g.room(-11,0,11,6,0,448,180,'ILPLANK',SKY,'ILBRICK')
-    g.room(-4,-10,4,0,0,448,173,'ILPLANK',SKY,'ILBRICK')
-    g.plate(-7.3,6,'C3WHEEL')
-    g.gap('h',-2,6,4,c=448,floor='ILPLANK',ceil=SKY)
-    # The service gate sits in a low timber kiosk. Short sky-edged curbs
-    # around the wheel and the open lake keep the horizon visible at eye level.
-    g.block(-1.6,.09375,1.6,.62,0,148,198,DECK,DECK,'RFSTRP')
-    g.shutter('h',-1,0,2,74,'C3KIOSK',floor=DECK,ceil=DECK)
-    for x1,y1,x2,y2 in [(-13.90625,6.09375,-8.4,6.17),(-13.90625,6.1,-13.84,9.2),
-                          (-13.90625,10.8,-13.84,13.90625),(-13.9,13.84,-5.12,13.90625),
-                          (-4.90625,13.84,4.90625,13.90625),(4.84,6.1,4.90625,13.84),
-                          (-10.90625,.1,-10.84,5.9),(10.84,.1,10.90625,5.9),
-                          (-3.90625,-9.9,-3.83,-.1),(3.83,-9.9,3.90625,-8)]:
-        g.block(x1,y1,x2,y2,43,43,203,'ILPLANK',SKY,'RFSTRP')
-    g.block(-1.75,5.7,1.75,5.90625,0,448,219,'ILYELLOW',SKY,'RFSTRP')
-    g.panel(-3.4,6,'LM14A')
-    g.panel(3.4,6,'LM14B')
-    g.panel(-1.9,-10,'LM14B')
-    g.button(.7,-10,'C3FOCUS','n',3)
-    g.room(4,-8,7,-5,0,144,229,'OHGRATE','ROCEIL',PIPE)
-    g.shutter('v',4,-7.5,2,75,'C3KIOSK')
-    g.plate(7,-6.5,'C3HR','e',special=243)
-    g.put(-3.2,8,12045)
-    g.put(3,2,12045)
-    g.put(-2,-6,12045)
-    for x in [-9,9]:
-        g.put(x,3,12043)
-        g.put(x,.85,12036)
-    for x in (-3,3):
-        g.put(x,11,12031)
-        g.put(x,8.6,12031)
-        g.put(x,-7,12031)
-        g.bin(x,3,1.6,.8,48,448,'RFSTRP')
-    # North-lit booths and silver paths across the boardwalk. All water
-    # troughs are shallow enough to step back out.
-    for n,x in enumerate((-7.5,7.5),1):
-        g.room(x-3,-5,x+3,0,0,224,153,'OHGRATE','ROCEIL','ILBRICK',id=131+n)
-        g.gap('h',x-1,0,2,c=152,floor=DECK)
-        g.panel(x,-5,'LM14C')
-        g.button(x+2.15,-5,'C3KILL','n',n)
-        g.block(x-2.3,-2.8,x+.4,-2.3,40,224,168,'LOWOOD','ROCEIL','LOCUBE')
-        g.block(x-.5,.15,x+.5,4.7,0,448,236,'OHGRATE',SKY,PIPE)
-        g.block(x-2.5,4.85,x+2.5,5.7,-12,448,161,'LMPOOL',SKY,'ILPLANK')
-        g.cast((x-1.9,2.2,LEAD),(x+1.2,1.7,COP),(x,3.8,GULL),(x+2.1,-1.7,CART),
-               (x-1.5,-1.5,BRO),(x-1.6,-4.1,AID),(x+.5,-4,SHELLS))
-    g.start(0,11.8)
-    g.cast((0,10,DOUBLE),(1.3,10,ARMOR),(-1.3,10,SHELLS),(-3,12.8,PACK),
-           (0,7.6,CLIPS),(2,4,AID),(-2,4,AID),(-1,-2,2002),(1,-2,CLIPS),
-           (-1.5,8,SMOKE),(1.5,8,CART),(-2,2.4,GULL),(2,2.3,GULL),(0,1.3,RACER),
-           (-4.7,3.6,WINE),(4.7,3.6,BRO),(-1,-5,COP),(1,-5,BRO),(0,-8,LEAD),(2.3,-4,GULL))
 
 
 def corporate(g):
@@ -191,4 +122,5 @@ def hold(g):
 def build(kit, number):
     from works import works
     from santa import village
-    {12:works,13:village,14:pier,15:corporate,16:hold}[number](City(kit))
+    from strat import mall
+    {12:works,13:village,14:mall,15:corporate,16:hold}[number](City(kit))

@@ -13,3 +13,13 @@ texture DISCR3
  pic DISC3A tics 35
  pic DISC3B tics 35
  pic DISC3C tics 35
+texture SQFAL1
+ pic SQFAL1 tics 4
+ pic SQFAL2 tics 4
+ pic SQFAL3 tics 4
+ pic SQFAL4 tics 4
+texture SQWAT1
+ pic SQWAT1 tics 7
+ pic SQWAT2 tics 7
+ pic SQWAT3 tics 7
+ pic SQWAT4 tics 7

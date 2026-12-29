@@ -45,6 +45,8 @@ def walk_regions(data, closed=None):
 
 def check_map(path):
     data = read_map(path)
+    if path.stem == 'MAP14':
+        data['drops'] = {90: 0}  # The escalator barrier sinks when the breaker is thrown.
     if path.stem == 'MAP19':
         data['drops'] = {71: 0, 72: 0}  # Chain link gates sink when a projector is lit.
     if path.stem == 'MAP21':
@@ -153,6 +155,17 @@ def check_map(path):
                   (76, (1700, 1790), (1300, 1790)),          # table closets
                   (77, (4000, 1790), (4300, 1790)),
                   (70, (3840, 2950), (3840, 3200))],         # exit
+        'MAP14': [(3, (-300, -1450), (-600, -1450)),         # blue door to the mall office
+                  (6, (700, 1200), (700, 2200)),             # red door to Theatre 1
+                  (90, (0, 700), (1220, 384)),               # escalator barrier
+                  (71, (-1830, -100), (-1830, 500)),         # shops that open behind you
+                  (73, (2388, 0), (2388, -600)),
+                  (78, (0, -2100), (700, -2100)),
+                  (76, (4360, 900), (4360, 1500)),           # Ward's stock rooms
+                  (77, (4360, -900), (4360, -1300)),
+                  (74, (700, 3500), (-300, 3500)),           # theater side doors
+                  (75, (700, 3500), (1700, 3500)),
+                  (70, (1200, 3750), (1200, 4100))],         # fire exit
         'MAP13': [(8, (4040, -1720), (4040, -1300)),         # blue door to the toy factory
                   (71, (2048, -1180), (2048, -900)),         # Polar Dome
                   (72, (1100, -3950), (700, -3950)),         # puppet stage
@@ -173,7 +186,7 @@ def check_map(path):
                   (70, (512, 1150), (512, 1400))],           # exit
         'MAP09': [(5, (896, -430), (1408, -1357)), (6, (3488, -1229), (3488, -176))],
     }
-    cards = {('MAP13', 8): 5, ('MAP12', 2): 5, ('MAP12', 6): 13, ('MAP22', 6): 5, ('MAP21', 6): 5, ('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
+    cards = {('MAP14', 3): 5, ('MAP14', 6): 13, ('MAP13', 8): 5, ('MAP12', 2): 5, ('MAP12', 6): 13, ('MAP22', 6): 5, ('MAP21', 6): 5, ('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
     for tag, a, b in gates.get(path.stem, []):
         before = next((area for area in walk_regions(data, tag) if area.contains(Point(a))), None)
         after = next((area for area in regions if area.contains(Point(a))), None)
