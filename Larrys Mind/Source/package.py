@@ -74,7 +74,7 @@ CHAPTER 2   REGIONAL
 One extra map is hidden in Chapter 2.
 
 CHAPTER 3   CORPORATE
-11   Lower Wacker
+11   Exact Change
 12   Second Shift
 13   Off Season
 14   Everything Must Go
@@ -163,7 +163,7 @@ At the top of a lift, press E to ride down. In the Regional Office secret
 above the cubicles, you can also walk west off the raised lift.
 
 11-15   CORPORATE
-Use the headlights and amber markers on Lower Wacker. In Second
+Exact Change is the Northwest Tollway: follow the amber markers. In Second
 Shift the blue badge is in the boxcar on the rail spur and the red one is at
 the far docks. Shoot out all three bumpers to leave the pinball table. Watch for OfficeBot's red beacon and
 step sideways. In Santa's Village the elf key is at the back of Santa's House.

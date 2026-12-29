@@ -13,13 +13,15 @@ sys.path.insert(0, str(HERE))
 from surfaceart import font
 
 GFX = HERE / 'indexed' / 'graphics'
-CARDS = {12: ('SECOND SHIFT', 'ELK GROVE INDUSTRIAL PARK'),
+CARDS = {11: ('EXACT CHANGE', 'NORTHWEST TOLLWAY'),
+         12: ('SECOND SHIFT', 'ELK GROVE INDUSTRIAL PARK'),
          13: ('OFF SEASON', "SANTA'S VILLAGE, DUNDEE"),
          14: ('EVERYTHING MUST GO', 'STRATFORD SQUARE, BLOOMINGDALE'),
-         15: ('LAST CALL', 'ONE SCHAUMBURG PLACE')}
+         15: ('LAST CALL', 'ONE SCHAUMBURG PLACE'),
+         16: ('PLEASE HOLD', 'THE PHONE COMPANY, LINE ONE')}
 
 # The part of the 1280x720 view that shows above the road.
-VIEW = {13: (0, 0, 1280, 430), 14: (0, 0, 1280, 430), 15: (0, 0, 1280, 430)}
+VIEW = {11: (110, 28, 1137, 373), 13: (0, 0, 1280, 430), 14: (0, 0, 1280, 430), 15: (0, 0, 1280, 430)}
 
 
 def small(size):

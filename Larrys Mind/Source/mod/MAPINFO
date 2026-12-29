@@ -30,7 +30,7 @@ episode MAP06 { name = "Rosemont" key = "k" }
 episode MAP07 { name = "Medieval Times" key = "t" }
 episode MAP08 { name = "Busse Woods" key = "b" }
 episode MAP09 { name = "Regional Office" key = "g" }
-episode MAP11 { name = "Lower Wacker" key = "l" }
+episode MAP11 { name = "Exact Change" key = "x" }
 episode MAP12 { name = "Second Shift" key = "m" }
 episode MAP13 { name = "Off Season" key = "a" }
 episode MAP14 { name = "Everything Must Go" key = "p" }
@@ -138,7 +138,7 @@ map MAP10 "Inside Larry's Mind" {
  nojump
  nocrouch
 }
-map MAP11 "Lower Wacker" {
+map MAP11 "Exact Change" {
  levelnum = 11
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
@@ -328,6 +328,8 @@ DoomEdNums {
  12403 = WackerHawk
  12404 = TollArm
  12405 = HotlinePhone
+ 12406 = TollMast
+ 12407 = TollJet
  12100 = RentACop
  12101 = CartGuy
  12102 = LanyardBro

@@ -2,7 +2,7 @@
 Use KOKORO_DIR as in voicecast.py. Each character has a fixed voice blend.
 """
 from pathlib import Path
-import os, subprocess, tempfile
+import os, subprocess, sys, tempfile
 import numpy as np
 import soundfile as sf
 import onnxruntime as rt
@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parent
 TAKES = [
  ('11','am_adam','am_fenrir',.53,1.07,.91,'pa','Exact change, asshole. That gate costs more than your car.'),
  ('12','am_santa','am_eric',.69,.98,.95,'room','I waxed this floor twice. You’re eating the next fucking guy.'),
- ('13','bm_george','am_liam',.60,1.04,.98,'pa','Next stop, the Loop. And the stop after that? The Loop.'),
- ('14','af_heart','af_bella',.8,1.10,1.08,'pa','If you can still hear me, the finale was a waste of money.'),
+ ('13','bm_george','am_liam',.60,1.04,.98,'pa','Santa’s not coming back, Larry. Tickets, please.'),
+ ('14','af_heart','af_bella',.8,1.10,1.08,'pa','Attention shoppers. We are closed forever. Get the fuck out.'),
  ('15','af_jessica','bf_lily',.66,.96,.94,'phone','Please hold. Your life is important to us.'),
  ('16','bf_alice','af_nicole',.78,1.03,1.08,'room','Somebody made eighty copies of this prick.'),
  ('17','am_onyx','am_puck',.60,.97,1.02,'pa','Class of oh two, your cars are being towed in alphabetical order.'),
@@ -44,8 +44,10 @@ def main():
     opts.intra_op_num_threads=3
     session=rt.InferenceSession(str(base/'kokoro-v1.0.onnx'),sess_options=opts,providers=['CPUExecutionProvider'])
     tts=Kokoro.from_session(session,str(model))
+    only=set(sys.argv[1:])      # aliases to redo; none means all
     with np.load(model) as voices, tempfile.TemporaryDirectory() as tmp:
         for name,a,b,mix,speed,pitch,effect,line in TAKES:
+            if only and name not in only: continue
             wav=Path(tmp)/'take.wav'
             audio,hz=tts.create(line.replace('’',"'"),voice=(mix*voices[a]+(1-mix)*voices[b]).astype('float32'),lang='en-gb' if a[0]=='b' else 'en-us',speed=speed)
             if name=='bot':

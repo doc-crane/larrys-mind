@@ -184,8 +184,8 @@ class ShiftRadio : EventHandler {
    if(level.levelnum>=11 && level.levelnum<=27) {
     static const String hello[]={"EXACT CHANGE, ASSHOLE. THAT GATE COSTS MORE THAN YOUR CAR.",
      "I WAXED THIS FLOOR TWICE. YOU'RE EATING THE NEXT FUCKING GUY.",
-     "NEXT STOP, THE LOOP. AND THE STOP AFTER THAT? THE LOOP.",
-     "IF YOU CAN STILL HEAR ME, THE FINALE WAS A WASTE OF MONEY.",
+     "SANTA'S NOT COMING BACK, LARRY. TICKETS, PLEASE.",
+     "ATTENTION SHOPPERS. WE ARE CLOSED FOREVER. GET THE FUCK OUT.",
      "PLEASE HOLD. YOUR LIFE IS IMPORTANT TO US.",
      "SOMEBODY MADE EIGHTY COPIES OF THIS PRICK.",
      "CLASS OF '02, YOUR CARS ARE BEING TOWED IN ALPHABETICAL ORDER.",
@@ -199,7 +199,7 @@ class ShiftRadio : EventHandler {
     "YOU WANT AN ENCORE? TURN BOTH MIXERS ON, YOU CHEAP BASTARD.",
     "YOU'RE LIVE ON 101.9. TELL CHICAGO WHY YOU QUIT.",
     "THREE DATES, ONE WINNER. CHECK YOUR BAGGAGE FOR EMOTIONAL DAMAGE."};
-    static const int duration[]={125,153,123,122,108,98,162,119,113,121,96,125,162,133,134,163,154};
+    static const int duration[]={125,153,123,127,108,98,162,119,113,121,96,125,162,133,134,163,154};
     int n=level.levelnum-11;
     hero.A_StartSound(String.Format("future/%d",level.levelnum),CHAN_7,0,1.,ATTN_NONE);
     caption=hello[n]; speaker=4; subtitleEnd=level.time+duration[n]; nextTime=subtitleEnd+42;

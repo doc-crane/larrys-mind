@@ -1,7 +1,8 @@
 // Chapter 3, MAP16. MAP12 to MAP15 are in suburbs.zs. One serialized handler per map.
 // Buttons are one-shot Thing_Activate lines. All shutters open permanently.
 class CityShift : EventHandler {
- int plugged;
+ int plugged, lineOut;
+ bool blue;
  bool On(int n) const { return (plugged & (1<<n))!=0; }
  void Open(int n) {
   level.ExecuteSpecial(11,players[0].mo,null,false,n,32,0);
@@ -14,14 +15,20 @@ class CityShift : EventHandler {
   switch(level.levelnum) {
    case 16:
     players[0].mo.GiveInventory("CellPack",1);
-    Open(72);
+    Open(72); Open(74);
+    lineOut=level.time+35;
+    level.ReplaceTextures("CCGOLD","CCGOLX",0);
     break;
   }
  }
  override void WorldTick() {
   if(level.levelnum!=16) return;
   Actor hero=players[0].mo;
-  if(hero && hero.health>0 && !On(1) && hero.pos.y> -470 && (level.time%84==18 || level.time%84==26))
+  if(!hero) return;
+  // The stock room empties when the key is lifted. The closets wake together.
+  if(!blue && hero.FindInventory("BlueCard")) {blue=true; lineOut=level.time+35; Open(71);}
+  if(lineOut && level.time==lineOut) hero.SoundAlert(hero);
+  if(hero.health>0 && !On(1) && hero.pos.y>600 && (level.time%84==18 || level.time%84==26))
    hero.A_StartSound("lm/bell",CHAN_AUTO,0,.34,ATTN_NONE,1.23);
  }
 }
@@ -188,8 +195,11 @@ class CityHints {
   double x=mo.pos.x/128., y=-mo.pos.y/128.;
   switch(level.levelnum) {
    case 16:
-    if(stateNow.On(1)) return "OFF HOLD   /   EAST LIFT TO THE TRAIN";
-    return "CROSS THE BLACK TONER   /   ANSWER THE GOLD PHONE NORTH";
+    if(stateNow.On(1)) return "OFF HOLD   /   FREIGHT LIFT, EAST SIDE OF THE BOOTH";
+    if(!stateNow.blue) return y>12 ? "PLEASE HOLD   /   THROUGH TO THE CALL FLOOR" : "BLUE KEY   /   BREAK ROOM, EAST SIDE";
+    if(x>-14 && y>-8) return "SWITCH ROOM   /   BLUE DOOR, WEST SIDE";
+    if(y>-8) return "UPSTAIRS   /   NORTHWEST CORNER OF THE SWITCH ROOM";
+    return x<-6 ? "THE PHONE IS RINGING   /   GLASS BOOTH, EAST" : "HANG UP LINE 1   /   GOLD PHONE";
   }
   return "";
  }

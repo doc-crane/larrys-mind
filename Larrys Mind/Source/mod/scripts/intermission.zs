@@ -206,6 +206,64 @@ class LMStatusScreen : DoomStatusScreen
    AddStop(434.1,183.0,"ROSEMONT",1,3);
    AddStop(38.9,69.3,"MEDIEVAL TIMES",2,3);
   }
+  if(beat==12) {
+   mapTex="LMIMAP4";
+   AddPoint(361.9,153.7);
+   AddPoint(361.9,126.2);
+   AddPoint(336.0,111.6);
+   AddPoint(299.7,96.9);
+   AddPoint(265.7,95.1);
+   AddPoint(217.5,92.3);
+   AddPoint(180.5,91.4);
+   AddPoint(129.5,93.2);
+   AddPoint(130.9,56.6);
+   AddPoint(140.6,56.6);
+   AddStop(361.9,153.7,"INDUSTRIAL PARK",1,3);
+   AddStop(140.6,56.6,"SANTA'S VILLAGE",2,0);
+  }
+  if(beat==13) {
+   mapTex="LMIMAP4";
+   AddPoint(140.6,56.6);
+   AddPoint(130.9,56.6);
+   AddPoint(129.5,93.2);
+   AddPoint(180.5,91.4);
+   AddPoint(180.5,162.8);
+   AddPoint(228.6,179.3);
+   AddPoint(228.6,204.0);
+   AddStop(361.9,153.7,"INDUSTRIAL PARK",0,3);
+   AddStop(140.6,56.6,"SANTA'S VILLAGE",1,0);
+   AddStop(228.6,204.0,"STRATFORD SQUARE",2,1);
+  }
+  if(beat==14) {
+   mapTex="LMIMAP4";
+   AddPoint(228.6,204.0);
+   AddPoint(228.6,179.3);
+   AddPoint(280.5,188.4);
+   AddPoint(348.5,201.2);
+   AddPoint(332.3,179.3);
+   AddPoint(304.1,144.5);
+   AddPoint(299.7,124.4);
+   AddPoint(287.9,120.2);
+   AddPoint(287.9,118.9);
+   AddStop(140.6,56.6,"SANTA'S VILLAGE",0,0);
+   AddStop(228.6,204.0,"STRATFORD SQUARE",1,1);
+   AddStop(287.9,118.9,"ONE SCHAUMBURG PLACE",2,1);
+  }
+  if(beat==16) {
+   mapTex="LMIMAP4";
+   AddPoint(361.9,153.7);
+   AddPoint(361.9,126.2);
+   AddPoint(336.0,111.6);
+   AddPoint(299.7,96.9);
+   AddPoint(265.7,95.1);
+   AddPoint(217.5,92.3);
+   AddPoint(180.5,91.4);
+   AddPoint(129.5,93.2);
+   AddPoint(130.9,56.6);
+   AddPoint(140.6,56.6);
+   AddStop(361.9,153.7,"THE PHONE COMPANY",1,3);
+   AddStop(140.6,56.6,"SANTA'S VILLAGE",2,0);
+  }
   // ROUTES END
  }
  // Leg titles and local story lines under the map, in the game's voice.
@@ -219,6 +277,10 @@ class LMStatusScreen : DoomStatusScreen
    case 7: return "MEDIEVAL TIMES  TO  BUSSE WOODS";
    case 8: return "BUSSE WOODS  TO  GOLF ROAD";
    case 10: return "ROSEMONT  TO  ... SCHAUMBURG?";
+   case 12: return "ELK GROVE  TO  DUNDEE";
+   case 13: return "DUNDEE  TO  BLOOMINGDALE";
+   case 14: return "BLOOMINGDALE  TO  SCHAUMBURG";
+   case 16: return "LINE ONE  TO  DUNDEE";
   }
   return "";
  }
@@ -238,6 +300,14 @@ class LMStatusScreen : DoomStatusScreen
    case 17: return "OUT THE GOLF ROAD GATE, WEST TO THE TOWER. MONDAY, 6 AM.";
    case 20: return "YOU DON'T REMEMBER THE DRIVE. THE TEMPO DOES.";
    case 21: return "YOU COME TO IN THE MEDIEVAL TIMES PARKING LOT.";
+   case 24: return "THE SUPERVISOR'S BADGE HAD A SEASON PASS CLIPPED TO IT.";
+   case 25: return "I-90 WEST TO ROUTE 25. THE PARK CLOSED YEARS AGO.";
+   case 26: return "THE CONDUCTOR HAD A MALL GIFT CARD. FORTY CENTS LEFT ON IT.";
+   case 27: return "DOWN 59, EAST ON LAKE STREET. EVERYTHING MUST GO.";
+   case 28: return "THE LAST TICKET STUB SAYS: LAST CALL, ONE SCHAUMBURG PLACE.";
+   case 29: return "LAKE STREET TO 290 NORTH. LOOK FOR THE FLAGS.";
+   case 32: return "YOU HUNG UP ON THE PHONE COMPANY. NOBODY HANGS UP ON THEM.";
+   case 33: return "I-90 WEST TO ROUTE 25. THE HOLD MUSIC IS STILL PLAYING.";
   }
   return "";
  }
@@ -261,8 +331,9 @@ class LMStatusScreen : DoomStatusScreen
   // Chapter 2 runs MAP05 to MAP09; MAP06's secret exit to MAP10 gets the plain
   // card (you took a hit, you didn't drive), and MAP10 comes back out to MAP07
   // on its own leg.
-  beat=((mapNo>=1 && mapNo<=3) || (mapNo>=5 && mapNo<=8)) && nextNo==mapNo+1 ? mapNo : 0;
+  beat=((mapNo>=1 && mapNo<=3) || (mapNo>=5 && mapNo<=8) || (mapNo>=12 && mapNo<=14)) && nextNo==mapNo+1 ? mapNo : 0;
   if(mapNo==10 && nextNo==7) beat=10;
+  if(mapNo==16 && nextNo==13) beat=16;
   Routes();
  }
 
@@ -411,7 +482,7 @@ class LMStatusScreen : DoomStatusScreen
 
   "REGIONAL IS DOWN ON THE HELIPAD.",
   "THE HELICOPTER LIFTS OFF WITHOUT HIM",
-  "AND BANKS EAST TOWARD THE CITY.",
+  "AND BANKS WEST OVER THE TOLLWAY.",
   "",
   "THROUGH THE BROKEN WINDOW HIS DESK",
   "PHONE KEEPS RINGING.",

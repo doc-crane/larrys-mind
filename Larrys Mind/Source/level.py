@@ -605,7 +605,7 @@ def compile_map(number):
     else:kw['texturetop']='BWSIDING'
    if number==8 and ow=='BWTREES' and att['heightfloor']<0:
     kw['texturebottom']='BWBANK'
-   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,12,13,14,15,18,19,21,22) else PIPE
+   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,11,12,13,14,15,16,18,19,21,22) else PIPE
    if number==2 and att['textureceiling']==SKY and oa['textureceiling']!=SKY and oa.get('id') not in doors:
     kw['texturetop']='ILBRICK'
   if number==3 and other is None and w in ('WFPLAZA','WMCAFE','WMBOOK'):
@@ -646,7 +646,7 @@ def compile_map(number):
     if name:
      key='texturemiddle' if other is None else 'texturetop'
      if name in BOTTOM_SIGNS:key='texturebottom'
-     if name in ('OSPANE','OSPANT'):key='texturemiddle'  # fixed windows
+     if name in ('OSPANE','OSPANT') or name[:4] in ('TWGA','TWBI'):key='texturemiddle'  # fixed windows
      if border and name in ('BWGROVE','BWROAD'):key='texturemiddle'
      if key=='texturemiddle' and 'scalex_mid' in kw:
       kw.pop('scalex_mid');kw.pop('scaley_mid');kw.pop('offsety',None)
@@ -692,9 +692,9 @@ def compile_map(number):
     width,height={'LXRGNAM':(320,92),'LXHNT':(256,272),'LXHS2':(192,188)}[kw['texturetop']]
     kw.update(scalex_top=round(width/(abs(b[0]-a[0])+abs(b[1]-a[1])),6),
               scaley_top=round(height/att['heightceiling'],6))
-  if number in (13,14,15):
+  if number in (11,13,14,15,16):
    from importlib import import_module
-   fit_faces=import_module({13:'santa',14:'strat',15:'schaum'}[number]).fit_faces
+   fit_faces=import_module({11:'tollway',16:'callcenter',13:'santa',14:'strat',15:'schaum'}[number]).fit_faces
    fit_faces(kw,att,attrs[other][0] if other is not None else None,abs(b[0]-a[0])+abs(b[1]-a[1]),a,b)
   if number in (12,18,19,21,22):
    from importlib import import_module
@@ -849,7 +849,7 @@ for number,module in CHAPTER2:
 # The late chapters share kits and actors within each set of venues.
 for number in range(11,28):
  if number>=23:module='backstage' if number in (25,27) else 'deadair'
- else:module='nightdrive' if number in (11,20) else 'city' if number<17 else 'home'
+ else:module='tollway' if number==11 else 'nightdrive' if number==20 else 'city' if number<17 else 'home'
  layers.clear();things.clear();signs.clear();doors.clear();HIDDEN.clear()
  importlib.import_module(module).build(kit,number)
  compile_map(number)

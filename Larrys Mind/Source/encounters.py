@@ -129,11 +129,6 @@ CAST = {
               (12720, 42, 180)]
     },
     # No additional copies or monsters beyond the toner strip.
-    16: {
-        BRO: [(5.8, 5.1, 210), (-5.8, 5.1, 309), (4.9, 3, 202),
-              (-5, 2.9, 340), (6, -.9, 231), (-6, -.9, 308)],
-        SHELLS: [(0, 6.5, 0)]
-    },
     # Registration queue and both sidelines stay clear of the baskets.
     17: {
         BRO: [(6, 16, 300), (14.3, 15.6, 33), (3, 4.2, 65), (8, 6, 225),
