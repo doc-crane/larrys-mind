@@ -13,7 +13,7 @@ layers=[]; things=[]; signs=[]; doors={}
 # risers maps a sector tag to the wall scroller for the steps inside it.
 from hazards import statics,risers
 from floorplan import terminal_fit
-from encounters import ENEMIES,add_groups
+from encounters import ENEMIES,add_groups,quiet_start
 SAND,ROCK,STEEL,PIPE,SKY='RMSAND','RMROCK','RMDECK','RMPIPE','F_SKY1'
 def fit_scenery(number,side,here,there,a,b):
     # One working face per fixture. Wrap only materials designed to tile.
@@ -419,6 +419,7 @@ def skill_pass(number,things,faces,attrs):
  # Place support groups after scaling to keep their own difficulty settings
  # and prevent hard-mode duplication at the new flanking positions.
  add_groups(number,things,faces,attrs,obj)
+ quiet_start(number,things,faces,attrs)
  return made
 def compile_map(number):
  mapname='MAP%02d'%number

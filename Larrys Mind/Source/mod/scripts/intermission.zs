@@ -10,6 +10,7 @@ class LMStatusScreen : DoomStatusScreen
  const HOLD_TICS=140;       // tics the arrival stays up before the level loads
  const CARW=49.0;      // car width on the map; LMCAR is 602x211
  int mapNo, nextNo, beat, drive, reviewTic;
+ int epilogue, epilogueTic;   // chapter ending: 0 none, 1 showing, 2 done
  int scoreTotal, carKills, bestStreak;
  String mapTex;
  Array<double> ptX, ptY, ptLen;
@@ -388,15 +389,130 @@ class LMStatusScreen : DoomStatusScreen
   }
  }
 
+ // ---------------------------------------------------------------- chapter endings
+ // Like Doom's text between episodes: after the last shift report of a chapter
+ // the story types out and waits for a key, then the next chapter begins.
+ // Dead Air is the end of the game and keeps its own ending in MAPINFO.
+ static const String EndingText[]={
+  "THE SUPERINTENDENT IS DOWN.",
+  "THE GIANT WHEEL TURNS OVER LIONS PARK,",
+  "AND ONE BY ONE ITS LIGHTS COME BACK ON.",
+  "",
+  "HIS CLIPBOARD SKIDS ACROSS THE ASPHALT.",
+  "CLIPPED TO THE TOP IS A MEMO:",
+  "",
+  "   TO:   ALL SUPERINTENDENTS",
+  "   FROM: REGIONAL",
+  "   RE:   THE NEW GUY. HANDLE IT.",
+  "",
+  "SO IT GOES HIGHER THAN HIM.",
+  "THE TEMPO IS WHERE YOU LEFT IT.",
+  "",
+
+  "REGIONAL IS DOWN ON THE HELIPAD.",
+  "THE HELICOPTER LIFTS OFF WITHOUT HIM",
+  "AND BANKS EAST TOWARD THE CITY.",
+  "",
+  "THROUGH THE BROKEN WINDOW HIS DESK",
+  "PHONE KEEPS RINGING.",
+  "THE LITTLE SCREEN SAYS:",
+  "",
+  "   CORPORATE  -  LINE 1",
+  "",
+  "YOU LET IT RING.",
+  "THE TEMPO IS IN THE GARAGE.",
+  "",
+  "",
+
+  "YOU HANG UP ON CORPORATE.",
+  "EVERY PHONE ON THE FLOOR GOES QUIET.",
+  "",
+  "THE PRINTER IN HR WAKES UP AND SPITS",
+  "OUT SEVENTEEN YEARS OF SHIFTS.",
+  "YOUR NAME IS ON EVERY ONE.",
+  "",
+  "THE LAST PAGE IS TONIGHT:",
+  "",
+  "   LARRY  -  NOT SCHEDULED",
+  "",
+  "YOU POINT THE TEMPO BACK TOWARD",
+  "ELK GROVE.",
+  "",
+
+  "YOU TURN THE RADIO OFF.",
+  "THE OTHER GUY TAKES OFF HIS BADGE.",
+  "",
+  "THANK FUCK, HE SAYS. I THOUGHT",
+  "YOU WERE NEVER COMING BACK.",
+  "",
+  "OUTSIDE, THE TEMPO STARTS ON",
+  "THE SECOND TRY. YOU BACK OUT",
+  "WITHOUT CHECKING THE CLOCK.",
+  "",
+  "FOR THE FIRST TIME IN SEVENTEEN",
+  "YEARS, NOBODY COVERS SUNDAY.",
+  "",
+  ""
+ };
+ const ENDING_LINES=14;
+ int EndingNo() {
+  if(mapNo==4 && nextNo==5) return 0;
+  if(mapNo==9 && nextNo==11) return 1;
+  if(mapNo==15 && nextNo==17) return 2;
+  if(mapNo==21 && nextNo==23) return 3;
+  return -1;
+ }
+ int EndingLength() {
+  int n=0;
+  for(int i=0;i<ENDING_LINES;i++) n+=EndingText[EndingNo()*ENDING_LINES+i].CodePointCount()+6;
+  return n;
+ }
+ void updateEpilogue() {
+  epilogueTic++;
+  if(!acceleratestage) return;
+  acceleratestage=0;
+  if(epilogueTic<EndingLength()) { epilogueTic=EndingLength(); return; }
+  epilogue=2;
+  PlaySound("intermission/nextstage");
+  initShowNextLoc();
+ }
+ void drawEpilogue() {
+  int which=EndingNo();
+  if(which<0) return;
+  if(which==0) {
+   Screen.Clear(0,0,Screen.GetWidth(),Screen.GetHeight(),Color(255,0,0,0));
+   Pic("LMEND1",0,-15,480,300);
+  } else Backdrop(mapNo,0.35);
+  String title=which==0 ? "CHAPTER 1 COMPLETE" : which==1 ? "CHAPTER 2 COMPLETE" : which==2 ? "CHAPTER 3 COMPLETE" : "CHAPTER 4 COMPLETE";
+  Shade(18,14,304,256,.72);
+  Box(18,14,20,256,Color(255,255,201,68));
+  Arcade(title,30,22,17,262,0);
+  // One letter a tic, with a short breath at the end of each line.
+  int left=epilogueTic;
+  for(int i=0;i<ENDING_LINES && left>0;i++) {
+   String row=EndingText[which*ENDING_LINES+i];
+   Print(SmallFont,Font.FindFontColor(row.Left(1)==" " ? 'LMIce' : 'LMBone'),30,50+i*13,row.Left(min(left,row.CodePointCount())));
+   left-=row.CodePointCount()+6;
+  }
+  if(epilogueTic>=EndingLength()) Print(SmallFont,Font.CR_GOLD,161,241,"PRESS ANY KEY",1,(epilogueTic/18)%2 ? .65 : 1.);
+ }
+
  // ---------------------------------------------------------------- the drive
  override void initShowNextLoc() {
   if(wbs.next=="") { Super.initShowNextLoc(); return; }
+  if(!epilogue && EndingNo()>=0) {
+   epilogue=1;
+   CurState=ShowNextLoc;
+   acceleratestage=0;
+   return;
+  }
   CurState=ShowNextLoc;
   acceleratestage=0;
   drive=beat ? 0 : DRIVE_TICS;
   noautostartmap=false;
  }
  override void updateShowNextLoc() {
+  if(epilogue==1) { updateEpilogue(); return; }
   drive++;
   if(acceleratestage) {
    acceleratestage=0;
@@ -509,6 +625,7 @@ class LMStatusScreen : DoomStatusScreen
  }
  override void drawShowNextLoc() {
   Fit();
+  if(epilogue==1) { drawEpilogue(); return; }
   int white=Font.FindFontColor('LMWhite');
   String dest=lnametexts[1].MakeUpper();
   if(!beat) {

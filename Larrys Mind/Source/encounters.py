@@ -6,8 +6,10 @@ The optional fourth value is the first skill that gets that actor. The early
 maps and highways use world coordinates. The remaining maps use their usual
 128-unit planning grid, with Y increasing south.
 """
+from math import atan2, degrees, hypot
+
 from shapely import STRtree
-from shapely.geometry import box
+from shapely.geometry import LineString, box
 
 
 LEAD, RACER, WINE = 12001, 12004, 12005
@@ -254,6 +256,52 @@ def add_groups(number, things, faces, attrs, obj):
             first = minimum[0] if minimum else (1 if light or not enemy else 2)
             for skill in range(1, first):
                 things[-1]['skill%d' % skill] = False
+
+
+# Regular staff who can be posted with their backs to the door. Bosses, key
+# holders, drivers' targets and the birds keep their own placement.
+STAFF = {LEAD, 12003, RACER, WINE, COP, 12101, BRO, WENCH, 12206}
+SIGHT_RANGE = 2600
+OPENING_RANGE = 1500
+OPENING_GUARDS = 3
+
+
+def quiet_start(number, things, faces, attrs):
+    """Let the player take the first shot, the way Doom's openings do.
+
+    Guards who can see the start have their backs to it. They turn around
+    when somebody fires or gets close. On the two easiest skills only the
+    farthest few of them are on duty. Chapter 1 is tuned by hand and the
+    driving levels start in the car.
+    """
+    if number <= 4 or number in (11, 20):
+        return
+    start = next(t for t in things if t['type'] == 1)
+    index = STRtree([g for g, _ in faces])
+
+    def sees(t):
+        # Eye level is 41. Doors, tall cover and low ceilings break the view.
+        line = LineString([(start['x'], start['y']), (t['x'], t['y'])])
+        seen = 0
+        for i in index.query(line, predicate='intersects'):
+            geom, sector = faces[i]
+            room = attrs[sector][0]
+            if room['heightceiling'] > 48 and room['heightfloor'] < 44:
+                seen += geom.intersection(line).length
+        return seen > line.length - 1
+
+    watch = []
+    for t in things:
+        away = hypot(t['x'] - start['x'], t['y'] - start['y'])
+        if t['type'] in STAFF and 0 < away < SIGHT_RANGE and sees(t):
+            t['angle'] = round(degrees(atan2(t['y'] - start['y'], t['x'] - start['x']))) % 360
+            if away < OPENING_RANGE:
+                watch.append((away, t))
+    watch.sort(key=lambda pair: -pair[0])
+    for skill in (1, 2):
+        on_duty = [t for _, t in watch if t['skill%d' % skill]]
+        for t in on_duty[OPENING_GUARDS:]:
+            t['skill%d' % skill] = False
 
 
 def check_spot(number, x, y, enemy, index, faces, attrs, things):

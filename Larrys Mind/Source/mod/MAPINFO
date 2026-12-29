@@ -412,78 +412,8 @@ DoomEdNums {
  12012 = Pear
  12013 = Yucca
 }
-// Chapter 1 ending: what happened at the wheel, SHIFT OVER, then the Chapter 2 tease.
-// Chapter 2 ending: Regional is down on the helipad. Sets up Chapter 3.
-intermission LMEnding2
-{
- TextScreen
- {
-  Background = "LMEND1"
-  Music = "LMTEMPO"
-  TextColor = "LMBone"
-  Position = 16, 14
-  Text = "REGIONAL IS DOWN ON THE HELIPAD.",
-   "THE HELICOPTER LIFTS OFF WITHOUT HIM",
-   "AND BANKS EAST TOWARD THE CITY.",
-   "",
-   "THROUGH THE BROKEN WINDOW HIS DESK",
-   "PHONE KEEPS RINGING. THE LITTLE",
-   "SCREEN SAYS:",
-   "",
-   "   CORPORATE  -  LINE 1",
-   "",
-   "YOU LET IT RING.",
-   "THE TEMPO IS IN THE GARAGE."
-  TextSpeed = 2
- }
- Image
- {
-  Background = "RMDONE"
-  Time = -1
- }
- GotoTitle
- {
- }
-}
-intermission LMEnding
-{
- TextScreen
- {
-  Background = "LMEND1"
-  Music = "LMTEMPO"
-  TextColor = "LMBone"
-  Position = 16, 14
-  Text = "THE SUPERINTENDENT IS DOWN.",
-   "THE GIANT WHEEL HANGS JAMMED OVER",
-   "LIONS PARK, AND ONE BY ONE ITS",
-   "LIGHTS COME BACK ON.",
-   "",
-   "HIS CLIPBOARD SKIDS ACROSS THE",
-   "ASPHALT. CLIPPED TO THE TOP IS A",
-   "MEMO ON CORPORATE LETTERHEAD:",
-   "",
-   "   TO:   ALL SUPERINTENDENTS",
-   "   FROM: REGIONAL",
-   "   RE:   THE NEW GUY. HANDLE IT.",
-   "",
-   "SO IT GOES HIGHER THAN HIM.",
-   "THE TEMPO IS WHERE YOU LEFT IT."
-  TextSpeed = 2
- }
- Image
- {
-  Background = "RMDONE"
-  Time = -1
- }
- Image
- {
-  Background = "LMCH2"
-  Time = -1
- }
- GotoTitle
- {
- }
-}
+// Chapters 1 to 4 end on a story page between the shift report and the next
+// chapter (LMStatusScreen.EndingText). Only Dead Air ends the game, below.
 // Five skills in Doom's shape and the game's voice. The taglines under the menu
 // live in LMListMenu (mod/ZSCRIPT). Enemy counts per skill come from the map
 // scripts. level.py scales the base encounters, then encounters.py places
@@ -534,34 +464,6 @@ skill nightmare
  Key = "y"
 }
 
-intermission LMEnding4
-{
- TextScreen
- {
-  Background = "LMEND1"
-  Music = "LMRUN21"
-  TextColor = "LMBone"
-  Position = 16, 14
-  Text = "YOU TURN THE RADIO OFF.",
-   "THE OTHER GUY TAKES OFF HIS BADGE.",
-   "",
-   "THANK FUCK, HE SAYS. I THOUGHT",
-   "YOU WERE NEVER COMING BACK.",
-   "",
-   "OUTSIDE, THE TEMPO STARTS ON",
-   "THE SECOND TRY. YOU BACK OUT",
-   "WITHOUT CHECKING THE CLOCK.",
-   "",
-   "FOR THE FIRST TIME IN SEVENTEEN",
-   "YEARS, NOBODY COVERS SUNDAY.",
-   "",
-   "LARRY'S MIND   /   OFF THE CLOCK"
-  TextSpeed = 2
- }
- GotoTitle
- {
- }
-}
 
 intermission LMEnding5
 {

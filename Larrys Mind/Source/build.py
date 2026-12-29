@@ -4,7 +4,7 @@ os.chdir(Path(__file__).parent)
 import sys
 sys.path.insert(0,str(Path.cwd()))
 sys.path.append(str(Path.cwd().parents[1]/'.build'/'deps'))
-from packart import ART_FOLDERS, pack_art
+from packart import ART_FOLDERS, pack_art, pack_covered
 import pixelart
 
 P=Path("mod")
@@ -127,7 +127,10 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
                 (key.startswith('music/') and key.endswith('.mid')) or (key.startswith('sounds/') and key.endswith('.ogg')) or (key.startswith(('textures/','graphics/','sprites/','flats/','hires/')) and key.endswith('.png'))):
             raise ValueError('Unexpected game asset '+key)
         if file.suffix=='.png' and file.parent.name in ART_FOLDERS:
-            key,data=pack_art(key,data)
+            covered=(pack_covered(data) if file.parent.name=='textures' and
+                     (Path('indexed/hires')/file.name).is_file() else None)
+            if covered:key,data=key[:-4]+'.webp',covered
+            else:key,data=pack_art(key,data)
         pk.writestr(zipfile.ZipInfo(key),data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
     for key, data in pixelart.world_art():
         if key in pk.NameToInfo:
