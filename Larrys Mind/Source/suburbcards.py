@@ -13,7 +13,11 @@ sys.path.insert(0, str(HERE))
 from surfaceart import font
 
 GFX = HERE / 'indexed' / 'graphics'
-CARDS = {12: ('SECOND SHIFT', 'ELK GROVE INDUSTRIAL PARK')}
+CARDS = {12: ('SECOND SHIFT', 'ELK GROVE INDUSTRIAL PARK'),
+         13: ('OFF SEASON', "SANTA'S VILLAGE, DUNDEE")}
+
+# The part of the 1280x720 view that shows above the road.
+VIEW = {13: (0, 0, 1280, 430)}
 
 
 def small(size):
@@ -43,6 +47,6 @@ if __name__ == '__main__':
     if len(sys.argv) == 3:
         path = GFX / f'LMROAD{int(sys.argv[1])}.png'
         road = Image.open(path).convert('RGBA')
-        view = Image.open(sys.argv[2]).convert('RGBA').crop((113, 62, 1167, 416))
+        view = Image.open(sys.argv[2]).convert('RGBA').crop(VIEW.get(int(sys.argv[1]), (113, 62, 1167, 416)))
         road.paste(view.resize((1024, 344), Image.LANCZOS), (0, 0))
         road.save(path)

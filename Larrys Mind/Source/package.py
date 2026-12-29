@@ -76,7 +76,7 @@ One extra map is hidden in Chapter 2.
 CHAPTER 3   CORPORATE
 11   Lower Wacker
 12   Second Shift
-13   Last Train
+13   Off Season
 14   Navy Pier
 15   Corporate
 

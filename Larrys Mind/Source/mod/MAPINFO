@@ -32,7 +32,7 @@ episode MAP08 { name = "Busse Woods" key = "b" }
 episode MAP09 { name = "Regional Office" key = "g" }
 episode MAP11 { name = "Lower Wacker" key = "l" }
 episode MAP12 { name = "Second Shift" key = "m" }
-episode MAP13 { name = "Last Train" key = "a" }
+episode MAP13 { name = "Off Season" key = "a" }
 episode MAP14 { name = "Navy Pier" key = "p" }
 episode MAP15 { name = "Corporate" key = "c" }
 episode MAP17 { name = "After the Bell" key = "h" }
@@ -159,12 +159,12 @@ map MAP12 "Second Shift" {
  nojump
  nocrouch
 }
-map MAP13 "Last Train" {
+map MAP13 "Off Season" {
  levelnum = 13
- sky1 = "RFSKY", 0
+ sky1 = "SVSKY", 0
  music = "LMTEMPO"
  next = "MAP14"
- par = 240
+ par = 540
  nojump
  nocrouch
 }
@@ -305,11 +305,17 @@ DoomEdNums {
  12501 = DriveTimeDJ
  12502 = RainbowSlide
  12210 = LMBumper
+ 12211 = LMParkSwitch
+ 12212 = LMToadstool
+ 12213 = LMCandyCane
+ 12214 = LMSnowman
+ 12215 = LMToySoldier
+ 12216 = LMJackBox
+ 12217 = LMTreeStar
  12200 = PriceGun
  12202 = FareInspector
  12203 = SwitchboardHR
  12204 = CityControl
- 12205 = StrapHazard
  12206 = OfficeBot
  12240 = PierPortal
  12300 = HomeTarget

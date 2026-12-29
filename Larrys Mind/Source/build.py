@@ -91,7 +91,7 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
     files=[f for f in P.rglob("*") if f.is_file() and f.suffix!='.png' and f not in omit]
     # Keep retired scenery editable. Repack automatically if a map, script
     # or texture definition references one of these panels again.
-    retired_walls={'LM18A','LM19A','LM19B','MTSIGN','ROREVOL','FSTIX','LMGAME0','OHCNTR','WFBOOK','ROTOWER','HCPAD','HCECHO','LM12A','LM12B','LM12C','C3SAFE'}
+    retired_walls={'LM18A','LM19A','LM19B','MTSIGN','ROREVOL','FSTIX','LMGAME0','OHCNTR','WFBOOK','ROTOWER','HCPAD','HCECHO','LM12A','LM12B','LM12C','C3SAFE','LM13A','LM13B','LM13C'}
     refs=b'\n'.join(f.read_bytes() for f in files if f.suffix in ('','.wad','.zs')).upper()
     unused={name for name in retired_walls if name.encode() not in refs}
     files.extend(P/f.relative_to('indexed') for f in Path('indexed').rglob('*.png')

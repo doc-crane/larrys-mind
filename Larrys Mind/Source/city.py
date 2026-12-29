@@ -1,7 +1,7 @@
 """Corporate, Line One. North is up and each plan unit is 128 Doom units.
 
 MAP12 is works.py. Its supervisor's phone is the way into MAP16.
-MAP13 two emergency stops and one ticket check. MAP14 twin projection booths.
+MAP13 is santa.py. MAP14 twin projection booths.
 MAP15 switchboard. CityShift saves every latch with the map, including the
 unplugged lines. Exit switches, not boss deaths, take the player onward.
 """
@@ -43,70 +43,6 @@ class City(G):
     def bin(self, x, y, w=.9, h=.9, top=68, c=224, tex=None):
         face = tex or ('C3CRATE' if top == 92 else 'C3SKID')
         self.block(x-w/2,y-h/2,x+w/2,y+h/2,top,c,186,'C3LID',DECK,face)
-
-
-def train(g):
-    g.route = [(0,5),(2,5),(6,5),(6,-1),(10,-1),(10,-7),(16,-7),(16,-12)]
-    g.room(-4,0,4,8,0,224,182,'OHGRATE','OHCEIL','ILBRICK')
-    g.panel(0,0,'LM13A')
-    g.plate(2.62,0,'C3BRD')
-    for x in [-2.7,2.7]:
-        g.block(x-.17,1.8,x+.17,7.8,0,213,237,'OHGRATE','LOLITE',PIPE)
-        for y in [2.8,7.2]:
-            g.block(x-.14,y-.14,x+.14,y+.14,224,224,185,DECK,DECK,'ROTRUSS')
-    for y in [1.65,5.35]:
-        g.block(-3.8,y-.78,-3.2,y+.78,36,224,180,'OHCARP','OHCEIL','OHSEAT')
-    for i in range(6):
-        g.block(3.5,1.25+i,3.75,1.8+i,0,224,240,'ILYELLOW','OHCEIL',PIPE)
-    # Each pair of red straps faces the end of its moving carriage. The
-    # tracking lamps and passing window strips stop when the brake is pulled.
-    for n,(x,y) in enumerate([(4,-3),(8,-10)],1):
-        g.room(x,y,x+4,y+11,0,208,186,'C3TREAD','C3VENT','C3STEEL')
-        # Re-cut the entry where the second room was painted over its outline.
-        if n==1:
-            g.plate(4,3.49,'C3LOOP','e')
-            g.gap('v',4,4,2,c=144,floor='ILYELLOW',ceil=DECK,wall='C3STEEL')
-        g.button(x+2,y,'C3PULL','n',n)
-        g.plate(x+.82,y,'C3CLRK' if n==1 else 'C3LAKE','n',128,56,65)
-        # Keep the moving windows clear of the boarding gap and shutters.
-        # West entry spans units 7..9 or 8..10, east exit spans 1..3.
-        for loc in (1.95,5.15):
-            g.panel(x,y+loc,'LM13B','w')
-        for side in (x+.43,x+3.57):
-            for k in (3.4,5.25,8.7):
-                # Rear entry into each carriage is beside the last bench.
-                if side==x+.43 and k==8.7: continue
-                g.block(side-.24,y+k-.74,side+.24,y+k+.74,31,208,188,'C3CUSH','C3VENT','C3BASE')
-        for k in (2.7,6.2):
-            g.block(x+1,y+k-.08,x+3,y+k+.08,0,201,244,'C3TREAD','LOLITE',PIPE,id=80+n)
-            g.put(x+2,y+k,STRAP,arg0=n,arg1=90 if k<3 else 270)
-    g.room(12,-18,20,-5,0,224,199,'C3TREAD','C3VENT','C3STEEL')
-    # Cut recesses after both adjoining walls have been laid out.
-    for x,y in [(8,-3),(12,-10)]:
-        for loc in (4.8,8.85):
-            g.panel(x,y+loc,'LM13B','e')
-    g.shutter('v',8,-2,2,71,'C3CAR',floor='ILYELLOW')
-    g.shutter('v',12,-9,2,72,'C3CAR',floor='ILYELLOW')
-    # Solid partition between the conductor's cab and the fight.
-    g.block(12,-15.09375,20,-14.90625,0,0,199,DECK,DECK,PIPE)
-    g.shutter('h',15,-15,2,74,'C3CAR',floor='C3TREAD',ceil='C3VENT')
-    g.panel(16,-18,'LM13C')
-    g.plate(19,-18,'C3PIER',special=243)
-    for x,edge in [(12,'w'),(20,'e')]:
-        g.panel(x,-12.5,'LM13B',edge)
-        for y in (-10.5,-7):
-            px=x+.44 if edge=='w' else x-.44
-            g.block(px-.25,y-.55,px+.25,y+.55,35,224,180,'C3CUSH','C3VENT','C3BASE')
-    for x in [14.35,17.65]:
-        for y in [-12.35,-9]:
-            g.block(x-.13,y-.13,x+.13,y+.13,224,224,230,DECK,DECK,'WFBRASS')
-    g.start(0,5)
-    g.cast((-1,5,PACK),(1,5,GUN),(2.1,5,CLIPS),(-2,1,DOUBLE),(1.5,6,ARMOR),
-           (6,6.8,AID),(6,.7,SHELLS),(10,-.2,AID),(9.6,-5.7,CLIPS),(16,-6,SHELLS),
-           (14,-6,AID),(18,-6,AID),(16,-8,GUN),(18.9,-10,CLIPS),
-           (-2.1,2,COP),(.8,2,BRO),(2.7,1.1,LEAD),(6,3,CART),(5.5,-1,COP),
-           (6.5,-1.5,BRO),(10,-2.8,RACER),(10,-5,COP),(10,-7.2,LEAD),(11.2,-8,BRO),
-           (16,-13.6,FARE),(13.4,-11,BRO),(18.8,-11,BRO))
 
 
 def pier(g):
@@ -254,4 +190,5 @@ def hold(g):
 
 def build(kit, number):
     from works import works
-    {12:works,13:train,14:pier,15:corporate,16:hold}[number](City(kit))
+    from santa import village
+    {12:works,13:village,14:pier,15:corporate,16:hold}[number](City(kit))

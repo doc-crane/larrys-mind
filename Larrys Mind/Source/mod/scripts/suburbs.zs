@@ -73,8 +73,31 @@ class LMSteelBall : Actor {
  States { Spawn: IPSB ABCD 3; Loop; }
 }
 
+// Santa's Village props. The star waits for the tree.
+class LMParkProp : Actor {
+ Default { Radius 15; Height 90; Mass 100000; +SOLID +NOGRAVITY }
+}
+class LMToadstool : LMParkProp { States { Spawn: SVTD A -1; Stop; } }
+class LMCandyCane : LMParkProp { Default { Radius 9; Scale .95; } States { Spawn: SVCC A -1; Stop; } }
+class LMSnowman : LMParkProp { States { Spawn: SVSN A -1; Stop; } }
+class LMToySoldier : LMParkProp { States { Spawn: SVNC A -1; Stop; } }
+class LMJackBox : LMParkProp { Default { Radius 22; } States { Spawn: SVJB A -1; Stop; } }
+class LMTreeStar : Actor {
+ Default { +NOINTERACTION +NOGRAVITY Scale .8; RenderStyle "Translucent"; Alpha .35; }
+ void Light() { A_SetRenderStyle(1.,STYLE_Normal); bBRIGHT=true; }
+ States { Spawn: SVST A -1; Stop; }
+}
+class LMParkSwitch : Actor {
+ Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY RenderStyle "None"; }
+ override void Activate(Actor activator) {
+  let shift=SuburbShift(EventHandler.Find("SuburbShift"));
+  if(shift) shift.LightTree();
+ }
+ States { Spawn: TNT1 A -1; Stop; }
+}
+
 class SuburbShift : EventHandler {
- bool blue,red,rolling,complete;
+ bool blue,red,rolling,complete,lit;
  int downs,lineOut,rang;
  void Open(int tag) { level.ExecuteSpecial(11,players[0].mo,null,false,tag,32,0); }
  void Ball(double at) {
@@ -97,12 +120,49 @@ class SuburbShift : EventHandler {
   while((b=Actor(all.Next()))) { b.Spawn("TeleportFog",b.pos); b.Destroy(); }
   players[0].mo.A_StartSound("lm/bell",CHAN_AUTO,0,1.,ATTN_NONE);
  }
+ void TreeLamps(int light) {
+  for(int i=0;i<8;i++) {
+   int sec=level.CreateSectorTagIterator(140+i).Next();
+   if(sec<0) continue;
+   level.sectors[sec].SetLightLevel(light-(level.time/9+i)%3*22);
+  }
+ }
+ // The button on the factory catwalk. Everybody in the park sees it work.
+ void LightTree() {
+  if(lit) return;
+  lit=true; lineOut=level.time+35; rang=level.time;
+  players[0].mo.A_StartSound("lm/bell",CHAN_AUTO,0,1.,ATTN_NONE);
+  let all=ThinkerIterator.Create("LMTreeStar");
+  LMTreeStar star;
+  while((star=LMTreeStar(all.Next()))) star.Light();
+  for(int i=71;i<=75;i++) if(i!=74) Open(i);
+ }
+ void BossDown() {
+  complete=true; rang=level.time;
+  Open(70);
+  LMRouteLamp.SetGroup(9,1);
+ }
+ void Park(Actor hero) {
+  if(!blue && hero.FindInventory("BlueCard")) {
+   blue=true; lineOut=level.time+35;
+   Open(74);
+  }
+  if(lit && level.time%9==0) TreeLamps(255);
+  // Snow, only where there is sky to fall from.
+  for(int i=0;i<5;i++) {
+   Vector2 at=hero.pos.xy+(frandom(-620,620),frandom(-620,620));
+   let sec=level.PointInSector(at);
+   if(!sec || sec.GetTexture(Sector.ceiling)!=skyflatnum) continue;
+   hero.A_SpawnParticle("f4f8ff",SPF_FULLBRIGHT,95,frandom(2,5),0,at.x-hero.pos.x,at.y-hero.pos.y,frandom(130,280),frandom(-.7,.7),frandom(-.7,.7),-2.4,0,0,0,.9);
+  }
+ }
  override void WorldTick() {
-  if(level.levelnum!=12) return;
+  if(level.levelnum!=12 && level.levelnum!=13) return;
   let hero=players[0].mo;
   if(!hero) return;
   // Guests behind a shutter hear about it once it has opened.
   if(lineOut && level.time==lineOut) hero.SoundAlert(hero);
+  if(level.levelnum==13) { Park(hero); return; }
   if(hero.health<=0) return;
   if(!blue && hero.FindInventory("BlueCard")) {
    blue=true; lineOut=level.time+35;
@@ -121,6 +181,17 @@ class SuburbHints {
   let s=SuburbShift(EventHandler.Find("SuburbShift"));
   if(!s) return "";
   double x=mo.pos.x/128., y=-mo.pos.y/128.;
+  if(level.levelnum==13) {
+   if(s.complete) return "ALL ABOARD   /   MAGIC TRAIN, NORTH OF THE RINK";
+   if(s.lit) {
+    if(level.time-s.rang<100) return "THE TREE IS LIT   /   POLAR DOME IS OPEN";
+    return y<8 && x<25.5 ? "BEAT THE CONDUCTOR   /   MOVE WHEN HE MARKS THE ICE" : "POLAR DOME   /   NORTH END OF THE PARK";
+   }
+   if(s.blue) return y<12 && x>25.5 ? "LIGHT THE TREE   /   BUTTON ON THE CATWALK" : "TOY FACTORY   /   BLUE DOOR, NORTHEAST OF THE POLE";
+   if(y>34) return "SANTA'S VILLAGE   /   THROUGH THE TICKET ARCH";
+   if(x<7 && y>19 && y<26) return "ELF KEY   /   WORKBENCH IN THE BACK ROOM";
+   return "ELF KEY   /   SANTA'S HOUSE, WEST OF THE POLE";
+  }
   if(s.complete) return "EXTRA BALL   /   EXIT RIGHT OF THE BACKGLASS";
   if(y<-4) {
    if(s.downs && level.time-s.rang<90) return s.downs==1 ? "ONE BUMPER DOWN   /   TWO TO GO" : "MULTIBALL   /   ONE BUMPER LEFT";

@@ -153,6 +153,13 @@ def check_map(path):
                   (76, (1700, 1790), (1300, 1790)),          # table closets
                   (77, (4000, 1790), (4300, 1790)),
                   (70, (3840, 2950), (3840, 3200))],         # exit
+        'MAP13': [(8, (4040, -1720), (4040, -1300)),         # blue door to the toy factory
+                  (71, (2048, -1180), (2048, -900)),         # Polar Dome
+                  (72, (1100, -3950), (700, -3950)),         # puppet stage
+                  (73, (2176, -4190), (1700, -4190)),        # ticket rooms
+                  (74, (-300, -2700), (-300, -2300)),        # behind the fireplace
+                  (75, (2176, -4190), (2650, -4190)),
+                  (70, (2048, 1500), (2048, 1850))],         # train depot
         'MAP18': [(70, (1408, -330), (1408, -128)),          # strike shutter
                   (71, (4400, -2368), (4900, -2368))],        # arcade
         'MAP19': [(71, (0, -3584), (-1280, -3584)),          # Swap-O-Rama gate
@@ -166,7 +173,7 @@ def check_map(path):
                   (70, (512, 1150), (512, 1400))],           # exit
         'MAP09': [(5, (896, -430), (1408, -1357)), (6, (3488, -1229), (3488, -176))],
     }
-    cards = {('MAP12', 2): 5, ('MAP12', 6): 13, ('MAP22', 6): 5, ('MAP21', 6): 5, ('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
+    cards = {('MAP13', 8): 5, ('MAP12', 2): 5, ('MAP12', 6): 13, ('MAP22', 6): 5, ('MAP21', 6): 5, ('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
     for tag, a, b in gates.get(path.stem, []):
         before = next((area for area in walk_regions(data, tag) if area.contains(Point(a))), None)
         after = next((area for area in regions if area.contains(Point(a))), None)
