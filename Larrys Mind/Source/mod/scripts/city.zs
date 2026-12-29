@@ -1,8 +1,8 @@
-// Chapter 3, Merchandise Mart to Corporate. One serialized handler per map.
+// Chapter 3, MAP13 to MAP16. MAP12 is in suburbs.zs. One serialized handler per map.
 // Buttons are one-shot Thing_Activate lines. All shutters open permanently.
 class CityShift : EventHandler {
  int plugged;
- bool safeDown, paid;
+ bool paid;
  Array<int> windows;
  bool On(int n) const { return (plugged & (1<<n))!=0; }
  void Open(int n) {
@@ -14,7 +14,6 @@ class CityShift : EventHandler {
   LMRouteLamp.SetGroup(n,1);
   players[0].mo.A_StartSound("lm/bell",CHAN_AUTO,0,.76,ATTN_NONE);
   switch(level.levelnum) {
-   case 12: Open(73); break;
    case 13: Open(70+n); break;
    case 14:
     if(n<3) {
@@ -98,38 +97,6 @@ class PriceGun : Weapon {
   C2NG F 3;
   C2NG D 3 A_ReFire;
   Goto Ready;
- }
-}
-
-class CitySafe : Actor {
- Vector3 center;
- Default {
-  Health 96; Radius 33; Height 80; Mass 10000; Tag "Rolling safe";
-  +SHOOTABLE +SOLID +NOBLOOD +DONTTHRUST +NOGRAVITY
- }
- override void PostBeginPlay() {
-  Super.PostBeginPlay();
-  center=pos;
- }
- override void Tick() {
-  Super.Tick();
-  if(health>0 && !IsFrozen()) SetOrigin(center+(142*sin(level.time*2),0,0),true);
- }
- override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle) {
-  if(!source || !source.player) return 0;
-  // A price tag punches the lock in one hit. Ordinary guns are a fallback
-  // for a player who spent all the clips in the loading dock.
-  return Super.DamageMobj(inflictor,source,mod=='Marked' ? 200 : damage,mod,flags,angle);
- }
- override void Die(Actor source, Actor inflictor, int flags, Name cause) {
-  let board=CityShift(EventHandler.Find("CityShift"));
-  if(board) { board.safeDown=true; board.Open(72); }
-  A_StartSound("tempo/crash",CHAN_BODY);
-  Super.Die(source,inflictor,flags,cause);
- }
- States {
- Spawn: C3SF AB 7; Loop;
- Death: C3SF C 8 Bright A_NoBlocking; C3SF D -1; Stop;
  }
 }
 
@@ -280,14 +247,6 @@ class CityHints {
   if(!stateNow) return "";
   double x=mo.pos.x/128., y=-mo.pos.y/128.;
   switch(level.levelnum) {
-   case 12:
-    if(!stateNow.safeDown) {
-     if(x<6) return "SAMPLE SALE   /   FOLLOW THE YELLOW TAPE EAST";
-     return "SLOT 4   /   SHOOT THE ROLLING SAFE BY THE SHUTTER";
-    }
-    if(y>=0) return "LOCK BLOWN   /   NORTH THROUGH THE SHUTTER";
-    if(x<6) return stateNow.On(1) ? "COPY KEY WEST   /   E FOR A SECRET SHIFT" : "PLUG IN THE COPIER   /   E AT THE SOUTH WALL";
-    return "EAST LIFT TO THE TRAIN   /   WEST TO THE COPY ROOM";
    case 13:
     if(!stateNow.On(1)) return x<4 ? "BOARD EAST   /   DODGE THE SWINGING HANDGRIPS" : "DODGE THE GRIPS   /   E AT STOP ON THE NORTH WALL";
     if(!stateNow.On(2)) return x<8 ? "CLARK   /   EAST TO THE NEXT CAR" : "LAKE   /   E AT STOP ON THE NORTH WALL";

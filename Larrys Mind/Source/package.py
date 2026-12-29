@@ -75,7 +75,7 @@ One extra map is hidden in Chapter 2.
 
 CHAPTER 3   CORPORATE
 11   Lower Wacker
-12   Merchandise Mart
+12   Second Shift
 13   Last Train
 14   Navy Pier
 15   Corporate
@@ -94,7 +94,7 @@ CHAPTER 5   DEAD AIR
 26   Dead Air
 
 Chapters connect automatically. Each chapter starts fresh. Try the service
-lift in Rosemont, the copier at the Mart, the arcade at Gutterball and the
+lift in Rosemont, the supervisor's office in Second Shift, the arcade at Gutterball and the
 east stockroom wall in Video Hell for hidden levels.
 
 At O'Hare go through the middle security arch. Take the yellow pass from
@@ -163,8 +163,9 @@ At the top of a lift, press E to ride down. In the Regional Office secret
 above the cubicles, you can also walk west off the raised lift.
 
 11-15   CORPORATE
-Use the headlights and amber markers on Lower Wacker. At the Mart, shoot
-the safe. Watch for OfficeBot's red beacon and step sideways. Dodge the train
+Use the headlights and amber markers on Lower Wacker. In Second
+Shift the blue badge is in the boxcar on the rail spur and the red one is at
+the far docks. Shoot out all three bumpers to leave the pinball table. Watch for OfficeBot's red beacon and step sideways. Dodge the train
 grips and use STOP on each north wall. Cut both feeds and use FOCUS on the north
 pier. A gold star west of the wheel hides an arcade portal. In Pier Panic,
 hold fire, use A/D to move and W or right click to jump. Hold S to leave.

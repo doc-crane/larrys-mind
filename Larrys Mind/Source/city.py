@@ -1,6 +1,6 @@
 """Corporate, Line One. North is up and each plan unit is 128 Doom units.
 
-MAP12 loading dock -> sale -> freight or optional copier -> MAP16 -> MAP13.
+MAP12 is works.py. Its supervisor's phone is the way into MAP16.
 MAP13 two emergency stops and one ticket check. MAP14 twin projection booths.
 MAP15 switchboard. CityShift saves every latch with the map, including the
 unplugged lines. Exit switches, not boss deaths, take the player onward.
@@ -43,60 +43,6 @@ class City(G):
     def bin(self, x, y, w=.9, h=.9, top=68, c=224, tex=None):
         face = tex or ('C3CRATE' if top == 92 else 'C3SKID')
         self.block(x-w/2,y-h/2,x+w/2,y+h/2,top,c,186,'C3LID',DECK,face)
-
-
-def freight(g):
-    g.route = [(0,6),(0,2),(5,4),(7,4),(9.5,4),(9.5,-2),(2,-2)]
-    g.room(-6,0,6,8,0,224,175,'LMCONC',DECK,'ILBRICK')
-    g.room(6,0,14,8,0,224,202,'LMCONC',DECK,'ILCARGO')
-    g.room(6,-7,14,0,0,224,196,'LOMARB','LOCEIL','LOWALL')
-    g.room(-2,-7,6,0,0,224,178,'LOCARP','LOCEIL','LOGLASS')
-    g.room(-5,-5,-2,-2,0,144,241,'LMGOLDF','LOCEIL','LMGOLDW',special=1024)
-    g.gap('v',6,3,2,c=160,floor=DECK,ceil=DECK)
-    g.gap('v',6,-4.5,2,c=160)
-    g.shutter('h',9,0,2,72,'C3DOCK',floor=DECK,ceil=DECK)
-    g.shutter('v',-2,-4.25,1.5,73,'C3OFFICE')
-    g.panel(0,0,'LM12A')
-    g.panel(2,-7,'LM12B')
-    g.panel(10,-7,'LM12C')
-    g.plate(6,2,'C3SALE','e')
-    g.plate(2.48,0,'C3SALE')
-    g.plate(12,0,'C3SAFE','n',128,72,141)
-    g.plate(14,-3.5,'C3LIFT','e',special=243)
-    g.plate(-5,-3.5,'C3COPY','w',special=244)
-    g.button(2,0,'C3PLUG','s',1)
-    g.plate(12,0,'C3BOTH','s',128,72,141)
-    # Skids of stock make cover lanes. A trail of yellow tape bends through
-    # the open east bay and ends at the air gun.
-    for x,y in [(-4.8,1.2),(-3.7,1.2),(-2.6,1.2),(-4.4,4.7),(-3.3,4.7),
-                (2.7,5.8),(2.7,6.8),(4.8,1.4),(4.8,2.4),
-                (7.3,1.1),(7.3,2.1),(8,6.7),(12.7,5.7),(12.7,6.7)]:
-        g.bin(x,y,1,1,92 if y<2 else 60)
-    for i in range(10):
-        g.block(i+.1,3.91,i+.72,4.09,0,224,244,'ILYELLOW',DECK,PIPE)
-    for x in [-3.6,0,3.6,8,12]:
-        g.block(x-1,2.95,x+1,3.1,0,215,242,'LMCONC','LOLITE',PIPE)
-    # Hazard tape and a steel canopy frame the path through the pallet rows.
-    for x in [-1.6,1.6]:
-        g.block(x-.07,1.1,x+.07,6.9,0,182,185,'LMCONC','OHGRATE',PIPE)
-        for y in [1.25,5.36]:
-            g.block(x-.16,y-.16,x+.16,y+.16,31,182,193,DECK,DECK,'OHBLST')
-            g.block(x-.12,y-.12,x+.12,y+.12,182,182,193,DECK,DECK,'ROTRUSS')
-    for x in [7,10,13]:
-        g.block(x-.11,5,x+.11,6.2,0,212,202,'LMCONC','LOLITE',PIPE)
-    g.block(8.3,1.42,11.7,2.55,0,224,216,'OHBELT',DECK,PIPE)
-    g.block(11.5,-5,12,-1.6,36,224,199,'LOWOOD','LOCEIL','RODESK')
-    for x in [0,3.5]:
-        g.block(x-.4,-4.9,x+.4,-4.1,55,224,187,'LOCEIL','LOCEIL','LOCOPY')
-    g.start(0,6.6)
-    # Replace one charger. Five full squares of warning and cover on both sides.
-    g.put(0,1.6,BOT,270,ambush=True)
-    g.cast((-1,6,ARMOR),(1,6,SHELLS),(-4,6,PACK),(-5,2.7,CLIPS),(-2.4,3.2,AID),
-           (9.4,4,GUN),(10.3,4,CLIPS),(10,2,SAFE),(12,1,AID),(13,6.5,SHELLS),
-           (7.5,-5,AID),(12.6,-5.8,DOUBLE),(-.8,-5.7,2013),
-           (-2.2,2.4,BRO),(4,4.9,COP),(-4.2,3.2,BRO),(-3.9,6.8,LEAD),
-           (7.9,5.3,CART),(11.6,6,BRO),(12.6,3.5,COP),(8.3,1,BRO),(12.7,1,LEAD),
-           (10,-3.5,WINE),(8,-4.8,BRO),(12.6,-4,BRO),(1.2,-4,SMOKE),(3.5,-2,COP))
 
 
 def train(g):
@@ -307,4 +253,5 @@ def hold(g):
 
 
 def build(kit, number):
-    {12:freight,13:train,14:pier,15:corporate,16:hold}[number](City(kit))
+    from works import works
+    {12:works,13:train,14:pier,15:corporate,16:hold}[number](City(kit))

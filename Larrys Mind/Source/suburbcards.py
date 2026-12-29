@@ -1,0 +1,48 @@
+"""Title cards and drive-up backdrops for the suburban Chapter 3.
+
+python -I suburbcards.py              repaints the title cards
+python -I suburbcards.py 12 view.png  also puts a 1280x720 in-game view (HUD
+off, taken with screenblocks 12) above the road of that map's backdrop
+"""
+from pathlib import Path
+import sys
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from surfaceart import font
+
+GFX = HERE / 'indexed' / 'graphics'
+CARDS = {12: ('SECOND SHIFT', 'ELK GROVE INDUSTRIAL PARK')}
+
+
+def small(size):
+    for f in ('C:/Windows/Fonts/arialbd.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'):
+        if Path(f).exists():
+            return ImageFont.truetype(f, size)
+    return font(size)
+
+
+def card(number):
+    title, where = CARDS[number]
+    im = Image.open(GFX / f'LMTAG{number}.png').convert('RGBA')
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 959, 53), fill=(12, 12, 25, 255))
+    d.rectangle((0, 54, 959, 160), fill=(0, 0, 0, 0))
+    d.text((480, 28), f'CHAPTER  3      /      {number}      /      {where}', font=small(25), fill='#ffbb4a', anchor='mm')
+    t = Image.new('RGBA', (960, 110))
+    ImageDraw.Draw(t).text((480, 50), title, font=font(62), fill='#ffefc2', anchor='mm', stroke_width=6, stroke_fill='#0b0a10')
+    t.putalpha(t.getchannel('A').point(lambda a: 255 if a > 110 else 0))
+    im.alpha_composite(t, (0, 50))
+    im.save(GFX / f'LMTAG{number}.png')
+
+
+if __name__ == '__main__':
+    for n in CARDS:
+        card(n)
+    if len(sys.argv) == 3:
+        path = GFX / f'LMROAD{int(sys.argv[1])}.png'
+        road = Image.open(path).convert('RGBA')
+        view = Image.open(sys.argv[2]).convert('RGBA').crop((113, 62, 1167, 416))
+        road.paste(view.resize((1024, 344), Image.LANCZOS), (0, 0))
+        road.save(path)

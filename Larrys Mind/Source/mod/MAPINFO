@@ -2,7 +2,7 @@ gameinfo {
  titlepage = "LMTITLE"
  creditpage = "LMTITLE"
  PlayerClasses = "MesaRanger"
- AddEventHandlers = "ShiftRadio", "TempoDrive", "LMRouteLogic", "CityShift", "HomeShow", "NightRide", "PierArcade", "AirShift"
+ AddEventHandlers = "ShiftRadio", "TempoDrive", "LMRouteLogic", "CityShift", "SuburbShift", "HomeShow", "NightRide", "PierArcade", "AirShift"
  statscreen_single = "LMStatusScreen"
  quitmessages = "CLOCK OUT?"
  messageboxclass = "LMConfirm"
@@ -31,7 +31,7 @@ episode MAP07 { name = "Medieval Times" key = "t" }
 episode MAP08 { name = "Busse Woods" key = "b" }
 episode MAP09 { name = "Regional Office" key = "g" }
 episode MAP11 { name = "Lower Wacker" key = "l" }
-episode MAP12 { name = "Merchandise Mart" key = "m" }
+episode MAP12 { name = "Second Shift" key = "m" }
 episode MAP13 { name = "Last Train" key = "a" }
 episode MAP14 { name = "Navy Pier" key = "p" }
 episode MAP15 { name = "Corporate" key = "c" }
@@ -149,13 +149,13 @@ map MAP11 "Lower Wacker" {
  nojump
  nocrouch
 }
-map MAP12 "Merchandise Mart" {
+map MAP12 "Second Shift" {
  levelnum = 12
- sky1 = "ILSKY", 0
+ sky1 = "RFSKY", 0
  music = "LMTEMPO"
  next = "MAP13"
  secretnext = "MAP16"
- par = 240
+ par = 540
  nojump
  nocrouch
 }
@@ -304,8 +304,8 @@ DoomEdNums {
  12500 = AirSwitch
  12501 = DriveTimeDJ
  12502 = RainbowSlide
+ 12210 = LMBumper
  12200 = PriceGun
- 12201 = CitySafe
  12202 = FareInspector
  12203 = SwitchboardHR
  12204 = CityControl

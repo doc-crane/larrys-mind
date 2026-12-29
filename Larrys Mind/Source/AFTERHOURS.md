@@ -5,7 +5,7 @@ The four chapters play in sequence. Level Select also lets you start at Lower Wa
 | Map | Goal | Optional route or trick |
 | --- | --- | --- |
 | 11 · Lower Wacker | Follow the amber ramps to the toll gate. Cross the stripe. | Clip all three time clocks for 500 points. |
-| 12 · Merchandise Mart | Shoot the rolling safe. Take the north shutter to the east lift. | Plug in the copier and press Copy for MAP16. The price gun hits the safe extra hard. |
+| 12 · Second Shift | A pinball factory in Elk Grove’s industrial park. The blue badge is in the boxcar on the rail spur and opens the assembly floor. The red badge is at the far docks, past the cabinet shop and the warehouse racks. It opens the prototype, a table the size of a building. Shoot out all three bumpers and leave through the Extra Ball dock. | Each badge opens doors behind you. The steel ball flattens everybody, not only you. Three secrets: the scrap bin in the cabinet shop, the returns rack in the warehouse and a wall in the supervisor’s office. The phone behind that wall leads to MAP16. |
 | 13 · Last Train | Use the red straps in both cars. Defeat the inspector and use the front cab. | Step behind a pole when he marks the floor. |
 | 14 · Navy Pier | Cut the feed in each booth. Focus the north projector. Exit east. | Walk left from spawn. Use the star on the west wall and step into the portal. |
 | 15 · Corporate | Pull the three lines, finish HR and hang up. | Strafe when OfficeBot leans back. It locks its aim before launching. |
