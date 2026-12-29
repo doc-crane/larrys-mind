@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from surfaceart import noise, ramp, font, fit, rgb
 from bowlart import (HIRES, K, STEEL, WALNUT, CREAM, img, arr, save, wood, steel, raised, shadow,
-                     glow, neon, letters, seed_of)
+                     glow, neon, letters, seed_of, BASE)
 
 SLATE = ['0d0f14', '272b33', '4b515c', '7a818d', 'aab1bb', 'dde2e8']
 RED, TEAL, BUTTER, INK = '#c5281c', '#1f8d88', '#ffd25e', '#14141c'
@@ -163,32 +163,76 @@ def tower():
 
 # ---------------------------------------------------------------- signs
 def marquee():
-    """The road sign on Hicks: a red arrow tower and a reader board."""
-    w, h = 320 * K, 256 * K
-    im = img(steel(w, h, 5, .2))
-    raised(im, (0, 0, w, h), '#1a1d26', 14)
-    raised(im, (26, 26, w - 26, 392), '#a32017', 16, 26)
-    raised(im, (60, 60, w - 60, 360), '#3a0c0e', 10, 14)
-    im = letters(im, '53', 252, 212, 330, 330, BUTTER, 14)
-    im = neon(im, lambda d, f, t: d.rounded_rectangle((84, 80, 420, 342), 44, outline=f, width=t), '#ff4b34', 11)
-    im = letters(im, 'DRIVE-IN', w / 2 + 210, 170, 170, 680, '#fff0c8', 11)
-    im = letters(im, 'THREE SCREENS', w / 2 + 210, 296, 76, 640, '#5fe6d6', 5)
-    im = bulbs(im, [(x, y) for x in range(48, w - 20, 66) for y in (42, 376)] + [(x, y) for x in (42, w - 42) for y in range(96, 370, 56)])
-    raised(im, (26, 412, w - 26, 880), '#f3ecd2', 12, 8)
+    """The roof sign: gold 53 over a white letter board with yellow wings.
+
+    Laid out after the real entrance. Everything around it is see-through."""
+    w, h = 448 * K, 252 * K
+    im = Image.new('RGB', (w, h), '#000000')
+    keep = Image.new('L', (w, h), 0)
+    m = ImageDraw.Draw(keep)
+    top, low = 344, h - 60
+    for x in range(330, w - 300, 190):                       # stand-off posts
+        raised(im, (x, low - 8, x + 24, h), '#4a4f58', 5)
+        m.rectangle((x, low - 8, x + 23, h), fill=255)
+    for flip in (False, True):
+        pts = [(40, top - 34), (330, top - 34), (330, low + 10), (150, low + 10)]
+        if flip:
+            pts = [(w - x, y) for x, y in pts]
+        wing = img(ramp(.45 + .4 * np.linspace(1, 0, h)[:, None] * np.ones((1, w)) + (noise(w, h, 5, 31, 4) - .5) * .25,
+                        ['5a3a06', 'a8740e', 'e8a91f', 'ffd25e', 'fff0b0']))
+        q = Image.new('L', (w, h), 0)
+        ImageDraw.Draw(q).polygon(pts, fill=255)
+        im.paste(wing, mask=q)
+        ImageDraw.Draw(im).line(pts + pts[:1], fill='#5a3a06', width=8)
+        m.polygon(pts, fill=255)
+    raised(im, (196, top, w - 196, low), '#f4f0e2', 12, 4)
+    m.rectangle((196, top, w - 197, low - 1), fill=255)
     d = ImageDraw.Draw(im)
-    for y in range(500, 880, 92):
-        d.line((44, y, w - 44, y), fill='#b9ae8c', width=4)
-    for i, (t, c) in enumerate((('SATURDAY  DUSK TO DAWN', '#a31b14'), ('1  TENTACLES OVER PALATINE', INK),
-                                ('2  LETS EAT     3  FIVE FRIGHTS', INK), ('SUNDAY  SWAP-O-RAMA', '#a31b14'),
-                                ('LOST: ONE LARRY', INK))):
-        f = fit(t, 72, w - 130)
-        x = 72
+    for y in range(top + 148, low, 144):
+        d.line((212, y, w - 212, y), fill='#c4bda6', width=4)
+    for i, (n, t) in enumerate((('1', 'TENTACLES OVER PALATINE'), ('2', 'LETS ALL EAT'),
+                                ('3', 'DUSK TO DAWN  5 FRIGHTS'), ('', 'SUNDAY SWAP-O-RAMA'))):
+        y = top + 78 + i * 144
+        d.text((244, y), n, font=font(136), fill=INK, anchor='lm')
+        x, f = 370 if n else 250, fit(t, 104, w - 640)
         for ch in t:                          # letters slid in by hand
-            d.text((x, 462 + i * 92 + (seed_of(ch + str(x)) % 7 - 3)), ch, font=f, fill=c, anchor='lm')
-            x += d.textlength(ch, font=f) + 2
-    raised(im, (70, 900, w - 70, h - 6), '#202531', 10, 8)
-    ImageDraw.Draw(im).text((w / 2, 958), 'HICKS ROAD   PALATINE', font=font(54), fill='#ffdca0', anchor='mm')
-    save('DIPYLN', im, .16)
+            d.text((x, y + (seed_of(ch + str(x)) % 9 - 4)), ch, font=f, fill='#a31b14' if not n else INK, anchor='lm')
+            x += d.textlength(ch, font=f) + 5
+    for x, t in ((w / 2 - 150, '5'), (w / 2 + 150, '3')):      # open gold numerals
+        q = Image.new('L', (w, h), 0)
+        ImageDraw.Draw(q).text((x, 166), t, font=font(330), fill=255, anchor='mm')
+        m.bitmap((0, 0), q, fill=255)
+        im.paste('#c98a14', mask=q)
+        im.paste('#ffd25e', mask=q.filter(ImageFilter.MinFilter(9)))
+        im.paste('#fff6d8', mask=q.filter(ImageFilter.MinFilter(25)))
+    for x in (w // 2 - 160, w // 2 + 136):
+        raised(im, (x, 290, x + 24, top + 10), '#8a5a12', 5); m.rectangle((x, 290, x + 23, top + 10), fill=255)
+    im = img(arr(im) * (1 - .1 * noise(w, h, 7, 12, 4))[..., None])
+    out = im.convert('RGBA'); out.putalpha(keep)
+    out.save(HIRES / 'DIPYLN.png', optimize=True)
+    small = out.resize((w // K, h // K), Image.Resampling.LANCZOS)
+    small.putalpha(small.getchannel('A').point(lambda v: 255 * (v > 127)))
+    small.save(BASE / 'DIPYLN.png', optimize=True)
+
+
+def office():
+    """The red gatehouse beside the lanes: white doors and a window band."""
+    w, h = 320 * K, 112 * K
+    im = img(ramp(.55 + (noise(w, h, 5, 27, 4) - .5) * .3, ['2a0705', '6a130d', 'a92519', 'd24a30', 'f08a62']))
+    for x in range(0, w, 128):
+        ImageDraw.Draw(im).line((x, 60, x, h), fill='#5a100b', width=5)
+    im = stained(im, .4, 3)
+    raised(im, (0, 0, w, 56), '#ddd6c2', 9)
+    for x in (60, 760):
+        raised(im, (x, 100, x + 440, 270), '#c9ced6', 9)
+        im.paste(img(ramp(np.linspace(.9, .35, 142)[:, None] * np.ones((1, 412)), ['3a1c0c', '8c5320', 'dc9f4c', 'fff0be'])), (x + 14, 114))
+        for k in (140, 280):
+            raised(im, (x + k, 110, x + k + 10, 262), '#8d949f', 3)
+    for x in (540, 640):
+        raised(im, (x, 110, x + 88, h), '#ece7d8', 8)
+        ImageDraw.Draw(im).ellipse((x + 64, 280, x + 78, 294), fill='#c9942c')
+    raised(im, (0, h - 20, w, h), '#3a3a3e', 5)
+    save('DIOFFC', im, .22)
 
 
 def booth():
@@ -496,5 +540,5 @@ def merry():
 
 
 if __name__ == '__main__':
-    screens(); tower(); marquee(); booth(); snack_sign(); swap_sign(); gate(); restrooms(); key_door()
+    screens(); tower(); marquee(); office(); booth(); snack_sign(); swap_sign(); gate(); restrooms(); key_door()
     counter(); menu(); reels(); hint(); pole(); table(); vans(); merry()

@@ -17,21 +17,26 @@ from secret import gold_room
 
 CEIL, LITE, SKY, TRIM = 'OHCEIL', 'LOLITE', 'F_SKY1', 'RMPIPE'
 TOP, FACADE = 832, 296          # open sky, and sky stepped down at the snack bar
-EXIT, WEST, EAST, MEN, WOMEN, VAN = 70, 71, 72, 73, 74, 90
+EXIT, WEST, EAST, MEN, WOMEN, VAN, CANOPY = 70, 71, 72, 73, 74, 90, 91
+ROOF = 144
 LOT, TAR, BRICK = 'LMGRAVL', 'ILROAD', 'HCTRIM'
 
-FACES = {'DISCR0': (320, 160), 'DITWR': (128, 128), 'DIPYLN': (320, 256), 'DIBOOT': (192, 128), 'DISNAK': (512, 80),
+FACES = {'DISCR0': (320, 160), 'DITWR': (128, 128), 'DIOFFC': (320, 112), 'DIBOOT': (192, 128), 'DISNAK': (512, 80),
          'DISWAP': (256, 144), 'DIGATE': (256, 104), 'DIMEN': (128, 128), 'DIWOM': (128, 128), 'DIBLUE': (128, 128),
          'DICNTR': (128, 48), 'DIMENU': (384, 160), 'DIREEL': (128, 128), 'DIHINT': (128, 128), 'DIPOLE': (24, 56),
          'DIFLEA': (160, 48), 'DIVAN': (288, 112), 'DIMGR': (128, 24), 'HCTRIM': (192, 128), 'HCFILM': (192, 128),
          'RFCURT': (180, 196)}
-LIT = {'DIPYLN', 'DISNAK', 'DIBOOT', 'DIMENU', 'DISCR0'}
+LIT = {'DISNAK', 'DIBOOT', 'DIMENU', 'DISCR0'}
 
 
 def fit_faces(side, here, there, length):
     """Fit whole pictures to signs, trucks, tables and screens."""
     if here.get('id') == VAN:
         side['texturebottom'] = 'C3STEEL'     # inside the parcel truck
+        return
+    if side.get('texturetop') == 'DIPYLN':
+        # The see-through roof sign hangs in the open above the canopy.
+        side.update(texturetop='-', texturemiddle='DIPYLN', offsety_mid=ROOF + 22, light=250, lightabsolute=True)
         return
     parts = {'mid': ('texturemiddle', here['heightceiling'] - here['heightfloor'])}
     if there is not None:
@@ -44,7 +49,7 @@ def fit_faces(side, here, there, length):
         if name == 'DIVAN' and length < 180:
             name = side[key] = 'DIVANB'
         width, height = FACES.get(name, (112, 112))
-        if name in ('DIPYLN', 'DISWAP', 'DISNAK', 'DISCR0', 'DIMENU') and length < width * .4:
+        if name in ('DISWAP', 'DISNAK', 'DISCR0', 'DIMENU') and length < width * .4:
             side[key] = {'DISCR0': 'DITWR', 'DISWAP': 'WFWOOD'}.get(name, TRIM)
             continue
         if name == 'DITWR':
@@ -112,13 +117,23 @@ def drivein(g):
         for y in (36, 38.6, 42):
             g.put(x + rng.uniform(-.4, .4), y + rng.uniform(-.4, .4), 12022 if rng.randrange(4) == 0 else 12021)
 
-    solid(17.2, 46.1, 20.2, 46.45, 320, 'DIPYLN', light=230)
-    for x in (9.9, 14):
-        g.block(x, 34.2, x + .1, 45.8, 0, TOP, 206, 'ILYELLOW', SKY, TRIM)
-    solid(11.1, 38.6, 12.9, 41, 14, 'ILCURB', 'ILCURB', 214)
-    solid(11.3, 39, 12.7, 40.4, 132, 'DIBOOT', 'RMDECK', 230)
-    for x, y in ((9.2, 40), (14.9, 42.6)):
-        kit.layer(kit.octagon(*g.p(x, y), 13), 56, TOP, 214, 'WFGOLD', SKY, 'WFGOLD')
+    # The entrance, after a 1982 photo: a flat canopy over the lanes, two red
+    # booths, the gatehouse, and the letter board standing on the roof.
+    for a, b in ((8, 9.3), (10.7, 13.3), (14.7, 16)):
+        g.block(a + .1, 34.2, a + .16, 38, 0, TOP, 206, 'ILYELLOW', SKY, TRIM)
+        g.block(a + .1, 41.6, a + .16, 45.8, 0, TOP, 206, 'ILYELLOW', SKY, TRIM)
+    g.block(8, 38.4, 16, 41.4, 0, TOP, 214, TAR, SKY, 'LMCEDAR', id=CANOPY)
+    for x in (10, 14):
+        g.block(x - .8, 38.8, x + .8, 41.1, 10, TOP, 220, 'ILCURB', SKY, 'ILCURB', id=CANOPY)
+        solid(x - .6, 39.2, x + .6, 40.7, ROOF, 'DIBOOT', 'RMDECK', 236)
+    lot(3.6, 38.2, 8.1, 42.2, 186, TAR)
+    solid(4.4, 38.6, 7.9, 41, 118, 'DIOFFC', 'RMDECK', 214)
+    # The canopy is a solid 3D floor. Its model sits out of sight in the void.
+    a, b = -40*128, 0
+    g.units(a, b, a + 64, b + 64, ROOF, ROOF + 22, 214, LITE, 'RMDECK', 'WFWOOD')
+    kit.sign(a, b, a + 64, b, None, dict(special=160, arg0=CANOPY, arg1=1, arg2=0, arg3=255))
+    g.block(10.2, 41.2, 13.8, 41.4, 0, TOP, 212, TAR, SKY, 'LMCEDAR', id=CANOPY)
+    kit.sign(*g.p(10.2, 41.2), *g.p(13.8, 41.2), 'DIPYLN', dict(dontpegbottom=True))
 
     # ----------------------------------------------- main lot, screen one
     for y in (17, 21, 25, 29):
