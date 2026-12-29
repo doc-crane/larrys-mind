@@ -115,7 +115,7 @@ def foe(x,y,ang=270,hard=False,sentry=True):obj(x,y,12001,ang,hard,sentry)
 def plant(x,y,n=0):obj(x,y,12010+n)
 # Most signs hang on lintels. These sit on raised scenery facing the player.
 BOTTOM_SIGNS={'LMSTORE','EGGAS','LMCLOSD','RFENTRY','RFTIX','RMLAMP',
-              'OHCHECK','OHTUG','OHPOD','OHCART'}
+              'DNBELA','OHCHECK','OHTUG','OHPOD','OHCART'}
 def sign(x,y,X,Y,texture,special=0):
  signs.append((box(min(x,X)-0.1,min(y,Y)-0.1,max(x,X)+.1,max(y,Y)+.1),texture,special))
 # Initial overlook. The thin sky sectors at the rim open a view into Monument Valley.
@@ -605,7 +605,7 @@ def compile_map(number):
     else:kw['texturetop']='BWSIDING'
    if number==8 and ow=='BWTREES' and att['heightfloor']<0:
     kw['texturebottom']='BWBANK'
-   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,11,12,13,14,15,16,18,19,21,22) else PIPE
+   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,11,12,13,14,15,16,18,23,19,21,22) else PIPE
    if number==2 and att['textureceiling']==SKY and oa['textureceiling']!=SKY and oa.get('id') not in doors:
     kw['texturetop']='ILBRICK'
   if number==3 and other is None and w in ('WFPLAZA','WMCAFE','WMBOOK'):
@@ -646,7 +646,7 @@ def compile_map(number):
     if name:
      key='texturemiddle' if other is None else 'texturetop'
      if name in BOTTOM_SIGNS:key='texturebottom'
-     if name in ('OSPANE','OSPANT') or name[:4] in ('TWGA','TWBI'):key='texturemiddle'  # fixed windows
+     if name in ('OSPANE','OSPANT','DNPANE') or name[:4] in ('TWGA','TWBI'):key='texturemiddle'  # fixed windows
      if border and name in ('BWGROVE','BWROAD'):key='texturemiddle'
      if key=='texturemiddle' and 'scalex_mid' in kw:
       kw.pop('scalex_mid');kw.pop('scaley_mid');kw.pop('offsety',None)
@@ -692,9 +692,9 @@ def compile_map(number):
     width,height={'LXRGNAM':(320,92),'LXHNT':(256,272),'LXHS2':(192,188)}[kw['texturetop']]
     kw.update(scalex_top=round(width/(abs(b[0]-a[0])+abs(b[1]-a[1])),6),
               scaley_top=round(height/att['heightceiling'],6))
-  if number in (11,13,14,15,16):
+  if number in (11,13,14,15,16,23):
    from importlib import import_module
-   fit_faces=import_module({11:'tollway',16:'callcenter',13:'santa',14:'strat',15:'schaum'}[number]).fit_faces
+   fit_faces=import_module({23:'diner',11:'tollway',16:'callcenter',13:'santa',14:'strat',15:'schaum'}[number]).fit_faces
    fit_faces(kw,att,attrs[other][0] if other is not None else None,abs(b[0]-a[0])+abs(b[1]-a[1]),a,b)
   if number in (12,18,19,21,22):
    from importlib import import_module

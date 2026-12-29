@@ -10,7 +10,8 @@ class AirSwitch : Actor {
 
 class AirShift : EventHandler {
  int mask;
- bool done;
+ bool done, blue, red;
+ int lineOut;
  void Open(int tag) {
   level.ExecuteSpecial(11,players[0].mo,null,false,tag,32,0);
  }
@@ -19,7 +20,11 @@ class AirShift : EventHandler {
   if(mask & bit) return;
   mask|=bit;
   let hero=players[0].mo;
-  if(level.levelnum==26) {
+  if(level.levelnum==23) {
+   done=true; lineOut=level.time+35;
+   Open(70); Open(75); Open(76);
+   level.ReplaceTextures("DNBELA","DNBELB",0);
+  } else if(level.levelnum==26) {
    if(index==0) Open(70);
    // Either side booth can take the DJ's second speaker out of the mix.
   } else if(mask==3) {
@@ -28,17 +33,30 @@ class AirShift : EventHandler {
   }
   hero.A_StartSound(done || level.levelnum==26 ? "lm/bell" : "lm/coin",CHAN_AUTO,0,.86,ATTN_NONE);
  }
+ // Keys open closets behind the player. The bell half a beat later wakes them.
+ override void WorldTick() {
+  let hero=players[0].mo;
+  if(level.levelnum!=23 || !hero || hero.health<=0) return;
+  if(lineOut && level.time==lineOut) hero.SoundAlert(hero);
+  if(!blue && hero.FindInventory("BlueCard")) {
+   blue=true; lineOut=level.time+35; Open(71); Open(72);
+  }
+  if(!red && hero.FindInventory("RedCard")) {
+   red=true; lineOut=level.time+35; Open(73); Open(74);
+  }
+ }
  static ui String Hint(Actor hero) {
   let show=AirShift(EventHandler.Find("AirShift"));
   if(!show || !hero) return "";
   int n=level.levelnum;
   double x=hero.pos.x/128.,y=-hero.pos.y/128.;
   if(n==23) {
-   if(y>17) return "MIDNIGHT GRILL   /   ENTER EITHER SIDE OF THE NEON";
-   if(!hero.FindInventory("BlueCard")) return "ORDER 69   /   BLUE TICKET IN THE CENTER AISLE";
-   if(y>10) return "E ON BLUE KITCHEN DOOR   /   BETWEEN THE MENUS";
-   if(y>6) return "THROUGH EITHER SIDE OF THE GRILL   /   NORTH";
-   return "E AT EXIT   /   BACK ALLEY BETWEEN THE LIGHTS";
+   if(show.done) return "GATE'S OPEN   /   NORTH FENCE, PAST THE TRUCKS";
+   if(y<-12) return "RING THE DRIVER   /   DISPATCH SHACK, UP THE STEPS";
+   if(show.red) return "OFFICE AND BACK DOOR   /   RED DOOR, NORTH END OF THE KITCHEN";
+   if(show.blue) return y>2 ? "ORDER UP   /   BLUE KITCHEN DOOR, BEHIND THE COUNTER" : "BACK DOOR KEY   /   WALK-IN COOLER, EAST SIDE";
+   if(y>11) return "MIDNIGHT GRILL   /   GO ON IN";
+   return "ORDER 69   /   YOUR TICKET IS IN THE PARTY ROOM, EAST";
   }
   if(n==24) {
    if(show.done) return y>4 ? "BOTH TAPES IN   /   NORTH THROUGH THE CENTER SHUTTER" : "E AT EXIT   /   OR TRY THE EAST WALL FOR A SECRET TAPE";

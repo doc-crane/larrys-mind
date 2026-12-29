@@ -6,7 +6,7 @@ One More Song leads straight to Midnight Grill. Start a fresh level to load the 
 
 | Map | Stop | Route |
 | --- | --- | --- |
-| 23 | Midnight Grill | Go in beside the neon sign. Pick up order 69 on the gold square in the diner. Open the blue kitchen door and pass either side of the grill. The exit is across the truck yard. |
+| 23 | Midnight Grill | A chrome diner on Higgins Road. Your blue order ticket is on the stage in the party room, east. Open the blue kitchen door behind the counter. The red key hangs with the beef in the walk-in cooler. The red door leads through the office to the truck yard. Ring the driver from the dispatch shack and leave through the north gate. Each key and the bell open closets behind you. Three secrets: a jukebox, a mirror and a trailer. |
 | 24 | Video Hell | Use the Horror and Sci-Fi returns at the ends of the two colored aisles in either order. Enter the center stockroom. The regular exit goes to the club. Try the panel in the east wall for a secret tape. |
 | 27 | Tracking Error | Use PLAY in the hidden room at Video Hell. Pick any numbered door on the game show, climb the gold stage, collect the cannon and exit to the club. |
 | 25 | The Empty Bottle | Follow the gold floor strips and turn on a mixer at each end of the stage. Head through the center shutter. |
@@ -32,7 +32,7 @@ Counts include placed bosses, all secret stages and driving targets. They exclud
 
 Run `python build.py` from Source as described in [BUILD.md](BUILD.md). Indexed artwork, scores and voices are included. The default build includes the Tempo radio recording.
 
-- `deadair.py` builds the diner, video store and radio station. `backstage.py` builds the club and game show. The episode table and exits live in `mod/MAPINFO`. The DJ, switches and hints live in `mod/scripts/deadair.zs`.
+- `diner.py` builds the diner and `dinerart.py` paints its DN* textures. `deadair.py` builds the video store and radio station. `backstage.py` builds the club and game show. The episode table and exits live in `mod/MAPINFO`. The DJ, switches and hints live in `mod/scripts/deadair.zs`.
 - To re-import the three original sheets, use `node deadair_art.cjs path/to/masters` with sharp and @napi-rs/canvas. Files are txart0.png and txart1.png for the venue panels and txart2.png for the DJ. Rebuild after importing.
 - `score.py` produces five original MIDI tracks during the build. Optional `latevoices.py` uses the offline Kokoro setup from voicecast.py to regenerate the late chapter voices.
 - Run `python air_audit.py` to check all five new maps, switch access, keys, exit locks and each numbered door. Also run `python barrier_audit.py`, `python walk_audit.py`, `python scenery_check.py` and `python combat_audit.py`. The geometry tests do not play through combat.

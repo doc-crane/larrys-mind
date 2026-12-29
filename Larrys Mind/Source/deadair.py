@@ -1,4 +1,4 @@
-"""Dead Air. Grid squares are 128 units. The club and game show live in backstage.py."""
+"""Dead Air. Grid squares are 128 units. MAP23 is diner.py. The club and game show live in backstage.py."""
 from gridkit import G, WALL
 from home import panel
 
@@ -20,77 +20,6 @@ def placard(g,x,y,tex,face='n',special=0,z=30):
 
 def opening(g,x,y,width=2):
     g.gap('h',x-width/2,y,width,0,168,236,'WFGOLD',LAMP,TRIM)
-
-
-def booth(g,x,y,ceil):
-    # Cushions, chrome table, two tall red backrests and a ceiling light.
-    for k in (-1,1):
-        b=y+k*.76
-        g.block(x-.7,b-.18,x+.7,b+.18,20,ceil,189,'WFBOOTH','WFCEIL',RED)
-        b+=k*.2
-        g.block(x-.7,b-.07,x+.7,b+.07,52,ceil,183,RED,'WFCEIL','WFBOOTH')
-    g.block(x-.62,y-.31,x+.62,y+.31,36,ceil,231,'WFMINT',LAMP,'C3STEEL')
-    g.put(x,y,12033)
-
-
-def diner(g):
-    # The front doors frame two views into the dining room. Take the blue
-    # ticket to the kitchen. Two alleys lead around the reefer out back.
-    g.route=[(10,21),(7,16),(13,16),(10,12),(10,8),(6,6),(14,6),(10,3)]
-    g.room(2,17,18,23,0,360,165,'ILROAD',SKY,'ILBRICK')
-    g.room(2,10,18,17,0,212,205,'TXCHECK','WFCEIL','WFBRICK')
-    g.room(5,6,15,10,0,160,194,TILE,'WFCEIL','WFTILE')
-    g.room(1,1,19,6,0,360,178,'LMGRAVL',SKY,BRICK)
-    for x in (4,6,14,16):
-        g.block(x,19,x+.05,22.85,0,360,197,'ILYELLOW',SKY,TRIM)
-    for x in (7,13):
-        opening(g,x,17,2)
-        g.put(x,17.3,12080,arg0=9)
-    panel(g,10,17,'LM23A')
-    panel(g,2,20,'LM26C','w',18)
-    panel(g,18,20,'TXFLY','e')
-    for x in (3.8,16.2):
-        for y in (11.85,15.1):booth(g,x,y,212)
-    for x in (6.7,13.3):
-        g.block(x-1.3,11.52,x+1.3,12,40,212,228,'WFCAFE',LAMP,RED)
-        for j in (-.95,0,.95):
-            g.kit.layer(g.kit.octagon(*g.p(x+j,12.45),21),23,212,195,RED,'WFCEIL','C3STEEL')
-    panel(g,6.7,10,'LM23B')
-    panel(g,13.3,10,'LM23C')
-    panel(g,10,17,'LM23C','s')
-    g.door('h',9,10,2,'TXBLUE',130,floor='WFGOLD',ceil=LAMP)
-    # The ticket is on an eight-unit illuminated pad in the middle of the aisle.
-    g.block(9.48,12.7,10.52,13.74,8,212,255,'WFGOLD',LAMP,'WFGOLD')
-    put(g,5,(10,13.25))
-    g.room(18,11,21,16,0,128,202,'LMGOLDF',LAMP,'LMGOLDW',special=1024)
-    g.secret_door('v',18,13,1,'LMHS2','WFBRICK')
-    put(g,83,(19.5,13.5))
-    put(g,12063,(19,12),(20,12),(19,15),(20,15))
-    for x in (8.5,11.5):
-        g.block(x-.36,7,x+.36,9,51,160,194,'RMDECK',LAMP,'LMSTOVE')
-    panel(g,10,6,'LM23B',height=150)
-    for x in (6.8,13.2):opening(g,x,6,1.6)
-    for x,y in ((5.1,3.4),(12,4.45),(15,2.6)):
-        g.block(x-1,y-.45,x+1,y+.45,108,360,175,'RMDECK',SKY,'ILCARGO')
-    placard(g,10,1,'TXEXIT',special=243)
-    for x in (9.18,10.82):g.put(x,1.4,12080,arg0=9)
-    panel(g,5,1,'LM24A')
-    panel(g,15,1,'LM26C')
-    put(g,1,(10,21.6))
-    put(g,82,(10,20.8))
-    put(g,ARMOR,(10.6,20.6))
-    put(g,2002,(10,14.65))
-    put(g,CLIP,(10,14.1),(9,8),(13.1,5.1))
-    put(g,MED,(4,18),(5.45,10.6),(14,9.3),(8,1.8))
-    put(g,SHELL,(9.45,20.6),(7,15),(13,15),(10,7.2),(6.8,5.15))
-    put(g,CAKE,(6.3,10.6),(13.8,10.6))
-    put(g,BRO,(6,18.8),(14,18.1),(4.1,21.6),(5.4,13.35),(14.6,14.7),(8,14),(6.3,8.9),(10.5,6.75),(11,1.7),(18,4))
-    put(g,COP,(15.8,20.3),(12.2,13.7),(7.5,10.6),(13,7),(3,2),(16.4,4))
-    put(g,LEAD,(7.9,16.25),(8.4,12.6),(6,7.2),(8,2.3),(17.6,1.9))
-    put(g,CART,(10.05,11),(7,4.1))
-    put(g,SMOKE,(11.9,15.9))
-    put(g,RACE,(10,8.35),(14.4,4.2))
-    put(g,WINE,(3,13.5),(9.35,3.65))
 
 
 def video(g):
@@ -203,4 +132,5 @@ def station(g):
 
 
 def build(kit,number):
+    from diner import build as diner
     {23:diner,24:video,26:station}[number](G(kit))

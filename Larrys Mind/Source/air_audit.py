@@ -15,9 +15,10 @@ from walk_audit import ENEMIES, position, walk_regions
 
 MOD = Path(__file__).resolve().parent / 'mod'
 RADII = {1:16, 12001:20, 12003:21, 12004:17, 12005:16, 12006:16,
-         12100:18, 12101:24, 12102:16, 12104:17, 12206:23, 12501:30,
+         12100:18, 12101:24, 12102:16, 12104:17, 12106:24, 12206:23, 12501:30,
          **dict.fromkeys(range(12060,12063),13), 12065:13, 12066:13}
-SWITCHES = {24:{810:['TXHOR'],811:['TXSCI']},
+SWITCHES = {23:{810:['DNBELA']},
+            24:{810:['TXHOR'],811:['TXSCI']},
             25:{810:['TXMIX'],811:['TXMIX']},
             26:{810:['TXLIVE'],811:['TXMUTE','TXMUTE']}}
 REWARDS = {5,82,83,2002,2012,2018,2047,2048,2049,12040,12063,12064,17}
@@ -100,14 +101,19 @@ def audit(n, data, info):
     gate = {23:1,24:70,25:70,26:71}.get(n)
     locked = route(gate) if gate else None
     if n==23:
-        cards = [t for t in things if t['type']==5]
-        if not cards or not all(locked.contains(position(t)) for t in cards):
-            yield 'blue ticket missing or behind the kitchen door'
-        if not any(l.get('special')==13 and l.get('arg0')==gate and l.get('arg3')==130
-                   and l.get('playeruse') for l in lines):
-            yield 'kitchen door lost its blue lock'
+        # Blue ticket, kitchen door, red key, office door, dispatcher's bell, gate.
+        for key,tag,lock,name in ((5,1,130,'kitchen'),(13,2,129,'office')):
+            cards = [t for t in things if t['type']==key]
+            if not cards or not all(route(tag).contains(position(t)) for t in cards):
+                yield f'{name} key missing or behind its own door'
+            if not any(l.get('special')==13 and l.get('arg0')==tag and l.get('arg3')==lock
+                       and l.get('playeruse') for l in lines):
+                yield f'{name} door lost its lock'
+        if any(locked.contains(position(t)) for t in things if t['type']==13):
+            yield 'red key reachable without the blue ticket'
+        locked = route(70)
     controls = [l for l in lines if l.get('special') in (130,243,244)]
-    expected = [(243,0,'TXEXIT')]
+    expected = [(243,0,'DNEXIT' if n==23 else 'TXEXIT')]
     if n==24:
         expected.append((244,0,'TXPLAY'))
     for tag, names in SWITCHES.get(n,{}).items():
@@ -116,13 +122,20 @@ def audit(n, data, info):
         if len(relays)!=1 or relays[0].get('arg0',0)!=tag-810 or not all(
                 relays[0]['skill%d'%k] for k in range(1,6)):
             yield f'missing or incorrect relay {tag}'
-    actual = [(l['special'],l.get('arg0',0),data['sidedef'][l['sidefront']].get('texturemiddle')) for l in controls]
+    def label(l):
+        if not l.get('twosided'):
+            return data['sidedef'][l['sidefront']].get('texturemiddle')
+        faces = [data['sidedef'][l[k]].get('texturebottom') for k in ('sidefront','sideback')]
+        return next((f for f in faces if f in ('DNBELA',)), None)
+    actual = [(l['special'],l.get('arg0',0),label(l)) for l in controls]
     if Counter(expected)!=Counter(actual):
         yield f'incorrect controls {actual}'
     studio = route(70) if n==26 else None
     for line in controls:
         p = approach(data,line)
-        if line.get('twosided') or not line.get('playeruse') or not full.contains(p):
+        if line.get('twosided') and line.get('playeruseback') and not full.contains(p):
+            p = approach(data,dict(line,v1=line['v2'],v2=line['v1']))
+        if (line.get('twosided') and not line.get('playeruseback')) or not line.get('playeruse') or not full.contains(p):
             yield f'control unreachable at {p}'
         if line['special'] in (243,244):
             if locked is not None and locked.contains(p):
