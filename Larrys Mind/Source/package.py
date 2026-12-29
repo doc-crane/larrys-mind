@@ -78,7 +78,7 @@ CHAPTER 3   CORPORATE
 12   Second Shift
 13   Off Season
 14   Everything Must Go
-15   Corporate
+15   Last Call
 
 CHAPTER 4   OFF THE CLOCK
 17   After the Bell
@@ -172,7 +172,9 @@ Square bring Round One's blue key to the mall office and throw the breaker. The
 red key is upstairs in Montgomery Ward. One cabinet in Round One isn't really
 out of order. In Pier Panic,
 hold fire, use A/D to move and W or right click to jump. Hold S to leave.
-At Corporate disconnect all three lines and hang up on HR.
+At One Schaumburg Place the blue key is on Phar-Mor's pharmacy counter. Take
+the garage ramp to the upper level. The red key is in the projection booth.
+In Venus hang up all three pay phones, then finish HR.
 
 17-21   OFF THE CLOCK
 Shoot the hoops. On lane 13 use the gold arrows and roll the ball. Light

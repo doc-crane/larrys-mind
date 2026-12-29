@@ -8,6 +8,9 @@ map units.
 """
 
 
+from math import hypot
+
+
 class Facades:
     def __init__(self, faces, runs=(), square=(), glow=None, fronts=None, tall=None, spare=None):
         self.faces, self.runs, self.square = faces, set(runs), set(square)
@@ -31,10 +34,12 @@ class Facades:
             g.units(*((p, near, q, far) if o == 'h' else (near, p, far, q)), base, high, light, floor, ceil, tex)
 
     def fit(self, side, here, there, length, a, b):
+        length = hypot(b[0] - a[0], b[1] - a[1])
         parts = {'mid': ('texturemiddle', here['heightceiling'] - here['heightfloor'])}
         if there is not None:
             parts = {'bottom': ('texturebottom', there['heightfloor'] - here['heightfloor']),
-                     'top': ('texturetop', here['heightceiling'] - there['heightceiling'])}
+                     'top': ('texturetop', here['heightceiling'] - there['heightceiling']),
+                     'mid': ('texturemiddle', min(here['heightceiling'], there['heightceiling']) - max(here['heightfloor'], there['heightfloor']))}
         for part, (key, rise) in parts.items():
             name = side.get(key)
             if rise <= 0 or not length:

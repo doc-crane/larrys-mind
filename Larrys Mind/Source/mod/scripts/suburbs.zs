@@ -87,12 +87,27 @@ class LMTreeStar : Actor {
  void Light() { A_SetRenderStyle(1.,STYLE_Normal); bBRIGHT=true; }
  States { Spawn: SVST A -1; Stop; }
 }
+// The pennants along the roof of One Schaumburg Place. args[0] is the color.
+class LMPennant : Actor {
+ Default { +NOINTERACTION +NOGRAVITY Scale 1.5; }
+ override void PostBeginPlay() {
+  Super.PostBeginPlay();
+  if(args[0]) SetStateLabel("Blue"); else SetStateLabel("Orange");
+  tics=random[Wind](1,6);
+ }
+ States {
+ Spawn: OSFO A 1; Loop;
+ Orange: OSFO ABCD 6; Loop;
+ Blue: OSFB ABCD 6; Loop;
+ }
+}
 class LMParkSwitch : Actor {
  Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY RenderStyle "None"; }
  override void Activate(Actor activator) {
   let shift=SuburbShift(EventHandler.Find("SuburbShift"));
   if(!shift) return;
-  if(level.levelnum==14) shift.PowerOn(); else shift.LightTree();
+  if(level.levelnum==15) shift.HangUp(args[0]);
+  else if(level.levelnum==14) shift.PowerOn(); else shift.LightTree();
  }
  States { Spawn: TNT1 A -1; Stop; }
 }
@@ -200,14 +215,49 @@ class SuburbShift : EventHandler {
    complete=true; Open(70); LMRouteLamp.SetGroup(9,1);
   }
  }
+ // One Schaumburg Place. HR takes calls on three pay phones in the club.
+ void HangUp(int n) {
+  if(downs&(1<<n)) return;
+  downs|=1<<n;
+  lineOut=level.time+35; rang=level.time;
+  LMRouteLamp.SetGroup(n,1);
+  players[0].mo.A_StartSound("lm/bell",CHAN_AUTO,0,.76,ATTN_NONE);
+  level.ReplaceTextures("OSPH"..n,"OSPX"..n,0);
+  Open(n==1 ? 77 : 77+n);
+  if(downs!=14) return;
+  let boss=SwitchboardHR(ThinkerIterator.Create("SwitchboardHR").Next());
+  if(boss) boss.Disconnect();
+ }
+ int Lines() const { return !!(downs&2)+!!(downs&4)+!!(downs&8); }
+ void Place(Actor hero) {
+  double x=hero.pos.x/128., y=-hero.pos.y/128.;
+  if(!blue && hero.FindInventory("BlueCard")) { blue=true; lineOut=level.time+35; Open(71); Open(72); }
+  if(!red && hero.FindInventory("RedCard")) {
+   red=true; lineOut=level.time+35; rang=level.time;
+   level.ReplaceTextures("OSSCR0","OSSCR1",0);
+   Open(73); Open(74); Open(75);
+  }
+  // Once you have found the long way up, the short way is open.
+  if(!lit && hero.pos.z>150 && x>10 && x<19.5 && y<58 && y>26) {
+   lit=true; rang=level.time;
+   level.ExecuteSpecial(21,hero,null,false,90,16);
+  }
+  if(!riding && x>15.2 && y<25.8 && y>13.5 && hero.pos.z<200) {
+   riding=true; lineOut=level.time+35;
+   Open(76); Open(78);
+  }
+  // The phones ring until somebody hangs them up.
+  if(Lines()<3 && y<1.5 && level.time%84==18) hero.A_StartSound("lm/bell",CHAN_AUTO,0,.34,ATTN_NONE,1.23);
+ }
  override void WorldTick() {
-  if(level.levelnum<12 || level.levelnum>14) return;
+  if(level.levelnum<12 || level.levelnum>15) return;
   let hero=players[0].mo;
   if(!hero) return;
   // Guests behind a shutter hear about it once it has opened.
   if(lineOut && level.time==lineOut) hero.SoundAlert(hero);
   if(level.levelnum==13) { Park(hero); return; }
   if(level.levelnum==14) { Mall(hero); return; }
+  if(level.levelnum==15) { Place(hero); return; }
   if(hero.health<=0) return;
   if(!blue && hero.FindInventory("BlueCard")) {
    blue=true; lineOut=level.time+35;
@@ -249,6 +299,26 @@ class SuburbHints {
    if(y>19.2) return "STRATFORD SQUARE   /   CLOSED FOREVER, DOOR'S OPEN";
    if(x< -20) return "BLUE KEY   /   PRIZE COUNTER, NORTH WALL";
    return "BLUE KEY   /   ROUND ONE, WEST WING LOWER LEVEL";
+  }
+  if(level.levelnum==15) {
+   if(s.complete) return "HR IS DOWN   /   NORTH GARAGE, PAST THE DANCE FLOOR";
+   if(y<1.4) {
+    if(s.Lines()==3) return "ALL LINES DEAD   /   FINISH HR";
+    if(s.Lines() && level.time-s.rang<90) return s.Lines()==1 ? "LINE DEAD   /   TWO TO GO" : "LINE DEAD   /   ONE TO GO";
+    return "HR IS SHIELDED   /   HANG UP THE 3 PAY PHONES";
+   }
+   if(s.riding) return "CLUB VENUS   /   RED DOOR IN THE BACK OF WARD'S";
+   if(s.red) {
+    if(mo.pos.z>370) return "ACROSS THE ROOF   /   DOOR AT THE EAST END";
+    return "THE ROOF   /   STAIRS IN THE PROJECTION BOOTH";
+   }
+   if(s.lit) {
+    if(level.time-s.rang<100) return "LEVEL 2   /   ESCALATOR IS OPEN NOW";
+    return x< -9 ? "RED KEY   /   PROJECTION BOOTH, END OF THE CORRIDOR" : "RED KEY   /   MOVIES, BEHIND THE FOOD COURT";
+   }
+   if(s.blue) return y>73 ? "LEVEL 2   /   UP THE RAMP, OVER THE BRIDGE" : y<58 ? "LEVEL 2   /   OVER THE BRIDGE TO THE MALL" : "GARAGE RAMP   /   BLUE DOOR, BACK OF PHAR-MOR";
+   if(x>24.4) return "ONE SCHAUMBURG PLACE   /   IN THROUGH THE ROUND TOWER";
+   return y>58 ? "BLUE KEY   /   PHARMACY COUNTER, WEST WALL" : "BLUE KEY   /   PHAR-MOR, SOUTH END OF THE HALL";
   }
   if(s.complete) return "EXTRA BALL   /   EXIT RIGHT OF THE BACKGLASS";
   if(y<-4) {

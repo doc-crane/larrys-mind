@@ -34,7 +34,7 @@ episode MAP11 { name = "Lower Wacker" key = "l" }
 episode MAP12 { name = "Second Shift" key = "m" }
 episode MAP13 { name = "Off Season" key = "a" }
 episode MAP14 { name = "Everything Must Go" key = "p" }
-episode MAP15 { name = "Corporate" key = "c" }
+episode MAP15 { name = "Last Call" key = "c" }
 episode MAP17 { name = "After the Bell" key = "h" }
 episode MAP18 { name = "Gutterball" key = "u" }
 episode MAP19 { name = "The Last Drive-In" key = "d" }
@@ -177,12 +177,12 @@ map MAP14 "Everything Must Go" {
  nojump
  nocrouch
 }
-map MAP15 "Corporate" {
+map MAP15 "Last Call" {
  levelnum = 15
  sky1 = "ILSKY", 0
  music = "LMTEMPO"
  next = "MAP17"
- par = 240
+ par = 720
  nojump
  nocrouch
 }
@@ -312,6 +312,7 @@ DoomEdNums {
  12215 = LMToySoldier
  12216 = LMJackBox
  12217 = LMTreeStar
+ 12218 = LMPennant
  12200 = PriceGun
  12202 = FareInspector
  12203 = SwitchboardHR

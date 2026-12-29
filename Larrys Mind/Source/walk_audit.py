@@ -166,6 +166,17 @@ def check_map(path):
                   (74, (700, 3500), (-300, 3500)),           # theater side doors
                   (75, (700, 3500), (1700, 3500)),
                   (70, (1200, 3750), (1200, 4100))],         # fire exit
+        'MAP15': [(1, (2816, -8704), (2816, -9200)),         # blue door out of Phar-Mor
+                  (5, (1664, -448), (1664, 60)),             # red door to Venus
+                  (71, (2016, -8800), (2016, -9100)),        # Phar-Mor stock rooms
+                  (72, (2480, -8800), (2480, -9100)),
+                  (73, (-1504, -4200), (-1504, -3900)),      # next theater
+                  (74, (-640, -4700), (-640, -5000)),        # manager's office
+                  (76, (2000, -2944), (1800, -2944)),        # Child World
+                  (77, (400, 1600), (100, 1600)),            # behind the three pay phones
+                  (79, (3000, 1580), (3250, 1580)),
+                  (80, (2800, 1800), (2800, 2040)),
+                  (70, (1568, 1800), (1568, 2100))],         # north garage
         'MAP13': [(8, (4040, -1720), (4040, -1300)),         # blue door to the toy factory
                   (71, (2048, -1180), (2048, -900)),         # Polar Dome
                   (72, (1100, -3950), (700, -3950)),         # puppet stage
@@ -186,7 +197,7 @@ def check_map(path):
                   (70, (512, 1150), (512, 1400))],           # exit
         'MAP09': [(5, (896, -430), (1408, -1357)), (6, (3488, -1229), (3488, -176))],
     }
-    cards = {('MAP14', 3): 5, ('MAP14', 6): 13, ('MAP13', 8): 5, ('MAP12', 2): 5, ('MAP12', 6): 13, ('MAP22', 6): 5, ('MAP21', 6): 5, ('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
+    cards = {('MAP15', 1): 5, ('MAP15', 5): 13, ('MAP14', 3): 5, ('MAP14', 6): 13, ('MAP13', 8): 5, ('MAP12', 2): 5, ('MAP12', 6): 13, ('MAP22', 6): 5, ('MAP21', 6): 5, ('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
     for tag, a, b in gates.get(path.stem, []):
         before = next((area for area in walk_regions(data, tag) if area.contains(Point(a))), None)
         after = next((area for area in regions if area.contains(Point(a))), None)

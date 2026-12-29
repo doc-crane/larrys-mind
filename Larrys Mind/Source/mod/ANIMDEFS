@@ -23,3 +23,8 @@ texture SQWAT1
  pic SQWAT2 tics 7
  pic SQWAT3 tics 7
  pic SQWAT4 tics 7
+texture OSDNC1
+ pic OSDNC1 tics 14
+ pic OSDNC2 tics 14
+ pic OSDNC3 tics 14
+ pic OSDNC4 tics 14

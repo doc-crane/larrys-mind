@@ -1,8 +1,7 @@
 """Corporate, Line One. North is up and each plan unit is 128 Doom units.
 
 MAP12 is works.py. Its supervisor's phone is the way into MAP16.
-MAP13 is santa.py. MAP14 is strat.py.
-MAP15 switchboard. CityShift saves every latch with the map, including the
+MAP13 is santa.py. MAP14 is strat.py. MAP15 is schaum.py. CityShift saves every latch with the map, including the
 unplugged lines. Exit switches, not boss deaths, take the player onward.
 """
 from gridkit import G
@@ -45,45 +44,6 @@ class City(G):
         self.block(x-w/2,y-h/2,x+w/2,y+h/2,top,c,186,'C3LID',DECK,face)
 
 
-def corporate(g):
-    g.route=[(0,10),(0,4),(0,0),(-5,-4),(5,-4),(0,-8)]
-    g.room(-6,4,6,13,0,240,189,'LOMARB','LOCEIL','LOWOOD')
-    g.room(-9,-11,9,4,0,256,180,'LOCARPR','ROCEIL','LOWALLB')
-    g.gap('h',-1,4,2,c=168,floor='LMGOLDF')
-    g.panel(-3.6,4,'LM15A')
-    g.panel(3.6,4,'LM15B')
-    g.panel(-4.6,-11,'LM15C')
-    g.panel(-9,-2,'LM15B','w')
-    g.panel(9,-2,'LM15B','e')
-    g.room(-2,-15,2,-11,0,176,235,'LMGOLDF','LOCEIL','LOWOOD')
-    # A separate pickup bay on the back wall keeps the giant phone visible.
-    g.shutter('h',-.75,-11,1.5,75,'C3OFFICE',floor='LMGOLDF')
-    g.plate(0,-15,'C3SLAM',special=243)
-    g.button(-9,-7,'C3LINE1','w',1)
-    g.button(9,-7,'C3LINE2','e',2)
-    g.button(4.6,-11,'C3LINE3','n',3)
-    for x in (-4,4):
-        g.put(x,9,12031)
-        g.block(x-1,7.25,x+1,7.8,38,240,204,'LOMARB','LOCEIL','RODESK')
-        for y in (-5.5,-1):
-            g.block(x-1.3,y-.37,x+1.3,y+.37,61,256,183,'LOWOOD','ROCEIL','LOCUBE')
-            g.block(x-.27,y-.4,x+.27,y+.4,256,256,193,DECK,DECK,'WFBRASS')
-    for x in (-7.5,7.5):
-        g.block(x-.06,-9,x+.06,2,0,256,225,'ILYELLOW','LOLITE',PIPE)
-    # Low circular dais, with cover and a flanking lane to the third line.
-    for size,h in [(2.35,10),(1.78,20)]:
-        pts=[g.p(size*dx,-7.8+size*dy) for dx,dy in ((-.5,1),(.5,1),(1,.5),(1,-.5),(.5,-1),(-.5,-1),(-1,-.5),(-1,.5))]
-        g.kit.layer(pts,h,256,218,'LMGOLDF','ROCEIL','WFBRASS')
-    g.start(0,11)
-    g.cast((0,10,PACK),(0,9,GUN),(-1.5,9,DOUBLE),(1.5,9,2019),
-           (1.5,7,CLIPS),(-1.5,7,SHELLS),(-4.8,5.3,AID),(4.8,5.3,AID),
-           (-5,2,CLIPS),(5,2,SHELLS),(0,1,2003),(0,.3,2046),
-           (-6,-9,AID),(6,-9,AID),(-7,-3,CLIPS),(7,-3,2046),(0,-4,2013),
-           (-2,6,LEAD),(2,6,COP),(0,5,BRO),(-6,1,SMOKE),(6,1,WINE),
-           (-6.3,-6,BOT),(7,-5,BRO),(-2,-3,CART),(2,-3,CART),(-4.5,-8,LEAD),
-           (6.5,-7.8,COP),(0,-7.8,HR))
-
-
 def hold(g):
     g.route=[(0,9),(0,4),(-3,0),(3,0),(0,-4)]
     g.room(-7,4,7,12,0,224,221,'WFTILE','LOCEIL','LOWALL')
@@ -123,4 +83,5 @@ def build(kit, number):
     from works import works
     from santa import village
     from strat import mall
-    {12:works,13:village,14:mall,15:corporate,16:hold}[number](City(kit))
+    from schaum import mall as place
+    {12:works,13:village,14:mall,15:place,16:hold}[number](City(kit))

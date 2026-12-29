@@ -1,8 +1,7 @@
-// Chapter 3, MAP15 and MAP16. MAP12 to MAP14 are in suburbs.zs. One serialized handler per map.
+// Chapter 3, MAP16. MAP12 to MAP15 are in suburbs.zs. One serialized handler per map.
 // Buttons are one-shot Thing_Activate lines. All shutters open permanently.
 class CityShift : EventHandler {
  int plugged;
- bool paid;
  bool On(int n) const { return (plugged & (1<<n))!=0; }
  void Open(int n) {
   level.ExecuteSpecial(11,players[0].mo,null,false,n,32,0);
@@ -13,12 +12,6 @@ class CityShift : EventHandler {
   LMRouteLamp.SetGroup(n,1);
   players[0].mo.A_StartSound("lm/bell",CHAN_AUTO,0,.76,ATTN_NONE);
   switch(level.levelnum) {
-   case 15:
-    if(On(1) && On(2) && On(3)) {
-     let hr=SwitchboardHR(ThinkerIterator.Create("SwitchboardHR").Next());
-     if(hr) hr.Disconnect();
-    }
-    break;
    case 16:
     players[0].mo.GiveInventory("CellPack",1);
     Open(72);
@@ -145,8 +138,8 @@ class SwitchboardHR : C2Boss {
   return Super.DamageMobj(inflictor,source,damage,mod,flags,angle);
  }
  override void Die(Actor source, Actor inflictor, int flags, Name cause) {
-  let board=CityShift(EventHandler.Find("CityShift"));
-  if(board) { board.paid=true; board.Open(75); }
+  let shift=SuburbShift(EventHandler.Find("SuburbShift"));
+  if(shift) shift.BossDown();
   Super.Die(source,inflictor,flags,cause);
  }
  States {
@@ -194,12 +187,6 @@ class CityHints {
   if(!stateNow) return "";
   double x=mo.pos.x/128., y=-mo.pos.y/128.;
   switch(level.levelnum) {
-   case 15:
-    if(stateNow.paid) return "HR IS DOWN   /   SLAM THE PHONE IN THE NORTH OFFICE";
-    if(!stateNow.On(1)) return "HR SHIELDED   /   UNPLUG LINE 1 ON THE WEST WALL";
-    if(!stateNow.On(2)) return "HR SHIELDED   /   UNPLUG LINE 2 ON THE EAST WALL";
-    if(!stateNow.On(3)) return "HR SHIELDED   /   UNPLUG LINE 3 ON THE NORTH WALL";
-    return "ALL LINES DEAD   /   FINISH HR";
    case 16:
     if(stateNow.On(1)) return "OFF HOLD   /   EAST LIFT TO THE TRAIN";
     return "CROSS THE BLACK TONER   /   ANSWER THE GOLD PHONE NORTH";
