@@ -91,9 +91,6 @@ def fit_scenery(number,side,here,there,a,b):
         elif (b[1]<a[1]) != (number in (24,27) and a[0]>(1280 if number==24 else 1152)):
             side['texturebottom']='HCBACK'
             fit('bottom',152,128,rise,max(1,round(length/152)))
-        elif number==22 and 900<a[0]<1200:
-            side['texturebottom']='HCHIFI'
-            fit('bottom',210,128,rise,2)
         else:
             fit('bottom',304,64,rise/2)
 
@@ -608,7 +605,7 @@ def compile_map(number):
     else:kw['texturetop']='BWSIDING'
    if number==8 and ow=='BWTREES' and att['heightfloor']<0:
     kw['texturebottom']='BWBANK'
-   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,18,19,21) else PIPE
+   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,18,19,21,22) else PIPE
    if number==2 and att['textureceiling']==SKY and oa['textureceiling']!=SKY and oa.get('id') not in doors:
     kw['texturetop']='ILBRICK'
   if number==3 and other is None and w in ('WFPLAZA','WMCAFE','WMBOOK'):
@@ -694,9 +691,9 @@ def compile_map(number):
     width,height={'LXRGNAM':(320,92),'LXHNT':(256,272),'LXHS2':(192,188)}[kw['texturetop']]
     kw.update(scalex_top=round(width/(abs(b[0]-a[0])+abs(b[1]-a[1])),6),
               scaley_top=round(height/att['heightceiling'],6))
-  if number in (18,19,21):
+  if number in (18,19,21,22):
    from importlib import import_module
-   fit_faces=import_module({18:'bowl',19:'drivein',21:'house'}[number]).fit_faces
+   fit_faces=import_module({18:'bowl',19:'drivein',21:'house',22:'video'}[number]).fit_faces
    fit_faces(kw,att,attrs[other][0] if other is not None else None,abs(b[0]-a[0])+abs(b[1]-a[1]))
   if number in (7,8,9,17,22,24,27):
    fit_scenery(number,kw,att,attrs[other][0] if other is not None else None,a,b)

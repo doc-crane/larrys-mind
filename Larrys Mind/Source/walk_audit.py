@@ -155,9 +155,12 @@ def check_map(path):
         'MAP21': [(6, (1408, -3480), (1408, -3240)),         # basement stairs
                   (75, (-2200, -3500), (-2480, -3500)),      # backyard fence
                   (70, (1408, -128), (1408, 128))],          # radio
+        'MAP22': [(6, (2496, -2720), (2496, -2400)),    # stockroom
+                  (72, (1408, -1562), (1700, -1562)),        # lockup
+                  (70, (512, 1150), (512, 1400))],           # exit
         'MAP09': [(5, (896, -430), (1408, -1357)), (6, (3488, -1229), (3488, -176))],
     }
-    cards = {('MAP21', 6): 5, ('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
+    cards = {('MAP22', 6): 5, ('MAP21', 6): 5, ('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
     for tag, a, b in gates.get(path.stem, []):
         before = next((area for area in walk_regions(data, tag) if area.contains(Point(a))), None)
         after = next((area for area in regions if area.contains(Point(a))), None)

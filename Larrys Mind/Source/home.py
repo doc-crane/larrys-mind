@@ -93,42 +93,10 @@ def reunion(g):
          (9.1,11,NAIL),(12.8,11,AMMO),(11,7.5,CAKE))
 
 
-def video(g):
-    """Channel 3. A travelling tracking line runs between the rental aisles."""
-    g.route=[(8,19),(4,14),(14,12),(13,6),(8,5)]
-    g.room(0,12,17,21,0,208,170,'OHCARP','ROCEIL','HCSTORE')
-    g.room(0,3,17,12,0,208,155,'OHCARP','ROCEIL','HCTVW')
-    panel(g,8.5,12,'LM22A')
-    panel(g,0,16.5,'LM22B','w')
-    panel(g,17,16.5,'LM22B','e')
-    panel(g,17,6,'LM22C','e')
-    g.gap('h',2,12,3,0,170,186,'OHCARP','ROCEIL','HCTVW')
-    g.gap('h',12,12,3,0,170,186,'OHCARP','ROCEIL','HCTVW')
-    # The real tape winds around the long side of the shelves.
-    for x in (3,6,11,14):
-        g.block(x-.36,15,x+.36,18.3,83,208,177,'WFOAK','ROCEIL','HCVHS')
-        g.block(x-.36,15,x+.36,15.4,88,208,186,'LOCARPR','ROCEIL','WFOAK')
-    for x in (3.7,7.7,11.7):
-        g.block(x,7.3,x+1.2,10.6,128,208,159,'WFOAK','ROCEIL','HCCRT')
-    for i in range(22):
-        if i<5: a,b,c,d=8.5+i,18.8,9.5+i,19.06
-        elif i<19: a,b,c,d=13.5,22.8-i,13.76,23.8-i
-        elif i==19: a,b,c,d=13.76,5,14,5.26
-        elif i==20: a,b,c,d=14,5,14.25,5.26
-        else: a,b,c,d=14.25,4.3,15.85,5.85
-        g.block(a,b,c,d,0,208,160,'HCTAPE','ROCEIL',TRIM,id=140+i)
-    g.put(15,5.1,TARGET,arg0=0)
-    finish(g,8.5,3,'HCGATE','LM22C')
-    cast(g,(8.5,19.45,1),(7,19.35,MED),(10,19.35,SHELL),
-         (8.5,14,LEAD),(12.3,14,BRO),(3.1,14.2,BRO),(2,18.7,WINE),
-         (14.75,9,RACER),(10,9,CART),(7.4,5.4,COP),(3,6.1,SMOKE),
-         (2,10,12064),(5.8,9.1,17),(9.4,9.7,MED),(15.7,7.6,ARMOR),
-         (11.8,4.3,CAKE))
-
-
 def build(kit,number):
     from bowl import lanes
     from drivein import drivein
     from house import basement
+    from video import video
     g=G(kit)
     {17:reunion,18:lanes,19:drivein,21:basement,22:video}[number](g)

@@ -4,6 +4,10 @@ switch TXHOR on sound switches/normbutn pic TXHORON tics 0
 switch TXSCI on sound switches/normbutn pic TXSCION tics 0
 switch TXLIVE on sound switches/normbutn pic TXLIVEON tics 0
 switch TXMUTE on sound switches/normbutn pic TXMUTEON tics 0
+texture CVSTAT
+ pic CVSTAT tics 3
+ pic CVSTAA tics 3
+ pic CVSTAB tics 3
 texture DISCR3
  pic DISCR3 tics 35
  pic DISC3A tics 35

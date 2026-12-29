@@ -248,7 +248,7 @@ map MAP22 "Channel 3" {
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
  next = "MAP19"
- par = 240
+ par = 540
  nojump
  nocrouch
 }

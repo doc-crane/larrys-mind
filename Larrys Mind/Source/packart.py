@@ -6,9 +6,10 @@ from pixelart import backdrop
 
 
 MIN_IMAGE_BYTES = 48_000
-# Walls painted by bowlart.py, driveart.py and houseart.py. Their film grain defeats lossless packing, so
-# the opaque 4x copies are stored as high-quality WebP instead.
-PAINTED = ('PK', 'DI', 'HM')
+# Opaque 4x walls are stored as high-quality WebP: their film grain defeats
+# lossless packing. Wide pictures from other tools keep the JPEG path below,
+# except the ones painted by bowlart.py, driveart.py, houseart.py and videoart.py.
+PAINTED = ('PK', 'DI', 'HM', 'CV')
 ART_FOLDERS = {'graphics', 'hires', 'textures'}
 
 
@@ -59,7 +60,8 @@ def pack_art(key, data):
         image.load()
         if image.info.keys() - {'dpi'} or image.private_chunks:
             return key, data
-        if (key.startswith('hires/') and key[6:8] in PAINTED and
+        panorama = image.mode == 'RGB' and image.width >= 600 and image.width > image.height
+        if (key.startswith('hires/') and (key[6:8] in PAINTED or not panorama) and
                 image.info.get('transparency') is None and image.mode in ('P', 'RGB')):
             output = BytesIO()
             image.convert('RGB').save(output, 'WEBP', quality=92, method=6)
@@ -67,8 +69,7 @@ def pack_art(key, data):
                 return key[:-4] + '.webp', output.getvalue()
         # Keep the full-resolution, 4:4:4 panorama encoding used on main.
         # This budget leaves room for the complete radio track and new maps.
-        if (key.startswith('hires/') and image.mode == 'RGB' and
-                image.width >= 600 and image.width > image.height):
+        if key.startswith('hires/') and panorama:
             jpg = BytesIO()
             backdrop(image).save(jpg, 'JPEG', quality=96, subsampling=0, optimize=True)
             if jpg.tell() < len(data):

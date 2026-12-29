@@ -43,7 +43,13 @@ class HomeTarget : Actor {
    level.ExecuteSpecial(11,self,null,false,71+args[0],48,0);
    show.lineOut=level.time+35;
   }
-  if(level.levelnum==22) SetStateLabel("Grabbed");
+  if(level.levelnum==22) {
+   // The party guests were in the back rooms the whole time.
+   SetStateLabel("Grabbed");
+   level.ExecuteSpecial(11,self,null,false,71,48,0);
+   level.ExecuteSpecial(11,self,null,false,73,48,0);
+   show.lineOut=level.time+35;
+  }
   show.Score(args[0]);
  }
  // Drive-in: the picture comes up on this projector's screen and the gate to
@@ -288,11 +294,20 @@ class HomeShow : EventHandler {
    }
    return;
   }
-  if(n==22 && level.time%3==0) {
-   int tick=(level.time/3)%22;
-   for(int i=0;i<22;i++) {
+  if(n==22) {
+   // Taking the saloon key opens the lockup across the street.
+   if(!keyTaken && hero.FindInventory("BlueCard")) {
+    keyTaken=true;
+    lineOut=level.time+35;
+    level.ExecuteSpecial(11,hero,null,false,72,48,0);
+   }
+   // Two runs of tape: the store aisles (140 to 161), then the crypt to the
+   // remote (162 to 175).
+   if(level.time%3==0) for(int i=0;i<36;i++) {
+    int run=i<22 ? 22 : 14;
+    int tick=(level.time/3)%run;
     int sec=level.CreateSectorTagIterator(140+i).Next();
-    if(sec>=0) level.sectors[sec].SetLightLevel((tick-i+22)%22<4 ? 255 : 141);
+    if(sec>=0) level.sectors[sec].SetLightLevel((tick-(i<22 ? i : i-22)+run)%run<4 ? 255 : 141);
    }
   }
   if(!use && n!=22) return;
@@ -371,7 +386,15 @@ class HomeHints {
     return "STAND BY THE EAST AMP   /   FIRE FOR AN ECHO";
    case 22:
     if(show.complete) return "GOLD REMOTE   /   USE THE NORTH TV TO REWIND";
-    return "FOLLOW THE MOVING STRIPE TO THE GOLD REMOTE";
+    if(mo.FindInventory("BlueCard")) {
+     if(x>11 && y<1) return "CHANNEL 3   /   TAPE LEADS TO THE PARTY";
+     if(y<1) return "GRAB THE GOLD REMOTE";
+     if(x>16.9 && y<13) return "MIDNIGHT MOVIE   /   THROUGH THE HAUNTED HOUSE";
+     return "STOCKROOM   /   BLUE DOOR, BACK OF THE STORE";
+    }
+    if(y>34) return "VIDEO RENTAL   /   BE KIND, GO INSIDE";
+    if(y>20) return "FOLLOW THE TAPE   /   INTO THE BIG TV";
+    return "WESTERNS   /   STAFF KEY IS IN THE SALOON";
   }
   return "";
  }

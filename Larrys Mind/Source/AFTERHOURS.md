@@ -15,7 +15,7 @@ The four chapters play in sequence. Level Select also lets you start at Lower Wa
 | 19 · The Last Drive-In | The 53 Drive-In. Take the blue key from the playground under the big screen, open the snack bar projection door and light that projector. Then light the west and east projectors. Use the image behind the big screen. | Each projector drops the gate to the next lot. Taking the key empties the restrooms. |
 | 20 · Arlington Heights | Drive through the garage. | The detour doubles pin and ram points. 1,500 points from pins alone starts Gold Rush once and pays 1,000 extra. |
 | 21 · One More Song | A house party on Tonne Road in Elk Grove. The basement key is in the backyard shed, and taking it drops the fence behind you. Downstairs, fire near each amp to draw Larry’s echo to it. Each broken amp opens a closet. Use the radio after the third hit. | Start at the south amp. Three secrets: a loose panel in the bar, one in the laundry room and one in the garage. |
-| 22 · Channel 3 | Follow the tracking line and grab the remote. Use the north TV to reach MAP19. | Look for the birthday party. |
+| 22 · Channel 3 | Follow the tape through the video store and into the big TV. Take the staff key from the saloon, open the stockroom at the back of the store, then go through the graveyard, the haunted house and the crypt to the birthday party. Grab the gold remote and use the north TV to reach MAP19. | Three secrets: a tape shelf in the store, the back of the bank and a slab in the crypt. |
 
 ## Pier Panic
 
