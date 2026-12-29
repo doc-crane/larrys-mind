@@ -10,6 +10,7 @@ class LMStatusScreen : DoomStatusScreen
  const HOLD_TICS=140;       // tics the arrival stays up before the level loads
  const CARW=49.0;      // car width on the map; LMCAR is 602x211
  int mapNo, nextNo, beat, drive, reviewTic;
+ int epilogue, epilogueTic;   // chapter ending: 0 none, 1 showing, 2 done
  int scoreTotal, carKills, bestStreak;
  String mapTex;
  Array<double> ptX, ptY, ptLen;
@@ -205,6 +206,105 @@ class LMStatusScreen : DoomStatusScreen
    AddStop(434.1,183.0,"ROSEMONT",1,3);
    AddStop(38.9,69.3,"MEDIEVAL TIMES",2,3);
   }
+  if(beat==12) {
+   mapTex="LMIMAP4";
+   AddPoint(361.9,153.7);
+   AddPoint(361.9,126.2);
+   AddPoint(336.0,111.6);
+   AddPoint(299.7,96.9);
+   AddPoint(265.7,95.1);
+   AddPoint(217.5,92.3);
+   AddPoint(180.5,91.4);
+   AddPoint(129.5,93.2);
+   AddPoint(130.9,56.6);
+   AddPoint(140.6,56.6);
+   AddStop(361.9,153.7,"INDUSTRIAL PARK",1,3);
+   AddStop(140.6,56.6,"SANTA'S VILLAGE",2,0);
+  }
+  if(beat==13) {
+   mapTex="LMIMAP4";
+   AddPoint(140.6,56.6);
+   AddPoint(130.9,56.6);
+   AddPoint(129.5,93.2);
+   AddPoint(180.5,91.4);
+   AddPoint(180.5,162.8);
+   AddPoint(228.6,179.3);
+   AddPoint(228.6,204.0);
+   AddStop(361.9,153.7,"INDUSTRIAL PARK",0,3);
+   AddStop(140.6,56.6,"SANTA'S VILLAGE",1,0);
+   AddStop(228.6,204.0,"STRATFORD SQUARE",2,1);
+  }
+  if(beat==14) {
+   mapTex="LMIMAP4";
+   AddPoint(228.6,204.0);
+   AddPoint(228.6,179.3);
+   AddPoint(280.5,188.4);
+   AddPoint(348.5,201.2);
+   AddPoint(332.3,179.3);
+   AddPoint(304.1,144.5);
+   AddPoint(299.7,124.4);
+   AddPoint(287.9,120.2);
+   AddPoint(287.9,118.9);
+   AddStop(140.6,56.6,"SANTA'S VILLAGE",0,0);
+   AddStop(228.6,204.0,"STRATFORD SQUARE",1,1);
+   AddStop(287.9,118.9,"ONE SCHAUMBURG PLACE",2,1);
+  }
+  if(beat==16) {
+   mapTex="LMIMAP4";
+   AddPoint(361.9,153.7);
+   AddPoint(361.9,126.2);
+   AddPoint(336.0,111.6);
+   AddPoint(299.7,96.9);
+   AddPoint(265.7,95.1);
+   AddPoint(217.5,92.3);
+   AddPoint(180.5,91.4);
+   AddPoint(129.5,93.2);
+   AddPoint(130.9,56.6);
+   AddPoint(140.6,56.6);
+   AddStop(361.9,153.7,"THE PHONE COMPANY",1,3);
+   AddStop(140.6,56.6,"SANTA'S VILLAGE",2,0);
+  }
+  if(beat==23) {
+   mapTex="LMIMAP5";
+   AddPoint(315.4,194.6);
+   AddPoint(218.9,178.5);
+   AddPoint(218.9,136.3);
+   AddPoint(243.0,97.8);
+   AddPoint(202.4,97.8);
+   AddStop(315.4,194.6,"MIDNIGHT GRILL",1,0);
+   AddStop(202.4,97.8,"ORBIT SKATE CENTER",2,3);
+  }
+  if(beat==24) {
+   mapTex="LMIMAP5";
+   AddPoint(202.4,97.8);
+   AddPoint(243.0,97.8);
+   AddPoint(218.9,136.3);
+   AddPoint(218.9,158.6);
+   AddPoint(157.2,156.4);
+   AddStop(315.4,194.6,"MIDNIGHT GRILL",0,0);
+   AddStop(202.4,97.8,"ORBIT",1,3);
+   AddStop(157.2,156.4,"B'GINNINGS",2,2);
+  }
+  if(beat==25) {
+   mapTex="LMIMAP5";
+   AddPoint(157.2,156.4);
+   AddPoint(218.9,158.6);
+   AddPoint(292.8,155.5);
+   AddPoint(292.8,70.5);
+   AddStop(202.4,97.8,"ORBIT",0,3);
+   AddStop(157.2,156.4,"B'GINNINGS",1,2);
+   AddStop(292.8,70.5,"WSEX 92.7",2,1);
+  }
+  if(beat==27) {
+   mapTex="LMIMAP5";
+   AddPoint(202.4,97.8);
+   AddPoint(243.0,97.8);
+   AddPoint(218.9,136.3);
+   AddPoint(218.9,158.6);
+   AddPoint(157.2,156.4);
+   AddStop(202.4,97.8,"ORBIT",1,3);
+   AddStop(157.2,156.4,"B'GINNINGS",2,2);
+  }
   // ROUTES END
  }
  // Leg titles and local story lines under the map, in the game's voice.
@@ -218,6 +318,14 @@ class LMStatusScreen : DoomStatusScreen
    case 7: return "MEDIEVAL TIMES  TO  BUSSE WOODS";
    case 8: return "BUSSE WOODS  TO  GOLF ROAD";
    case 10: return "ROSEMONT  TO  ... SCHAUMBURG?";
+   case 12: return "ELK GROVE  TO  DUNDEE";
+   case 13: return "DUNDEE  TO  BLOOMINGDALE";
+   case 14: return "BLOOMINGDALE  TO  SCHAUMBURG";
+   case 16: return "LINE ONE  TO  DUNDEE";
+   case 23: return "HIGGINS ROAD  TO  PALATINE";
+   case 24: return "PALATINE  TO  SCHAUMBURG";
+   case 25: return "SCHAUMBURG  TO  ARLINGTON HEIGHTS";
+   case 27: return "CHANNEL 3  TO  SCHAUMBURG";
   }
   return "";
  }
@@ -237,6 +345,22 @@ class LMStatusScreen : DoomStatusScreen
    case 17: return "OUT THE GOLF ROAD GATE, WEST TO THE TOWER. MONDAY, 6 AM.";
    case 20: return "YOU DON'T REMEMBER THE DRIVE. THE TEMPO DOES.";
    case 21: return "YOU COME TO IN THE MEDIEVAL TIMES PARKING LOT.";
+   case 24: return "THE SUPERVISOR'S BADGE HAD A SEASON PASS CLIPPED TO IT.";
+   case 25: return "I-90 WEST TO ROUTE 25. THE PARK CLOSED YEARS AGO.";
+   case 26: return "THE CONDUCTOR HAD A MALL GIFT CARD. FORTY CENTS LEFT ON IT.";
+   case 27: return "DOWN 59, EAST ON LAKE STREET. EVERYTHING MUST GO.";
+   case 28: return "THE LAST TICKET STUB SAYS: LAST CALL, ONE SCHAUMBURG PLACE.";
+   case 29: return "LAKE STREET TO 290 NORTH. LOOK FOR THE FLAGS.";
+   case 32: return "YOU HUNG UP ON THE PHONE COMPANY. NOBODY HANGS UP ON THEM.";
+   case 33: return "I-90 WEST TO ROUTE 25. THE HOLD MUSIC IS STILL PLAYING.";
+   case 46: return "ORDER 69 CAME WITH TWO TICKETS TO ADULT SKATE.";
+   case 47: return "WEST ON HIGGINS, UP 53 TO PALATINE. THE RADIO IS STILL ON.";
+   case 48: return "THE DJ'S LAST SONG WAS A DEMO. THE BAND PLAYS TONIGHT.";
+   case 49: return "BACK DOWN 53, WEST ON GOLF ROAD. DOORS ARE OPEN.";
+   case 50: return "THE WHOLE SET WENT OUT LIVE. YOU KNOW THAT VOICE.";
+   case 51: return "EAST ON GOLF, UP ARLINGTON HEIGHTS ROAD. FOLLOW THE TOWER.";
+   case 54: return "THREE DATES. NOBODY CALLED YOU BACK.";
+   case 55: return "YOU'RE STILL IN THE RINK'S PARKING LOT. DOWN 53 TO GOLF.";
   }
   return "";
  }
@@ -260,8 +384,10 @@ class LMStatusScreen : DoomStatusScreen
   // Chapter 2 runs MAP05 to MAP09; MAP06's secret exit to MAP10 gets the plain
   // card (you took a hit, you didn't drive), and MAP10 comes back out to MAP07
   // on its own leg.
-  beat=((mapNo>=1 && mapNo<=3) || (mapNo>=5 && mapNo<=8)) && nextNo==mapNo+1 ? mapNo : 0;
+  beat=((mapNo>=1 && mapNo<=3) || (mapNo>=5 && mapNo<=8) || (mapNo>=12 && mapNo<=14) || (mapNo>=23 && mapNo<=25)) && nextNo==mapNo+1 ? mapNo : 0;
   if(mapNo==10 && nextNo==7) beat=10;
+  if(mapNo==16 && nextNo==13) beat=16;
+  if(mapNo==27 && nextNo==25) beat=27;
   Routes();
  }
 
@@ -388,15 +514,130 @@ class LMStatusScreen : DoomStatusScreen
   }
  }
 
+ // ---------------------------------------------------------------- chapter endings
+ // Like Doom's text between episodes: after the last shift report of a chapter
+ // the story types out and waits for a key, then the next chapter begins.
+ // Dead Air is the end of the game and keeps its own ending in MAPINFO.
+ static const String EndingText[]={
+  "THE SUPERINTENDENT IS DOWN.",
+  "THE GIANT WHEEL TURNS OVER LIONS PARK,",
+  "AND ONE BY ONE ITS LIGHTS COME BACK ON.",
+  "",
+  "HIS CLIPBOARD SKIDS ACROSS THE ASPHALT.",
+  "CLIPPED TO THE TOP IS A MEMO:",
+  "",
+  "   TO:   ALL SUPERINTENDENTS",
+  "   FROM: REGIONAL",
+  "   RE:   THE NEW GUY. HANDLE IT.",
+  "",
+  "SO IT GOES HIGHER THAN HIM.",
+  "THE TEMPO IS WHERE YOU LEFT IT.",
+  "",
+
+  "REGIONAL IS DOWN ON THE HELIPAD.",
+  "THE HELICOPTER LIFTS OFF WITHOUT HIM",
+  "AND BANKS WEST OVER THE TOLLWAY.",
+  "",
+  "THROUGH THE BROKEN WINDOW HIS DESK",
+  "PHONE KEEPS RINGING.",
+  "THE LITTLE SCREEN SAYS:",
+  "",
+  "   CORPORATE  -  LINE 1",
+  "",
+  "YOU LET IT RING.",
+  "THE TEMPO IS IN THE GARAGE.",
+  "",
+  "",
+
+  "YOU HANG UP ON CORPORATE.",
+  "EVERY PHONE ON THE FLOOR GOES QUIET.",
+  "",
+  "THE PRINTER IN HR WAKES UP AND SPITS",
+  "OUT SEVENTEEN YEARS OF SHIFTS.",
+  "YOUR NAME IS ON EVERY ONE.",
+  "",
+  "THE LAST PAGE IS TONIGHT:",
+  "",
+  "   LARRY  -  NOT SCHEDULED",
+  "",
+  "YOU POINT THE TEMPO BACK TOWARD",
+  "ELK GROVE.",
+  "",
+
+  "YOU TURN THE RADIO OFF.",
+  "THE OTHER GUY TAKES OFF HIS BADGE.",
+  "",
+  "THANK FUCK, HE SAYS. I THOUGHT",
+  "YOU WERE NEVER COMING BACK.",
+  "",
+  "OUTSIDE, THE TEMPO STARTS ON",
+  "THE SECOND TRY. YOU BACK OUT",
+  "WITHOUT CHECKING THE CLOCK.",
+  "",
+  "FOR THE FIRST TIME IN SEVENTEEN",
+  "YEARS, NOBODY COVERS SUNDAY.",
+  "",
+  ""
+ };
+ const ENDING_LINES=14;
+ int EndingNo() {
+  if(mapNo==4 && nextNo==5) return 0;
+  if(mapNo==9 && nextNo==11) return 1;
+  if(mapNo==15 && nextNo==17) return 2;
+  if(mapNo==21 && nextNo==23) return 3;
+  return -1;
+ }
+ int EndingLength() {
+  int n=0;
+  for(int i=0;i<ENDING_LINES;i++) n+=EndingText[EndingNo()*ENDING_LINES+i].CodePointCount()+6;
+  return n;
+ }
+ void updateEpilogue() {
+  epilogueTic++;
+  if(!acceleratestage) return;
+  acceleratestage=0;
+  if(epilogueTic<EndingLength()) { epilogueTic=EndingLength(); return; }
+  epilogue=2;
+  PlaySound("intermission/nextstage");
+  initShowNextLoc();
+ }
+ void drawEpilogue() {
+  int which=EndingNo();
+  if(which<0) return;
+  if(which==0) {
+   Screen.Clear(0,0,Screen.GetWidth(),Screen.GetHeight(),Color(255,0,0,0));
+   Pic("LMEND1",0,-15,480,300);
+  } else Backdrop(mapNo,0.35);
+  String title=which==0 ? "CHAPTER 1 COMPLETE" : which==1 ? "CHAPTER 2 COMPLETE" : which==2 ? "CHAPTER 3 COMPLETE" : "CHAPTER 4 COMPLETE";
+  Shade(18,14,304,256,.72);
+  Box(18,14,20,256,Color(255,255,201,68));
+  Arcade(title,30,22,17,262,0);
+  // One letter a tic, with a short breath at the end of each line.
+  int left=epilogueTic;
+  for(int i=0;i<ENDING_LINES && left>0;i++) {
+   String row=EndingText[which*ENDING_LINES+i];
+   Print(SmallFont,Font.FindFontColor(row.Left(1)==" " ? 'LMIce' : 'LMBone'),30,50+i*13,row.Left(min(left,row.CodePointCount())));
+   left-=row.CodePointCount()+6;
+  }
+  if(epilogueTic>=EndingLength()) Print(SmallFont,Font.CR_GOLD,161,241,"PRESS ANY KEY",1,(epilogueTic/18)%2 ? .65 : 1.);
+ }
+
  // ---------------------------------------------------------------- the drive
  override void initShowNextLoc() {
   if(wbs.next=="") { Super.initShowNextLoc(); return; }
+  if(!epilogue && EndingNo()>=0) {
+   epilogue=1;
+   CurState=ShowNextLoc;
+   acceleratestage=0;
+   return;
+  }
   CurState=ShowNextLoc;
   acceleratestage=0;
   drive=beat ? 0 : DRIVE_TICS;
   noautostartmap=false;
  }
  override void updateShowNextLoc() {
+  if(epilogue==1) { updateEpilogue(); return; }
   drive++;
   if(acceleratestage) {
    acceleratestage=0;
@@ -509,6 +750,7 @@ class LMStatusScreen : DoomStatusScreen
  }
  override void drawShowNextLoc() {
   Fit();
+  if(epilogue==1) { drawEpilogue(); return; }
   int white=Font.FindFontColor('LMWhite');
   String dest=lnametexts[1].MakeUpper();
   if(!beat) {

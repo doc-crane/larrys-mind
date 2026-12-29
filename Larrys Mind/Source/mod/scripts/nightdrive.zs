@@ -265,6 +265,29 @@ class WackerHawk : Actor {
  States { Spawn: C2HC AB 2 Bright; Loop; }
 }
 
+// Twin arm light on the median, and jets on final for O'Hare crossing ahead.
+class TollMast : Actor {
+ Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY Scale 1.05; }
+ States { Spawn: TWMS A -1 Bright; Stop; }
+}
+
+class TollJet : Actor {
+ Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +FORCEXYBILLBOARD RenderStyle "Translucent"; Alpha 0; Scale .85; }
+ override void Tick() {
+  Super.Tick();
+  let mo=players[consoleplayer].mo;
+  if(!mo) return;
+  int t=level.time%350;
+  if(t==0) {double x=clamp(mo.pos.x+1900,1700.,15200.); SetOrigin((x,0,330),false);}
+  double mid=clamp((pos.x-3456)*.5,0.,1280.)-clamp((pos.x-9216)*.5,0.,1280.);
+  double side=1420-t*14.;
+  SetOrigin((pos.x,mid+side,330-t*.45),true);
+  alpha=t>168 ? 0 : clamp(min(t,168-t)/14.,0.,1.);
+  if(t==40) mo.A_StartSound("c2/jetspool",CHAN_AUTO,0,.3,ATTN_NONE,.8);
+ }
+ States { Spawn: TWJT A 14 Bright; TWJT B 4 Bright; Loop; }
+}
+
 class TollArm : Actor {
  Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY; }
  override void Tick() {

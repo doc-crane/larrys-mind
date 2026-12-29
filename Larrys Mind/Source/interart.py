@@ -9,6 +9,8 @@ drawing itself in red while a small Tempo drives it:
   LMIMAP1  Phoenix, AZ to Elk Grove Village, IL on I-17, I-40, I-44 and I-55
   LMIMAP2  the Northwest suburbs: Elk Grove, Busse Woods, Woodfield, Lions Park
   LMIMAP3  Chapter 2: O'Hare, Rosemont, Medieval Times, Busse Woods, Golf Road
+  LMIMAP4  Chapter 3: Elk Grove's industrial park, Dundee, Bloomingdale, Schaumburg
+  LMIMAP5  Chapter 5: Higgins Road, Palatine, Golf Road in Schaumburg, Arlington Heights
 
 The maps are painted at twice the 480x270 virtual screen (800x352 for a 400x176
 panel) in the midnight blue and gold palette of the menus. The routes, stop
@@ -444,6 +446,201 @@ def regional_map():
     save(im, 'LMIMAP3')
 
 
+# ======================================================= the Chapter 3 map
+# The west suburbs from Elk Grove's industrial park out to the Fox River, placed by
+# latitude and longitude: Santa's Village on Route 25 in Dundee, Stratford Square on
+# Gary Avenue in Bloomingdale, One Schaumburg Place off Martingale Road.
+def west(lon, lat):
+    return ((lon + 88.42) * 1310, (42.122 - lat) * 1770)
+
+
+TOLL90 = [(-88.42, 42.076), (-88.264, 42.066), (-88.195, 42.068), (-88.145, 42.067), (-88.08, 42.064), (-88.034, 42.062),
+          (-87.985, 42.046), (-87.95, 42.03), (-87.935, 42.02), (-87.88, 41.99), (-87.815, 41.985)]
+I290 = [(-88.034, 42.122), (-88.034, 42.03), (-88.028, 42.01), (-87.99, 41.972), (-87.968, 41.948), (-87.94, 41.92)]
+LAKE_ST = [(-88.42, 42.05), (-88.29, 42.018), (-88.195, 41.99), (-88.13, 41.972), (-88.06, 41.962), (-87.968, 41.948), (-87.9, 41.928)]
+RT72 = [(-88.42, 42.103), (-88.262, 42.099), (-88.195, 42.084), (-88.145, 42.057), (-88.08, 42.046), (-88.034, 42.032), (-87.95, 42.012), (-87.86, 41.999)]
+RT25 = [(-88.268, 42.122), (-88.262, 42.099), (-88.264, 42.066), (-88.272, 42.03), (-88.262, 41.98), (-88.25, 41.92)]
+FOX = [(-88.29, 42.125), (-88.282, 42.1), (-88.288, 42.07), (-88.284, 42.035), (-88.296, 42.0), (-88.286, 41.965), (-88.3, 41.918)]
+STOPS3 = {'PARK': (-87.95, 42.0), 'VILLAGE': (-88.249, 42.106), 'STRATFORD': (-88.13, 41.945), 'PLACE': (-88.05, 42.038)}
+ROUTE_12_13 = [(-87.95, 42.0), (-87.95, 42.03), (-87.985, 42.046), (-88.034, 42.062), (-88.08, 42.064), (-88.145, 42.067), (-88.195, 42.068),
+               (-88.264, 42.066), (-88.262, 42.106), (-88.249, 42.106)]
+ROUTE_13_14 = [(-88.249, 42.106), (-88.262, 42.106), (-88.264, 42.066), (-88.195, 42.068), (-88.195, 41.99), (-88.13, 41.972), (-88.13, 41.945)]
+ROUTE_14_15 = [(-88.13, 41.945), (-88.13, 41.972), (-88.06, 41.962), (-87.968, 41.948), (-87.99, 41.972), (-88.028, 42.01), (-88.034, 42.032),
+               (-88.05, 42.0365), (-88.05, 42.038)]
+
+
+def west_map():
+    rng = random.Random(33)
+    im = Image.new('RGBA', (W, H), hexc('#141932') + (255,))
+    d = ImageDraw.Draw(im)
+    for y in range(-2, H, 9):
+        for x in range(-2, W, 9):
+            d.rectangle((x + 1, y + 1, x + 7, y + 7), fill=hexc('#191f40'))
+            for dx, dy in ((2, 2), (5, 5)):
+                if rng.random() < .6:
+                    d.point((x + dx, y + dy), fill=hexc('#2a3260'))
+
+    def wood(lon, lat, rx, ry, n):
+        x, y = west(lon, lat)
+        for _ in range(n):
+            a, r = rng.uniform(0, 6.283), rng.random() ** .5
+            px, py = x + rx * r * math.cos(a), y + ry * r * math.sin(a)
+            d.ellipse((px - 4, py - 3, px + 4, py + 3), fill=hexc(rng.choice(['#123432', '#184640', '#195047'])))
+    wood(-88.003, 42.024, 26, 24, 260)          # Busse Woods
+    wood(-88.2, 42.105, 30, 15, 160)            # Barbara Belding woods by Dundee
+    wood(-88.225, 41.965, 26, 26, 200)          # Pratt's Wayne Woods
+    wood(-88.1, 42.018, 14, 9, 60)
+    d.ellipse((*(v - 6 for v in west(-88.0, 42.022)), *(v + 7 for v in west(-88.0, 42.022))), fill=hexc('#14265a'), outline=hexc('#2a4560'))
+    path = [west(*p) for p in FOX]
+    for _ in range(2):
+        path = [path[0]] + [(x + t * (u - x), y + t * (v - y)) for (x, y), (u, v) in zip(path, path[1:]) for t in (.25, .75)] + [path[-1]]
+    d.line(path, fill=hexc('#2a4560'), width=13, joint='curve')
+    d.line(path, fill=hexc('#16306e'), width=9, joint='curve')
+    # Industrial park roofs around the pinball factory
+    for gx in range(5):
+        for gy in range(4):
+            x, y = west(-87.979 + gx * .0125, 42.013 - gy * .0062)
+            w = rng.randint(10, 16)
+            d.rectangle((x, y, x + w, y + 7), fill=hexc('#303865'), outline=hexc('#26231f'))
+            d.line((x + 1, y + 1, x + w - 1, y + 1), fill=hexc('#464e7b'))
+    # O'Hare
+    x, y = west(-87.905, 41.978)
+    dither_fill(d, [(x - 44, y - 26), (x + 44, y - 26), (x + 44, y + 26), (x - 44, y + 26)], hexc('#262624'), hexc('#2a2a27'))
+    for a, b in (((-40, -20), (36, -22)), ((-38, 18), (40, 16)), ((-34, -14), (20, 22)), ((-20, 22), (34, -14))):
+        d.line((x + a[0], y + a[1], x + b[0], y + b[1]), fill=hexc('#6a665e'), width=4)
+    # Santa's Village: the peaked roofs, the dome and two pines
+    x, y = west(-88.24, 42.113)
+    d.rectangle((x - 18, y - 2, x + 38, y + 20), fill=hexc('#27382c'))
+    for k, c in ((-12, '#c22237'), (4, '#d8a234')):
+        d.rectangle((x + k, y + 6, x + k + 12, y + 15), fill=hexc('#c8bda4'), outline=hexc('#2b241c'))
+        d.polygon([(x + k - 3, y + 6), (x + k + 6, y - 6), (x + k + 15, y + 6)], fill=hexc(c), outline=hexc('#2b241c'))
+    d.pieslice((x + 19, y + 2, x + 37, y + 26), 180, 360, fill=hexc('#dfe8ef'), outline=hexc('#54657a'))
+    # Stratford Square: the ring of department stores round one long roof
+    x, y = west(-88.13, 41.945)
+    d.rectangle((x - 46, y - 18, x + 46, y + 24), fill=hexc('#27272a'))
+    for box in ((-32, -3, 32, 7), (-40, -9, -24, 12), (24, -9, 40, 12), (-10, -13, 10, -2), (-14, 6, 6, 19)):
+        d.rectangle((x + box[0], y + box[1], x + box[2], y + box[3]), fill=hexc('#8b7f70'), outline=hexc('#3b3834'))
+    # One Schaumburg Place: long, green, flags the whole way down
+    x, y = west(-88.05, 42.038)
+    d.rectangle((x - 17, y - 24, x + 5, y + 26), fill=hexc('#27272a'))
+    d.rectangle((x - 13, y - 21, x - 3, y + 23), fill=hexc('#2f7a55'), outline=hexc('#12301f'))
+    d.ellipse((x - 9, y - 6, x + 3, y + 6), fill=hexc('#7fc49e'), outline=hexc('#12301f'))
+    for k in range(-20, 22, 7):
+        d.line((x - 8, y + k, x - 8, y + k - 5), fill=hexc('#e8e2d0'))
+        d.rectangle((x - 7, y + k - 5, x - 5, y + k - 4), fill=hexc('#f0923c' if k % 2 else '#4f8fd8'))
+    grain(im, 4, 17)
+    d = ImageDraw.Draw(im)
+    roads = [('street', [(-88.195, 42.122), (-88.195, 41.92)]), ('street', [(-88.145, 42.122), (-88.145, 41.978)]),
+             ('street', [(-88.08, 42.122), (-88.08, 41.92)]), ('street', [(-88.13, 41.972), (-88.13, 41.92)]),
+             ('street', [(-87.95, 42.122), (-87.95, 41.96)]), ('street', [(-87.985, 42.122), (-87.985, 41.98)]),
+             ('arterial', RT72), ('arterial', LAKE_ST), ('arterial', RT25), ('freeway', I290), ('freeway', TOLL90)]
+    style = {'street': (2, '#5a5550', None), 'arterial': (4, '#8f8a82', '#3a3633'), 'freeway': (7, '#b5b0a7', '#2b2826')}
+    for k, pts in roads:
+        width, fill, case = style[k]
+        path = [west(*p) for p in pts]
+        if case:
+            d.line(path, fill=hexc(case), width=width + 2, joint='curve')
+        d.line(path, fill=hexc(fill), width=width, joint='curve')
+        if k == 'freeway':
+            d.line(path, fill=hexc('#2b2826'), width=1)
+    text(im, 'FOX RIVER', *west(-88.365, 41.99), '#6fa0d8')
+    text(im, 'ELGIN', *west(-88.345, 42.035), '#6e83b5')
+    text(im, 'LAKE ST', *west(-88.255, 42.021), '#a3b6df')
+    text(im, 'RT 59', *west(-88.192, 42.034), '#8099c7')
+    text(im, 'HIGGINS RD', *west(-88.19, 42.052), '#a3b6df')
+    text(im, 'NORTHWEST TOLLWAY', *west(-88.225, 42.079), '#a3b6df')
+    text(im, 'ROSELLE', *west(-88.125, 42.0), '#8099c7')
+    text(im, "O'HARE", *west(-87.925, 41.962), '#8099c7')
+    text(im, 'BUSSE WOODS', *west(-88.028, 42.047), '#77b7a5')
+    text(im, 'ELK GROVE', *west(-87.92, 42.078), '#6e83b5')
+    text(im, 'BLOOMINGDALE', *west(-88.09, 41.94), '#6e83b5')
+    shield(im, '90', *west(-88.06, 42.064))
+    shield(im, '290', *west(-88.005, 41.985))
+    save(im, 'LMIMAP4')
+
+
+# ======================================================= the Chapter 5 map
+# One night around the Northwest suburbs, placed by latitude and longitude: the
+# grill on Higgins Road, Orbit in Palatine, B'Ginnings on Golf Road and the
+# station up Arlington Heights Road.
+def night(lon, lat):
+    return ((lon + 88.17) * 2667, (42.142 - lat) * 2400)
+
+
+N90 = [(-88.18, 42.067), (-88.08, 42.064), (-88.034, 42.062), (-87.985, 42.046), (-87.95, 42.03), (-87.9, 42.004), (-87.86, 41.99)]
+N53 = [(-88.005, 42.15), (-88.013, 42.12), (-88.018, 42.097), (-88.034, 42.066), (-88.034, 42.03), (-88.022, 42.005), (-88.0, 41.985)]
+GOLF = [(-88.18, 42.054), (-88.08, 42.05), (-88.034, 42.048), (-87.985, 42.0505), (-87.86, 42.052)]
+HIGG = [(-88.18, 42.0625), (-88.145, 42.057), (-88.08, 42.044), (-88.034, 42.032), (-87.97, 42.019), (-87.93, 42.008), (-87.86, 41.998)]
+US14 = [(-88.09, 42.15), (-88.045, 42.113), (-87.985, 42.083), (-87.93, 42.062), (-87.86, 42.036)]
+RAND = [(-88.04, 42.15), (-87.98, 42.106), (-87.935, 42.075), (-87.86, 42.026)]
+STOPS5 = {'GRILL': (-87.97, 42.019), 'ORBIT': (-88.045, 42.097), 'CLUB': (-88.075, 42.0498), 'WSEX': (-87.985, 42.119)}
+ROUTE_23_24 = [(-87.97, 42.019), (-88.034, 42.032), (-88.034, 42.066), (-88.018, 42.097), (-88.045, 42.097)]
+ROUTE_24_25 = [(-88.045, 42.097), (-88.018, 42.097), (-88.034, 42.066), (-88.034, 42.048), (-88.075, 42.0498)]
+ROUTE_25_26 = [(-88.075, 42.0498), (-88.034, 42.048), (-87.985, 42.0505), (-87.985, 42.119)]
+
+
+def night_map():
+    rng = random.Random(55)
+    im = Image.new('RGBA', (W, H), hexc('#10142c') + (255,))
+    d = ImageDraw.Draw(im)
+    for y in range(-2, H, 9):          # blocks, with a few windows still lit
+        for x in range(-2, W, 9):
+            d.rectangle((x + 1, y + 1, x + 7, y + 7), fill=hexc('#171d3c'))
+            for dx, dy in ((2, 2), (5, 5)):
+                q = rng.random()
+                if q < .6:
+                    d.point((x + dx, y + dy), fill=hexc('#d8a848' if q < .05 else '#2a3260'))
+    for lon, lat, rx, ry, n in ((-88.003, 42.027, 52, 34, 420), (-88.13, 42.125, 60, 26, 260), (-87.9, 42.12, 34, 20, 130), (-88.125, 42.02, 30, 18, 110)):
+        x, y = night(lon, lat)
+        for _ in range(n):
+            a, r = rng.uniform(0, 6.283), rng.random() ** .5
+            px, py = x + rx * r * math.cos(a), y + ry * r * math.sin(a)
+            d.ellipse((px - 4, py - 3, px + 4, py + 3), fill=hexc(rng.choice(['#0f2c2c', '#143c38', '#174640'])))
+    x, y = night(-87.997, 42.03)
+    d.ellipse((x - 15, y - 8, x + 13, y + 10), fill=hexc('#14265a'), outline=hexc('#2a4560'))
+    # Woodfield, and the racetrack oval off Euclid
+    x, y = night(-88.044, 42.0415)
+    d.rectangle((x - 17, y - 9, x + 17, y + 9), fill=hexc('#27272a')); d.rectangle((x - 10, y - 5, x + 10, y + 5), fill=hexc('#8b7f70'), outline=hexc('#3b3834'))
+    x, y = night(-88.004, 42.092)
+    d.ellipse((x - 22, y - 11, x + 22, y + 11), outline=hexc('#7a6448'), width=4); d.rectangle((x - 12, y - 4, x + 12, y + 4), fill=hexc('#163a2c'))
+    grain(im, 4, 21)
+    d = ImageDraw.Draw(im)
+    V = lambda lon: [(lon, 42.15), (lon, 41.99)]
+    A = lambda lat: [(-88.18, lat), (-87.86, lat)]
+    roads = [('street', V(-88.08)), ('street', V(-88.145)), ('street', V(-87.935)), ('street', A(42.112)), ('street', A(42.097)), ('street', A(42.134)), ('street', V(-88.11)),
+             ('arterial', V(-87.985)), ('arterial', RAND), ('arterial', US14), ('arterial', GOLF), ('arterial', HIGG), ('freeway', N53), ('freeway', N90)]
+    style = {'street': (2, '#4c4844', None), 'arterial': (4, '#827d76', '#34302d'), 'freeway': (7, '#aaa59c', '#262321')}
+    for k, pts in roads:
+        width, fill, case = style[k]
+        path = [night(*p) for p in pts]
+        if case:
+            d.line(path, fill=hexc(case), width=width + 2, joint='curve')
+        d.line(path, fill=hexc(fill), width=width, joint='curve')
+        if k == 'freeway':
+            d.line(path, fill=hexc('#262321'), width=1)
+    # The four stops, each with its sign lit
+    x, y = night(*STOPS5['GRILL'])         # chrome diner car
+    d.rounded_rectangle((x + 6, y + 8, x + 40, y + 20), 5, fill=hexc('#aeb6be'), outline=hexc('#23262c')); d.rectangle((x + 10, y + 11, x + 36, y + 14), fill=hexc('#ffd070')); d.line((x + 8, y + 17, x + 38, y + 17), fill=hexc('#d0281e'), width=2)
+    x, y = night(*STOPS5['ORBIT'])         # barn with a ringed planet
+    d.rectangle((x - 40, y - 24, x - 8, y - 6), fill=hexc('#7c8088'), outline=hexc('#23262c')); d.line((x - 39, y - 12, x - 9, y - 12), fill=hexc('#d86a1c'), width=2); d.ellipse((x - 29, y - 38, x - 19, y - 28), fill=hexc('#58e6ff')); d.ellipse((x - 37, y - 36, x - 11, y - 30), outline=hexc('#ffa030'))
+    x, y = night(*STOPS5['CLUB'])          # low brick box, marquee bulbs
+    d.rectangle((x - 40, y + 8, x - 8, y + 24), fill=hexc('#6a3226'), outline=hexc('#23181a')); d.rectangle((x - 36, y + 11, x - 12, y + 15), fill=hexc('#f0b030'))
+    x, y = night(*STOPS5['WSEX'])          # the tower
+    d.line((x + 20, y + 14, x + 26, y - 30, x + 32, y + 14), fill=hexc('#c8ccd0'), width=2); [d.line((x + 26 - k, y - 30 + k * 7, x + 26 + k, y - 30 + k * 7), fill=hexc('#d0281e' if k % 2 else '#c8ccd0')) for k in range(1, 6)]; d.ellipse((x + 23, y - 35, x + 29, y - 29), fill=hexc('#ff3a2a'))
+    text(im, 'HIGGINS RD', *night(-88.15, 42.041), '#a3b6df')
+    text(im, 'GOLF RD', *night(-87.92, 42.0475), '#a3b6df')
+    text(im, 'RAND RD', *night(-87.945, 42.09), '#a3b6df')
+    text(im, 'PALATINE', *night(-88.125, 42.106), '#6e83b5')
+    text(im, 'SCHAUMBURG', *night(-88.14, 42.03), '#6e83b5')
+    text(im, 'ELK GROVE', *night(-87.955, 42.008), '#6e83b5')
+    text(im, 'BUSSE WOODS', *night(-88.027, 42.0385), '#77b7a5')
+    text(im, 'WOODFIELD', *night(-88.08, 42.0345), '#8099c7')
+    shield(im, '90', *night(-88.115, 42.065))
+    shield(im, '290', *night(-88.0235, 42.012))
+    text(im, 'RT 53', *night(-88.008, 42.128), '#a3b6df')
+    save(im, 'LMIMAP5')
+
+
 # ============================================================ ZScript routes
 def virt(p):
     return (round(PANEL_X + p[0] * 452/W, 1), round(PANEL_Y + p[1] * 182/H, 1))
@@ -496,6 +693,21 @@ def zs_block(us_path):
          [('BUSSE WOODS', R('BUSSE WOODS'), 1, 0), ('REGIONAL OFFICE', R('REGIONAL OFFICE'), 2, 2)])
     emit(10, 'LMIMAP3', [reg(*p) for p in ROUTE_6_7],
          [('ROSEMONT', R('ROSEMONT'), 1, 3), ('MEDIEVAL TIMES', R('MEDIEVAL TIMES'), 2, 3)])
+    # Chapter 3. Beat 16 comes out of the call center (the secret level) by its freight lift.
+    P = lambda name: west(*STOPS3[name])
+    out3 = [west(*p) for p in ROUTE_12_13]
+    emit(12, 'LMIMAP4', out3, [('INDUSTRIAL PARK', P('PARK'), 1, 3), ("SANTA'S VILLAGE", P('VILLAGE'), 2, 0)])
+    emit(13, 'LMIMAP4', [west(*p) for p in ROUTE_13_14],
+         [('INDUSTRIAL PARK', P('PARK'), 0, 3), ("SANTA'S VILLAGE", P('VILLAGE'), 1, 0), ('STRATFORD SQUARE', P('STRATFORD'), 2, 1)])
+    emit(14, 'LMIMAP4', [west(*p) for p in ROUTE_14_15],
+         [("SANTA'S VILLAGE", P('VILLAGE'), 0, 0), ('STRATFORD SQUARE', P('STRATFORD'), 1, 1), ('ONE SCHAUMBURG PLACE', P('PLACE'), 2, 1)])
+    emit(16, 'LMIMAP4', out3, [('THE PHONE COMPANY', P('PARK'), 1, 3), ("SANTA'S VILLAGE", P('VILLAGE'), 2, 0)])
+    # Chapter 5. Beat 27 comes out of the tape (the secret level), still parked at the rink.
+    Q = lambda name: night(*STOPS5[name])
+    emit(23, 'LMIMAP5', [night(*p) for p in ROUTE_23_24], [('MIDNIGHT GRILL', Q('GRILL'), 1, 0), ('ORBIT SKATE CENTER', Q('ORBIT'), 2, 3)])
+    emit(24, 'LMIMAP5', [night(*p) for p in ROUTE_24_25], [('MIDNIGHT GRILL', Q('GRILL'), 0, 0), ('ORBIT', Q('ORBIT'), 1, 3), ("B'GINNINGS", Q('CLUB'), 2, 2)])
+    emit(25, 'LMIMAP5', [night(*p) for p in ROUTE_25_26], [('ORBIT', Q('ORBIT'), 0, 3), ("B'GINNINGS", Q('CLUB'), 1, 2), ('WSEX 92.7', Q('WSEX'), 2, 1)])
+    emit(27, 'LMIMAP5', [night(*p) for p in ROUTE_24_25], [('ORBIT', Q('ORBIT'), 1, 3), ("B'GINNINGS", Q('CLUB'), 2, 2)])
     zs = Path('mod/scripts/intermission.zs')
     src = zs.read_text(encoding='utf-8')
     block = '\n'.join(out)
@@ -508,5 +720,7 @@ if __name__ == '__main__':
     path = us_map()
     suburbs_map()
     regional_map()
+    west_map()
+    night_map()
     zs_block(path)
-    print('LMIMAP1, LMIMAP2, LMIMAP3 and the intermission routes written')
+    print('LMIMAP1, LMIMAP2, LMIMAP3, LMIMAP4, LMIMAP5 and the intermission routes written')

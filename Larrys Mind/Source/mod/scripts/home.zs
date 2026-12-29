@@ -29,6 +29,7 @@ class HomeTarget : Actor {
    SetStateLabel("Playing");
    CurSector.SetLightLevel(252);
    CurSector.SetTexture(Sector.floor,TexMan.CheckForTexture("ILWHITE",TexMan.Type_Any));
+   RollFilm();
   }
   if(level.levelnum==21) {
    SetStateLabel("Broken");
@@ -38,9 +39,36 @@ class HomeTarget : Actor {
     let b=Spawn("BulletPuff",pos+(frandom(-25,25),frandom(-25,25),frandom(12,77)));
     if(b) b.vel=(frandom(-6,6),frandom(-6,6),frandom(1,8));
    }
+   // Basement: every broken amp opens one of the closets around the room.
+   level.ExecuteSpecial(11,self,null,false,71+args[0],48,0);
+   show.lineOut=level.time+35;
   }
-  if(level.levelnum==22) SetStateLabel("Grabbed");
+  if(level.levelnum==22) {
+   // The party guests were in the back rooms the whole time.
+   SetStateLabel("Grabbed");
+   level.ExecuteSpecial(11,self,null,false,71,48,0);
+   level.ExecuteSpecial(11,self,null,false,73,48,0);
+   show.lineOut=level.time+35;
+  }
   show.Score(args[0]);
+ }
+ // Drive-in: the picture comes up on this projector's screen and the gate to
+ // the next lot drops. The third one opens the big screen through Score().
+ void RollFilm() {
+  static const String films[]={"DISCR1","DISCR2","DISCR3"};
+  int n=clamp(args[0],0,2);
+  let film=TexMan.CheckForTexture(films[n],TexMan.Type_Any);
+  let it=level.CreateLineIdIterator(80+n);
+  int i;
+  while((i=it.Next())>=0) {
+   for(int k=0;k<2;k++) {
+    let side=level.lines[i].sidedef[k];
+    if(!side) continue;
+    side.SetTexture(n ? Side.bottom : Side.top,film);
+    side.Light=255;
+   }
+  }
+  if(n<2) level.ExecuteSpecial(21,self,null,false,71+n,24);
  }
  override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle) {
   // Targets are usable at arm's reach as a fallback for empty guns.
@@ -203,7 +231,8 @@ class HomeEcho : Actor {
 
 class HomeShow : EventHandler {
  int scoreMask,points,justScored;
- bool complete,bowling;
+ bool complete,bowling,power,keyTaken;
+ int lineOut;
  void Score(int index) {
   int bit=1<<index;
   if(complete || (scoreMask & bit)) return;
@@ -219,15 +248,26 @@ class HomeShow : EventHandler {
   LMRouteLamp.SetGroup(9,1);
   if(n==18) level.ExecuteSpecial(11,hero,null,false,71,32,0);
  }
+ // The breaker on the pin deck raises the rack in front of lane 13.
+ bool LanePower() {
+  int sec=level.CreateSectorTagIterator(72).Next();
+  if(sec<0) return true;
+  let gate=level.sectors[sec];
+  return gate.ceilingplane.ZAtPoint(gate.centerspot)>gate.floorplane.ZAtPoint(gate.centerspot)+64;
+ }
  override void WorldTick() {
   int n=level.levelnum;
-  if(n<17 || n==20 || n>22 || complete) return;
+  if(n<17 || n==20 || n>22) return;
   let hero=players[0].mo;
+  // Guests behind a gate or shutter hear about it once it has opened.
+  if(hero && lineOut && level.time==lineOut) hero.SoundAlert(hero);
+  if(complete) return;
   let radio=ShiftRadio(EventHandler.Find("ShiftRadio"));
   if(!hero || hero.health<=0 || (radio && !radio.arrived)) return;
   bool use=!!(players[0].original_cmd.buttons & BT_USE);
   if(n==18) {
-   if(!bowling && abs(hero.pos.x-1408)<180 && hero.pos.y>=-1720 && hero.pos.y<=-1420
+   power=LanePower();
+   if(!bowling && power && abs(hero.pos.x-1408)<180 && hero.pos.y>=-1720 && hero.pos.y<=-1420
       && (use || (players[0].original_cmd.buttons & BT_ATTACK))) {
     let ball=HomeBall(Actor.Spawn("HomeBall",(hero.pos.x,-1459,0)));
     if(ball) {
@@ -238,12 +278,36 @@ class HomeShow : EventHandler {
    }
    return;
   }
-  if(n==21) return;
-  if(n==22 && level.time%3==0) {
-   int tick=(level.time/3)%22;
-   for(int i=0;i<22;i++) {
+  // Everyone in line for the restrooms comes out once the blue key is gone.
+  if(n==19 && !keyTaken && hero.FindInventory("BlueCard")) {
+   keyTaken=true;
+   lineOut=level.time+35;
+   level.ExecuteSpecial(11,hero,null,false,73,32,0);
+   level.ExecuteSpecial(11,hero,null,false,74,32,0);
+  }
+  if(n==21) {
+   // The fence behind the shed drops when somebody takes the basement key.
+   if(!keyTaken && hero.FindInventory("BlueCard")) {
+    keyTaken=true;
+    lineOut=level.time+35;
+    level.ExecuteSpecial(21,hero,null,false,75,64);
+   }
+   return;
+  }
+  if(n==22) {
+   // Taking the saloon key opens the lockup across the street.
+   if(!keyTaken && hero.FindInventory("BlueCard")) {
+    keyTaken=true;
+    lineOut=level.time+35;
+    level.ExecuteSpecial(11,hero,null,false,72,48,0);
+   }
+   // Two runs of tape: the store aisles (140 to 161), then the crypt to the
+   // remote (162 to 175).
+   if(level.time%3==0) for(int i=0;i<36;i++) {
+    int run=i<22 ? 22 : 14;
+    int tick=(level.time/3)%run;
     int sec=level.CreateSectorTagIterator(140+i).Next();
-    if(sec>=0) level.sectors[sec].SetLightLevel((tick-i+22)%22<4 ? 255 : 141);
+    if(sec>=0) level.sectors[sec].SetLightLevel((tick-(i<22 ? i : i-22)+run)%run<4 ? 255 : 141);
    }
   }
   if(!use && n!=22) return;
@@ -272,20 +336,49 @@ class HomeHints {
    case 18:
     if(show.complete) {
      if(fresh) return "STRIKE!   /   YOU WON AN ARCADE TOKEN";
-     if(x>19) return "SECRET   /   USE THE CHANNEL 3 CABINET";
-     return "EXIT BEHIND PINS   /   OR EAST TO THE ARCADE";
+     if(x>35 && y<22) return "SECRET   /   USE THE CHANNEL 3 CABINET";
+     return "EXIT BEHIND LANE 13   /   OR EAST TO THE ARCADE";
     }
     if(show.bowling) return "LANE 13   /   HERE COMES THE HOOK";
-    if(abs(x-11)<1.4 && y>11.1 && y<13.44) return "PRESS E OR FIRE TO ROLL THE BALL";
-    return "LANE 13   /   STAND ON THE GOLD ARROWS";
+    if(show.power) {
+     if(abs(x-11)<1.4 && y>11.1 && y<13.44) return "PRESS E OR FIRE TO ROLL THE BALL";
+     if(y<0 || (x>31 && y<15)) return "LANE 13 IS LIVE   /   EAST HALL BACK TO THE LANES";
+     return "LANE 13   /   STAND ON THE GOLD ARROWS";
+    }
+    if(mo.FindInventory("BlueCard")) {
+     if(y<0) return "THROW THE BREAKER   /   UP ON THE CATWALK";
+     if(x<-9 && y<15) return "PIN DECK   /   FOLLOW THE HALL BEHIND THE LANES";
+     return "STAFF KEY   /   BLUE DOOR, WEST END OF THE CONCOURSE";
+    }
+    if(y>32) return "POPLAR CREEK BOWL   /   GO IN THE FRONT DOORS";
+    if(x>-12 && x<4 && y>22) return "STAFF KEY   /   ON THE LOUNGE STAGE";
+    if(y<15) return "LANE 13 HAS NO POWER   /   FIND THE STAFF KEY";
+    return "FIND THE STAFF KEY   /   COCKTAIL LOUNGE, WEST SIDE";
    case 19:
-    if(show.complete) return "THE SCREEN IS OPEN   /   USE THE BASEMENT IMAGE";
-    if(y>21) return "DRIVE-IN   /   WALK AROUND THE TICKET BOOTH";
-    if(!(show.scoreMask&1)) return "LIGHT THE WEST PROJECTOR   /   SHOOT OR USE";
-    if(!(show.scoreMask&2)) return "LIGHT THE EAST PROJECTOR   /   SHOOT OR USE";
-    return "LAST PROJECTOR   /   CENTER, BELOW THE SCREEN";
+    if(show.complete) return "THE BIG SCREEN IS OPEN   /   USE THE BASEMENT IMAGE";
+    if(show.scoreMask&2) {
+     if(x>30) return "LAST PROJECTOR   /   CLIMB THE DECK, SHOOT OR USE";
+     return fresh ? "INTERMISSION   /   THE EAST LOT IS OPEN" : "SCREEN THREE   /   EAST GATE, NEAR THE FRONT ROW";
+    }
+    if(show.scoreMask&1) {
+     if(x<-6) return "SCREEN TWO   /   CLIMB THE PROJECTOR DECK";
+     return fresh ? "ROLL FILM   /   THE WEST LOT IS OPEN" : "SCREEN TWO   /   WEST GATE, BY THE BACK ROW";
+    }
+    if(mo.FindInventory("BlueCard")) {
+     if(x>26.4 && y>34) return "LIGHT THE PROJECTOR   /   SHOOT OR USE";
+     return "PROJECTION BOOTH   /   BLUE DOOR IN THE SNACK BAR";
+    }
+    if(y>42) return "53 DRIVE-IN   /   WALK IN PAST THE TICKET BOOTH";
+    if(x>20 && y>34) return "PROJECTION IS LOCKED   /   FIND THE BLUE KEY";
+    return "BLUE KEY   /   PLAYGROUND, UNDER THE BIG SCREEN";
    case 21:
     if(show.complete) return "LAST CALL   /   PRESS E AT THE RADIO TO THE NORTH";
+    if(y>=20) {
+     if(mo.FindInventory("BlueCard")) return "BASEMENT   /   BLUE DOOR OFF THE KITCHEN";
+     if(y>43) return "HOUSE PARTY   /   FRONT DOOR OR THE OPEN GARAGE";
+     if(x<3 && y<34) return "BASEMENT KEY   /   RED SHED, PAST THE POOL";
+     return "BASEMENT IS LOCKED   /   KEY IS IN THE BACKYARD SHED";
+    }
     if(y>=12) return "BASEMENT   /   MEET YOUR REPLACEMENT UP AHEAD";
     if(fresh) return String.Format("AMP DOWN   /   %d OF 3",hits);
     if(!(show.scoreMask&2)) return "STAND BY THE SOUTH AMP   /   FIRE FOR AN ECHO";
@@ -293,7 +386,15 @@ class HomeHints {
     return "STAND BY THE EAST AMP   /   FIRE FOR AN ECHO";
    case 22:
     if(show.complete) return "GOLD REMOTE   /   USE THE NORTH TV TO REWIND";
-    return "FOLLOW THE MOVING STRIPE TO THE GOLD REMOTE";
+    if(mo.FindInventory("BlueCard")) {
+     if(x>11 && y<1) return "CHANNEL 3   /   TAPE LEADS TO THE PARTY";
+     if(y<1) return "GRAB THE GOLD REMOTE";
+     if(x>16.9 && y<13) return "MIDNIGHT MOVIE   /   THROUGH THE HAUNTED HOUSE";
+     return "STOCKROOM   /   BLUE DOOR, BACK OF THE STORE";
+    }
+    if(y>34) return "VIDEO RENTAL   /   BE KIND, GO INSIDE";
+    if(y>20) return "FOLLOW THE TAPE   /   INTO THE BIG TV";
+    return "WESTERNS   /   STAFF KEY IS IN THE SALOON";
   }
   return "";
  }

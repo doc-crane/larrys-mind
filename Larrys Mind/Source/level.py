@@ -13,7 +13,7 @@ layers=[]; things=[]; signs=[]; doors={}
 # risers maps a sector tag to the wall scroller for the steps inside it.
 from hazards import statics,risers
 from floorplan import terminal_fit
-from encounters import ENEMIES,add_groups
+from encounters import ENEMIES,add_groups,quiet_start
 SAND,ROCK,STEEL,PIPE,SKY='RMSAND','RMROCK','RMDECK','RMPIPE','F_SKY1'
 def fit_scenery(number,side,here,there,a,b):
     # One working face per fixture. Wrap only materials designed to tile.
@@ -68,16 +68,8 @@ def fit_scenery(number,side,here,there,a,b):
     rise = here['heightceiling']-max(here['heightfloor'],there['heightceiling'])
     panels = {'BWHNT':(64,128), 'BWLOGX':(128,112), 'BWPLYX':(152,144),
               'BWJOHND':(96,144), 'BWGATE':(192,128), 'MTDOOR':(192,128)}
-    if number==19 and top==PIPE and here['textureceiling']==SKY and rise>0:
-        # The bulbs and trim at the top of the brickwork continue
-        # across the ticket lanes and the concession window.
-        side['texturetop']='HCTRIM'
-        side['scaley_top']=round(128/here['heightceiling'],6)
-        side['offsety_top']=rise
-    elif top=='RFCURT':
+    if top=='RFCURT':
         fit('top',180,196,rise,2)
-    elif top=='LM19B':
-        fit('top',384,192,rise)
     elif top=='LMCEDAR' and number==8:
         fit('top',144,72,rise)
     elif top in panels and rise>0:
@@ -96,12 +88,9 @@ def fit_scenery(number,side,here,there,a,b):
     if name == 'HCCRT' and rise>0:
         if a[1]==b[1]:
             side['texturebottom']='WFBRASS'
-        elif (b[1]<a[1]) != (number in (24,27) and a[0]>(1280 if number==24 else 1152)):
+        elif (b[1]<a[1]) != False:
             side['texturebottom']='HCBACK'
             fit('bottom',152,128,rise,max(1,round(length/152)))
-        elif number==22 and 900<a[0]<1200:
-            side['texturebottom']='HCHIFI'
-            fit('bottom',210,128,rise,2)
         else:
             fit('bottom',304,64,rise/2)
 
@@ -126,7 +115,7 @@ def foe(x,y,ang=270,hard=False,sentry=True):obj(x,y,12001,ang,hard,sentry)
 def plant(x,y,n=0):obj(x,y,12010+n)
 # Most signs hang on lintels. These sit on raised scenery facing the player.
 BOTTOM_SIGNS={'LMSTORE','EGGAS','LMCLOSD','RFENTRY','RFTIX','RMLAMP',
-              'OHCHECK','OHTUG','OHPOD','OHCART'}
+              'DNBELA','WXMAIA','OHCHECK','OHTUG','OHPOD','OHCART'}
 def sign(x,y,X,Y,texture,special=0):
  signs.append((box(min(x,X)-0.1,min(y,Y)-0.1,max(x,X)+.1,max(y,Y)+.1),texture,special))
 # Initial overlook. The thin sky sectors at the rim open a view into Monument Valley.
@@ -419,6 +408,7 @@ def skill_pass(number,things,faces,attrs):
  # Place support groups after scaling to keep their own difficulty settings
  # and prevent hard-mode duplication at the new flanking positions.
  add_groups(number,things,faces,attrs,obj)
+ quiet_start(number,things,faces,attrs)
  return made
 def compile_map(number):
  mapname='MAP%02d'%number
@@ -506,9 +496,9 @@ def compile_map(number):
   if x==X==1412 and y>=886 and Y<=1196 and (Y<=1024 or y>=1152):return 3
   return 0
  def scenery(idx):
-  if idx is None or number not in (2,4,8,19):return False
+  if idx is None or number not in (2,4,8,18,19,21):return False
   att,w=attrs[idx]
-  if number==19:return att['texturefloor']=='ILGRASS'
+  if number in (18,19,21):return att['texturefloor']=='ILGRASS'
   if number==8:return att is yard or att is low_yard or att is log_yard
   # The drive has its own grass backdrop. A '-' on asphalt is a parked
   # truck instead, already represented by a sprite.
@@ -516,7 +506,8 @@ def compile_map(number):
  def boundary(front,back,a,b):
   if back is None or scenery(front)==scenery(back):return None
   att,w=attrs[back if scenery(front) else front]
-  if number==19:return ('LMCEDAR',False)
+  if number==19 and att['heightfloor']>=32 or number==21 and att['heightfloor']>=160:return None
+  if number in (18,19,21):return ('LMCEDAR',False)
   if number==8:
    if att['textureceiling']!=SKY:return (w if w in ('BWSIDING','RFSTRP','RFTIMB','BWBARK') else 'ILBRICK',True)
    if att['heightfloor']>=32:return None
@@ -614,7 +605,7 @@ def compile_map(number):
     else:kw['texturetop']='BWSIDING'
    if number==8 and ow=='BWTREES' and att['heightfloor']<0:
     kw['texturebottom']='BWBANK'
-   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8) else PIPE
+   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,11,12,13,14,15,16,18,23,24,25,26,27,19,21,22) else PIPE
    if number==2 and att['textureceiling']==SKY and oa['textureceiling']!=SKY and oa.get('id') not in doors:
     kw['texturetop']='ILBRICK'
   if number==3 and other is None and w in ('WFPLAZA','WMCAFE','WMBOOK'):
@@ -655,6 +646,7 @@ def compile_map(number):
     if name:
      key='texturemiddle' if other is None else 'texturetop'
      if name in BOTTOM_SIGNS:key='texturebottom'
+     if name in ('OSPANE','OSPANT','DNPANE','WXTOWR') or name[:4] in ('TWGA','TWBI'):key='texturemiddle'  # fixed windows
      if border and name in ('BWGROVE','BWROAD'):key='texturemiddle'
      if key=='texturemiddle' and 'scalex_mid' in kw:
       kw.pop('scalex_mid');kw.pop('scaley_mid');kw.pop('offsety',None)
@@ -700,7 +692,15 @@ def compile_map(number):
     width,height={'LXRGNAM':(320,92),'LXHNT':(256,272),'LXHS2':(192,188)}[kw['texturetop']]
     kw.update(scalex_top=round(width/(abs(b[0]-a[0])+abs(b[1]-a[1])),6),
               scaley_top=round(height/att['heightceiling'],6))
-  if number in (7,8,9,17,19,22,24,27):
+  if number in (11,13,14,15,16,23,24,25,26,27):
+   from importlib import import_module
+   fit_faces=import_module({23:'diner',24:'rink',27:'dating',25:'club',26:'station',11:'tollway',16:'callcenter',13:'santa',14:'strat',15:'schaum'}[number]).fit_faces
+   fit_faces(kw,att,attrs[other][0] if other is not None else None,abs(b[0]-a[0])+abs(b[1]-a[1]),a,b)
+  if number in (12,18,19,21,22):
+   from importlib import import_module
+   fit_faces=import_module({12:'works',18:'bowl',19:'drivein',21:'house',22:'video'}[number]).fit_faces
+   fit_faces(kw,att,attrs[other][0] if other is not None else None,abs(b[0]-a[0])+abs(b[1]-a[1]))
+  if number in (7,8,9,17,22):
    fit_scenery(number,kw,att,attrs[other][0] if other is not None else None,a,b)
   sides.append(emit('sidedef',kw))
   return len(sides)-1
@@ -848,8 +848,8 @@ for number,module in CHAPTER2:
 
 # The late chapters share kits and actors within each set of venues.
 for number in range(11,28):
- if number>=23:module='backstage' if number in (25,27) else 'deadair'
- else:module='nightdrive' if number in (11,20) else 'city' if number<17 else 'home'
+ if number>=23:module='deadair'
+ else:module='tollway' if number==11 else 'nightdrive' if number==20 else 'city' if number<17 else 'home'
  layers.clear();things.clear();signs.clear();doors.clear();HIDDEN.clear()
  importlib.import_module(module).build(kit,number)
  compile_map(number)

@@ -8,6 +8,7 @@ version "4.10"
 #include "scripts/terminals.zs"
 #include "scripts/routes.zs"
 #include "scripts/city.zs"
+#include "scripts/suburbs.zs"
 #include "scripts/home.zs"
 #include "scripts/nightdrive.zs"
 #include "scripts/pierarcade.zs"
@@ -183,8 +184,8 @@ class ShiftRadio : EventHandler {
    if(level.levelnum>=11 && level.levelnum<=27) {
     static const String hello[]={"EXACT CHANGE, ASSHOLE. THAT GATE COSTS MORE THAN YOUR CAR.",
      "I WAXED THIS FLOOR TWICE. YOU'RE EATING THE NEXT FUCKING GUY.",
-     "NEXT STOP, THE LOOP. AND THE STOP AFTER THAT? THE LOOP.",
-     "IF YOU CAN STILL HEAR ME, THE FINALE WAS A WASTE OF MONEY.",
+     "SANTA'S NOT COMING BACK, LARRY. TICKETS, PLEASE.",
+     "ATTENTION SHOPPERS. WE ARE CLOSED FOREVER. GET THE FUCK OUT.",
      "PLEASE HOLD. YOUR LIFE IS IMPORTANT TO US.",
      "SOMEBODY MADE EIGHTY COPIES OF THIS PRICK.",
      "CLASS OF '02, YOUR CARS ARE BEING TOWED IN ALPHABETICAL ORDER.",
@@ -194,11 +195,11 @@ class ShiftRadio : EventHandler {
      "HEY, LARRY. YOU'RE LATE. AGAIN.",
      "YOU OWE US ELEVEN GRAND IN LATE FEES. CASH OR CHECK?",
     "LARRY, ORDER 69. GRAB YOUR TICKET AND GET THE HELL OUT OF MY KITCHEN.",
-    "RETURN BOTH TAPES, ASSHOLE. THE LATE FEES ARE STARTING TO BREED.",
+    "ALL SKATE, ALL SKATE. IF YOU FALL, STAY THE FUCK DOWN.",
     "YOU WANT AN ENCORE? TURN BOTH MIXERS ON, YOU CHEAP BASTARD.",
-    "YOU'RE LIVE ON 101.9. TELL CHICAGO WHY YOU QUIT.",
+    "YOU'RE LIVE ON 92.7. TELL ELK GROVE WHY YOU QUIT.",
     "THREE DATES, ONE WINNER. CHECK YOUR BAGGAGE FOR EMOTIONAL DAMAGE."};
-    static const int duration[]={125,153,123,122,108,98,162,119,113,121,96,125,162,133,134,163,154};
+    static const int duration[]={125,153,123,127,108,98,162,119,113,121,96,125,162,133,116,152,154};
     int n=level.levelnum-11;
     hero.A_StartSound(String.Format("future/%d",level.levelnum),CHAN_7,0,1.,ATTN_NONE);
     caption=hello[n]; speaker=4; subtitleEnd=level.time+duration[n]; nextTime=subtitleEnd+42;
@@ -322,6 +323,7 @@ class ShiftRadio : EventHandler {
   if(level.levelnum==11 || level.levelnum==20) hint=NightHints.Get(players[0].mo,age,bossDown);
   else if(level.levelnum>=23) hint=AirShift.Hint(players[0].mo);
   else if(level.levelnum>=17) hint=HomeHints.Get(players[0].mo,age,bossDown);
+  else if(level.levelnum>=12 && level.levelnum<=15) hint=SuburbHints.Get(players[0].mo,age);
   else if(level.levelnum>=12) hint=CityHints.Get(players[0].mo,age,bossDown);
   else if(level.levelnum>=5) hint=C2Hints.Get(players[0].mo,age,bossDown);
   else if(level.levelnum==4) {

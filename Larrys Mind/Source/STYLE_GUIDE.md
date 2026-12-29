@@ -33,7 +33,7 @@ Plan an arrival, a recognizable landmark, a change of space and a payoff. Descri
 | MAP05â€“06 â€¢ Oâ€™Hare and Rosemont | Gate glazing, flight boards, carpet, luggage, ballroom drapes and convention booths | Glass needs highlights, thickness and something behind it. Registration and baggage claim should be distinguishable without a label. |
 | MAP07â€“09 â€¢ Medieval Times, Busse and Regional | Torchlit stone and steel, wooded water edges, fluorescent cubicles and executive wood | Break the lake horizon with canopy and bank. Separate the garage, server room and executive floor by materials and lighting. |
 | MAP10 â€¢ Inside Larryâ€™s Mind | Recognizable fragments of earlier rooms in impossible combinations | Preserve enough of each original landmark for the player to get the callback. |
-| MAP11â€“16 â€¢ Chicago and Corporate | Tunnel rhythm, loading bays, train hardware, pier bulbs, office phones | A pull strap, projector and phone jack deserve three different physical controls. Keep a common interaction color and readable wording. |
+| MAP11â€“16 â€¢ The suburbs and Corporate | Tollway gantries, loading bays, chalet roofs, dead mall tile, green steel and pennants, office phones | A breaker, a pay phone and a phone jack deserve three different physical controls. Keep a common interaction color and readable wording. |
 | MAP17â€“22 â€¢ School, lanes, drive-in and home | Team colors, maple lanes, speaker posts, neighborhood lights, amps and VHS shelves | Build a room around the feature. A repeated wall of identical stereos cannot carry a video store. |
 
 ### Props, surfaces and signs

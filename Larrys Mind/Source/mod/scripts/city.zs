@@ -1,9 +1,8 @@
-// Chapter 3, Merchandise Mart to Corporate. One serialized handler per map.
+// Chapter 3, MAP16. MAP12 to MAP15 are in suburbs.zs. One serialized handler per map.
 // Buttons are one-shot Thing_Activate lines. All shutters open permanently.
 class CityShift : EventHandler {
- int plugged;
- bool safeDown, paid;
- Array<int> windows;
+ int plugged, lineOut;
+ bool blue;
  bool On(int n) const { return (plugged & (1<<n))!=0; }
  void Open(int n) {
   level.ExecuteSpecial(11,players[0].mo,null,false,n,32,0);
@@ -14,51 +13,23 @@ class CityShift : EventHandler {
   LMRouteLamp.SetGroup(n,1);
   players[0].mo.A_StartSound("lm/bell",CHAN_AUTO,0,.76,ATTN_NONE);
   switch(level.levelnum) {
-   case 12: Open(73); break;
-   case 13: Open(70+n); break;
-   case 14:
-    if(n<3) {
-     let booth=level.PointInSector((n==1 ? -960 : 960,512));
-     booth.SetLightLevel(242);
-     if(On(1) && On(2)) Open(74);
-    } else Open(75);
-    break;
-   case 15:
-    if(On(1) && On(2) && On(3)) {
-     let hr=SwitchboardHR(ThinkerIterator.Create("SwitchboardHR").Next());
-     if(hr) hr.Disconnect();
-    }
-    break;
    case 16:
     players[0].mo.GiveInventory("CellPack",1);
-    Open(72);
+    Open(72); Open(74);
+    lineOut=level.time+35;
+    level.ReplaceTextures("CCGOLD","CCGOLX",0);
     break;
   }
  }
  override void WorldTick() {
-  if(level.levelnum!=13 && level.levelnum!=16) return;
+  if(level.levelnum!=16) return;
   Actor hero=players[0].mo;
-  if(!hero || hero.health<=0) return;
-  if(level.levelnum==16) {
-   if(!On(1) && hero.pos.y> -470 && (level.time%84==18 || level.time%84==26))
-    hero.A_StartSound("lm/bell",CHAN_AUTO,0,.34,ATTN_NONE,1.23);
-   return;
-  }
-  if(!windows.Size()) {
-   let sky=TexMan.CheckForTexture("LM13B",TexMan.Type_Any);
-   for(int i=0;i<level.lines.Size();i++) {
-    let wall=level.lines[i].sidedef[0];
-    if(wall && wall.GetTexture(Side.mid)==sky) windows.Push(i);
-   }
-  }
-  // The two windows in each bay move in opposite UV directions. Stopping
-  // at a platform also kills its moving strap hazards for good.
-  for(int i=0;i<windows.Size();i++) {
-   let wall=level.lines[windows[i]].sidedef[0];
-   double x=wall.V1().p.x;
-   if(x<1024 ? On(1) : x<1536 ? On(2) : paid) continue;
-   wall.AddTextureXOffset(Side.mid,wall.V1().p.y<wall.V2().p.y ? 3 : -3);
-  }
+  if(!hero) return;
+  // The stock room empties when the key is lifted. The closets wake together.
+  if(!blue && hero.FindInventory("BlueCard")) {blue=true; lineOut=level.time+35; Open(71);}
+  if(lineOut && level.time==lineOut) hero.SoundAlert(hero);
+  if(hero.health>0 && !On(1) && hero.pos.y>600 && (level.time%84==18 || level.time%84==26))
+   hero.A_StartSound("lm/bell",CHAN_AUTO,0,.34,ATTN_NONE,1.23);
  }
 }
 
@@ -101,63 +72,6 @@ class PriceGun : Weapon {
  }
 }
 
-class CitySafe : Actor {
- Vector3 center;
- Default {
-  Health 96; Radius 33; Height 80; Mass 10000; Tag "Rolling safe";
-  +SHOOTABLE +SOLID +NOBLOOD +DONTTHRUST +NOGRAVITY
- }
- override void PostBeginPlay() {
-  Super.PostBeginPlay();
-  center=pos;
- }
- override void Tick() {
-  Super.Tick();
-  if(health>0 && !IsFrozen()) SetOrigin(center+(142*sin(level.time*2),0,0),true);
- }
- override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle) {
-  if(!source || !source.player) return 0;
-  // A price tag punches the lock in one hit. Ordinary guns are a fallback
-  // for a player who spent all the clips in the loading dock.
-  return Super.DamageMobj(inflictor,source,mod=='Marked' ? 200 : damage,mod,flags,angle);
- }
- override void Die(Actor source, Actor inflictor, int flags, Name cause) {
-  let board=CityShift(EventHandler.Find("CityShift"));
-  if(board) { board.safeDown=true; board.Open(72); }
-  A_StartSound("tempo/crash",CHAN_BODY);
-  Super.Die(source,inflictor,flags,cause);
- }
- States {
- Spawn: C3SF AB 7; Loop;
- Death: C3SF C 8 Bright A_NoBlocking; C3SF D -1; Stop;
- }
-}
-
-class StrapHazard : Actor {
- Vector3 pivot;
- int nextHit;
- Default { +NOGRAVITY +NOINTERACTION +NOBLOCKMAP }
- override void PostBeginPlay() { Super.PostBeginPlay(); pivot=pos; }
- override void Tick() {
-  Super.Tick();
-  if(IsFrozen()) return;
-  let board=CityShift(EventHandler.Find("CityShift"));
-  bool still=board && board.On(args[0]);
-  double swing=still ? 0 : sin(level.time*5+args[1]);
-  // The carriage slides along a level overhead track. Keep the mounting
-  // plate on its underside at z=201, including at the ends of the run.
-  SetOrigin(pivot+(104*swing,0,34),true);
-  let hero=players[0].mo;
-  if(!still && hero && hero.health>0 && level.time>nextHit && Distance2D(hero)<26) {
-   nextHit=level.time+46;
-   hero.DamageMobj(self,self,5,'Strap');
-   hero.A_StartSound("lm/bump",CHAN_AUTO);
-   hero.Thrust(3,swing>0 ? 0 : 180);
-  }
- }
- States { Spawn: C3ST A -1; Stop; }
-}
-
 // The punch lands where the red ticket appeared, not where its target ran.
 class TicketStamp : Actor {
  Default { +NOGRAVITY +NOINTERACTION +NOBLOCKMAP RenderStyle "Add"; }
@@ -169,7 +83,7 @@ class FareInspector : C2Boss {
  Default {
   PainSound "cast/suptpain"; DeathSound "cast/suptdown";
   Health 760; Speed 10; Mass 900; Radius 29; Height 98; Scale .65;
-  PainChance 26; Tag "Fare Inspector"; Obituary "%o didn't pay the fare.";
+  PainChance 26; Tag "The Conductor"; Obituary "%o had no ticket for the Magic Train.";
   DamageFactor "Marked",1.65;
  }
  void PunchIn() {
@@ -183,8 +97,8 @@ class FareInspector : C2Boss {
   A_StartSound("lm/bell",CHAN_BODY);
  }
  override void Die(Actor source, Actor inflictor, int flags, Name cause) {
-  let board=CityShift(EventHandler.Find("CityShift"));
-  if(board) { board.paid=true; board.Open(74); }
+  let shift=SuburbShift(EventHandler.Find("SuburbShift"));
+  if(shift) shift.BossDown();
   Super.Die(source,inflictor,flags,cause);
  }
  States {
@@ -231,8 +145,8 @@ class SwitchboardHR : C2Boss {
   return Super.DamageMobj(inflictor,source,damage,mod,flags,angle);
  }
  override void Die(Actor source, Actor inflictor, int flags, Name cause) {
-  let board=CityShift(EventHandler.Find("CityShift"));
-  if(board) { board.paid=true; board.Open(75); }
+  let shift=SuburbShift(EventHandler.Find("SuburbShift"));
+  if(shift) shift.BossDown();
   Super.Die(source,inflictor,flags,cause);
  }
  States {
@@ -280,37 +194,12 @@ class CityHints {
   if(!stateNow) return "";
   double x=mo.pos.x/128., y=-mo.pos.y/128.;
   switch(level.levelnum) {
-   case 12:
-    if(!stateNow.safeDown) {
-     if(x<6) return "SAMPLE SALE   /   FOLLOW THE YELLOW TAPE EAST";
-     return "SLOT 4   /   SHOOT THE ROLLING SAFE BY THE SHUTTER";
-    }
-    if(y>=0) return "LOCK BLOWN   /   NORTH THROUGH THE SHUTTER";
-    if(x<6) return stateNow.On(1) ? "COPY KEY WEST   /   E FOR A SECRET SHIFT" : "PLUG IN THE COPIER   /   E AT THE SOUTH WALL";
-    return "EAST LIFT TO THE TRAIN   /   WEST TO THE COPY ROOM";
-   case 13:
-    if(!stateNow.On(1)) return x<4 ? "BOARD EAST   /   DODGE THE SWINGING HANDGRIPS" : "DODGE THE GRIPS   /   E AT STOP ON THE NORTH WALL";
-    if(!stateNow.On(2)) return x<8 ? "CLARK   /   EAST TO THE NEXT CAR" : "LAKE   /   E AT STOP ON THE NORTH WALL";
-    if(stateNow.paid) return "FARE PAID   /   E AT NAVY PIER IN THE NORTH CAB";
-    return x<12 ? "BOARD THE FRONT CAR TO THE EAST" : "FARE INSPECTOR   /   KEEP MOVING OR HIDE BEHIND POLES";
-   case 14:
-    if(x< -14 && y>7) return "STEP INTO THE PORTAL   /   ARCADE";
-    if(x< -13.5 && y>7) return "MIDWAY   /   AT THE GOLD STAR PRESS E";
-    if(x< -5 && y>6) return "THE MIDWAY   /   FOLLOW THE STAR WEST";
-    if(!stateNow.On(1) && !stateNow.On(2)) return "KILL BOTH PROJECTORS   /   EAST AND WEST BOOTHS";
-    if(!stateNow.On(1)) return "ONE FEED LEFT   /   WEST BOOTH, E AT THE RED PANEL";
-    if(!stateNow.On(2)) return "ONE FEED LEFT   /   EAST BOOTH, E AT THE RED PANEL";
-    if(!stateNow.On(3)) return "GATE OPEN   /   E AT FOCUS ON THE FAR NORTH PIER";
-    return "ADDRESS FOUND   /   EAST TO CORPORATE";
-   case 15:
-    if(stateNow.paid) return "HR IS DOWN   /   SLAM THE PHONE IN THE NORTH OFFICE";
-    if(!stateNow.On(1)) return "HR SHIELDED   /   UNPLUG LINE 1 ON THE WEST WALL";
-    if(!stateNow.On(2)) return "HR SHIELDED   /   UNPLUG LINE 2 ON THE EAST WALL";
-    if(!stateNow.On(3)) return "HR SHIELDED   /   UNPLUG LINE 3 ON THE NORTH WALL";
-    return "ALL LINES DEAD   /   FINISH HR";
    case 16:
-    if(stateNow.On(1)) return "OFF HOLD   /   EAST LIFT TO THE TRAIN";
-    return "CROSS THE BLACK TONER   /   ANSWER THE GOLD PHONE NORTH";
+    if(stateNow.On(1)) return "OFF HOLD   /   FREIGHT LIFT, EAST SIDE OF THE BOOTH";
+    if(!stateNow.blue) return y>12 ? "PLEASE HOLD   /   THROUGH TO THE CALL FLOOR" : "BLUE KEY   /   BREAK ROOM, EAST SIDE";
+    if(x>-14 && y>-8) return "SWITCH ROOM   /   BLUE DOOR, WEST SIDE";
+    if(y>-8) return "UPSTAIRS   /   NORTHWEST CORNER OF THE SWITCH ROOM";
+    return x<-6 ? "THE PHONE IS RINGING   /   GLASS BOOTH, EAST" : "HANG UP LINE 1   /   GOLD PHONE";
   }
   return "";
  }

@@ -1,6 +1,29 @@
 switch LMSW1 on sound switches/normbutn pic LMSW2 tics 0
 switch TXMIX on sound switches/normbutn pic TXMIXON tics 0
-switch TXHOR on sound switches/normbutn pic TXHORON tics 0
-switch TXSCI on sound switches/normbutn pic TXSCION tics 0
+switch GSBTNA on sound switches/normbutn pic GSBTNB tics 0
 switch TXLIVE on sound switches/normbutn pic TXLIVEON tics 0
 switch TXMUTE on sound switches/normbutn pic TXMUTEON tics 0
+texture CVSTAT
+ pic CVSTAT tics 3
+ pic CVSTAA tics 3
+ pic CVSTAB tics 3
+texture DISCR3
+ pic DISCR3 tics 35
+ pic DISC3A tics 35
+ pic DISC3B tics 35
+ pic DISC3C tics 35
+texture SQFAL1
+ pic SQFAL1 tics 4
+ pic SQFAL2 tics 4
+ pic SQFAL3 tics 4
+ pic SQFAL4 tics 4
+texture SQWAT1
+ pic SQWAT1 tics 7
+ pic SQWAT2 tics 7
+ pic SQWAT3 tics 7
+ pic SQWAT4 tics 7
+texture OSDNC1
+ pic OSDNC1 tics 14
+ pic OSDNC2 tics 14
+ pic OSDNC3 tics 14
+ pic OSDNC4 tics 14

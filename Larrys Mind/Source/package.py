@@ -74,11 +74,11 @@ CHAPTER 2   REGIONAL
 One extra map is hidden in Chapter 2.
 
 CHAPTER 3   CORPORATE
-11   Lower Wacker
-12   Merchandise Mart
-13   Last Train
-14   Navy Pier
-15   Corporate
+11   Exact Change
+12   Second Shift
+13   Off Season
+14   Everything Must Go
+15   Last Call
 
 CHAPTER 4   OFF THE CLOCK
 17   After the Bell
@@ -89,13 +89,13 @@ CHAPTER 4   OFF THE CLOCK
 
 CHAPTER 5   DEAD AIR
 23   Midnight Grill
-24   Video Hell
-25   The Empty Bottle
+24   All Skate
+25   Sound Check
 26   Dead Air
 
 Chapters connect automatically. Each chapter starts fresh. Try the service
-lift in Rosemont, the copier at the Mart, the arcade at Gutterball and the
-east stockroom wall in Video Hell for hidden levels.
+lift in Rosemont, the supervisor's office in Second Shift, the arcade at Gutterball and the
+dead arcade game at Orbit in All Skate for hidden levels.
 
 At O'Hare go through the middle security arch. Take the yellow pass from
 the C17 podium. On the ramp follow the yellow stripe to Baggage Sorting.
@@ -163,12 +163,18 @@ At the top of a lift, press E to ride down. In the Regional Office secret
 above the cubicles, you can also walk west off the raised lift.
 
 11-15   CORPORATE
-Use the headlights and amber markers on Lower Wacker. At the Mart, shoot
-the safe. Watch for OfficeBot's red beacon and step sideways. Dodge the train
-grips and use STOP on each north wall. Cut both feeds and use FOCUS on the north
-pier. A gold star west of the wheel hides an arcade portal. In Pier Panic,
+Exact Change is the Northwest Tollway: follow the amber markers. In Second
+Shift the blue badge is in the boxcar on the rail spur and the red one is at
+the far docks. Shoot out all three bumpers to leave the pinball table. Watch for OfficeBot's red beacon and
+step sideways. In Santa's Village the elf key is at the back of Santa's House.
+Light the tree from the Toy Factory catwalk to open the Polar Dome. At Stratford
+Square bring Round One's blue key to the mall office and throw the breaker. The
+red key is upstairs in Montgomery Ward. One cabinet in Round One isn't really
+out of order. In Pier Panic,
 hold fire, use A/D to move and W or right click to jump. Hold S to leave.
-At Corporate disconnect all three lines and hang up on HR.
+At One Schaumburg Place the blue key is on Phar-Mor's pharmacy counter. Take
+the garage ramp to the upper level. The red key is in the projection booth.
+In Venus hang up all three pay phones, then finish HR.
 
 17-21   OFF THE CLOCK
 Shoot the hoops. On lane 13 use the gold arrows and roll the ball. Light
@@ -177,7 +183,7 @@ Gold Rush. The detour pays double. In the basement stand by each amp
 and fire to bait your double. Once all three break, use the radio.
 
 23-26   DEAD AIR
-Take the blue ticket to the kitchen. Return both tapes at Video Hell.
+Take the blue ticket to the kitchen. Get the all skate rolling at Orbit.
 Use the mixers at both ends of the stage. At the radio station, use the
 red ON AIR switch to enter the studio. Defeat the DJ and exit behind him.
 

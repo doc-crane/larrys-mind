@@ -4,7 +4,7 @@ os.chdir(Path(__file__).parent)
 import sys
 sys.path.insert(0,str(Path.cwd()))
 sys.path.append(str(Path.cwd().parents[1]/'.build'/'deps'))
-from packart import ART_FOLDERS, pack_art
+from packart import ART_FOLDERS, pack_art, pack_covered
 import pixelart
 
 P=Path("mod")
@@ -91,7 +91,7 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
     files=[f for f in P.rglob("*") if f.is_file() and f.suffix!='.png' and f not in omit]
     # Keep retired scenery editable. Repack automatically if a map, script
     # or texture definition references one of these panels again.
-    retired_walls={'MTSIGN','ROREVOL','FSTIX','LMGAME0','OHCNTR','WFBOOK','ROTOWER','HCPAD','HCECHO'}
+    retired_walls={'LM23A','LM25A','LM26A','LM26C','LM27C','LM24A','LM24B','LM24C','TXHOR','TXHORON','TXSCI','TXSCION','TXDECK','TXFLY','TXSTORE','LM18A','LM19A','LM19B','MTSIGN','ROREVOL','FSTIX','LMGAME0','OHCNTR','WFBOOK','ROTOWER','HCPAD','HCECHO','LM12A','LM12B','LM12C','C3SAFE','LM13A','LM13B','LM13C','LM14A','LM14B','LM14C','C3KIOSK','C3STAR','C3WHEEL','C3FOCUS','C3KILL','LM15A','LM15B','LM15C','C3LINE1','C3LINE2','C3LINE3','C3OFFICE','C3SLAM','LM11A','LM11B','LM16A','LM16B','LM16C','C3BUSY','C3GOLD','C3TONER','C3TRAIN','C3LOBBY','C3LOOP'}
     refs=b'\n'.join(f.read_bytes() for f in files if f.suffix in ('','.wad','.zs')).upper()
     unused={name for name in retired_walls if name.encode() not in refs}
     files.extend(P/f.relative_to('indexed') for f in Path('indexed').rglob('*.png')
@@ -127,7 +127,10 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
                 (key.startswith('music/') and key.endswith('.mid')) or (key.startswith('sounds/') and key.endswith('.ogg')) or (key.startswith(('textures/','graphics/','sprites/','flats/','hires/')) and key.endswith('.png'))):
             raise ValueError('Unexpected game asset '+key)
         if file.suffix=='.png' and file.parent.name in ART_FOLDERS:
-            key,data=pack_art(key,data)
+            covered=(pack_covered(data) if file.parent.name=='textures' and
+                     (Path('indexed/hires')/file.name).is_file() else None)
+            if covered:key,data=key[:-4]+'.webp',covered
+            else:key,data=pack_art(key,data)
         pk.writestr(zipfile.ZipInfo(key),data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
     for key, data in pixelart.world_art():
         if key in pk.NameToInfo:

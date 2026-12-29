@@ -2,7 +2,7 @@ gameinfo {
  titlepage = "LMTITLE"
  creditpage = "LMTITLE"
  PlayerClasses = "MesaRanger"
- AddEventHandlers = "ShiftRadio", "TempoDrive", "LMRouteLogic", "CityShift", "HomeShow", "NightRide", "PierArcade", "AirShift"
+ AddEventHandlers = "ShiftRadio", "TempoDrive", "LMRouteLogic", "CityShift", "SuburbShift", "HomeShow", "NightRide", "PierArcade", "AirShift"
  statscreen_single = "LMStatusScreen"
  quitmessages = "CLOCK OUT?"
  messageboxclass = "LMConfirm"
@@ -30,19 +30,19 @@ episode MAP06 { name = "Rosemont" key = "k" }
 episode MAP07 { name = "Medieval Times" key = "t" }
 episode MAP08 { name = "Busse Woods" key = "b" }
 episode MAP09 { name = "Regional Office" key = "g" }
-episode MAP11 { name = "Lower Wacker" key = "l" }
-episode MAP12 { name = "Merchandise Mart" key = "m" }
-episode MAP13 { name = "Last Train" key = "a" }
-episode MAP14 { name = "Navy Pier" key = "p" }
-episode MAP15 { name = "Corporate" key = "c" }
+episode MAP11 { name = "Exact Change" key = "x" }
+episode MAP12 { name = "Second Shift" key = "m" }
+episode MAP13 { name = "Off Season" key = "a" }
+episode MAP14 { name = "Everything Must Go" key = "p" }
+episode MAP15 { name = "Last Call" key = "c" }
 episode MAP17 { name = "After the Bell" key = "h" }
 episode MAP18 { name = "Gutterball" key = "u" }
 episode MAP19 { name = "The Last Drive-In" key = "d" }
 episode MAP20 { name = "Arlington Heights" key = "i" }
 episode MAP21 { name = "One More Song" key = "s" }
 episode MAP23 { name = "Midnight Grill" key = "f" }
-episode MAP24 { name = "Video Hell" key = "n" }
-episode MAP25 { name = "The Empty Bottle" key = "x" }
+episode MAP24 { name = "All Skate" key = "n" }
+episode MAP25 { name = "Sound Check" key = "x" }
 episode MAP26 { name = "Dead Air" key = "y" }
 map MAP01 "Visiting Arizona" {
  levelnum = 1
@@ -138,7 +138,7 @@ map MAP10 "Inside Larry's Mind" {
  nojump
  nocrouch
 }
-map MAP11 "Lower Wacker" {
+map MAP11 "Exact Change" {
  levelnum = 11
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
@@ -149,40 +149,40 @@ map MAP11 "Lower Wacker" {
  nojump
  nocrouch
 }
-map MAP12 "Merchandise Mart" {
+map MAP12 "Second Shift" {
  levelnum = 12
- sky1 = "ILSKY", 0
+ sky1 = "RFSKY", 0
  music = "LMTEMPO"
  next = "MAP13"
  secretnext = "MAP16"
- par = 240
+ par = 540
  nojump
  nocrouch
 }
-map MAP13 "Last Train" {
+map MAP13 "Off Season" {
  levelnum = 13
- sky1 = "RFSKY", 0
+ sky1 = "SVSKY", 0
  music = "LMTEMPO"
  next = "MAP14"
- par = 240
+ par = 540
  nojump
  nocrouch
 }
-map MAP14 "Navy Pier" {
+map MAP14 "Everything Must Go" {
  levelnum = 14
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
  next = "MAP15"
- par = 240
+ par = 600
  nojump
  nocrouch
 }
-map MAP15 "Corporate" {
+map MAP15 "Last Call" {
  levelnum = 15
  sky1 = "ILSKY", 0
  music = "LMTEMPO"
  next = "MAP17"
- par = 240
+ par = 720
  nojump
  nocrouch
 }
@@ -212,7 +212,7 @@ map MAP18 "Gutterball" {
  music = "LMTEMPO"
  next = "MAP19"
  secretnext = "MAP22"
- par = 240
+ par = 480
  nojump
  nocrouch
 }
@@ -221,7 +221,7 @@ map MAP19 "The Last Drive-In" {
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
  next = "MAP20"
- par = 240
+ par = 600
  nojump
  nocrouch
 }
@@ -239,7 +239,7 @@ map MAP21 "One More Song" {
  sky1 = "ILSKY", 0
  music = "LMTEMPO"
  next = "MAP23"
- par = 240
+ par = 480
  nojump
  nocrouch
 }
@@ -248,7 +248,7 @@ map MAP22 "Channel 3" {
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
  next = "MAP19"
- par = 240
+ par = 540
  nojump
  nocrouch
 }
@@ -263,7 +263,7 @@ map MAP23 "Midnight Grill" {
  nojump
  nocrouch
 }
-map MAP24 "Video Hell" {
+map MAP24 "All Skate" {
  levelnum = 24
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
@@ -273,7 +273,7 @@ map MAP24 "Video Hell" {
  nojump
  nocrouch
 }
-map MAP25 "The Empty Bottle" {
+map MAP25 "Sound Check" {
  levelnum = 25
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
@@ -304,12 +304,19 @@ DoomEdNums {
  12500 = AirSwitch
  12501 = DriveTimeDJ
  12502 = RainbowSlide
+ 12210 = LMBumper
+ 12211 = LMParkSwitch
+ 12212 = LMToadstool
+ 12213 = LMCandyCane
+ 12214 = LMSnowman
+ 12215 = LMToySoldier
+ 12216 = LMJackBox
+ 12217 = LMTreeStar
+ 12218 = LMPennant
  12200 = PriceGun
- 12201 = CitySafe
  12202 = FareInspector
  12203 = SwitchboardHR
  12204 = CityControl
- 12205 = StrapHazard
  12206 = OfficeBot
  12240 = PierPortal
  12300 = HomeTarget
@@ -321,6 +328,8 @@ DoomEdNums {
  12403 = WackerHawk
  12404 = TollArm
  12405 = HotlinePhone
+ 12406 = TollMast
+ 12407 = TollJet
  12100 = RentACop
  12101 = CartGuy
  12102 = LanyardBro
@@ -412,78 +421,8 @@ DoomEdNums {
  12012 = Pear
  12013 = Yucca
 }
-// Chapter 1 ending: what happened at the wheel, SHIFT OVER, then the Chapter 2 tease.
-// Chapter 2 ending: Regional is down on the helipad. Sets up Chapter 3.
-intermission LMEnding2
-{
- TextScreen
- {
-  Background = "LMEND1"
-  Music = "LMTEMPO"
-  TextColor = "LMBone"
-  Position = 16, 14
-  Text = "REGIONAL IS DOWN ON THE HELIPAD.",
-   "THE HELICOPTER LIFTS OFF WITHOUT HIM",
-   "AND BANKS EAST TOWARD THE CITY.",
-   "",
-   "THROUGH THE BROKEN WINDOW HIS DESK",
-   "PHONE KEEPS RINGING. THE LITTLE",
-   "SCREEN SAYS:",
-   "",
-   "   CORPORATE  -  LINE 1",
-   "",
-   "YOU LET IT RING.",
-   "THE TEMPO IS IN THE GARAGE."
-  TextSpeed = 2
- }
- Image
- {
-  Background = "RMDONE"
-  Time = -1
- }
- GotoTitle
- {
- }
-}
-intermission LMEnding
-{
- TextScreen
- {
-  Background = "LMEND1"
-  Music = "LMTEMPO"
-  TextColor = "LMBone"
-  Position = 16, 14
-  Text = "THE SUPERINTENDENT IS DOWN.",
-   "THE GIANT WHEEL HANGS JAMMED OVER",
-   "LIONS PARK, AND ONE BY ONE ITS",
-   "LIGHTS COME BACK ON.",
-   "",
-   "HIS CLIPBOARD SKIDS ACROSS THE",
-   "ASPHALT. CLIPPED TO THE TOP IS A",
-   "MEMO ON CORPORATE LETTERHEAD:",
-   "",
-   "   TO:   ALL SUPERINTENDENTS",
-   "   FROM: REGIONAL",
-   "   RE:   THE NEW GUY. HANDLE IT.",
-   "",
-   "SO IT GOES HIGHER THAN HIM.",
-   "THE TEMPO IS WHERE YOU LEFT IT."
-  TextSpeed = 2
- }
- Image
- {
-  Background = "RMDONE"
-  Time = -1
- }
- Image
- {
-  Background = "LMCH2"
-  Time = -1
- }
- GotoTitle
- {
- }
-}
+// Chapters 1 to 4 end on a story page between the shift report and the next
+// chapter (LMStatusScreen.EndingText). Only Dead Air ends the game, below.
 // Five skills in Doom's shape and the game's voice. The taglines under the menu
 // live in LMListMenu (mod/ZSCRIPT). Enemy counts per skill come from the map
 // scripts. level.py scales the base encounters, then encounters.py places
@@ -534,34 +473,6 @@ skill nightmare
  Key = "y"
 }
 
-intermission LMEnding4
-{
- TextScreen
- {
-  Background = "LMEND1"
-  Music = "LMRUN21"
-  TextColor = "LMBone"
-  Position = 16, 14
-  Text = "YOU TURN THE RADIO OFF.",
-   "THE OTHER GUY TAKES OFF HIS BADGE.",
-   "",
-   "THANK FUCK, HE SAYS. I THOUGHT",
-   "YOU WERE NEVER COMING BACK.",
-   "",
-   "OUTSIDE, THE TEMPO STARTS ON",
-   "THE SECOND TRY. YOU BACK OUT",
-   "WITHOUT CHECKING THE CLOCK.",
-   "",
-   "FOR THE FIRST TIME IN SEVENTEEN",
-   "YEARS, NOBODY COVERS SUNDAY.",
-   "",
-   "LARRY'S MIND   /   OFF THE CLOCK"
-  TextSpeed = 2
- }
- GotoTitle
- {
- }
-}
 
 intermission LMEnding5
 {

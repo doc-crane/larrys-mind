@@ -1,10 +1,10 @@
-"""The two late-shift Tempo runs. East always advances the stage.
+"""The drive home on Arlington Heights Road, MAP20. MAP11 is tollway.py. East always advances the stage.
 No keys or timers. Both finish lines work for pedestrians and the car.
 """
 from shapely.geometry import Polygon, box
 
 ROAD, WHITE, GOLD, STONE, SKY = 'ILROAD', 'ILWHITE', 'ILYELLOW', 'LMCONC', 'F_SKY1'
-# The chopper in nightdrive.zs follows these same two ramps.
+# MAP11's lanes. The chopper in nightdrive.zs follows these same two ramps.
 LOWER = [(0, 0), (3456, 0), (6016, 1280), (9216, 1280), (11776, 0), (15360, 0)]
 LONG = [(3840, 0), (5760, -1920), (10496, -1920), (12416, 0)]
 
@@ -15,9 +15,7 @@ def strip(points, low, high):
 
 def build(kit, number):
     add, thing, sign = kit.layer, kit.obj, kit.sign
-    wacker = number == 11
-    roof = 'OHCEIL' if wacker else SKY
-    wall = STONE if wacker else 'BWTREES'
+    roof, wall = SKY, 'BWTREES'
     # Park ahead of the player rather than on top of the player start.
     # TempoDrive seats them when the arrival card clears.
     thing(112, 0, 1, 0)
@@ -56,64 +54,7 @@ def build(kit, number):
         pavement(box(x, -half, x+room, half), floor, light, top, c=ceiling, side=STONE)
         pavement(box(x+room-256, -half, x+room, half), 'NRFIN', light+20, top, c=ceiling, side=STONE)
         sign(x+room-256, -half, x+room-256, half, None, dict(special=243, playercross=True))
-        sign(x+room, -half, x+room, half, 'LM11B' if wacker else 'LM20C')
-
-    if wacker:
-        # Amber concrete viaduct. Steady urban lights between the pillars and
-        # a second row of reflective markers make the switchbacks visible.
-        pavement(strip(LOWER, -288, 288), STONE, 163, h=6)
-        road(LOWER, GOLD, 202, 192)
-        thing(920, 0, 12403, 180)
-        thing(128, 0, 12405, 0)
-        for (a, b), (x, y) in zip(LOWER, LOWER[1:]):
-            for u in range(a + 384, x - 64, 768):
-                v = round(b + (u-a)*(y-b)/(x-a))
-                for side in (-1, 1):
-                    off = v + side*244
-                    add(box(u-24, off-22, u+24, off+22), 192, 192, 195, STONE, STONE, 'NRPIER')
-                    lamp(u-34, off, 2 if b < y else 3 if b > y else 0)
-            if b == y:
-                for i, u in enumerate(range(a, x-383, 384)):
-                    for side in (-288, 288):
-                        if a == 0 and i in (0, 1, 4):
-                            sign(u, b+side, u+384, b+side, 'LM11A')
-                        elif i%2:
-                            sign(u, b+side, u+384, b+side, 'LM11B')
-                        elif i and a == 11776:
-                            sign(u, b+side, u+384, b+side, 'LM11C')
-            else:
-                for u in range(a+128, x-128, 384):
-                    v = round(b + (u-a)*(y-b)/(x-a))
-                    lamp(u, v + (202 if b>y else -202), 2 if b<y else 3)
-
-        # Lower the light pool under the supports and break up the ceiling.
-        for x, y in [(960,0),(2496,0),(6336,1280),(8128,1280),(12352,0),(13952,0)]:
-            pavement(box(x,-191+y,x+80,191+y), ROAD, 156, STONE, c=160, side='NRPIER')
-        for x, y in [(1780,0), (7488,1280), (12992,0)]:
-            thing(x,y,12400,180)
-            for s in (-1,1):
-                pavement(box(x-52,y+72*s-5,x+52,y+72*s+5), GOLD,240)
-        for x, y in [(3136,0),(7168,1280),(10368,704),(13312,0)]:
-            thing(x,y-212,2012)
-            thing(x+54,y-212,2049)
-        group(2230, 0, (12102,12102,12101,12102))
-        group(6550, 1280, (12101,12102,12102))
-        group(8370, 1280, (12100,12102,12100))
-        group(12000, 0, (12102,12101,12102))
-        group(13500, 0, (12100,12102,12102,12100))
-        for x,y,mode in [(3096,-198,2),(5760,1320,3),(8912,1480,3),(11520,-72,2)]:
-            lamp(x,y,mode)
-
-        # Toll plaza. The strip across the lane flies away as soon as it is
-        # struck, and is never a physical lock for a player without the car.
-        pavement(box(14208,-640,15360,640), ROAD,210,side='LM11C')
-        for s in (-1,1):
-            wing(14848,s*384,'LM11C')
-            for x in range(14240,15040,128):
-                lamp(x,s*176)
-        thing(14848,0,12404,180)
-        finish(15360,640,192,ROAD,'OHCEIL',192,210)
-        return
+        sign(x+room, -half, x+room, half, 'LM20C')
 
     # The lanes briefly continue as painted stripes on Arlington Heights Road.
     # A straight shot through the pins is the short route all the way home.

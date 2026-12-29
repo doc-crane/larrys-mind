@@ -28,7 +28,8 @@ def walk_regions(data, closed=None):
         if line.get('twosided') and (not line.get('blocking') or line.get('special') == 49):
             sectors = [data['sector'][data['sidedef'][line[key]]['sector']]
                        for key in ('sidefront', 'sideback')]
-            floors = [s['heightfloor'] for s in sectors]
+            floors = [data['drops'][s['id']] if s.get('id') in data.get('drops', ()) and s['id'] != closed
+                      else s['heightfloor'] for s in sectors]
             ceilings = [s['heightceiling'] + (128 if s.get('id') and s['id'] != closed
                         and s['heightceiling'] == s['heightfloor'] else 0) for s in sectors]
             if max(floors) - min(floors) <= 24 and min(ceilings) - max(floors) >= 56:
@@ -44,6 +45,12 @@ def walk_regions(data, closed=None):
 
 def check_map(path):
     data = read_map(path)
+    if path.stem == 'MAP14':
+        data['drops'] = {90: 0}  # The escalator barrier sinks when the breaker is thrown.
+    if path.stem == 'MAP19':
+        data['drops'] = {71: 0, 72: 0}  # Chain link gates sink when a projector is lit.
+    if path.stem == 'MAP21':
+        data['drops'] = {75: 128}  # The backyard fence sinks when the key is taken.
     regions = walk_regions(data)
     lines = data['linedef']
     things = data['thing']
@@ -142,9 +149,55 @@ def check_map(path):
                   (5, (4877, -4740), (4877, -4550)),   # teleport stall
                   (43, (4352, -5018), (5050, -4800)),  # return from grove
                   (44, (7000, -4454), (7232, -4454))], # paintball bunker
+        'MAP12': [(2, (2500, -2300), (2500, -2000)),         # blue door to assembly
+                  (6, (2816, 400), (2816, 640)),             # red door to the table
+                  (72, (-120, -2700), (-120, -3000)),        # trailer
+                  (76, (1700, 1790), (1300, 1790)),          # table closets
+                  (77, (4000, 1790), (4300, 1790)),
+                  (70, (3840, 2950), (3840, 3200))],         # exit
+        'MAP14': [(3, (-300, -1450), (-600, -1450)),         # blue door to the mall office
+                  (6, (700, 1200), (700, 2200)),             # red door to Theatre 1
+                  (90, (0, 700), (1220, 384)),               # escalator barrier
+                  (71, (-1830, -100), (-1830, 500)),         # shops that open behind you
+                  (73, (2388, 0), (2388, -600)),
+                  (78, (0, -2100), (700, -2100)),
+                  (76, (4360, 900), (4360, 1500)),           # Ward's stock rooms
+                  (77, (4360, -900), (4360, -1300)),
+                  (74, (700, 3500), (-300, 3500)),           # theater side doors
+                  (75, (700, 3500), (1700, 3500)),
+                  (70, (1200, 3750), (1200, 4100))],         # fire exit
+        'MAP15': [(1, (2816, -8704), (2816, -9200)),         # blue door out of Phar-Mor
+                  (5, (1664, -448), (1664, 60)),             # red door to Venus
+                  (71, (2016, -8800), (2016, -9100)),        # Phar-Mor stock rooms
+                  (72, (2480, -8800), (2480, -9100)),
+                  (73, (-1504, -4200), (-1504, -3900)),      # next theater
+                  (74, (-640, -4700), (-640, -5000)),        # manager's office
+                  (76, (2000, -2944), (1800, -2944)),        # Child World
+                  (77, (400, 1600), (100, 1600)),            # behind the three pay phones
+                  (79, (3000, 1580), (3250, 1580)),
+                  (80, (2800, 1800), (2800, 2040)),
+                  (70, (1568, 1800), (1568, 2100))],         # north garage
+        'MAP13': [(8, (4040, -1720), (4040, -1300)),         # blue door to the toy factory
+                  (71, (2048, -1180), (2048, -900)),         # Polar Dome
+                  (72, (1100, -3950), (700, -3950)),         # puppet stage
+                  (73, (2176, -4190), (1700, -4190)),        # ticket rooms
+                  (74, (-300, -2700), (-300, -2300)),        # behind the fireplace
+                  (75, (2176, -4190), (2650, -4190)),
+                  (70, (2048, 1500), (2048, 1850))],         # train depot
+        'MAP18': [(70, (1408, -330), (1408, -128)),          # strike shutter
+                  (71, (4400, -2368), (4900, -2368))],        # arcade
+        'MAP19': [(71, (0, -3584), (-1280, -3584)),          # Swap-O-Rama gate
+                  (72, (3700, -1920), (4224, -1920)),         # dusk to dawn gate
+                  (70, (1536, -704), (1536, -500))],          # behind the big screen
+        'MAP21': [(6, (1408, -3480), (1408, -3240)),         # basement stairs
+                  (75, (-2200, -3500), (-2480, -3500)),      # backyard fence
+                  (70, (1408, -128), (1408, 128))],          # radio
+        'MAP22': [(6, (2496, -2720), (2496, -2400)),    # stockroom
+                  (72, (1408, -1562), (1700, -1562)),        # lockup
+                  (70, (512, 1150), (512, 1400))],           # exit
         'MAP09': [(5, (896, -430), (1408, -1357)), (6, (3488, -1229), (3488, -176))],
     }
-    cards = {('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
+    cards = {('MAP15', 1): 5, ('MAP15', 5): 13, ('MAP14', 3): 5, ('MAP14', 6): 13, ('MAP13', 8): 5, ('MAP12', 2): 5, ('MAP12', 6): 13, ('MAP22', 6): 5, ('MAP21', 6): 5, ('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
     for tag, a, b in gates.get(path.stem, []):
         before = next((area for area in walk_regions(data, tag) if area.contains(Point(a))), None)
         after = next((area for area in regions if area.contains(Point(a))), None)
@@ -153,7 +206,7 @@ def check_map(path):
             continue
         card = cards.get((path.stem, tag))
         if card:
-            lock = 130 if card == 5 else 131
+            lock = {5: 130, 6: 131, 13: 129}[card]
             if not any(line.get('playeruse') and line.get('special') == 13 and
                        line.get('arg0') == tag and line.get('arg3') == lock for line in lines):
                 yield f'gate {tag} missing key lock {lock}'

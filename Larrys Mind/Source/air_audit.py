@@ -15,11 +15,13 @@ from walk_audit import ENEMIES, position, walk_regions
 
 MOD = Path(__file__).resolve().parent / 'mod'
 RADII = {1:16, 12001:20, 12003:21, 12004:17, 12005:16, 12006:16,
-         12100:18, 12101:24, 12102:16, 12104:17, 12206:23, 12501:30,
+         12100:18, 12101:24, 12102:16, 12104:17, 12106:24, 12206:23, 12501:30,
          **dict.fromkeys(range(12060,12063),13), 12065:13, 12066:13}
-SWITCHES = {24:{810:['TXHOR'],811:['TXSCI']},
+SWITCHES = {23:{810:['DNBELA']},
+            24:{810:['ORDJA']},
             25:{810:['TXMIX'],811:['TXMIX']},
-            26:{810:['TXLIVE'],811:['TXMUTE','TXMUTE']}}
+            26:{810:['TXLIVE'],811:['TXMUTE','TXMUTE'],812:['WXMAIA']},
+            27:{810:['GSBTNA'],811:['GSBTNA'],812:['GSBTNA']}}
 REWARDS = {5,82,83,2002,2012,2018,2047,2048,2049,12040,12063,12064,17}
 
 
@@ -57,24 +59,18 @@ def clearance(data):
                 yield f"{t['type']} at {position(t)} touches solid edge {(x,y)} to {(u,v)}"
 
 
-def show_doors(data, start, exit_point):
-    # Each numbered door has to work by itself. Treat the two unchosen
-    # sectors as untagged solid walls for the duration of each check.
+def show_doors(data, start, hearts):
+    # Every numbered door has to lead to its own heart, and to no other.
     doors = [l for l in data['linedef'] if l.get('special')==11 and not l.get('secret')]
     for choice in (1,2,3):
         faces = [l for l in doors if l.get('arg0')==choice and l.get('playeruse')
                  and data['sidedef'][l['sidefront']].get('texturetop')==f'TXDATE{choice}']
         if len(faces)!=2:
             yield f'contestant door {choice} needs two usable faces'
-        others = {1,2,3}-{choice}
-        sectors = [dict(s,id=0) if s.get('id') in others else s for s in data['sector']]
-        test = dict(data,sector=sectors)
-        for closed in (choice,None):
-            area = next(a for a in walk_regions(test,closed) if a.contains(start))
-            if area.contains(exit_point)!=(closed is None):
-                yield f'contestant door {choice} bypassed or blocked'
-            if closed and not any(area.contains(approach(data,l)) for l in faces):
-                yield f'cannot use contestant door {choice} from the lobby'
+        area = next(a for a in walk_regions(data,choice) if a.contains(start))
+        for number,p in hearts.items():
+            if area.contains(p)!=(number!=choice):
+                yield f'heart {number} is wrong with door {choice} shut'
 
 
 def audit(n, data, info):
@@ -97,17 +93,23 @@ def audit(n, data, info):
             yield f'unreachable pickup {kind} at {position(t)}'
 
     # Treat only the tested lock as closed. Check both sides of the progression.
-    gate = {23:1,24:70,25:70,26:71}.get(n)
+    gate = {23:1,24:1,25:1,26:1,27:70}.get(n)
     locked = route(gate) if gate else None
-    if n==23:
-        cards = [t for t in things if t['type']==5]
-        if not cards or not all(locked.contains(position(t)) for t in cards):
-            yield 'blue ticket missing or behind the kitchen door'
-        if not any(l.get('special')==13 and l.get('arg0')==gate and l.get('arg3')==130
-                   and l.get('playeruse') for l in lines):
-            yield 'kitchen door lost its blue lock'
+    if n in (23,24,25,26):
+        # Blue key and door, red key and door, then the switch that opens the gate.
+        for key,tag,lock,name in ((5,1,130,'blue'),(13,2,129,'red')):
+            cards = [t for t in things if t['type']==key]
+            if not cards or not all(route(tag).contains(position(t)) for t in cards):
+                yield f'{name} key missing or behind its own door'
+            if not any(l.get('special')==13 and l.get('arg0')==tag and l.get('arg3')==lock
+                       and l.get('playeruse') for l in lines):
+                yield f'{name} door lost its lock'
+        if any(locked.contains(position(t)) for t in things if t['type']==13):
+            yield 'red key reachable without the blue one'
+        gate = {23:70,24:70,25:70,26:72}[n]
+        locked = route(gate)
     controls = [l for l in lines if l.get('special') in (130,243,244)]
-    expected = [(243,0,'TXEXIT')]
+    expected = [(243,0,'DNEXIT' if n==23 else 'TXEXIT')]
     if n==24:
         expected.append((244,0,'TXPLAY'))
     for tag, names in SWITCHES.get(n,{}).items():
@@ -116,27 +118,35 @@ def audit(n, data, info):
         if len(relays)!=1 or relays[0].get('arg0',0)!=tag-810 or not all(
                 relays[0]['skill%d'%k] for k in range(1,6)):
             yield f'missing or incorrect relay {tag}'
-    actual = [(l['special'],l.get('arg0',0),data['sidedef'][l['sidefront']].get('texturemiddle')) for l in controls]
+    def label(l):
+        if not l.get('twosided'):
+            return data['sidedef'][l['sidefront']].get('texturemiddle')
+        faces = [data['sidedef'][l[k]].get('texturebottom') for k in ('sidefront','sideback')]
+        return next((f for f in faces if f in ('DNBELA','WXMAIA')), None)
+    actual = [(l['special'],l.get('arg0',0),label(l)) for l in controls]
     if Counter(expected)!=Counter(actual):
         yield f'incorrect controls {actual}'
     studio = route(70) if n==26 else None
     for line in controls:
         p = approach(data,line)
-        if line.get('twosided') or not line.get('playeruse') or not full.contains(p):
+        if line.get('twosided') and line.get('playeruseback') and not full.contains(p):
+            p = approach(data,dict(line,v1=line['v2'],v2=line['v1']))
+        if (line.get('twosided') and not line.get('playeruseback')) or not line.get('playeruse') or not full.contains(p):
             yield f'control unreachable at {p}'
         if line['special'] in (243,244):
-            if locked is not None and locked.contains(p):
+            if locked is not None and locked.contains(p) and (n,line['special'])!=(24,244):
                 yield f'exit bypasses shutter {gate}'
-            if n==27:
-                yield from show_doors(data,start,p)
         elif n==26:
-            if studio.contains(p)!=(line['arg0']==810) or not locked.contains(p):
+            want = {810:(True,True),811:(False,True),812:(False,False)}[line['arg0']]
+            if (studio.contains(p),route(71).contains(p))!=want or not locked.contains(p):
                 yield f'studio controls on wrong side of gate at {p}'
         elif not locked.contains(p):
             yield f'switch behind its own gate at {p}'
+    if n==27:
+        yield from show_doors(data,start,{l['arg0']-809:approach(data,l) for l in controls if l['special']==130})
     if n==26:
         bosses = [t for t in things if t['type']==12501]
-        if len(bosses)!=1 or studio.contains(position(bosses[0])) or not locked.contains(position(bosses[0])):
+        if len(bosses)!=1 or studio.contains(position(bosses[0])) or not route(71).contains(position(bosses[0])):
             yield 'DJ is missing or in the wrong room'
 
     block = re.search(rf'\bmap MAP{n}\b[^{{]*\{{([^}}]*)\}}',info)

@@ -6,8 +6,10 @@ The optional fourth value is the first skill that gets that actor. The early
 maps and highways use world coordinates. The remaining maps use their usual
 128-unit planning grid, with Y increasing south.
 """
+from math import atan2, degrees, hypot
+
 from shapely import STRtree
-from shapely.geometry import box
+from shapely.geometry import LineString, box
 
 
 LEAD, RACER, WINE = 12001, 12004, 12005
@@ -126,40 +128,7 @@ CAST = {
               (9410, 1118, 156), (9760, 985, 156), (11000, 413, 156),
               (12720, 42, 180)]
     },
-    12: {
-        BRO: [(-4.8, 5.9, 345), (4, 1.7, 254), (9.1, 6.2, 138),
-              (10.7, 1, 244), (7, -2.7, 307), (4.5, -5.7, 305),
-              (-.8, -2, 14)],
-        COP: [(12.5, -2, 209, 3), (8.2, 3.2, 180, 3)],
-        SHELLS: [(7.3, 4.3, 0), (8.3, -1.5, 0)]
-    },
-    13: {
-        BRO: [(-1.5, 1, 280), (7, 6.5, 348), (5.3, 1.2, 306),
-              (9.6, -1.6, 202), (10.7, -6, 255), (13.4, -6, 117),
-              (18.6, -8.3, 186)],
-        COP: [(7, -.65, 253, 3), (9.3, -8.4, 297, 3)],
-        SHELLS: [(4.9, 5.3, 0), (11, -4.25, 0)]
-    },
-    14: {
-        BRO: [(-4.1, 7.3, 311), (4.1, 8.5, 29), (6.1, 3.6, 160),
-              (-9.7, 4.4, 28), (-9.8, -3.6, 0), (5.5, -3.8, 315),
-              (-2.6, -2.3, 310), (2.7, -8.7, 243)],
-        COP: [(-4.6, 1.4, 313, 3), (10, -3.6, 228, 3)],
-        SHELLS: [(0, 4.2, 0), (-1.5, -3, 0)]
-    },
-    15: {
-        BRO: [(-5.1, 6.2, 346), (5, 6.2, 200), (-2.5, 1.7, 92),
-              (6, -2.8, 222), (-7.2, -4.6, 315), (-2.9, -9, 255),
-              (4.2, -9.6, 289)],
-        COP: [(-2.1, -5, 293, 3), (2, -2, 244, 3)],
-        SHELLS: [(-6, -3, 0), (5, -3, 0)]
-    },
     # No additional copies or monsters beyond the toner strip.
-    16: {
-        BRO: [(5.8, 5.1, 210), (-5.8, 5.1, 309), (4.9, 3, 202),
-              (-5, 2.9, 340), (6, -.9, 231), (-6, -.9, 308)],
-        SHELLS: [(0, 6.5, 0)]
-    },
     # Registration queue and both sidelines stay clear of the baskets.
     17: {
         BRO: [(6, 16, 300), (14.3, 15.6, 33), (3, 4.2, 65), (8, 6, 225),
@@ -168,71 +137,12 @@ CAST = {
         LEAD: [(10.5, 4, 239, 3)],
         SHELLS: [(10, 15.5, 0), (13, 5.5, 0)]
     },
-    # Lane thirteen stays open for the ball. Rivals flank the return lanes.
-    18: {
-        BRO: [(13, 16.4, 226), (5.2, 10.5, 309), (8.1, 7.4, 275),
-              (5.4, 3.2, 291), (13.2, 12.1, 229), (16.8, 4.2, 241)],
-        COP: [(9.2, 16.4, 324, 3), (14, 3, 249, 3)],
-        LEAD: [(17.4, 9.8, 81)],
-        SHELLS: [(11.8, 16.3, 0), (14, 7, 0)]
-    },
-    # Drive-in rows, snack bar and backstage ramp.
-    19: {
-        BRO: [(8.4, 19, 289), (4, 15.1, 348), (1.6, 10, 326),
-              (6, 9.7, 309), (10, 13, 225), (20, 17, 175), (18, 9, 215),
-              (12, 3.5, 237)],
-        COP: [(21, 8.7, 197, 3), (5, 7.7, 275, 3)],
-        LEAD: [(9, 4, 300)],
-        SHELLS: [(16, 20, 0), (7.6, 12.7, 0)]
-    },
     # Keep pin racks and the final Gold Rush stretch clear on both routes.
     20: {
         BRO: [(1440, 31, 0), (2450, -39, 0), (3790, 40, 0),
               (5800, 28, 0), (6950, -31, 0), (7230, 20, 0),
               (9190, 20, 0), (10550, 24, 0), (11940, -45, 0),
               (5430, -1575, 135), (8080, -1910, 0), (9650, -1888, 0)]
-    },
-    # Warm-up at the table. Leave the amp puzzle and its sightlines alone.
-    21: {
-        BRO: [(5.5, 13.1, 322), (16.6, 13.6, 28), (10.1, 12.8, 213),
-              (4.9, 17, 5), (17.15, 17.2, 170), (4.6, 9, 335), (17.4, 9, 205)],
-        SHELLS: [(8.8, 16.6, 0), (13.7, 14.3, 0)],
-        COP: [(12.8, 13.3, 308, 3)]
-    },
-    22: {
-        BRO: [(4.5, 16.2, 333), (15.4, 16.2, 207), (1.5, 13, 305),
-              (6.1, 10, 219), (10, 6.3, 225), (2.4, 4.7, 291)],
-        COP: [(6.4, 5.3, 318), (15.4, 4, 213, 3)],
-        SHELLS: [(10.2, 14, 0), (6.1, 8.5, 0)]
-    },
-    # Midnight Grill. Parking lot, booth aisle, kitchen and truck yard.
-    23: {
-        BRO: [(15.4, 22.1, 170), (3, 18.8, 345), (16.8, 13.6, 175),
-              (5.5, 8.1, 350), (2.9, 5.2, 5), (13.4, 1.8, 250)],
-        SHELLS: [(11.1, 14.4, 0), (9.8, 5.1, 0)]
-    },
-    # Keep a clear approach to the two return slots.
-    24: {
-        BRO: [(1.15, 10, 6), (6.6, 6.3, 270), (12.6, 13.5, 320),
-              (18.7, 9.75, 175), (17.9, 4.9, 265), (7.9, 2.7, 0)],
-        SHELLS: [(9, 13.55, 0), (10.5, 5.5, 0)]
-    },
-    # Bottle. Bar flank, wings, and both sides of the pit.
-    25: {
-        BRO: [(8.7, 12.3, 275), (18.1, 14.1, 189), (2.4, 7.6, 330),
-              (9.2, 6.34, 280), (14.8, 7.6, 253), (16, 2.7, 278)],
-        SHELLS: [(14.5, 14.5, 0), (10, 6.5, 0)]
-    },
-    # Radio station. Booths and outer equipment lanes, away from the DJ.
-    26: {
-        BRO: [(14.2, 19.8, 180), (5.15, 17.2, 280), (2, 14, 20),
-              (13.5, 10.7, 260), (1.6, 7.5, 310), (16.9, 3, 195)],
-        SHELLS: [(8, 14.2, 0), (11.9, 8.7, 0)]
-    },
-    # Game show. Leave all three doors and the center prize accessible.
-    27: {
-        BRO: [(4.7, 14.8, 0), (13.4, 15, 180), (4.5, 4.5, 290), (12.8, 7, 250)],
-        SHELLS: [(9.6, 12.25, 0)]
     }
 }
 
@@ -254,6 +164,52 @@ def add_groups(number, things, faces, attrs, obj):
             first = minimum[0] if minimum else (1 if light or not enemy else 2)
             for skill in range(1, first):
                 things[-1]['skill%d' % skill] = False
+
+
+# Regular staff who can be posted with their backs to the door. Bosses, key
+# holders, drivers' targets and the birds keep their own placement.
+STAFF = {LEAD, 12003, RACER, WINE, COP, 12101, BRO, WENCH, 12206}
+SIGHT_RANGE = 2600
+OPENING_RANGE = 1500
+OPENING_GUARDS = 3
+
+
+def quiet_start(number, things, faces, attrs):
+    """Let the player take the first shot, the way Doom's openings do.
+
+    Guards who can see the start have their backs to it. They turn around
+    when somebody fires or gets close. On the two easiest skills only the
+    farthest few of them are on duty. Chapter 1 is tuned by hand and the
+    driving levels start in the car.
+    """
+    if number <= 4 or number in (11, 20):
+        return
+    start = next(t for t in things if t['type'] == 1)
+    index = STRtree([g for g, _ in faces])
+
+    def sees(t):
+        # Eye level is 41. Doors, tall cover and low ceilings break the view.
+        line = LineString([(start['x'], start['y']), (t['x'], t['y'])])
+        seen = 0
+        for i in index.query(line, predicate='intersects'):
+            geom, sector = faces[i]
+            room = attrs[sector][0]
+            if room['heightceiling'] > 48 and room['heightfloor'] < 44:
+                seen += geom.intersection(line).length
+        return seen > line.length - 1
+
+    watch = []
+    for t in things:
+        away = hypot(t['x'] - start['x'], t['y'] - start['y'])
+        if t['type'] in STAFF and 0 < away < SIGHT_RANGE and sees(t):
+            t['angle'] = round(degrees(atan2(t['y'] - start['y'], t['x'] - start['x']))) % 360
+            if away < OPENING_RANGE:
+                watch.append((away, t))
+    watch.sort(key=lambda pair: -pair[0])
+    for skill in (1, 2):
+        on_duty = [t for _, t in watch if t['skill%d' % skill]]
+        for t in on_duty[OPENING_GUARDS:]:
+            t['skill%d' % skill] = False
 
 
 def check_spot(number, x, y, enemy, index, faces, attrs, things):
