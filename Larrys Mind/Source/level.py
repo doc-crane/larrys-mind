@@ -507,9 +507,9 @@ def compile_map(number):
   if x==X==1412 and y>=886 and Y<=1196 and (Y<=1024 or y>=1152):return 3
   return 0
  def scenery(idx):
-  if idx is None or number not in (2,4,8,19):return False
+  if idx is None or number not in (2,4,8,18,19):return False
   att,w=attrs[idx]
-  if number==19:return att['texturefloor']=='ILGRASS'
+  if number in (18,19):return att['texturefloor']=='ILGRASS'
   if number==8:return att is yard or att is low_yard or att is log_yard
   # The drive has its own grass backdrop. A '-' on asphalt is a parked
   # truck instead, already represented by a sprite.
@@ -517,7 +517,7 @@ def compile_map(number):
  def boundary(front,back,a,b):
   if back is None or scenery(front)==scenery(back):return None
   att,w=attrs[back if scenery(front) else front]
-  if number==19:return ('LMCEDAR',False)
+  if number in (18,19):return ('LMCEDAR',False)
   if number==8:
    if att['textureceiling']!=SKY:return (w if w in ('BWSIDING','RFSTRP','RFTIMB','BWBARK') else 'ILBRICK',True)
    if att['heightfloor']>=32:return None
@@ -615,7 +615,7 @@ def compile_map(number):
     else:kw['texturetop']='BWSIDING'
    if number==8 and ow=='BWTREES' and att['heightfloor']<0:
     kw['texturebottom']='BWBANK'
-   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8) else PIPE
+   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,18) else PIPE
    if number==2 and att['textureceiling']==SKY and oa['textureceiling']!=SKY and oa.get('id') not in doors:
     kw['texturetop']='ILBRICK'
   if number==3 and other is None and w in ('WFPLAZA','WMCAFE','WMBOOK'):
@@ -701,6 +701,9 @@ def compile_map(number):
     width,height={'LXRGNAM':(320,92),'LXHNT':(256,272),'LXHS2':(192,188)}[kw['texturetop']]
     kw.update(scalex_top=round(width/(abs(b[0]-a[0])+abs(b[1]-a[1])),6),
               scaley_top=round(height/att['heightceiling'],6))
+  if number==18:
+   from bowl import fit_faces
+   fit_faces(kw,att,attrs[other][0] if other is not None else None,abs(b[0]-a[0])+abs(b[1]-a[1]))
   if number in (7,8,9,17,19,22,24,27):
    fit_scenery(number,kw,att,attrs[other][0] if other is not None else None,a,b)
   sides.append(emit('sidedef',kw))

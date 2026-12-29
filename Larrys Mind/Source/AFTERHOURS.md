@@ -11,7 +11,7 @@ The four chapters play in sequence. Level Select also lets you start at Lower Wa
 | 15 · Corporate | Pull the three lines, finish HR and hang up. | Strafe when OfficeBot leans back. It locks its aim before launching. |
 | 16 · Please Hold | Answer the gold phone, then take the east lift back to MAP13. | Cross the toner and move north. |
 | 17 · After the Bell | Fire at the west and east hoops in the gym to open the way out. | Both aisles work. |
-| 18 · Gutterball | Stand on the lane 13 arrows. Fire or press E to roll. | The token activates Channel 3 in the east arcade and leads to MAP22. |
+| 18 · Gutterball | Poplar Creek Bowl. Take the staff key from the lounge stage, open the blue pin deck door and throw the breaker. Then stand on the lane 13 arrows and fire or press E to roll. | The token activates Channel 3 in the east arcade and leads to MAP22. |
 | 19 · The Last Drive-In | Shoot or use three lamps. Use the image behind the screen. | Walk around the ticket booth. Find the center lamp last. |
 | 20 · Arlington Heights | Drive through the garage. | The detour doubles pin and ram points. 1,500 points from pins alone starts Gold Rush once and pays 1,000 extra. |
 | 21 · One More Song | Fire near each amp to draw Larry’s echo to it. Use the radio after the third hit. | Start at the south amp. |

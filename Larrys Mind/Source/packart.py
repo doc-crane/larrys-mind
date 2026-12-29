@@ -6,6 +6,9 @@ from pixelart import backdrop
 
 
 MIN_IMAGE_BYTES = 48_000
+# Walls painted by bowlart.py. Their film grain defeats lossless packing, so
+# the opaque 4x copies are stored as high-quality WebP instead.
+PAINTED = ('PK',)
 ART_FOLDERS = {'graphics', 'hires', 'textures'}
 
 
@@ -56,6 +59,12 @@ def pack_art(key, data):
         image.load()
         if image.info.keys() - {'dpi'} or image.private_chunks:
             return key, data
+        if (key.startswith('hires/') and key[6:8] in PAINTED and
+                image.info.get('transparency') is None and image.mode in ('P', 'RGB')):
+            output = BytesIO()
+            image.convert('RGB').save(output, 'WEBP', quality=92, method=6)
+            if output.tell() < len(data):
+                return key[:-4] + '.webp', output.getvalue()
         # Keep the full-resolution, 4:4:4 panorama encoding used on main.
         # This budget leaves room for the complete radio track and new maps.
         if (key.startswith('hires/') and image.mode == 'RGB' and

@@ -212,7 +212,7 @@ map MAP18 "Gutterball" {
  music = "LMTEMPO"
  next = "MAP19"
  secretnext = "MAP22"
- par = 240
+ par = 480
  nojump
  nocrouch
 }

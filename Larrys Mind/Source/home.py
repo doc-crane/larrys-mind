@@ -93,52 +93,6 @@ def reunion(g):
          (9.1,11,NAIL),(12.8,11,AMMO),(11,7.5,CAKE))
 
 
-def lanes(g):
-    """Lane 13 is a ball cannon. Each simulated pin gets its own impulse."""
-    g.route=[(11,20),(7,15),(15,15),(11,11)]
-    g.room(4,15,18,22,0,224,178,'ROBCARP','OHCEIL','HCLNGE')
-    g.room(3,2,19,15,0,192,170,'ROBCARP','OHCEIL','HCLANE')
-    panel(g,11,15,'LM18A')
-    for x in (7,15):
-        g.gap('h',x-1.5,15,3,0,160,215,'ROBCARP','OHNEONC','OHNEON')
-        g.put(x,15.65,LIGHTS)
-        g.block(x-1.7,18.3,x+1.7,18.95,36,224,198,'ROGRAN','OHCEIL','HCCTR')
-        for dx in (-1,0,1):
-            g.block(x+dx-.25,19.48,x+dx+.25,19.98,24,224,192,'ROSOFAT','OHCEIL','ROSOFA')
-    for i in range(5):
-        x=5+i*3
-        # The centre lane is lit and playable. The others have a fixed rack.
-        g.block(x-1.35,2.1,x+1.35,11.4,-5,192,166,'NRGUT','OHCEIL',TRIM)
-        g.block(x-1.16,2.1,x+1.16,11.4,0,192,228 if i==2 else 175,
-                WOOD,'LOLITE' if i==2 else 'OHCEIL','WFOAK')
-        for dx in (-.65,-.33,0,.33,.65):
-            y=9.1+abs(dx)
-            g.block(x+dx-.05,y,x+dx+.05,y+.18,0,192,210,TRIM,'OHCEIL',TRIM)
-        if i!=2:
-            panel(g,x,2,'LM18B',light=166)
-            g.block(x-.95,12.95,x+.95,13.6,27,192,175,'ROSOFAT','OHCEIL','ROSOFA')
-            g.block(x-.95,13.5,x+.95,13.65,52,192,175,'ROSOFAT','OHCEIL','ROSOFA')
-            continue
-        for row in range(4):
-            for j in range(row+1):
-                g.put(x+(j-row*.5)*.36,4.1-row*.36,PIN)
-    finish(g,11,2,'LM18B')
-    g.block(9.64,11.4,12.36,13.2,0,192,249,'HCBOWL','LOLITE',TRIM)
-    # The token powers the cabinet, so the detour is available after the strike.
-    g.room(19,8,25,15,0,224,157,'ROBCARP','OHCEIL','HCGRID',special=1024)
-    g.shutter('v',19,11,2,71,'HCARCADE',floor='ROBCARP',ceil='OHCEIL')
-    panel(g,22,8,'LM18C',special=244)
-    for x in (20,24):
-        g.block(x-.45,9.65,x+.45,11.15,92,224,211,TRIM,'OHCEIL','LMGAME1')
-    for x,y in ((4,16.7),(18,16.7)):
-        sign(g,x,y,'HCBAR','w' if x==4 else 'e')
-    cast(g,(11,20.2,1),(10,19.4,SHELL),(12,19.4,ARMOR),(17,17,AMMO),
-         (5,16.4,CART),(7.4,17,BRO),(14.6,17,WINE),(8,12,COP),
-         (14,10.3,LEAD),(5,7.4,BRO),(14,6,SMOKE),(16.6,8,RACER),
-         (8,5.6,CART),(6.1,3.2,NAIL),(15,4,AMMO),(17.7,12,MED),
-         (3.8,12,MED),(22,10.7,CAKE),(23,13.8,12064),(21,13.8,17))
-
-
 def cinema(g):
     """Three projectionists' lamps change what is behind the screen."""
     g.route=[(12,24),(7,18),(17,18),(12,12),(12,7)]
@@ -290,5 +244,6 @@ def video(g):
 
 
 def build(kit,number):
+    from bowl import lanes
     g=G(kit)
     {17:reunion,18:lanes,19:cinema,21:basement,22:video}[number](g)

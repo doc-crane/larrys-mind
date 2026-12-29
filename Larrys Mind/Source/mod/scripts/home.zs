@@ -203,7 +203,7 @@ class HomeEcho : Actor {
 
 class HomeShow : EventHandler {
  int scoreMask,points,justScored;
- bool complete,bowling;
+ bool complete,bowling,power;
  void Score(int index) {
   int bit=1<<index;
   if(complete || (scoreMask & bit)) return;
@@ -219,6 +219,13 @@ class HomeShow : EventHandler {
   LMRouteLamp.SetGroup(9,1);
   if(n==18) level.ExecuteSpecial(11,hero,null,false,71,32,0);
  }
+ // The breaker on the pin deck raises the rack in front of lane 13.
+ bool LanePower() {
+  int sec=level.CreateSectorTagIterator(72).Next();
+  if(sec<0) return true;
+  let gate=level.sectors[sec];
+  return gate.ceilingplane.ZAtPoint(gate.centerspot)>gate.floorplane.ZAtPoint(gate.centerspot)+64;
+ }
  override void WorldTick() {
   int n=level.levelnum;
   if(n<17 || n==20 || n>22 || complete) return;
@@ -227,7 +234,8 @@ class HomeShow : EventHandler {
   if(!hero || hero.health<=0 || (radio && !radio.arrived)) return;
   bool use=!!(players[0].original_cmd.buttons & BT_USE);
   if(n==18) {
-   if(!bowling && abs(hero.pos.x-1408)<180 && hero.pos.y>=-1720 && hero.pos.y<=-1420
+   power=LanePower();
+   if(!bowling && power && abs(hero.pos.x-1408)<180 && hero.pos.y>=-1720 && hero.pos.y<=-1420
       && (use || (players[0].original_cmd.buttons & BT_ATTACK))) {
     let ball=HomeBall(Actor.Spawn("HomeBall",(hero.pos.x,-1459,0)));
     if(ball) {
@@ -272,12 +280,24 @@ class HomeHints {
    case 18:
     if(show.complete) {
      if(fresh) return "STRIKE!   /   YOU WON AN ARCADE TOKEN";
-     if(x>19) return "SECRET   /   USE THE CHANNEL 3 CABINET";
-     return "EXIT BEHIND PINS   /   OR EAST TO THE ARCADE";
+     if(x>35 && y<22) return "SECRET   /   USE THE CHANNEL 3 CABINET";
+     return "EXIT BEHIND LANE 13   /   OR EAST TO THE ARCADE";
     }
     if(show.bowling) return "LANE 13   /   HERE COMES THE HOOK";
-    if(abs(x-11)<1.4 && y>11.1 && y<13.44) return "PRESS E OR FIRE TO ROLL THE BALL";
-    return "LANE 13   /   STAND ON THE GOLD ARROWS";
+    if(show.power) {
+     if(abs(x-11)<1.4 && y>11.1 && y<13.44) return "PRESS E OR FIRE TO ROLL THE BALL";
+     if(y<0 || (x>31 && y<15)) return "LANE 13 IS LIVE   /   EAST HALL BACK TO THE LANES";
+     return "LANE 13   /   STAND ON THE GOLD ARROWS";
+    }
+    if(mo.FindInventory("BlueCard")) {
+     if(y<0) return "THROW THE BREAKER   /   UP ON THE CATWALK";
+     if(x<-9 && y<15) return "PIN DECK   /   FOLLOW THE HALL BEHIND THE LANES";
+     return "STAFF KEY   /   BLUE DOOR, WEST END OF THE CONCOURSE";
+    }
+    if(y>32) return "POPLAR CREEK BOWL   /   GO IN THE FRONT DOORS";
+    if(x>-12 && x<4 && y>22) return "STAFF KEY   /   ON THE LOUNGE STAGE";
+    if(y<15) return "LANE 13 HAS NO POWER   /   FIND THE STAFF KEY";
+    return "FIND THE STAFF KEY   /   COCKTAIL LOUNGE, WEST SIDE";
    case 19:
     if(show.complete) return "THE SCREEN IS OPEN   /   USE THE BASEMENT IMAGE";
     if(y>21) return "DRIVE-IN   /   WALK AROUND THE TICKET BOOTH";
