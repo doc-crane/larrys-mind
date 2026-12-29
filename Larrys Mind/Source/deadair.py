@@ -1,9 +1,7 @@
-"""Dead Air. MAP23 is diner.py, MAP24 is rink.py and MAP26 is station.py. The club and game show live in backstage.py."""
+"""Dead Air. MAP23 is diner.py, MAP24 rink.py, MAP25 club.py, MAP26 station.py and MAP27 dating.py."""
+from importlib import import_module
 from gridkit import G
 
 
 def build(kit,number):
-    from diner import build as diner
-    from rink import build as rink
-    from station import build as station
-    {23:diner,24:rink,26:station}[number](G(kit))
+    import_module({23:'diner',24:'rink',25:'club',26:'station',27:'dating'}[number]).build(G(kit))

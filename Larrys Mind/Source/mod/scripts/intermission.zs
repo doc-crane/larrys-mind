@@ -264,6 +264,47 @@ class LMStatusScreen : DoomStatusScreen
    AddStop(361.9,153.7,"THE PHONE COMPANY",1,3);
    AddStop(140.6,56.6,"SANTA'S VILLAGE",2,0);
   }
+  if(beat==23) {
+   mapTex="LMIMAP5";
+   AddPoint(315.4,194.6);
+   AddPoint(218.9,178.5);
+   AddPoint(218.9,136.3);
+   AddPoint(243.0,97.8);
+   AddPoint(202.4,97.8);
+   AddStop(315.4,194.6,"MIDNIGHT GRILL",1,0);
+   AddStop(202.4,97.8,"ORBIT SKATE CENTER",2,3);
+  }
+  if(beat==24) {
+   mapTex="LMIMAP5";
+   AddPoint(202.4,97.8);
+   AddPoint(243.0,97.8);
+   AddPoint(218.9,136.3);
+   AddPoint(218.9,158.6);
+   AddPoint(157.2,156.4);
+   AddStop(315.4,194.6,"MIDNIGHT GRILL",0,0);
+   AddStop(202.4,97.8,"ORBIT",1,3);
+   AddStop(157.2,156.4,"B'GINNINGS",2,2);
+  }
+  if(beat==25) {
+   mapTex="LMIMAP5";
+   AddPoint(157.2,156.4);
+   AddPoint(218.9,158.6);
+   AddPoint(292.8,155.5);
+   AddPoint(292.8,70.5);
+   AddStop(202.4,97.8,"ORBIT",0,3);
+   AddStop(157.2,156.4,"B'GINNINGS",1,2);
+   AddStop(292.8,70.5,"WSEX 92.7",2,1);
+  }
+  if(beat==27) {
+   mapTex="LMIMAP5";
+   AddPoint(202.4,97.8);
+   AddPoint(243.0,97.8);
+   AddPoint(218.9,136.3);
+   AddPoint(218.9,158.6);
+   AddPoint(157.2,156.4);
+   AddStop(202.4,97.8,"ORBIT",1,3);
+   AddStop(157.2,156.4,"B'GINNINGS",2,2);
+  }
   // ROUTES END
  }
  // Leg titles and local story lines under the map, in the game's voice.
@@ -281,6 +322,10 @@ class LMStatusScreen : DoomStatusScreen
    case 13: return "DUNDEE  TO  BLOOMINGDALE";
    case 14: return "BLOOMINGDALE  TO  SCHAUMBURG";
    case 16: return "LINE ONE  TO  DUNDEE";
+   case 23: return "HIGGINS ROAD  TO  PALATINE";
+   case 24: return "PALATINE  TO  SCHAUMBURG";
+   case 25: return "SCHAUMBURG  TO  ARLINGTON HEIGHTS";
+   case 27: return "CHANNEL 3  TO  SCHAUMBURG";
   }
   return "";
  }
@@ -308,6 +353,14 @@ class LMStatusScreen : DoomStatusScreen
    case 29: return "LAKE STREET TO 290 NORTH. LOOK FOR THE FLAGS.";
    case 32: return "YOU HUNG UP ON THE PHONE COMPANY. NOBODY HANGS UP ON THEM.";
    case 33: return "I-90 WEST TO ROUTE 25. THE HOLD MUSIC IS STILL PLAYING.";
+   case 46: return "ORDER 69 CAME WITH TWO TICKETS TO ADULT SKATE.";
+   case 47: return "WEST ON HIGGINS, UP 53 TO PALATINE. THE RADIO IS STILL ON.";
+   case 48: return "THE DJ'S LAST SONG WAS A DEMO. THE BAND PLAYS TONIGHT.";
+   case 49: return "BACK DOWN 53, WEST ON GOLF ROAD. DOORS ARE OPEN.";
+   case 50: return "THE WHOLE SET WENT OUT LIVE. YOU KNOW THAT VOICE.";
+   case 51: return "EAST ON GOLF, UP ARLINGTON HEIGHTS ROAD. FOLLOW THE TOWER.";
+   case 54: return "THREE DATES. NOBODY CALLED YOU BACK.";
+   case 55: return "YOU'RE STILL IN THE RINK'S PARKING LOT. DOWN 53 TO GOLF.";
   }
   return "";
  }
@@ -331,9 +384,10 @@ class LMStatusScreen : DoomStatusScreen
   // Chapter 2 runs MAP05 to MAP09; MAP06's secret exit to MAP10 gets the plain
   // card (you took a hit, you didn't drive), and MAP10 comes back out to MAP07
   // on its own leg.
-  beat=((mapNo>=1 && mapNo<=3) || (mapNo>=5 && mapNo<=8) || (mapNo>=12 && mapNo<=14)) && nextNo==mapNo+1 ? mapNo : 0;
+  beat=((mapNo>=1 && mapNo<=3) || (mapNo>=5 && mapNo<=8) || (mapNo>=12 && mapNo<=14) || (mapNo>=23 && mapNo<=25)) && nextNo==mapNo+1 ? mapNo : 0;
   if(mapNo==10 && nextNo==7) beat=10;
   if(mapNo==16 && nextNo==13) beat=16;
+  if(mapNo==27 && nextNo==25) beat=27;
   Routes();
  }
 

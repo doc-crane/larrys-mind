@@ -15,6 +15,7 @@ from shapely.geometry import Point
 def check_trees(name, things, faces, attrs):
     # Oak and maple sprites span about 60 map units at their roots. The
     # smaller indoor potted palms intentionally stand on raised planters.
+    # MAP27's Busse Woods is a studio set, so its prop oaks only need headroom.
     trees = [t for t in things if t['type'] in (12021, 12022)]
     if not trees:
         return []
@@ -28,7 +29,8 @@ def check_trees(name, things, faces, attrs):
         label = f'{name} tree at ({x:g}, {y:g})'
         if roots.area - sum(g.intersection(roots).area for g, _ in nearby) > .01:
             errors.append(f'{label} hangs off the map')
-        if any(s['textureceiling'] != 'F_SKY1' or s['texturefloor'] == 'FWATER1' for s in sectors):
+        if any(s['texturefloor'] == 'FWATER1' or s['textureceiling'] != 'F_SKY1' and
+               not (name == 'MAP27' and s['heightceiling']-s['heightfloor'] >= 288) for s in sectors):
             errors.append(f'{label} intersects a roof or water')
         heights = [s['heightfloor'] for s in sectors]
         if heights and max(heights) - min(heights) > 8:

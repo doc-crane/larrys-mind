@@ -88,7 +88,7 @@ def fit_scenery(number,side,here,there,a,b):
     if name == 'HCCRT' and rise>0:
         if a[1]==b[1]:
             side['texturebottom']='WFBRASS'
-        elif (b[1]<a[1]) != (number in (24,27) and a[0]>(1280 if number==24 else 1152)):
+        elif (b[1]<a[1]) != False:
             side['texturebottom']='HCBACK'
             fit('bottom',152,128,rise,max(1,round(length/152)))
         else:
@@ -605,7 +605,7 @@ def compile_map(number):
     else:kw['texturetop']='BWSIDING'
    if number==8 and ow=='BWTREES' and att['heightfloor']<0:
     kw['texturebottom']='BWBANK'
-   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,11,12,13,14,15,16,18,23,24,25,26,19,21,22) else PIPE
+   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,11,12,13,14,15,16,18,23,24,25,26,27,19,21,22) else PIPE
    if number==2 and att['textureceiling']==SKY and oa['textureceiling']!=SKY and oa.get('id') not in doors:
     kw['texturetop']='ILBRICK'
   if number==3 and other is None and w in ('WFPLAZA','WMCAFE','WMBOOK'):
@@ -692,15 +692,15 @@ def compile_map(number):
     width,height={'LXRGNAM':(320,92),'LXHNT':(256,272),'LXHS2':(192,188)}[kw['texturetop']]
     kw.update(scalex_top=round(width/(abs(b[0]-a[0])+abs(b[1]-a[1])),6),
               scaley_top=round(height/att['heightceiling'],6))
-  if number in (11,13,14,15,16,23,24,25,26):
+  if number in (11,13,14,15,16,23,24,25,26,27):
    from importlib import import_module
-   fit_faces=import_module({23:'diner',24:'rink',25:'club',26:'station',11:'tollway',16:'callcenter',13:'santa',14:'strat',15:'schaum'}[number]).fit_faces
+   fit_faces=import_module({23:'diner',24:'rink',27:'dating',25:'club',26:'station',11:'tollway',16:'callcenter',13:'santa',14:'strat',15:'schaum'}[number]).fit_faces
    fit_faces(kw,att,attrs[other][0] if other is not None else None,abs(b[0]-a[0])+abs(b[1]-a[1]),a,b)
   if number in (12,18,19,21,22):
    from importlib import import_module
    fit_faces=import_module({12:'works',18:'bowl',19:'drivein',21:'house',22:'video'}[number]).fit_faces
    fit_faces(kw,att,attrs[other][0] if other is not None else None,abs(b[0]-a[0])+abs(b[1]-a[1]))
-  if number in (7,8,9,17,22,24,27):
+  if number in (7,8,9,17,22):
    fit_scenery(number,kw,att,attrs[other][0] if other is not None else None,a,b)
   sides.append(emit('sidedef',kw))
   return len(sides)-1
@@ -848,7 +848,7 @@ for number,module in CHAPTER2:
 
 # The late chapters share kits and actors within each set of venues.
 for number in range(11,28):
- if number>=23:module='backstage' if number in (25,27) else 'deadair'
+ if number>=23:module='deadair'
  else:module='tollway' if number==11 else 'nightdrive' if number==20 else 'city' if number<17 else 'home'
  layers.clear();things.clear();signs.clear();doors.clear();HIDDEN.clear()
  importlib.import_module(module).build(kit,number)

@@ -29,6 +29,11 @@ class AirShift : EventHandler {
    song=level.time+35*30; lineOut=level.time+35;
    for(int tag=75; tag<=78; tag++) Open(tag);
    level.ReplaceTextures("ORDJA","ORDJB",0);
+  } else if(level.levelnum==27) {
+   // Every heart brings out that date's exes. The third raises the curtain.
+   lineOut=level.time+35;
+   Open(71+2*index); Open(72+2*index);
+   if(mask==7) { done=true; Open(70); Open(77); Open(78); }
   } else if(level.levelnum==26) {
    if(index==0) Open(70);
    if(index==2) {
@@ -48,7 +53,7 @@ class AirShift : EventHandler {
  override void WorldTick() {
   let hero=players[0].mo;
   int n=level.levelnum;
-  if(n<23 || n>26 || !hero || hero.health<=0) return;
+  if(n<23 || n>27 || !hero || hero.health<=0) return;
   if(lineOut && level.time==lineOut) hero.SoundAlert(hero);
   if(song && !done && level.time>=song) {
    done=true; Open(70);
@@ -100,7 +105,12 @@ class AirShift : EventHandler {
    if(y>12) return "WSEX 92.7   /   GO ON IN, THE DOOR'S OPEN";
    return "STAFF KEY   /   RECORD LIBRARY, EAST SIDE";
   }
-  return y>9 ? "PICK YOUR DATE   /   E AT ANY NUMBERED DOOR" : "TAKE THE GOLD   /   EXIT STRAIGHT AHEAD UP THE STEPS";
+  if(show.done) return "WE HAVE A WINNER   /   CURTAIN'S UP, TAKE THE STAGE";
+  if(x<-10 && !(show.mask&1)) return "DATE ONE   /   DINNER, HEART BUTTON ON THE FAR WALL";
+  if(y<0 && x>5 && !(show.mask&2)) return "DATE TWO   /   BUSSE WOODS, HEART BUTTON BY THE LAKE";
+  if(x>10 && y>0 && !(show.mask&4)) return "DATE THREE   /   BUCKETS, HEART BUTTON BEHIND THE RING";
+  int left=3-(show.mask&1)-((show.mask>>1)&1)-((show.mask>>2)&1);
+  return String.Format("%d %s TO GO   /   %s%s%s",left,left==1 ? "DATE" : "DATES",show.mask&1 ? "" : "DOOR 1 WEST   ",show.mask&2 ? "" : "DOOR 2 NORTH   ",show.mask&4 ? "" : "DOOR 3 EAST");
  }
 }
 

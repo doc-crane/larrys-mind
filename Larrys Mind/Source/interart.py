@@ -10,6 +10,7 @@ drawing itself in red while a small Tempo drives it:
   LMIMAP2  the Northwest suburbs: Elk Grove, Busse Woods, Woodfield, Lions Park
   LMIMAP3  Chapter 2: O'Hare, Rosemont, Medieval Times, Busse Woods, Golf Road
   LMIMAP4  Chapter 3: Elk Grove's industrial park, Dundee, Bloomingdale, Schaumburg
+  LMIMAP5  Chapter 5: Higgins Road, Palatine, Golf Road in Schaumburg, Arlington Heights
 
 The maps are painted at twice the 480x270 virtual screen (800x352 for a 400x176
 panel) in the midnight blue and gold palette of the menus. The routes, stop
@@ -558,6 +559,88 @@ def west_map():
     save(im, 'LMIMAP4')
 
 
+# ======================================================= the Chapter 5 map
+# One night around the Northwest suburbs, placed by latitude and longitude: the
+# grill on Higgins Road, Orbit in Palatine, B'Ginnings on Golf Road and the
+# station up Arlington Heights Road.
+def night(lon, lat):
+    return ((lon + 88.17) * 2667, (42.142 - lat) * 2400)
+
+
+N90 = [(-88.18, 42.067), (-88.08, 42.064), (-88.034, 42.062), (-87.985, 42.046), (-87.95, 42.03), (-87.9, 42.004), (-87.86, 41.99)]
+N53 = [(-88.005, 42.15), (-88.013, 42.12), (-88.018, 42.097), (-88.034, 42.066), (-88.034, 42.03), (-88.022, 42.005), (-88.0, 41.985)]
+GOLF = [(-88.18, 42.054), (-88.08, 42.05), (-88.034, 42.048), (-87.985, 42.0505), (-87.86, 42.052)]
+HIGG = [(-88.18, 42.0625), (-88.145, 42.057), (-88.08, 42.044), (-88.034, 42.032), (-87.97, 42.019), (-87.93, 42.008), (-87.86, 41.998)]
+US14 = [(-88.09, 42.15), (-88.045, 42.113), (-87.985, 42.083), (-87.93, 42.062), (-87.86, 42.036)]
+RAND = [(-88.04, 42.15), (-87.98, 42.106), (-87.935, 42.075), (-87.86, 42.026)]
+STOPS5 = {'GRILL': (-87.97, 42.019), 'ORBIT': (-88.045, 42.097), 'CLUB': (-88.075, 42.0498), 'WSEX': (-87.985, 42.119)}
+ROUTE_23_24 = [(-87.97, 42.019), (-88.034, 42.032), (-88.034, 42.066), (-88.018, 42.097), (-88.045, 42.097)]
+ROUTE_24_25 = [(-88.045, 42.097), (-88.018, 42.097), (-88.034, 42.066), (-88.034, 42.048), (-88.075, 42.0498)]
+ROUTE_25_26 = [(-88.075, 42.0498), (-88.034, 42.048), (-87.985, 42.0505), (-87.985, 42.119)]
+
+
+def night_map():
+    rng = random.Random(55)
+    im = Image.new('RGBA', (W, H), hexc('#10142c') + (255,))
+    d = ImageDraw.Draw(im)
+    for y in range(-2, H, 9):          # blocks, with a few windows still lit
+        for x in range(-2, W, 9):
+            d.rectangle((x + 1, y + 1, x + 7, y + 7), fill=hexc('#171d3c'))
+            for dx, dy in ((2, 2), (5, 5)):
+                q = rng.random()
+                if q < .6:
+                    d.point((x + dx, y + dy), fill=hexc('#d8a848' if q < .05 else '#2a3260'))
+    for lon, lat, rx, ry, n in ((-88.003, 42.027, 52, 34, 420), (-88.13, 42.125, 60, 26, 260), (-87.9, 42.12, 34, 20, 130), (-88.125, 42.02, 30, 18, 110)):
+        x, y = night(lon, lat)
+        for _ in range(n):
+            a, r = rng.uniform(0, 6.283), rng.random() ** .5
+            px, py = x + rx * r * math.cos(a), y + ry * r * math.sin(a)
+            d.ellipse((px - 4, py - 3, px + 4, py + 3), fill=hexc(rng.choice(['#0f2c2c', '#143c38', '#174640'])))
+    x, y = night(-87.997, 42.03)
+    d.ellipse((x - 15, y - 8, x + 13, y + 10), fill=hexc('#14265a'), outline=hexc('#2a4560'))
+    # Woodfield, and the racetrack oval off Euclid
+    x, y = night(-88.044, 42.0415)
+    d.rectangle((x - 17, y - 9, x + 17, y + 9), fill=hexc('#27272a')); d.rectangle((x - 10, y - 5, x + 10, y + 5), fill=hexc('#8b7f70'), outline=hexc('#3b3834'))
+    x, y = night(-88.004, 42.092)
+    d.ellipse((x - 22, y - 11, x + 22, y + 11), outline=hexc('#7a6448'), width=4); d.rectangle((x - 12, y - 4, x + 12, y + 4), fill=hexc('#163a2c'))
+    grain(im, 4, 21)
+    d = ImageDraw.Draw(im)
+    V = lambda lon: [(lon, 42.15), (lon, 41.99)]
+    A = lambda lat: [(-88.18, lat), (-87.86, lat)]
+    roads = [('street', V(-88.08)), ('street', V(-88.145)), ('street', V(-87.935)), ('street', A(42.112)), ('street', A(42.097)), ('street', A(42.134)), ('street', V(-88.11)),
+             ('arterial', V(-87.985)), ('arterial', RAND), ('arterial', US14), ('arterial', GOLF), ('arterial', HIGG), ('freeway', N53), ('freeway', N90)]
+    style = {'street': (2, '#4c4844', None), 'arterial': (4, '#827d76', '#34302d'), 'freeway': (7, '#aaa59c', '#262321')}
+    for k, pts in roads:
+        width, fill, case = style[k]
+        path = [night(*p) for p in pts]
+        if case:
+            d.line(path, fill=hexc(case), width=width + 2, joint='curve')
+        d.line(path, fill=hexc(fill), width=width, joint='curve')
+        if k == 'freeway':
+            d.line(path, fill=hexc('#262321'), width=1)
+    # The four stops, each with its sign lit
+    x, y = night(*STOPS5['GRILL'])         # chrome diner car
+    d.rounded_rectangle((x + 6, y + 8, x + 40, y + 20), 5, fill=hexc('#aeb6be'), outline=hexc('#23262c')); d.rectangle((x + 10, y + 11, x + 36, y + 14), fill=hexc('#ffd070')); d.line((x + 8, y + 17, x + 38, y + 17), fill=hexc('#d0281e'), width=2)
+    x, y = night(*STOPS5['ORBIT'])         # barn with a ringed planet
+    d.rectangle((x - 40, y - 24, x - 8, y - 6), fill=hexc('#7c8088'), outline=hexc('#23262c')); d.line((x - 39, y - 12, x - 9, y - 12), fill=hexc('#d86a1c'), width=2); d.ellipse((x - 29, y - 38, x - 19, y - 28), fill=hexc('#58e6ff')); d.ellipse((x - 37, y - 36, x - 11, y - 30), outline=hexc('#ffa030'))
+    x, y = night(*STOPS5['CLUB'])          # low brick box, marquee bulbs
+    d.rectangle((x - 40, y + 8, x - 8, y + 24), fill=hexc('#6a3226'), outline=hexc('#23181a')); d.rectangle((x - 36, y + 11, x - 12, y + 15), fill=hexc('#f0b030'))
+    x, y = night(*STOPS5['WSEX'])          # the tower
+    d.line((x + 20, y + 14, x + 26, y - 30, x + 32, y + 14), fill=hexc('#c8ccd0'), width=2); [d.line((x + 26 - k, y - 30 + k * 7, x + 26 + k, y - 30 + k * 7), fill=hexc('#d0281e' if k % 2 else '#c8ccd0')) for k in range(1, 6)]; d.ellipse((x + 23, y - 35, x + 29, y - 29), fill=hexc('#ff3a2a'))
+    text(im, 'HIGGINS RD', *night(-88.15, 42.041), '#a3b6df')
+    text(im, 'GOLF RD', *night(-87.92, 42.0475), '#a3b6df')
+    text(im, 'RAND RD', *night(-87.945, 42.09), '#a3b6df')
+    text(im, 'PALATINE', *night(-88.125, 42.106), '#6e83b5')
+    text(im, 'SCHAUMBURG', *night(-88.14, 42.03), '#6e83b5')
+    text(im, 'ELK GROVE', *night(-87.955, 42.008), '#6e83b5')
+    text(im, 'BUSSE WOODS', *night(-88.027, 42.0385), '#77b7a5')
+    text(im, 'WOODFIELD', *night(-88.08, 42.0345), '#8099c7')
+    shield(im, '90', *night(-88.115, 42.065))
+    shield(im, '290', *night(-88.0235, 42.012))
+    text(im, 'RT 53', *night(-88.008, 42.128), '#a3b6df')
+    save(im, 'LMIMAP5')
+
+
 # ============================================================ ZScript routes
 def virt(p):
     return (round(PANEL_X + p[0] * 452/W, 1), round(PANEL_Y + p[1] * 182/H, 1))
@@ -619,6 +702,12 @@ def zs_block(us_path):
     emit(14, 'LMIMAP4', [west(*p) for p in ROUTE_14_15],
          [("SANTA'S VILLAGE", P('VILLAGE'), 0, 0), ('STRATFORD SQUARE', P('STRATFORD'), 1, 1), ('ONE SCHAUMBURG PLACE', P('PLACE'), 2, 1)])
     emit(16, 'LMIMAP4', out3, [('THE PHONE COMPANY', P('PARK'), 1, 3), ("SANTA'S VILLAGE", P('VILLAGE'), 2, 0)])
+    # Chapter 5. Beat 27 comes out of the tape (the secret level), still parked at the rink.
+    Q = lambda name: night(*STOPS5[name])
+    emit(23, 'LMIMAP5', [night(*p) for p in ROUTE_23_24], [('MIDNIGHT GRILL', Q('GRILL'), 1, 0), ('ORBIT SKATE CENTER', Q('ORBIT'), 2, 3)])
+    emit(24, 'LMIMAP5', [night(*p) for p in ROUTE_24_25], [('MIDNIGHT GRILL', Q('GRILL'), 0, 0), ('ORBIT', Q('ORBIT'), 1, 3), ("B'GINNINGS", Q('CLUB'), 2, 2)])
+    emit(25, 'LMIMAP5', [night(*p) for p in ROUTE_25_26], [('ORBIT', Q('ORBIT'), 0, 3), ("B'GINNINGS", Q('CLUB'), 1, 2), ('WSEX 92.7', Q('WSEX'), 2, 1)])
+    emit(27, 'LMIMAP5', [night(*p) for p in ROUTE_24_25], [('ORBIT', Q('ORBIT'), 1, 3), ("B'GINNINGS", Q('CLUB'), 2, 2)])
     zs = Path('mod/scripts/intermission.zs')
     src = zs.read_text(encoding='utf-8')
     block = '\n'.join(out)
@@ -632,5 +721,6 @@ if __name__ == '__main__':
     suburbs_map()
     regional_map()
     west_map()
+    night_map()
     zs_block(path)
-    print('LMIMAP1, LMIMAP2, LMIMAP3, LMIMAP4 and the intermission routes written')
+    print('LMIMAP1, LMIMAP2, LMIMAP3, LMIMAP4, LMIMAP5 and the intermission routes written')

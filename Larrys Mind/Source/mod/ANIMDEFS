@@ -1,5 +1,6 @@
 switch LMSW1 on sound switches/normbutn pic LMSW2 tics 0
 switch TXMIX on sound switches/normbutn pic TXMIXON tics 0
+switch GSBTNA on sound switches/normbutn pic GSBTNB tics 0
 switch TXLIVE on sound switches/normbutn pic TXLIVEON tics 0
 switch TXMUTE on sound switches/normbutn pic TXMUTEON tics 0
 texture CVSTAT
