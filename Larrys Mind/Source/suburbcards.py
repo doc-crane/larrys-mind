@@ -1,4 +1,4 @@
-"""Title cards and drive-up backdrops for the rebuilt Chapters 3 and 5.
+"""Title cards and drive-up backdrops for the rebuilt later chapters.
 
 python -I suburbcards.py              repaints the title cards
 python -I suburbcards.py 12 view.png  also puts a 1280x720 in-game view (HUD

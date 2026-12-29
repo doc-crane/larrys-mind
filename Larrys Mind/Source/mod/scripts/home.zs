@@ -392,7 +392,7 @@ class HomeHints {
      if(x>16.9 && y<13) return "MIDNIGHT MOVIE   /   THROUGH THE HAUNTED HOUSE";
      return "STOCKROOM   /   BLUE DOOR, BACK OF THE STORE";
     }
-    if(y>34) return "VIDEO RENTAL   /   BE KIND, GO INSIDE";
+    if(y>34) return "VIDEO UPDATE   /   BE KIND, GO INSIDE";
     if(y>20) return "FOLLOW THE TAPE   /   INTO THE BIG TV";
     return "WESTERNS   /   STAFF KEY IS IN THE SALOON";
   }

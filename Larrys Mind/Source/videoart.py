@@ -40,7 +40,7 @@ def storefront():
     src = Image.open(HIRES / 'LM22A.png').convert('RGB')
     w, h = 384 * K, 160 * K
     lit = src.crop((66, 158, 300, 322)).resize((640, 420), Image.LANCZOS)
-    for name, words in (('CVFRNA', 'VIDEO RENTAL'), ('CVFRNB', 'NEW RELEASES')):
+    for name, words in (('CVFRNA', 'OPEN TILL MIDNIGHT'), ('CVFRNB', 'NEW RELEASES')):
         im = img(bricks(w, h, 11, 96, 40, ('2a2622', '5c5246', '8d7f6a', 'b4a68c', 'd8ccb2')))
         im.paste(awning(w, 190, words, 132), (0, 0))
         for i in range(2):
@@ -55,7 +55,7 @@ def storefront():
         raised(im, b, '#aeb6bf', 6)
     raised(im, (92, 60, 190, 110), '#f4efe0', 3); d = ImageDraw.Draw(im); d.text((141, 86), 'PULL', font=font(38), fill='#c5281c', anchor='mm')
     save('CVDOOR', im, .16)
-    save('CVAWN', awning(256 * K, 48 * K, 'OPEN TILL MIDNIGHT', 120), .16)
+    save('CVAWN', awning(256 * K, 48 * K, 'VIDEO UPDATE', 150), .16)
 
 
 def wall():
