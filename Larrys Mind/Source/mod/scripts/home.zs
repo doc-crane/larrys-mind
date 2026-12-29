@@ -29,6 +29,7 @@ class HomeTarget : Actor {
    SetStateLabel("Playing");
    CurSector.SetLightLevel(252);
    CurSector.SetTexture(Sector.floor,TexMan.CheckForTexture("ILWHITE",TexMan.Type_Any));
+   RollFilm();
   }
   if(level.levelnum==21) {
    SetStateLabel("Broken");
@@ -41,6 +42,24 @@ class HomeTarget : Actor {
   }
   if(level.levelnum==22) SetStateLabel("Grabbed");
   show.Score(args[0]);
+ }
+ // Drive-in: the picture comes up on this projector's screen and the gate to
+ // the next lot drops. The third one opens the big screen through Score().
+ void RollFilm() {
+  static const String films[]={"DISCR1","DISCR2","DISCR3"};
+  int n=clamp(args[0],0,2);
+  let film=TexMan.CheckForTexture(films[n],TexMan.Type_Any);
+  let it=level.CreateLineIdIterator(80+n);
+  int i;
+  while((i=it.Next())>=0) {
+   for(int k=0;k<2;k++) {
+    let side=level.lines[i].sidedef[k];
+    if(!side) continue;
+    side.SetTexture(n ? Side.bottom : Side.top,film);
+    side.Light=255;
+   }
+  }
+  if(n<2) level.ExecuteSpecial(21,self,null,false,71+n,24);
  }
  override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle) {
   // Targets are usable at arm's reach as a fallback for empty guns.
@@ -204,6 +223,7 @@ class HomeEcho : Actor {
 class HomeShow : EventHandler {
  int scoreMask,points,justScored;
  bool complete,bowling,power;
+ int lineOut;
  void Score(int index) {
   int bit=1<<index;
   if(complete || (scoreMask & bit)) return;
@@ -245,6 +265,13 @@ class HomeShow : EventHandler {
     }
    }
    return;
+  }
+  // Everyone in line for the restrooms comes out once the blue key is gone.
+  if(n==19 && lineOut && level.time==lineOut) hero.SoundAlert(hero);
+  if(n==19 && !lineOut && hero.FindInventory("BlueCard")) {
+   lineOut=level.time+35;
+   level.ExecuteSpecial(11,hero,null,false,73,32,0);
+   level.ExecuteSpecial(11,hero,null,false,74,32,0);
   }
   if(n==21) return;
   if(n==22 && level.time%3==0) {
@@ -299,11 +326,22 @@ class HomeHints {
     if(y<15) return "LANE 13 HAS NO POWER   /   FIND THE STAFF KEY";
     return "FIND THE STAFF KEY   /   COCKTAIL LOUNGE, WEST SIDE";
    case 19:
-    if(show.complete) return "THE SCREEN IS OPEN   /   USE THE BASEMENT IMAGE";
-    if(y>21) return "DRIVE-IN   /   WALK AROUND THE TICKET BOOTH";
-    if(!(show.scoreMask&1)) return "LIGHT THE WEST PROJECTOR   /   SHOOT OR USE";
-    if(!(show.scoreMask&2)) return "LIGHT THE EAST PROJECTOR   /   SHOOT OR USE";
-    return "LAST PROJECTOR   /   CENTER, BELOW THE SCREEN";
+    if(show.complete) return "THE BIG SCREEN IS OPEN   /   USE THE BASEMENT IMAGE";
+    if(show.scoreMask&2) {
+     if(x>30) return "LAST PROJECTOR   /   CLIMB THE DECK, SHOOT OR USE";
+     return fresh ? "INTERMISSION   /   THE EAST LOT IS OPEN" : "SCREEN THREE   /   EAST GATE, NEAR THE FRONT ROW";
+    }
+    if(show.scoreMask&1) {
+     if(x<-6) return "SCREEN TWO   /   CLIMB THE PROJECTOR DECK";
+     return fresh ? "ROLL FILM   /   THE WEST LOT IS OPEN" : "SCREEN TWO   /   WEST GATE, BY THE BACK ROW";
+    }
+    if(mo.FindInventory("BlueCard")) {
+     if(x>26.4 && y>34) return "LIGHT THE PROJECTOR   /   SHOOT OR USE";
+     return "PROJECTION BOOTH   /   BLUE DOOR IN THE SNACK BAR";
+    }
+    if(y>42) return "53 DRIVE-IN   /   WALK IN PAST THE TICKET BOOTH";
+    if(x>20 && y>34) return "PROJECTION IS LOCKED   /   FIND THE BLUE KEY";
+    return "BLUE KEY   /   PLAYGROUND, UNDER THE BIG SCREEN";
    case 21:
     if(show.complete) return "LAST CALL   /   PRESS E AT THE RADIO TO THE NORTH";
     if(y>=12) return "BASEMENT   /   MEET YOUR REPLACEMENT UP AHEAD";

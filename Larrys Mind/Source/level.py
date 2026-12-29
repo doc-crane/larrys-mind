@@ -68,16 +68,8 @@ def fit_scenery(number,side,here,there,a,b):
     rise = here['heightceiling']-max(here['heightfloor'],there['heightceiling'])
     panels = {'BWHNT':(64,128), 'BWLOGX':(128,112), 'BWPLYX':(152,144),
               'BWJOHND':(96,144), 'BWGATE':(192,128), 'MTDOOR':(192,128)}
-    if number==19 and top==PIPE and here['textureceiling']==SKY and rise>0:
-        # The bulbs and trim at the top of the brickwork continue
-        # across the ticket lanes and the concession window.
-        side['texturetop']='HCTRIM'
-        side['scaley_top']=round(128/here['heightceiling'],6)
-        side['offsety_top']=rise
-    elif top=='RFCURT':
+    if top=='RFCURT':
         fit('top',180,196,rise,2)
-    elif top=='LM19B':
-        fit('top',384,192,rise)
     elif top=='LMCEDAR' and number==8:
         fit('top',144,72,rise)
     elif top in panels and rise>0:
@@ -517,6 +509,7 @@ def compile_map(number):
  def boundary(front,back,a,b):
   if back is None or scenery(front)==scenery(back):return None
   att,w=attrs[back if scenery(front) else front]
+  if number==19 and att['heightfloor']>=32:return None
   if number in (18,19):return ('LMCEDAR',False)
   if number==8:
    if att['textureceiling']!=SKY:return (w if w in ('BWSIDING','RFSTRP','RFTIMB','BWBARK') else 'ILBRICK',True)
@@ -615,7 +608,7 @@ def compile_map(number):
     else:kw['texturetop']='BWSIDING'
    if number==8 and ow=='BWTREES' and att['heightfloor']<0:
     kw['texturebottom']='BWBANK'
-   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,18) else PIPE
+   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,18,19) else PIPE
    if number==2 and att['textureceiling']==SKY and oa['textureceiling']!=SKY and oa.get('id') not in doors:
     kw['texturetop']='ILBRICK'
   if number==3 and other is None and w in ('WFPLAZA','WMCAFE','WMBOOK'):
@@ -701,10 +694,11 @@ def compile_map(number):
     width,height={'LXRGNAM':(320,92),'LXHNT':(256,272),'LXHS2':(192,188)}[kw['texturetop']]
     kw.update(scalex_top=round(width/(abs(b[0]-a[0])+abs(b[1]-a[1])),6),
               scaley_top=round(height/att['heightceiling'],6))
-  if number==18:
-   from bowl import fit_faces
+  if number in (18,19):
+   from importlib import import_module
+   fit_faces=import_module({18:'bowl',19:'drivein'}[number]).fit_faces
    fit_faces(kw,att,attrs[other][0] if other is not None else None,abs(b[0]-a[0])+abs(b[1]-a[1]))
-  if number in (7,8,9,17,19,22,24,27):
+  if number in (7,8,9,17,22,24,27):
    fit_scenery(number,kw,att,attrs[other][0] if other is not None else None,a,b)
   sides.append(emit('sidedef',kw))
   return len(sides)-1

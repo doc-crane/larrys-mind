@@ -6,9 +6,9 @@ from pixelart import backdrop
 
 
 MIN_IMAGE_BYTES = 48_000
-# Walls painted by bowlart.py. Their film grain defeats lossless packing, so
+# Walls painted by bowlart.py and driveart.py. Their film grain defeats lossless packing, so
 # the opaque 4x copies are stored as high-quality WebP instead.
-PAINTED = ('PK',)
+PAINTED = ('PK', 'DI')
 ART_FOLDERS = {'graphics', 'hires', 'textures'}
 
 

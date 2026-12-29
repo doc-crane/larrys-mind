@@ -221,7 +221,7 @@ map MAP19 "The Last Drive-In" {
  sky1 = "RFSKY", 0
  music = "LMTEMPO"
  next = "MAP20"
- par = 240
+ par = 600
  nojump
  nocrouch
 }

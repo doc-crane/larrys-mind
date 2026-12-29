@@ -28,7 +28,8 @@ def walk_regions(data, closed=None):
         if line.get('twosided') and (not line.get('blocking') or line.get('special') == 49):
             sectors = [data['sector'][data['sidedef'][line[key]]['sector']]
                        for key in ('sidefront', 'sideback')]
-            floors = [s['heightfloor'] for s in sectors]
+            floors = [0 if s.get('id') in data.get('drops', ()) and s['id'] != closed
+                      else s['heightfloor'] for s in sectors]
             ceilings = [s['heightceiling'] + (128 if s.get('id') and s['id'] != closed
                         and s['heightceiling'] == s['heightfloor'] else 0) for s in sectors]
             if max(floors) - min(floors) <= 24 and min(ceilings) - max(floors) >= 56:
@@ -44,6 +45,8 @@ def walk_regions(data, closed=None):
 
 def check_map(path):
     data = read_map(path)
+    if path.stem == 'MAP19':
+        data['drops'] = {71, 72}  # Chain link gates sink when a projector is lit.
     regions = walk_regions(data)
     lines = data['linedef']
     things = data['thing']
@@ -144,6 +147,9 @@ def check_map(path):
                   (44, (7000, -4454), (7232, -4454))], # paintball bunker
         'MAP18': [(70, (1408, -330), (1408, -128)),          # strike shutter
                   (71, (4400, -2368), (4900, -2368))],        # arcade
+        'MAP19': [(71, (0, -3584), (-1280, -3584)),          # Swap-O-Rama gate
+                  (72, (3700, -1920), (4224, -1920)),         # dusk to dawn gate
+                  (70, (1536, -704), (1536, -500))],          # behind the big screen
         'MAP09': [(5, (896, -430), (1408, -1357)), (6, (3488, -1229), (3488, -176))],
     }
     cards = {('MAP05', 5): 5, ('MAP05', 11): 6, ('MAP09', 5): 5, ('MAP09', 6): 6}
