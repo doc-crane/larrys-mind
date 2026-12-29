@@ -9,7 +9,7 @@ MIN_IMAGE_BYTES = 48_000
 # Opaque 4x walls are stored as high-quality WebP: their film grain defeats
 # lossless packing. Wide pictures from other tools keep the JPEG path below,
 # except the ones painted by bowlart.py, driveart.py, houseart.py and videoart.py.
-PAINTED = ('PK', 'DI', 'HM', 'CV', 'IP', 'SV', 'SQ', 'OS', 'TW', 'CC', 'DN')
+PAINTED = ('PK', 'DI', 'HM', 'CV', 'IP', 'SV', 'SQ', 'OS', 'TW', 'CC', 'DN', 'WX')
 ART_FOLDERS = {'graphics', 'hires', 'textures'}
 
 

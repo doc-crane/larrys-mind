@@ -156,12 +156,6 @@ CAST = {
               (9.2, 6.34, 280), (14.8, 7.6, 253), (16, 2.7, 278)],
         SHELLS: [(14.5, 14.5, 0), (10, 6.5, 0)]
     },
-    # Radio station. Booths and outer equipment lanes, away from the DJ.
-    26: {
-        BRO: [(14.2, 19.8, 180), (5.15, 17.2, 280), (2, 14, 20),
-              (13.5, 10.7, 260), (1.6, 7.5, 310), (16.9, 3, 195)],
-        SHELLS: [(8, 14.2, 0), (11.9, 8.7, 0)]
-    },
     # Game show. Leave all three doors and the center prize accessible.
     27: {
         BRO: [(4.7, 14.8, 0), (13.4, 15, 180), (4.5, 4.5, 290), (12.8, 7, 250)],

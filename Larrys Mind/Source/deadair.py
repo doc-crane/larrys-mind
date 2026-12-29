@@ -1,4 +1,4 @@
-"""Dead Air. Grid squares are 128 units. MAP23 is diner.py. The club and game show live in backstage.py."""
+"""Dead Air. Grid squares are 128 units. MAP23 is diner.py and MAP26 is station.py. The club and game show live in backstage.py."""
 from gridkit import G, WALL
 from home import panel
 
@@ -74,63 +74,7 @@ def video(g):
     put(g,12206,(12,5.6))
 
 
-def station(g):
-    # The producer's booth separates the lobby and studio. The record light
-    # is a real switch. Cover in the studio is taller than the DJ's muzzle.
-    g.route=[(9,20),(9,16),(5,13),(13,13),(9,12),(9,7),(9,3)]
-    g.room(3,16,15,22,0,256,190,'LOMARB','LOCEIL','LOWALL')
-    g.room(1,10,17,16,0,198,170,'LOCARPR','ROTRUSS','LMVELV')
-    g.room(0,0,18,10,0,280,179,'ROSTGF','ROTRUSS','WFOAK')
-    panel(g,9,16,'LM26A')
-    for x in (5.7,12.3):
-        opening(g,x,16)
-        g.put(x,16.45,12080,arg0=9)
-    for x,f in [(3,'w'),(15,'e')]:
-        panel(g,x,19,'LM26C',f)
-    for x in (4.5,13.5):
-        g.block(x-.55,11.8,x+.55,14,86,198,177,'RMDECK','ROTRUSS','TXDECK')
-        panel(g,x,10,'LM26B')
-    placard(g,9,10,'TXLIVE',special=(130,810))
-    g.put(9,10.3,12500,id=810,arg0=0)
-    for x in (6.8,11.2):
-        g.shutter('h',x-1,10,2,70,'TXLOCK',floor='WFGOLD',ceil=LAMP)
-        # Two lobby lighting bays split the facing lines. Keep a continuous
-        # door across each opening instead of restarting at the light seam.
-        a,b = g.p(x-1,10)
-        g.kit.sign(a,b-WALL,a+256,b-WALL,'TXLOCK')
-    for x in (3.5,14.5):
-        panel(g,x,0,'LM26C')
-        for y in (3.2,7.5):
-            g.block(x-.65,y-.6,x+.65,y+.6,128,280,184,'RMDECK','ROTRUSS','LORACK')
-    for x,f in [(0,'w'),(18,'e')]:
-        panel(g,x,5,'LM26B',f)
-        placard(g,x,8,'TXMUTE',f,(130,811))
-    g.put(.27,8,12500,id=811,arg0=1)
-    # A low octagonal stage with a pair of climbable 12-unit steps.
-    for r,h in ((362,12),(300,24)):
-        g.kit.layer(g.kit.octagon(*g.p(9,4),r),h,280,201+h,'WFWOOD','LOLITE','WFGOLD')
-    g.room(7,-2,11,0,0,160,215,'WFGOLD',LAMP,TRIM)
-    g.shutter('h',8,0,2,71,'TXLOCK',floor='WFGOLD',ceil=LAMP)
-    placard(g,9,-2,'TXEXIT',special=243)
-    for x in (7.6,10.4):g.put(x,.5,12080,arg0=9)
-    g.put(9,4,12501,270,ambush=True)
-    put(g,1,(9,20.6))
-    put(g,2002,(9,19.9))
-    put(g,82,(8.3,19.9))
-    put(g,ARMOR,(9.7,19.9))
-    put(g,SHELL,(8.3,19.25),(2,13),(16,13),(9,11.5),(9,8.6),(9,1),(1,5),(17,5))
-    put(g,CLIP,(9,19.3),(6,12),(12,12),(8,11.4),(10,11.4),(5.6,4),(12.4,4))
-    put(g,MED,(3.85,17.5),(15.8,10.8),(2,2),(16,2),(5,9),(13,9))
-    put(g,CAKE,(9,6.6))
-    put(g,BRO,(5.1,18),(12.5,17.6),(4.2,20),(6.9,13),(3.4,11.3),(14.65,14.2),(10,14),(8,7.3),(10.5,7.5),(13,1.1))
-    put(g,LEAD,(12.1,20.7),(4.4,14.85),(11.5,11.6),(1.2,5),(16.7,5))
-    put(g,COP,(6,17),(15.3,11.6),(7.1,14.5),(5.1,6),(12.8,5.2))
-    put(g,CART,(2.65,13),(12.1,14.6),(8,12))
-    put(g,RACE,(9,15.1),(12.5,2))
-    put(g,WINE,(14,18.7),(6.5,2.2))
-    put(g,12206,(9.5,12.65))
-
-
 def build(kit,number):
     from diner import build as diner
+    from station import build as station
     {23:diner,24:video,26:station}[number](G(kit))

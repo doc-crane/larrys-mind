@@ -31,7 +31,7 @@ TAKES = [
  ("23","af_kore","af_sarah",0.63,1.06,0.93,"room","Larry, order sixty nine. Grab your ticket and get the hell out of my kitchen."),
  ("24","am_puck","am_eric",0.76,1.13,1.05,"phone","Return both tapes, asshole. The late fees are starting to breed."),
  ("25","bf_emma","af_heart",0.34,1.04,0.97,"pa","You want an encore? Turn both mixers on, you cheap bastard."),
- ("26","am_fenrir","am_onyx",0.63,0.98,0.92,"pa","You're live on one oh one point nine. Tell Chicago why you quit."),
+ ("26","am_fenrir","am_onyx",0.63,0.98,0.92,"pa","You're live on ninety two seven. Tell Elk Grove why you quit."),
  ("27","af_nova","af_bella",0.73,1.06,1.09,"echo","Three dates, one winner. Check your baggage for emotional damage."),
  ("host","am_fenrir","am_onyx",0.63,1.09,0.92,"pa","Don't touch that fucking dial!"),
 ]

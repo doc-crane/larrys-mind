@@ -26,6 +26,12 @@ class AirShift : EventHandler {
    level.ReplaceTextures("DNBELA","DNBELB",0);
   } else if(level.levelnum==26) {
    if(index==0) Open(70);
+   if(index==2) {
+    // Pulling the main takes the station down, and the crew comes looking.
+    lineOut=level.time+35;
+    Open(72); Open(75); Open(76);
+    level.ReplaceTextures("WXMAIA","WXMAIB",0);
+   }
    // Either side booth can take the DJ's second speaker out of the mix.
   } else if(mask==3) {
    done=true;
@@ -36,13 +42,14 @@ class AirShift : EventHandler {
  // Keys open closets behind the player. The bell half a beat later wakes them.
  override void WorldTick() {
   let hero=players[0].mo;
-  if(level.levelnum!=23 || !hero || hero.health<=0) return;
+  int n=level.levelnum;
+  if(n!=23 && n!=26 || !hero || hero.health<=0) return;
   if(lineOut && level.time==lineOut) hero.SoundAlert(hero);
   if(!blue && hero.FindInventory("BlueCard")) {
-   blue=true; lineOut=level.time+35; Open(71); Open(72);
+   blue=true; lineOut=level.time+35; Open(n==23 ? 71 : 73); Open(n==23 ? 72 : 74);
   }
   if(!red && hero.FindInventory("RedCard")) {
-   red=true; lineOut=level.time+35; Open(73); Open(74);
+   red=true; lineOut=level.time+35; Open(n==23 ? 73 : 77); Open(n==23 ? 74 : 78);
   }
  }
  static ui String Hint(Actor hero) {
@@ -73,11 +80,13 @@ class AirShift : EventHandler {
    return "FOLLOW GOLD   /   E AT BOTH ENDS OF THE STAGE";
   }
   if(n==26) {
-   if(show.done) return "OFF THE AIR   /   USE EXIT BEHIND CENTER STAGE";
-   if(y>16) return "GET INTO WLM   /   BOTH SIDE LOBBIES ARE OPEN";
-   if(!(show.mask&1)) return "E ON THE RED ON AIR SWITCH   /   CENTER OF NORTH WALL";
-   if(y>10) return "STUDIO OPEN   /   GO IN BESIDE THE SWITCH";
-   return show.mask&2 ? "MONO   /   FINISH THE DJ AND HEAD NORTH" : "KILL THE DJ   /   E AT EITHER SIDE WALL CUTS HIS SPREAD";
+   if(show.mask&4) return "OFF THE AIR   /   GATE'S OPEN, PAST THE TOWER";
+   if(show.done) return y<-24 ? "KILL THE SIGNAL   /   MAIN BREAKER, BRICK HUT ON THE EAST SIDE" : "HE'S DONE   /   OUT THE BACK, BEHIND THE STAGE";
+   if(show.mask&1) return y<-7 ? (show.mask&2 ? "MONO   /   FINISH THE DJ" : "KILL THE DJ   /   E AT EITHER SIDE WALL CUTS HIS SPREAD") : "YOU'RE ON   /   BIG STUDIO, NORTH END OF THE HALL";
+   if(show.red) return "ON AIR   /   RED BOOTH DOOR ACROSS THE HALL, THEN THE SWITCH";
+   if(show.blue) return y>5 ? "BACKSTAGE   /   BLUE DOOR BEHIND THE LOBBY DESK" : "BOOTH KEY   /   PRODUCTION ROOM, WEST OFF THE HALL";
+   if(y>12) return "WSEX 92.7   /   GO ON IN, THE DOOR'S OPEN";
+   return "STAFF KEY   /   RECORD LIBRARY, EAST SIDE";
   }
   return y>9 ? "PICK YOUR DATE   /   E AT ANY NUMBERED DOOR" : "TAKE THE GOLD   /   EXIT STRAIGHT AHEAD UP THE STEPS";
  }
@@ -87,7 +96,7 @@ class AirWave : Actor {
  Default {
   Projectile; Speed 16; Radius 7; Height 8; Damage 3;
   Scale .34; RenderStyle "Add"; DeathSound "c2/glass";
-  Obituary "%o got a shout-out on WLM.";
+  Obituary "%o got a shout-out on 92.7.";
  }
  States {
   Spawn: TXFX AB 3 Bright; Loop;

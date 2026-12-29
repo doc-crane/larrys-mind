@@ -197,9 +197,9 @@ class ShiftRadio : EventHandler {
     "LARRY, ORDER 69. GRAB YOUR TICKET AND GET THE HELL OUT OF MY KITCHEN.",
     "RETURN BOTH TAPES, ASSHOLE. THE LATE FEES ARE STARTING TO BREED.",
     "YOU WANT AN ENCORE? TURN BOTH MIXERS ON, YOU CHEAP BASTARD.",
-    "YOU'RE LIVE ON 101.9. TELL CHICAGO WHY YOU QUIT.",
+    "YOU'RE LIVE ON 92.7. TELL ELK GROVE WHY YOU QUIT.",
     "THREE DATES, ONE WINNER. CHECK YOUR BAGGAGE FOR EMOTIONAL DAMAGE."};
-    static const int duration[]={125,153,123,127,108,98,162,119,113,121,96,125,162,133,134,163,154};
+    static const int duration[]={125,153,123,127,108,98,162,119,113,121,96,125,162,133,134,152,154};
     int n=level.levelnum-11;
     hero.A_StartSound(String.Format("future/%d",level.levelnum),CHAN_7,0,1.,ATTN_NONE);
     caption=hello[n]; speaker=4; subtitleEnd=level.time+duration[n]; nextTime=subtitleEnd+42;
