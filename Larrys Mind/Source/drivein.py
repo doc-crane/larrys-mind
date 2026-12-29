@@ -115,6 +115,8 @@ def drivein(g):
             g.put(x + rng.uniform(-.3, .3), y + rng.uniform(-.4, .4), 12021)
     for x in (*range(-31, 6, 2), *range(33, 57, 2)):
         for y in (36, 38.6, 42):
+            if 2 < x < 8 and y > 36:
+                continue                     # the gatehouse stands here
             g.put(x + rng.uniform(-.4, .4), y + rng.uniform(-.4, .4), 12022 if rng.randrange(4) == 0 else 12021)
 
     # The entrance, after a 1982 photo: a flat canopy over the lanes, two red
