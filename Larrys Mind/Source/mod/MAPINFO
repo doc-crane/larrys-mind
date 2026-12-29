@@ -42,7 +42,7 @@ episode MAP20 { name = "Arlington Heights" key = "i" }
 episode MAP21 { name = "One More Song" key = "s" }
 episode MAP23 { name = "Midnight Grill" key = "f" }
 episode MAP24 { name = "Video Hell" key = "n" }
-episode MAP25 { name = "The Empty Bottle" key = "x" }
+episode MAP25 { name = "Sound Check" key = "x" }
 episode MAP26 { name = "Dead Air" key = "y" }
 map MAP01 "Visiting Arizona" {
  levelnum = 1
@@ -273,7 +273,7 @@ map MAP24 "Video Hell" {
  nojump
  nocrouch
 }
-map MAP25 "The Empty Bottle" {
+map MAP25 "Sound Check" {
  levelnum = 25
  sky1 = "RFSKY", 0
  music = "LMTEMPO"

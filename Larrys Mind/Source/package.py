@@ -90,7 +90,7 @@ CHAPTER 4   OFF THE CLOCK
 CHAPTER 5   DEAD AIR
 23   Midnight Grill
 24   Video Hell
-25   The Empty Bottle
+25   Sound Check
 26   Dead Air
 
 Chapters connect automatically. Each chapter starts fresh. Try the service

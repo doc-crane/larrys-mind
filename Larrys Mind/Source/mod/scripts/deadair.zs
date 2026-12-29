@@ -34,7 +34,7 @@ class AirShift : EventHandler {
    }
    // Either side booth can take the DJ's second speaker out of the mix.
   } else if(mask==3) {
-   done=true;
+   done=true; lineOut=level.time+35;
    Open(70);
   }
   hero.A_StartSound(done || level.levelnum==26 ? "lm/bell" : "lm/coin",CHAN_AUTO,0,.86,ATTN_NONE);
@@ -43,13 +43,14 @@ class AirShift : EventHandler {
  override void WorldTick() {
   let hero=players[0].mo;
   int n=level.levelnum;
-  if(n!=23 && n!=26 || !hero || hero.health<=0) return;
+  if(n!=23 && n!=25 && n!=26 || !hero || hero.health<=0) return;
   if(lineOut && level.time==lineOut) hero.SoundAlert(hero);
   if(!blue && hero.FindInventory("BlueCard")) {
    blue=true; lineOut=level.time+35; Open(n==23 ? 71 : 73); Open(n==23 ? 72 : 74);
   }
   if(!red && hero.FindInventory("RedCard")) {
-   red=true; lineOut=level.time+35; Open(n==23 ? 73 : 77); Open(n==23 ? 74 : 78);
+   red=true; lineOut=level.time+35; Open(n==26 ? 77 : 73); Open(n==26 ? 78 : 74);
+   if(n==25) Open(77);
   }
  }
  static ui String Hint(Actor hero) {
@@ -73,11 +74,12 @@ class AirShift : EventHandler {
    return "E AT BOTH NORTH RETURNS   /   RED LEFT   BLUE RIGHT";
   }
   if(n==25) {
-   if(show.done) return "SHOWTIME   /   EXIT BEHIND CENTER STAGE";
-   if(y>11) return "THROUGH THE BAR   /   TAKE THE SIDE AISLES TO THE STAGE";
-   if(show.mask==1) return "LEFT MIXER LIVE   /   E AT THE RIGHT MIXER";
-   if(show.mask==2) return "RIGHT MIXER LIVE   /   E AT THE LEFT MIXER";
-   return "FOLLOW GOLD   /   E AT BOTH ENDS OF THE STAGE";
+   if(show.done) return "SHOWTIME   /   CURTAIN'S UP, OUT THROUGH THE LOADING DOCK";
+   if(y>14) return "B'GINNINGS   /   DOORS ARE OPEN";
+   if(!show.blue) return "SOUND CHECK   /   BLUE KEY IN THE ARCADE, EAST SIDE OF THE STREET";
+   if(!show.red) return "BAND'S KEY   /   BLUE DOOR IN THE TAVERN, UP TO THE EL PLATFORM";
+   if(!(show.mask&1)) return "MIXER 1   /   RED STAGE DOOR, SOUND BOOTH IN THE BACK";
+   return "MIXER 2   /   EAST EL PLATFORM, OVER THE ARCADE";
   }
   if(n==26) {
    if(show.mask&4) return "OFF THE AIR   /   GATE'S OPEN, PAST THE TOWER";

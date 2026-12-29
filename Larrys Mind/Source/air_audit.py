@@ -98,9 +98,9 @@ def audit(n, data, info):
             yield f'unreachable pickup {kind} at {position(t)}'
 
     # Treat only the tested lock as closed. Check both sides of the progression.
-    gate = {23:1,24:70,25:70,26:1}.get(n)
+    gate = {23:1,24:70,25:1,26:1}.get(n)
     locked = route(gate) if gate else None
-    if n in (23,26):
+    if n in (23,25,26):
         # Blue key and door, red key and door, then the switch that opens the gate.
         for key,tag,lock,name in ((5,1,130,'blue'),(13,2,129,'red')):
             cards = [t for t in things if t['type']==key]
@@ -111,7 +111,7 @@ def audit(n, data, info):
                 yield f'{name} door lost its lock'
         if any(locked.contains(position(t)) for t in things if t['type']==13):
             yield 'red key reachable without the blue one'
-        gate = {23:70,26:72}[n]
+        gate = {23:70,25:70,26:72}[n]
         locked = route(gate)
     controls = [l for l in lines if l.get('special') in (130,243,244)]
     expected = [(243,0,'DNEXIT' if n==23 else 'TXEXIT')]
