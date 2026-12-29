@@ -41,7 +41,7 @@ episode MAP19 { name = "The Last Drive-In" key = "d" }
 episode MAP20 { name = "Arlington Heights" key = "i" }
 episode MAP21 { name = "One More Song" key = "s" }
 episode MAP23 { name = "Midnight Grill" key = "f" }
-episode MAP24 { name = "Video Hell" key = "n" }
+episode MAP24 { name = "All Skate" key = "n" }
 episode MAP25 { name = "Sound Check" key = "x" }
 episode MAP26 { name = "Dead Air" key = "y" }
 map MAP01 "Visiting Arizona" {
@@ -263,7 +263,7 @@ map MAP23 "Midnight Grill" {
  nojump
  nocrouch
 }
-map MAP24 "Video Hell" {
+map MAP24 "All Skate" {
  levelnum = 24
  sky1 = "RFSKY", 0
  music = "LMTEMPO"

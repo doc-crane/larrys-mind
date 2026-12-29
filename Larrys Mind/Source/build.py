@@ -91,7 +91,7 @@ with zipfile.ZipFile("../LarrysMind.building","w",zipfile.ZIP_DEFLATED,compressl
     files=[f for f in P.rglob("*") if f.is_file() and f.suffix!='.png' and f not in omit]
     # Keep retired scenery editable. Repack automatically if a map, script
     # or texture definition references one of these panels again.
-    retired_walls={'LM23A','LM25A','LM26A','LM26C','LM18A','LM19A','LM19B','MTSIGN','ROREVOL','FSTIX','LMGAME0','OHCNTR','WFBOOK','ROTOWER','HCPAD','HCECHO','LM12A','LM12B','LM12C','C3SAFE','LM13A','LM13B','LM13C','LM14A','LM14B','LM14C','C3KIOSK','C3STAR','C3WHEEL','C3FOCUS','C3KILL','LM15A','LM15B','LM15C','C3LINE1','C3LINE2','C3LINE3','C3OFFICE','C3SLAM','LM11A','LM11B','LM16A','LM16B','LM16C','C3BUSY','C3GOLD','C3TONER','C3TRAIN','C3LOBBY','C3LOOP'}
+    retired_walls={'LM23A','LM25A','LM26A','LM26C','LM24A','LM24B','LM24C','TXHOR','TXHORON','TXSCI','TXSCION','TXDECK','TXFLY','TXSTORE','LM18A','LM19A','LM19B','MTSIGN','ROREVOL','FSTIX','LMGAME0','OHCNTR','WFBOOK','ROTOWER','HCPAD','HCECHO','LM12A','LM12B','LM12C','C3SAFE','LM13A','LM13B','LM13C','LM14A','LM14B','LM14C','C3KIOSK','C3STAR','C3WHEEL','C3FOCUS','C3KILL','LM15A','LM15B','LM15C','C3LINE1','C3LINE2','C3LINE3','C3OFFICE','C3SLAM','LM11A','LM11B','LM16A','LM16B','LM16C','C3BUSY','C3GOLD','C3TONER','C3TRAIN','C3LOBBY','C3LOOP'}
     refs=b'\n'.join(f.read_bytes() for f in files if f.suffix in ('','.wad','.zs')).upper()
     unused={name for name in retired_walls if name.encode() not in refs}
     files.extend(P/f.relative_to('indexed') for f in Path('indexed').rglob('*.png')

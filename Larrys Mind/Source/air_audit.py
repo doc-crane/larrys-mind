@@ -18,7 +18,7 @@ RADII = {1:16, 12001:20, 12003:21, 12004:17, 12005:16, 12006:16,
          12100:18, 12101:24, 12102:16, 12104:17, 12106:24, 12206:23, 12501:30,
          **dict.fromkeys(range(12060,12063),13), 12065:13, 12066:13}
 SWITCHES = {23:{810:['DNBELA']},
-            24:{810:['TXHOR'],811:['TXSCI']},
+            24:{810:['ORDJA']},
             25:{810:['TXMIX'],811:['TXMIX']},
             26:{810:['TXLIVE'],811:['TXMUTE','TXMUTE'],812:['WXMAIA']}}
 REWARDS = {5,82,83,2002,2012,2018,2047,2048,2049,12040,12063,12064,17}
@@ -98,9 +98,9 @@ def audit(n, data, info):
             yield f'unreachable pickup {kind} at {position(t)}'
 
     # Treat only the tested lock as closed. Check both sides of the progression.
-    gate = {23:1,24:70,25:1,26:1}.get(n)
+    gate = {23:1,24:1,25:1,26:1}.get(n)
     locked = route(gate) if gate else None
-    if n in (23,25,26):
+    if n in (23,24,25,26):
         # Blue key and door, red key and door, then the switch that opens the gate.
         for key,tag,lock,name in ((5,1,130,'blue'),(13,2,129,'red')):
             cards = [t for t in things if t['type']==key]
@@ -111,7 +111,7 @@ def audit(n, data, info):
                 yield f'{name} door lost its lock'
         if any(locked.contains(position(t)) for t in things if t['type']==13):
             yield 'red key reachable without the blue one'
-        gate = {23:70,25:70,26:72}[n]
+        gate = {23:70,24:70,25:70,26:72}[n]
         locked = route(gate)
     controls = [l for l in lines if l.get('special') in (130,243,244)]
     expected = [(243,0,'DNEXIT' if n==23 else 'TXEXIT')]
@@ -139,7 +139,7 @@ def audit(n, data, info):
         if (line.get('twosided') and not line.get('playeruseback')) or not line.get('playeruse') or not full.contains(p):
             yield f'control unreachable at {p}'
         if line['special'] in (243,244):
-            if locked is not None and locked.contains(p):
+            if locked is not None and locked.contains(p) and (n,line['special'])!=(24,244):
                 yield f'exit bypasses shutter {gate}'
             if n==27:
                 yield from show_doors(data,start,p)

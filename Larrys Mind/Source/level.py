@@ -605,7 +605,7 @@ def compile_map(number):
     else:kw['texturetop']='BWSIDING'
    if number==8 and ow=='BWTREES' and att['heightfloor']<0:
     kw['texturebottom']='BWBANK'
-   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,11,12,13,14,15,16,18,23,25,26,19,21,22) else PIPE
+   if att['textureceiling']==SKY and oa['textureceiling']!=SKY and not (number>=5 and oa.get('id') in doors):kw['texturetop']=ow if number in (4,7,8,11,12,13,14,15,16,18,23,24,25,26,19,21,22) else PIPE
    if number==2 and att['textureceiling']==SKY and oa['textureceiling']!=SKY and oa.get('id') not in doors:
     kw['texturetop']='ILBRICK'
   if number==3 and other is None and w in ('WFPLAZA','WMCAFE','WMBOOK'):
@@ -692,9 +692,9 @@ def compile_map(number):
     width,height={'LXRGNAM':(320,92),'LXHNT':(256,272),'LXHS2':(192,188)}[kw['texturetop']]
     kw.update(scalex_top=round(width/(abs(b[0]-a[0])+abs(b[1]-a[1])),6),
               scaley_top=round(height/att['heightceiling'],6))
-  if number in (11,13,14,15,16,23,25,26):
+  if number in (11,13,14,15,16,23,24,25,26):
    from importlib import import_module
-   fit_faces=import_module({23:'diner',25:'club',26:'station',11:'tollway',16:'callcenter',13:'santa',14:'strat',15:'schaum'}[number]).fit_faces
+   fit_faces=import_module({23:'diner',24:'rink',25:'club',26:'station',11:'tollway',16:'callcenter',13:'santa',14:'strat',15:'schaum'}[number]).fit_faces
    fit_faces(kw,att,attrs[other][0] if other is not None else None,abs(b[0]-a[0])+abs(b[1]-a[1]),a,b)
   if number in (12,18,19,21,22):
    from importlib import import_module

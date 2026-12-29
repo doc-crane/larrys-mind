@@ -20,11 +20,12 @@ CARDS = {11: ('EXACT CHANGE', 'NORTHWEST TOLLWAY'),
          15: ('LAST CALL', 'ONE SCHAUMBURG PLACE'),
          16: ('PLEASE HOLD', 'THE PHONE COMPANY, LINE ONE'),
          23: ('MIDNIGHT GRILL', 'HIGGINS ROAD, ELK GROVE VILLAGE'),
+         24: ('ALL SKATE', 'ORBIT SKATE CENTER, PALATINE'),
          25: ('SOUND CHECK', "B'GINNINGS, SCHAUMBURG"),
          26: ('DEAD AIR', 'WSEX 92.7, ARLINGTON HEIGHTS')}
 
 # The part of the 1280x720 view that shows above the road.
-VIEW = {11: (110, 28, 1137, 373), 13: (0, 0, 1280, 430), 14: (0, 0, 1280, 430), 15: (0, 0, 1280, 430), 25: (0, 60, 1280, 490), 26: (0, 60, 1280, 490)}
+VIEW = {24: (0, 60, 1280, 490), 11: (110, 28, 1137, 373), 13: (0, 0, 1280, 430), 14: (0, 0, 1280, 430), 15: (0, 0, 1280, 430), 25: (0, 60, 1280, 490), 26: (0, 60, 1280, 490)}
 
 
 def small(size):

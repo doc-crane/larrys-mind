@@ -11,7 +11,7 @@ class AirSwitch : Actor {
 class AirShift : EventHandler {
  int mask;
  bool done, blue, red;
- int lineOut;
+ int lineOut, song;
  void Open(int tag) {
   level.ExecuteSpecial(11,players[0].mo,null,false,tag,32,0);
  }
@@ -24,6 +24,11 @@ class AirShift : EventHandler {
    done=true; lineOut=level.time+35;
    Open(70); Open(75); Open(76);
    level.ReplaceTextures("DNBELA","DNBELB",0);
+  } else if(level.levelnum==24) {
+   // One last song. The whole crowd comes out, then the back door opens.
+   song=level.time+35*30; lineOut=level.time+35;
+   for(int tag=75; tag<=78; tag++) Open(tag);
+   level.ReplaceTextures("ORDJA","ORDJB",0);
   } else if(level.levelnum==26) {
    if(index==0) Open(70);
    if(index==2) {
@@ -43,10 +48,14 @@ class AirShift : EventHandler {
  override void WorldTick() {
   let hero=players[0].mo;
   int n=level.levelnum;
-  if(n!=23 && n!=25 && n!=26 || !hero || hero.health<=0) return;
+  if(n<23 || n>26 || !hero || hero.health<=0) return;
   if(lineOut && level.time==lineOut) hero.SoundAlert(hero);
+  if(song && !done && level.time>=song) {
+   done=true; Open(70);
+   hero.A_StartSound("lm/bell",CHAN_AUTO,0,1.,ATTN_NONE);
+  }
   if(!blue && hero.FindInventory("BlueCard")) {
-   blue=true; lineOut=level.time+35; Open(n==23 ? 71 : 73); Open(n==23 ? 72 : 74);
+   blue=true; lineOut=level.time+35; Open(n<25 ? 71 : 73); Open(n<25 ? 72 : 74);
   }
   if(!red && hero.FindInventory("RedCard")) {
    red=true; lineOut=level.time+35; Open(n==26 ? 77 : 73); Open(n==26 ? 78 : 74);
@@ -67,11 +76,12 @@ class AirShift : EventHandler {
    return "ORDER 69   /   YOUR TICKET IS IN THE PARTY ROOM, EAST";
   }
   if(n==24) {
-   if(show.done) return y>4 ? "BOTH TAPES IN   /   NORTH THROUGH THE CENTER SHUTTER" : "E AT EXIT   /   OR TRY THE EAST WALL FOR A SECRET TAPE";
-   if(y>15) return "VIDEO HELL   /   ENTER EITHER SIDE OF THE SIGN";
-   if(show.mask==1) return "1 OF 2   /   E AT THE BLUE SCI-FI RETURN ON THE RIGHT";
-   if(show.mask==2) return "1 OF 2   /   E AT THE RED HORROR RETURN ON THE LEFT";
-   return "E AT BOTH NORTH RETURNS   /   RED LEFT   BLUE RIGHT";
+   if(show.done) return "SHOW'S OVER   /   BACK DOOR IS OPEN, NORTH END OF THE RINK";
+   if(show.song) return String.Format("ALL SKATE   /   LAST SONG, %d SECONDS LEFT",(show.song-level.time+34)/35);
+   if(y>14) return "ORBIT SKATE CENTER   /   GO ON IN";
+   if(!show.blue) return "SIZE TWELVE   /   BLUE KEY BEHIND THE SKATE RENTAL, WEST SIDE";
+   if(!show.red) return "LOCKER ROOM   /   BLUE DOOR, WEST SIDE OF THE RINK";
+   return "ALL SKATE   /   RED DOOR, SOUND ROOM, EAST SIDE";
   }
   if(n==25) {
    if(show.done) return "SHOWTIME   /   CURTAIN'S UP, OUT THROUGH THE LOADING DOCK";
