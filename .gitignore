@@ -24,3 +24,6 @@ __pycache__/
 
 # Full-size player face master stays local. Only the small HUD faces ship.
 /Larrys Mind/Source/faces.png
+
+# Browser build output
+/web/dist/

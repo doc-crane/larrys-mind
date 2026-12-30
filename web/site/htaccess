@@ -1,0 +1,14 @@
+# Apache settings for the game folder (most shared web hosts use Apache).
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType application/octet-stream .part
+</IfModule>
+<IfModule mod_headers.c>
+  # Versioned files never change under the same address.
+  <FilesMatch "\.(part|ttf)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "(manifest\.json|index\.html|play\.js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
