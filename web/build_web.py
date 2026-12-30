@@ -109,6 +109,9 @@ def main():
     copy(HERE / 'site' / 'htaccess', '.htaccess')
     copy(SOURCE / 'fonts' / 'Anton-Regular.ttf', 'Anton-Regular.ttf')
     copy(HERE / 'CREDITS.txt', 'CREDITS.txt')
+    if options.keep_radio:
+        with open(out / 'CREDITS.txt', 'a', encoding='utf-8') as credits:
+            credits.write('\nMusic\n  Tempo radio: "Tha Crossroads" by Bone Thugs-N-Harmony, used under license.\n')
     shutil.copytree(HERE / 'licenses', out / 'licenses')
     with zipfile.ZipFile(options.game) as pk, Image.open(io.BytesIO(pk.read('graphics/LMTITLE.png'))) as title:
         title.crop((0, 0, 800, 450)).save(out / 'title.png', optimize=True)   # without PRESS ANY KEY

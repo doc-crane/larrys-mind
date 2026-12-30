@@ -27,4 +27,5 @@ sed -i "s#^const PY = .*#const PY = '$python';#; s#'node.exe'#'node'#; s#'24.19.
 sed -i 's/Printf("pv_fast/Printf(PRINT_NONOTIFY, "pv_fast/' "$work/tools/engine/pv/pv_fast.cpp"
 python3 "$work/tools/engine/patch_engine.py" "$work/build/zdw"
 git -C "$work/build/zdw" apply "$(dirname "$(realpath "$0")")/save-pictures.patch"
+git -C "$work/build/zdw" apply "$(dirname "$(realpath "$0")")/sound-start.patch"
 node "$work/tools/engine/build.mjs"
