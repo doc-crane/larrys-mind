@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Larry's Mind</title>
+<meta name="description" content="Larry's Mind, a retro shooter from Elk Grove Village. Play it in your browser.">
+<meta name="theme-color" content="#1a0806">
+<style>
+@font-face { font-family: Anton; src: url(Anton-Regular.ttf); font-display: swap; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0d0403; color: #f3e6d2; font: 15px/1.5 Arial, Helvetica, sans-serif; }
+#menu { min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 0 16px 32px; }
+#art { width: min(100%, 1000px, calc(62vh * 16 / 9)); display: block; image-rendering: pixelated; }
+.panel { width: 100%; max-width: 560px; margin-top: 20px; text-align: center; }
+#play { width: 100%; padding: 14px 20px; font: 30px/1.1 Anton, Impact, sans-serif; letter-spacing: 2px; color: #fff3dc;
+  background: #a81410; border: 2px solid #e2603a; cursor: pointer; }
+#play:hover:not(:disabled), #play:focus-visible { background: #cf1d15; outline: 2px solid #ffb94e; outline-offset: 3px; }
+#play:disabled { background: #3a1712; border-color: #5b2a20; color: #b79c86; cursor: default; }
+#bar { height: 10px; margin-top: 14px; background: #2a0f0b; border: 1px solid #5b2a20; visibility: hidden; }
+#fill { height: 100%; width: 0; background: #ff8a2a; }
+#status { margin: 10px 0 0; min-height: 1.5em; color: #d9bfa4; }
+#status.err { color: #ff9b85; }
+.opts { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 18px 0 0; }
+select { font: inherit; color: inherit; background: #2a0f0b; border: 1px solid #5b2a20; padding: 6px 8px; }
+table { margin: 24px auto 0; border-collapse: collapse; text-align: left; }
+th { font-weight: 700; color: #ffb94e; padding: 3px 18px 3px 0; white-space: nowrap; } td { padding: 3px 0; }
+.small { margin-top: 24px; font-size: 13px; color: #b79c86; } .small a { color: #ffb94e; }
+#game { display: none; position: fixed; inset: 0; background: #000; }
+#canvas { width: 100%; height: 100%; display: block; outline: none; }
+#tools { position: fixed; top: 8px; right: 8px; opacity: .45; } #tools:hover, #tools:focus-within { opacity: 1; }
+#tools button { font: 13px Arial, sans-serif; color: #f3e6d2; background: #2a0f0b; border: 1px solid #5b2a20; padding: 5px 10px; cursor: pointer; }
+#toast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: none; background: #2a0f0b; border: 1px solid #5b2a20; padding: 6px 12px; }
+body.playing { overflow: hidden; } body.playing #menu { display: none; } body.playing #game { display: block; }
+</style>
+</head>
+<body>
+<main id="menu">
+  <img id="art" src="title.png" width="800" height="450" alt="Larry's Mind">
+  <div class="panel">
+    <button id="play" disabled>LOADING</button>
+    <div id="bar"><div id="fill"></div></div>
+    <p id="status" role="status"></p>
+    <label class="opts">Graphics
+      <select id="quality">
+        <option value="high">Full detail</option>
+        <option value="low">Faster, for older computers</option>
+      </select>
+    </label>
+    <table>
+      <tr><th>W A S D</th><td>Move</td></tr>
+      <tr><th>Mouse</th><td>Aim and shoot</td></tr>
+      <tr><th>E</th><td>Open doors, use switches, drive the Tempo</td></tr>
+      <tr><th>1 to 7, wheel</th><td>Change weapon</td></tr>
+      <tr><th>Tab</th><td>Map</td></tr>
+      <tr><th>F2, F3</th><td>Save, load</td></tr>
+      <tr><th>Esc</th><td>Menu</td></tr>
+    </table>
+    <p class="small">You need a computer with a keyboard and mouse. Saves stay in this browser.<br>
+      <a href="CREDITS.txt">Credits and engine source</a></p>
+  </div>
+</main>
+<div id="game">
+  <canvas id="canvas" tabindex="-1"></canvas>
+  <div id="tools"><button id="full">Fullscreen</button></div>
+</div>
+<div id="toast" role="status"></div>
+<script src="engine/pvdraw.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

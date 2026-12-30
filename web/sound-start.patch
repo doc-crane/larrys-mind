@@ -1,0 +1,80 @@
+--- a/src/common/audio/sound/oalsound.cpp
++++ b/src/common/audio/sound/oalsound.cpp
+@@ -32,6 +32,9 @@
+ **
+ */
+ 
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++#endif
+ #include <functional>
+ #include <chrono>
+ 
+@@ -1044,9 +1047,12 @@
+ {
+ #ifdef __EMSCRIPTEN__
+ 	// emscripten's OpenAL cannot query buffer properties (AL_SIZE etc.); it would
+-	// just raise AL_INVALID_ENUM on every call. Length is non-critical here.
+-	(void)sfx;
+-	return 0;
++	// just raise AL_INVALID_ENUM on every call. Ask its own buffer list instead.
++	if(!sfx.data) return 0;
++	return (unsigned int)EM_ASM_INT({
++		var buffer = AL.buffers[$0];
++		return buffer && buffer.audioBuf ? Math.round(buffer.audioBuf.duration * 1000) : 0;
++	}, GET_PTRID(sfx.data));
+ #endif
+ 	if(sfx.data)
+ 	{
+@@ -1384,6 +1390,25 @@
+ 		getALError();
+ 		return NULL;
+ 	}
++#ifdef __EMSCRIPTEN__
++	// The offset set above was refused because no buffer was attached yet. Set
++	// it again now, so sounds that start partway through do so here too.
++	{
++		float offset = startTime;
++		if(reuse_chan && reuse_chan->StartTime != 0)
++			offset = std::chrono::duration_cast<std::chrono::duration<float>>(
++				std::chrono::steady_clock::now().time_since_epoch() -
++				std::chrono::steady_clock::time_point::duration(reuse_chan->StartTime)
++			).count();
++		float length = (float)GetMSLength(sfx) / 1000.f;
++		if((chanflags&SNDF_LOOP) && length > 0.f) offset = fmod(offset, length);
++		if(!(chanflags&SNDF_ABSTIME) && offset > 0.f && offset < length)
++		{
++			alSourcef(source, AL_SEC_OFFSET, offset);
++			getALError();
++		}
++	}
++#endif
+ 
+ 	if(!(chanflags&SNDF_NOREVERB))
+ 		ReverbSfx.Push(source);
+@@ -1562,6 +1587,25 @@
+ 		getALError();
+ 		return NULL;
+ 	}
++#ifdef __EMSCRIPTEN__
++	// The offset set above was refused because no buffer was attached yet. Set
++	// it again now, so sounds that start partway through do so here too.
++	{
++		float offset = startTime;
++		if(reuse_chan && reuse_chan->StartTime != 0)
++			offset = std::chrono::duration_cast<std::chrono::duration<float>>(
++				std::chrono::steady_clock::now().time_since_epoch() -
++				std::chrono::steady_clock::time_point::duration(reuse_chan->StartTime)
++			).count();
++		float length = (float)GetMSLength(sfx) / 1000.f;
++		if((chanflags&SNDF_LOOP) && length > 0.f) offset = fmod(offset, length);
++		if(!(chanflags&SNDF_ABSTIME) && offset > 0.f && offset < length)
++		{
++			alSourcef(source, AL_SEC_OFFSET, offset);
++			getALError();
++		}
++	}
++#endif
+ 
+ 	if(!(chanflags&SNDF_NOREVERB))
+ 		ReverbSfx.Push(source);

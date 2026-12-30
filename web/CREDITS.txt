@@ -1,0 +1,25 @@
+LARRY'S MIND IN THE BROWSER
+
+Game
+  Larry's Mind. https://github.com/doc-crane/larrys-mind
+
+Engine
+  GZDoom 4.14.2 by Christoph Oelckers and contributors, based on ZDoom by
+  Marisa Heit and the Doom source code by id Software. GNU GPL version 3.
+  WebAssembly port: ZDoomWeb by Neil Barkhina, GPL version 3.
+    https://github.com/nbarkhina/ZDoomWeb
+    commit 243edf64d81a149e4cc9662054ab4ee59df7aafd
+  Speed patches and the batched renderer (engine/pvdraw.js) come from The Pink
+  Valley web port, GPL version 3.
+    https://github.com/alynspecter/pink-valley (tools/engine and site/fast)
+  Steps to build this exact engine from those sources:
+    https://github.com/doc-crane/larrys-mind/tree/main/web
+
+Base game data
+  Freedoom: Phase 2, BSD license. Its unused levels are removed.
+  https://freedoom.github.io/   See licenses/COPYING.txt and licenses/CREDITS.txt.
+
+Font
+  Anton, SIL Open Font License.
+
+License texts are in the licenses folder.
