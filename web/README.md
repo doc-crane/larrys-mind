@@ -18,6 +18,6 @@ To try it locally, run `python -m http.server --directory web/dist` and open htt
 
 - **Engine.** GZDoom 4.14.2 compiled to WebAssembly (ZDoomWeb plus the Pink Valley port's faster renderer). It is GPL v3, so keep CREDITS.txt and the licenses folder on the site. The desktop game uses UZDoom 5.0.4, so test new ZScript in both.
 - **Download.** The game is split into 16 MB parts named in manifest.json. The browser keeps them after the first visit. That needs https; on plain http it falls back to the normal browser cache.
-- **Radio.** build_web.py leaves out the licensed "Tha Crossroads" recording and the Tempo plays the MIDI version. Use `--keep-radio` to include it, as the live site at https://lw.jeffco.io does.
+- **Radio.** build_web.py leaves out the licensed "Tha Crossroads" recording and the Tempo plays the MIDI version. Use `--keep-radio` to include it, as the live site at https://lm.jeffco.io does.
 - **Saves** and settings stay in the player's browser.
 - **Testing.** Add `?args=-warp 5 -skill 3` to the address to start on a level. `+pv_fast 0` switches to GZDoom's own renderer for comparison.
