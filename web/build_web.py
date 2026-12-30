@@ -98,7 +98,8 @@ def main():
                   split('freedoom2.wad', without_maps(options.iwad.read_bytes())),
                   split('LarrysMind.pk3', game)],
         'script': copy(options.engine / 'gzdoom.js', 'engine/gzdoom.js'),
-        'config': copy(HERE / 'site' / 'web.ini', 'web.ini'),
+        # Many web hosts refuse to serve .ini files, so it goes out as .txt.
+        'config': copy(HERE / 'site' / 'web.ini', 'settings.txt'),
     }
     page = (HERE / 'site' / 'index.html').read_text(encoding='utf-8')
     for source, url in [(options.engine / 'pvdraw.js', 'engine/pvdraw.js'), (HERE / 'site' / 'play.js', 'play.js')]:
