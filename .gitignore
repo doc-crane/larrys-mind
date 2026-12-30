@@ -11,6 +11,7 @@ __pycache__/
 *.zds
 *.ini
 !Defaults.ini
+!/web/site/web.ini
 *.jpg
 *.jpeg
 .env*
